@@ -1,131 +1,74 @@
 <!doctype html>
-<html lang="en">
-<head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>10th Tamil Question Bank Manager</title>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>10th Tamil Question Bank Manager – Stage 1</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#f3f6fa;color:#243447;font-family:Arial,"Noto Sans Tamil",sans-serif}
-header{background:#17365d;color:#fff;padding:20px}header h1{margin:0 0 5px;font-size:22px}header p{margin:0}
-main{max-width:1120px;margin:20px auto;padding:0 14px}.card{background:#fff;border:1px solid #d9e1ea;border-radius:12px;padding:17px;margin-bottom:16px;box-shadow:0 2px 8px #16324f0b}
-h2{font-size:18px;color:#17365d;margin:0 0 14px}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}.field{display:flex;flex-direction:column;gap:6px}.full{grid-column:1/-1}
-label{font-size:13px;font-weight:bold}input,select,textarea{width:100%;padding:10px;border:1px solid #cbd5e1;border-radius:7px;font:inherit;background:#fff}textarea{min-height:105px;resize:vertical;line-height:1.5}.readonly{background:#edf4fb;color:#17365d;font-weight:bold}
-button{border:0;border-radius:7px;padding:10px 14px;font-weight:bold;cursor:pointer}.primary{background:#245a91;color:white}.secondary{background:#e8eef5;color:#23384f}.danger{background:#fff0ef;color:#b42318}.actions,.toolbar,.stats{display:flex;gap:9px;flex-wrap:wrap;align-items:end;margin-top:13px}
-.toolbar .field{min-width:190px;flex:1}.stat{background:#f4f8fc;border:1px solid #d9e1ea;border-radius:8px;padding:8px 12px;font-size:13px}.stat strong{font-size:18px;color:#17365d;margin-right:5px}
-table{border-collapse:collapse;width:100%;min-width:720px}th,td{padding:10px;border-bottom:1px solid #e5eaf0;text-align:left;vertical-align:top;font-size:13px}th{background:#f1f5f9}.tablewrap{overflow-x:auto}.qtext{white-space:pre-wrap;max-width:420px;line-height:1.5}.pill{background:#edf4fb;color:#244e78;border-radius:20px;padding:3px 8px}
-.note,.hint{font-size:12px;color:#64748b;line-height:1.5}.status{padding:10px 12px;border-radius:8px;background:#edf4fb;color:#244e78;margin-bottom:14px;font-size:13px}.status.error{background:#fff0ef;color:#a32119}.status.ok{background:#e8f6ee;color:#166534}
-.empty{text-align:center;color:#64748b;padding:25px}.hidden{display:none!important}.authbox{max-width:500px;margin:28px auto}.authbox .field{margin:10px 0}
-footer{text-align:center;color:#64748b;font-size:12px;padding:15px}
-@media(max-width:650px){.grid{grid-template-columns:1fr}.full{grid-column:auto}header h1{font-size:19px}.card{padding:13px}}
-</style>
-</head>
-<body>
-<header><h1>பத்தாம் வகுப்பு தமிழ் – Question Bank Manager</h1><p>Private cloud question bank · A–V headings · Access from your devices</p></header>
-<main>
-<div id="status" class="status">Loading Firebase configuration…</div>
-<section id="authPanel" class="card authbox">
-<h2>Teacher Login</h2>
-<p class="note">Create your account once, then use the same email and password on your other devices.</p>
-<div class="field"><label for="email">Email address</label><input id="email" type="email" autocomplete="username" placeholder="Your email"></div>
-<div class="field"><label for="password">Password</label><input id="password" type="password" autocomplete="current-password" placeholder="Password (at least 6 characters)"></div>
-<div class="actions"><button id="loginBtn" class="primary">Sign In</button><button id="signupBtn" class="secondary">Create My Account</button></div>
-<button id="resetBtn" class="secondary" style="margin-top:10px">Forgot Password?</button>
-</section>
-<div id="appPanel" class="hidden">
-<section class="card">
-<div class="actions" style="justify-content:space-between;margin-top:0"><div><strong id="signedInAs"></strong><div class="hint">Your questions are stored in your private Firebase account.</div></div><button id="logoutBtn" class="secondary">Sign Out</button></div>
-</section>
-<section class="card">
-<h2 id="formTitle">Add a New Question</h2>
-<div class="grid">
-<div class="field"><label for="heading">Heading (A–V)</label><select id="heading"></select></div>
-<div class="field"><label for="qid">Question ID – Auto generated</label><input id="qid" class="readonly" readonly><span class="hint">Continuous sequence for each heading. IDs are not reused after deletion.</span></div>
-<div class="field"><label for="marks">Marks</label><select id="marks"><option value="">-- Select marks --</option><option value="1">1 Mark</option><option value="2">2 Marks</option><option value="3">3 Marks</option><option value="5">5 Marks</option><option value="8">8 Marks</option><option value="10">10 Marks</option></select></div>
-<div class="field"><label for="source">Original Question Reference (optional)</label><input id="source" placeholder="e.g. Original Q3 / Textbook page 42"></div>
-<div class="field full"><label for="question">Question / Content (Tamil)</label><textarea id="question" placeholder="Type or paste the complete question here..."></textarea></div>
-<div class="field full"><label for="options">Options (if applicable – one option per line)</label><textarea id="options" style="min-height:72px" placeholder="அ) ...&#10;ஆ) ...&#10;இ) ...&#10;ஈ) ..."></textarea></div>
-<div class="field"><label for="answer">Correct Answer (optional – teacher reference)</label><input id="answer" placeholder="Correct answer"></div>
-<div class="field"><label for="notes">Teacher Notes (optional)</label><input id="notes" placeholder="Internal notes"></div>
+*{box-sizing:border-box}body{margin:0;background:#f3f6fa;color:#243447;font-family:Arial,"Noto Sans Tamil",sans-serif}header{background:#17365d;color:white;padding:18px}header h1{margin:0 0 5px;font-size:22px}main{max-width:1200px;margin:18px auto;padding:0 14px}.card{background:white;border:1px solid #d9e1ea;border-radius:12px;padding:16px;margin-bottom:15px}h2{font-size:18px;color:#17365d;margin:0 0 13px}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.field{display:flex;flex-direction:column;gap:5px}.full{grid-column:1/-1}label{font-size:13px;font-weight:bold}input,select,textarea{width:100%;padding:10px;border:1px solid #cbd5e1;border-radius:7px;font:inherit;background:white}textarea{min-height:90px;resize:vertical;line-height:1.5}button{border:0;border-radius:7px;padding:10px 13px;font-weight:bold;cursor:pointer}.primary{background:#245a91;color:white}.secondary{background:#e8eef5;color:#23384f}.danger{background:#fff0ef;color:#a32119}.actions,.toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:end;margin-top:12px}.hint,.note{font-size:12px;color:#64748b;line-height:1.5}.status{padding:10px 12px;border-radius:8px;background:#edf4fb;color:#244e78;margin-bottom:14px;font-size:13px}.status.error{background:#fff0ef;color:#a32119}.status.ok{background:#e8f6ee;color:#166534}.hidden{display:none!important}.auth{max-width:480px;margin:25px auto}.auth .field{margin:10px 0}.stats{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}.stat{background:#f4f8fc;border:1px solid #d9e1ea;border-radius:8px;padding:8px 12px}.stat b{font-size:18px;color:#17365d;margin-right:5px}.tablewrap{overflow:auto}table{border-collapse:collapse;width:100%;min-width:800px}th,td{padding:9px;border-bottom:1px solid #e5eaf0;text-align:left;vertical-align:top;font-size:13px}th{background:#f1f5f9}.qtext{white-space:pre-wrap;max-width:460px;line-height:1.45}.tag{display:inline-block;background:#edf4fb;color:#244e78;border-radius:20px;padding:3px 8px;font-size:12px}.subbox{border:1px dashed #b9c7d6;padding:12px;border-radius:8px;margin:8px 0}.subrow{display:grid;grid-template-columns:1fr auto;gap:8px;margin:7px 0}.subrow textarea{min-height:55px}.dangerlink{background:#fff0ef;color:#a32119}.topline{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap}@media(max-width:680px){.grid{grid-template-columns:1fr}.full{grid-column:auto}header h1{font-size:18px}.card{padding:12px}.subrow{grid-template-columns:1fr}}
+</style></head><body>
+<header><h1>பத்தாம் வகுப்பு தமிழ் – Question Bank Manager</h1><div>Stage 1 · Structured A–V bank · Firebase cloud storage</div></header>
+<main><div id="status" class="status">Loading…</div>
+<section id="authPanel" class="card auth"><h2>Teacher Login</h2><p class="hint">Use the same Firebase account that you already created. Existing saved questions remain in the same Firestore collection.</p>
+<div class="field"><label>Email</label><input id="email" type="email" autocomplete="username"></div><div class="field"><label>Password</label><input id="password" type="password" autocomplete="current-password"></div>
+<div class="actions"><button id="login" class="primary">Sign In</button><button id="signup" class="secondary">Create Account</button><button id="reset" class="secondary">Forgot Password</button></div></section>
+<div id="app" class="hidden">
+<section class="card"><div class="topline"><div><b id="userLabel"></b><div class="hint">Private question bank · records are stored under your existing account</div></div><button id="logout" class="secondary">Sign Out</button></div></section>
+<section class="card"><h2 id="formTitle">Add bank entry</h2><div class="grid">
+<div class="field"><label>Heading</label><select id="heading"></select></div>
+<div class="field"><label>Entry structure</label><select id="kind"><option value="single">Individual question</option><option value="parent">Main question / instruction (parent)</option><option value="child">Sub-question linked to a parent</option><option value="poem">Poem + linked MCQs (Heading B)</option><option value="passage">Passage + linked questions (Heading I)</option><option value="image">Image prompt (Heading Q)</option></select></div>
+<div class="field"><label>Record ID</label><input id="qid" readonly></div>
+<div class="field"><label>Marks (if applicable)</label><input id="marks" type="number" min="0" step="1" placeholder="e.g. 2"></div>
+<div class="field" id="parentWrap"><label>Parent ID (for child record)</label><select id="parentId"><option value="">Select parent</option></select></div>
+<div class="field" id="categoryWrap"><label>Category (Heading S)</label><select id="category"><option value="">Not applicable</option><option>மொழிபெயர்க்க</option><option>நிற்க அதற்குத் தக</option></select></div>
+<div class="field full"><label id="contentLabel">Question / content (Tamil)</label><textarea id="content" placeholder="Paste Tamil content here"></textarea></div>
+<div class="field full" id="optionsWrap"><label>MCQ options – enter one option per line (Heading A/B)</label><textarea id="options" placeholder="அ) ...&#10;ஆ) ...&#10;இ) ...&#10;ஈ) ..."></textarea></div>
+<div class="field"><label>Correct answer (optional)</label><input id="answer"></div><div class="field"><label>Source reference (optional)</label><input id="source" placeholder="Original Word file / page"></div>
+<div class="field full"><label>Teacher notes (optional)</label><textarea id="notes" style="min-height:55px"></textarea></div>
 </div>
-<div class="actions"><button id="saveBtn" class="primary">Save Question</button><button id="clearBtn" class="secondary">Clear Form</button><button id="cancelBtn" class="secondary hidden">Cancel Edit</button></div>
-<p class="note">The Question ID is permanent. Printed exam numbering will be assigned separately by the question-paper generator.</p>
-</section>
-<section class="card">
-<h2>Saved Question Bank</h2>
-<div class="stats"><div class="stat"><strong id="totalCount">0</strong>Total Questions</div><div class="stat"><strong id="headingCount">0</strong>Headings Used</div></div>
-<div class="toolbar">
-<div class="field"><label for="filterHeading">Filter by Heading</label><select id="filterHeading"><option value="">All Headings</option></select></div>
-<div class="field"><label for="search">Search Question / ID</label><input id="search" placeholder="Search..."></div>
-<button id="exportBtn" class="secondary">Export JSON Backup</button><button id="importBtn" class="secondary">Import JSON Backup</button><input id="importFile" type="file" accept=".json,application/json" class="hidden">
-</div>
-<div class="tablewrap"><table><thead><tr><th>Question ID</th><th>Heading</th><th>Marks</th><th>Question</th><th>Actions</th></tr></thead><tbody id="rows"><tr><td colspan="5" class="empty">No questions saved yet.</td></tr></tbody></table></div>
-</section>
-</div>
-</main><footer>10th Tamil Question Bank Manager · GitHub Pages + Firebase Firestore</footer>
-<script type="module">
-import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
-import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, sendPasswordResetEmail, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
-import { getFirestore, collection, doc, getDocs, setDoc, deleteDoc, runTransaction, onSnapshot, query, orderBy, serverTimestamp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
-import { firebaseConfig } from "./firebase-config.js";
-
-const $=id=>document.getElementById(id);
-const headings=[
-["A","சரியான விடையைத் தேர்ந்தெடுத்து எழுதுக"],["B","பின்வரும் பாடலைப் படித்து வினாக்களுக்கு விடை தருக."],["C","விடைக்கேற்ற வினாத் தொடர் அமைக்க."],["D","குறுவினாக்கள் - செய்யுள், உரைநடை"],["E","திருக்குறள்"],["F","குறுவினாக்கள் - இலக்கணம்"],["G","மொழியை ஆள்வோம், மொழியோடு விளையாடு"],["H","கலைச்சொல் அறிவோம்"],["I","உரைப்பத்தியைப் படித்து வினாக்களுக்கு விடையளிக்க."],["J","சிறுவினாக்கள் - உரைநடை"],["K","சிறுவினாக்கள் - செய்யுள்"],["L","மனப்பாடப் பாடல்"],["M","சிறுவினாக்கள் - இலக்கணம்"],["N","அலகிடுதல்"],["O","நெடுவினா – செய்யுள்"],["P","கடிதம்"],["Q","காட்சியைக் கண்டு கவினுற எழுதுக."],["R","படிவம்"],["S","மொழிபெயர்க்க / நிற்க அதற்குத் தக"],["T","நெடுவினாக்கள் - உரைநடை"],["U","நெடுவினா - விரிவானம்"],["V","நெடுவினா - பொதுக்கட்டுரை"]];
-let db,auth,currentUser=null,unsubscribe=null,records=[],editingId=null,configured=false;
-function status(msg,type=""){ $("status").textContent=msg;$("status").className="status "+type; }
-function label(code){const h=headings.find(x=>x[0]===code);return h?`${h[0]} – ${h[1]}`:code}
-function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
-function userQuestions(){return collection(db,"users",currentUser.uid,"questions")}
-function counterRef(code){return doc(db,"users",currentUser.uid,"counters",code)}
-function fillHeadings(){headings.forEach(([c,n])=>{$("heading").add(new Option(`${c} – ${n}`,c));$("filterHeading").add(new Option(`${c} – ${n}`,c))})}
-async function nextPreviewId(code){
-  const snap=await getDocs(collection(db,"users",currentUser.uid,"questions"));
-  const nums=snap.docs.map(d=>d.id.startsWith(code+"-")?parseInt(d.id.slice(2),10)||0:0);
-  const counterSnap=await getDocs(collection(db,"users",currentUser.uid,"counters"));
-  const counter=counterSnap.docs.find(d=>d.id===code)?.data()?.last||0;
-  return `${code}-${String(Math.max(counter,...nums)+1).padStart(3,"0")}`;
-}
-async function refreshPreview(){if(currentUser&&!editingId)$("qid").value=await nextPreviewId($("heading").value)}
-async function allocateId(code){
-  return await runTransaction(db,async tx=>{
-    const ref=counterRef(code),snap=await tx.get(ref);
-    const last=snap.exists()?Number(snap.data().last||0):0;
-    const next=last+1;tx.set(ref,{last:next,updatedAt:serverTimestamp()});
-    return `${code}-${String(next).padStart(3,"0")}`;
-  });
-}
-function clearForm(){editingId=null;$("formTitle").textContent="Add a New Question";$("saveBtn").textContent="Save Question";$("cancelBtn").classList.add("hidden");["marks","source","question","options","answer","notes"].forEach(id=>$(id).value="");refreshPreview().catch(e=>status(e.message,"error"))}
-function render(){
- const f=$("filterHeading").value,s=$("search").value.toLowerCase();
- const list=records.filter(x=>(!f||x.heading===f)&&(!s||(x.id+" "+x.question+" "+label(x.heading)).toLowerCase().includes(s))).sort((a,b)=>a.heading.localeCompare(b.heading)||a.id.localeCompare(b.id,undefined,{numeric:true}));
- $("totalCount").textContent=records.length;$("headingCount").textContent=new Set(records.map(x=>x.heading)).size;
- $("rows").innerHTML=list.length?list.map(x=>`<tr><td><b>${esc(x.id)}</b></td><td>${esc(label(x.heading))}</td><td><span class="pill">${x.marks}</span></td><td><div class="qtext">${esc(x.question)}${x.options?"<br><br>"+esc(x.options):""}</div></td><td><button class="secondary" data-edit="${esc(x.id)}">Edit</button> <button class="danger" data-delete="${esc(x.id)}">Delete</button></td></tr>`).join(""):'<tr><td colspan="5" class="empty">No matching questions found.</td></tr>';
-}
-async function saveQuestion(){
- const heading=$("heading").value,marks=Number($("marks").value),question=$("question").value.trim();
- if(!heading||!marks||!question){status("Select a heading and marks, and enter the question.","error");return}
- $("saveBtn").disabled=true;
- try{
-  let id=editingId||await allocateId(heading);
-  const payload={id,heading,marks,question,options:$("options").value.trim(),answer:$("answer").value.trim(),source:$("source").value.trim(),notes:$("notes").value.trim(),updatedAt:serverTimestamp()};
-  await setDoc(doc(userQuestions(),id),payload);
-  status(`Saved ${id} to Firebase successfully.`,"ok");clearForm();
- }catch(e){status("Could not save question: "+e.message,"error")}finally{$("saveBtn").disabled=false}
-}
-function editQuestion(id){const x=records.find(r=>r.id===id);if(!x)return;editingId=id;$("heading").value=x.heading;$("qid").value=x.id;$("marks").value=String(x.marks);$("question").value=x.question;$("options").value=x.options||"";$("answer").value=x.answer||"";$("source").value=x.source||"";$("notes").value=x.notes||"";$("formTitle").textContent="Edit Question – "+id;$("saveBtn").textContent="Update Question";$("cancelBtn").classList.remove("hidden");window.scrollTo({top:0,behavior:"smooth"})}
-async function deleteQuestion(id){if(!confirm(`Delete ${id}?`))return;try{await deleteDoc(doc(userQuestions(),id));status(`${id} deleted.`,"ok")}catch(e){status("Delete failed: "+e.message,"error")}}
-function startDataListener(user){if(unsubscribe)unsubscribe();const q=query(userQuestions(),orderBy("heading"));unsubscribe=onSnapshot(q,snap=>{records=snap.docs.map(d=>({id:d.id,...d.data()}));render();status("Connected. Your question bank is synchronised with Firebase.","ok")},e=>status("Database error: "+e.message,"error"))}
-function exportBackup(){const clean=records.map(({updatedAt,...x})=>x);const blob=new Blob([JSON.stringify({app:"10th Tamil Question Bank",version:1,exportedAt:new Date().toISOString(),questions:clean},null,2)],{type:"application/json"});const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="10th_Tamil_Question_Bank_Backup.json";a.click();URL.revokeObjectURL(a.href)}
-async function importBackup(file){try{const obj=JSON.parse(await file.text()),arr=Array.isArray(obj)?obj:obj.questions;if(!Array.isArray(arr))throw Error("Invalid backup format");if(!confirm(`Import ${arr.length} questions? Matching IDs will be overwritten.`))return;
- for(const x of arr){if(!x.id||!x.heading||!x.question||!headings.some(h=>h[0]===x.heading))continue;const {id,...rest}=x;await setDoc(doc(userQuestions(),id),{...rest,id,updatedAt:serverTimestamp()});const n=parseInt(id.split("-")[1],10)||0;await setDoc(counterRef(x.heading),{last:Math.max(n,records.filter(r=>r.heading===x.heading).length),updatedAt:serverTimestamp()},{merge:true})}
- status("Backup imported successfully.","ok")
- }catch(e){status("Import failed: "+e.message,"error")}finally{$("importFile").value=""}}
-$("loginBtn").onclick=async()=>{try{await signInWithEmailAndPassword(auth,$("email").value.trim(),$("password").value)}catch(e){status(e.message,"error")}};
-$("signupBtn").onclick=async()=>{try{if(!confirm("Create your personal teacher account with this email? Use the same account on all your devices."))return;await createUserWithEmailAndPassword(auth,$("email").value.trim(),$("password").value)}catch(e){status(e.message,"error")}};
-$("resetBtn").onclick=async()=>{try{await sendPasswordResetEmail(auth,$("email").value.trim());status("Password reset email sent.","ok")}catch(e){status(e.message,"error")}};
-$("logoutBtn").onclick=()=>signOut(auth);$("heading").onchange=()=>refreshPreview();$("saveBtn").onclick=saveQuestion;$("clearBtn").onclick=clearForm;$("cancelBtn").onclick=clearForm;$("filterHeading").onchange=render;$("search").oninput=render;$("exportBtn").onclick=exportBackup;$("importBtn").onclick=()=>$("importFile").click();$("importFile").onchange=e=>{if(e.target.files[0])importBackup(e.target.files[0])};
-$("rows").addEventListener("click",e=>{const edit=e.target.dataset.edit,del=e.target.dataset.delete;if(edit)editQuestion(edit);if(del)deleteQuestion(del)});
-fillHeadings();
-if(!firebaseConfig||!firebaseConfig.apiKey||firebaseConfig.apiKey.includes("PASTE_")){status("Firebase setup needed: add your Firebase web configuration in firebase-config.js, then reload.","error")}
-else{try{const app=initializeApp(firebaseConfig);auth=getAuth(app);db=getFirestore(app);configured=true;status("Firebase ready. Sign in to open your private question bank.","ok");onAuthStateChanged(auth,user=>{currentUser=user;if(user){$("authPanel").classList.add("hidden");$("appPanel").classList.remove("hidden");$("signedInAs").textContent="Signed in: "+user.email;startDataListener(user);refreshPreview()}else{$("authPanel").classList.remove("hidden");$("appPanel").classList.add("hidden");if(unsubscribe)unsubscribe();records=[];render()}})}catch(e){status("Firebase initialization failed: "+e.message,"error")}}
-</script>
-</body></html>
+<div id="childrenWrap" class="subbox hidden"><div class="topline"><b>Linked sub-questions</b><button id="addChild" class="secondary" type="button">+ Add sub-question</button></div><p class="hint">Each sub-question is saved as a separate record with a permanent child ID. Labels அ), ஆ), இ)… are assigned in display order later.</p><div id="children"></div></div>
+<div class="actions"><button id="save" class="primary">Save entry</button><button id="clear" class="secondary">Clear</button><button id="cancel" class="secondary hidden">Cancel edit</button></div>
+<p class="note">Legacy records are read from the original <code>questions</code> collection. New structured entries use that same collection and the same heading-based ID sequence; no existing records are deleted during this upgrade.</p></section>
+<section class="card"><h2>Saved Question Bank</h2><div class="stats"><div class="stat"><b id="total">0</b>Records</div><div class="stat"><b id="headCount">0</b>Headings used</div><div class="stat"><b id="legacyCount">0</b>Legacy records</div></div>
+<div class="toolbar"><div class="field" style="min-width:190px;flex:1"><label>Filter heading</label><select id="filter"><option value="">All headings</option></select></div><div class="field" style="min-width:190px;flex:2"><label>Search ID / content</label><input id="search" placeholder="Search…"></div><button id="export" class="secondary">Export JSON backup</button><button id="importBtn" class="secondary">Import JSON backup</button><input id="importFile" type="file" accept=".json,application/json" class="hidden"></div>
+<div class="tablewrap"><table><thead><tr><th>ID</th><th>Heading</th><th>Type</th><th>Marks</th><th>Content / linked parent</th><th>Actions</th></tr></thead><tbody id="rows"></tbody></table></div></section>
+</div></main><script type="module">
+import{initializeApp}from"https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
+import{getAuth,createUserWithEmailAndPassword,signInWithEmailAndPassword,sendPasswordResetEmail,onAuthStateChanged,signOut}from"https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
+import{getFirestore,collection,doc,getDocs,setDoc,deleteDoc,runTransaction,serverTimestamp}from"https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
+import{firebaseConfig}from"./firebase-config.js";
+const $=x=>document.getElementById(x);
+const heads=[["A","சரியான விடையைத் தேர்ந்தெடுத்து எழுதுக"],["B","பின்வரும் பாடலைப் படித்து வினாக்களுக்கு விடை தருக."],["C","விடைக்கேற்ற வினாத் தொடர் அமைக்க."],["D","குறுவினாக்கள் - செய்யுள், உரைநடை"],["E","திருக்குறள்"],["F","குறுவினாக்கள் - இலக்கணம்"],["G","மொழியை ஆள்வோம், மொழியோடு விளையாடு"],["H","கலைச்சொல் அறிவோம்"],["I","உரைப்பத்தியைப் படித்து வினாக்களுக்கு விடையளிக்க."],["J","சிறுவினாக்கள் - உரைநடை"],["K","சிறுவினாக்கள் - செய்யுள்"],["L","மனப்பாடப் பாடல்"],["M","சிறுவினாக்கள் - இலக்கணம்"],["N","அலகிடுதல்"],["O","நெடுவினா – செய்யுள்"],["P","கடிதம்"],["Q","காட்சியைக் கண்டு கவினுற எழுதுக."],["R","படிவம்"],["S","மொழிபெயர்க்க / நிற்க அதற்குத் தக"],["T","நெடுவினாக்கள் - உரைநடை"],["U","நெடுவினா - விரிவானம்"],["V","நெடுவினா - பொதுக்கட்டுரை"]];
+let db,auth,user,all=[],editing=null,childDraft=[];
+const col=()=>collection(db,"users",user.uid,"questions");
+const counters=()=>collection(db,"users",user.uid,"counters");
+const safe=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const headingName=c=>{let h=heads.find(x=>x[0]===c);return h?`${h[0]} – ${h[1]}`:c||"—"};
+function msg(t,type=""){ $("status").textContent=t;$("status").className="status "+type; }
+function isLegacy(r){return !r.recordType}
+function baseId(code){return code+"-"}
+async function nextId(code){let docs=await getDocs(col()),counterDocs=await getDocs(counters());let max=0;for(let d of docs.docs){let m=d.id.match(new RegExp("^"+code+"-(?:P)?(\\d{3})"));if(m)max=Math.max(max,+m[1]);}let c=counterDocs.docs.find(x=>x.id===code);max=Math.max(max,c?.data()?.last||0);let prefix=(code==="B"||code==="I")?`${code}-P`:`${code}-`;return `${prefix}${String(max+1).padStart(3,"0")}`;}
+async function nextChildId(parent){let docs=await getDocs(col());let max=0;for(let d of docs.docs){if(d.id.startsWith(parent)){let tail=d.id.slice(parent.length);if(/^[A-Z]$/.test(tail))max=Math.max(max,tail.charCodeAt(0)-64);}}return parent+String.fromCharCode(65+max);}
+async function reserveId(code){return runTransaction(db,async tx=>{let ref=doc(db,"users",user.uid,"counters",code),s=await tx.get(ref);let max=s.exists()?Number(s.data().last||0):0;let n=max+1;tx.set(ref,{last:n,updatedAt:serverTimestamp()});let prefix=(code==="B"||code==="I")?`${code}-P`:`${code}-`;return `${prefix}${String(n).padStart(3,"0")}`;});}
+function fill(){heads.forEach(([c,n])=>{ $("heading").add(new Option(`${c} – ${n}`,c));$("filter").add(new Option(`${c} – ${n}`,c));});}
+function updateKind(){let k=$("kind").value,h=$("heading").value;$("childrenWrap").classList.toggle("hidden",!["poem","passage"].includes(k));$("parentWrap").classList.toggle("hidden",k!=="child");$("optionsWrap").classList.toggle("hidden",!(h==="A"||h==="B"));$("categoryWrap").classList.toggle("hidden",h!=="S");$("contentLabel").textContent=k==="parent"?"Main question / instruction":k==="image"?"Image URL or image description":k==="poem"?"Poem text":k==="passage"?"Passage text":"Question / content (Tamil)";loadParents().catch(()=>{});}
+async function loadParents(){let h=$("heading").value;let parents=all.filter(x=>x.heading===h&&x.recordType==="parent");$("parentId").innerHTML='<option value="">Select parent</option>'+parents.map(x=>`<option value="${safe(x.id)}">${safe(x.id)} – ${safe(x.content||x.question||"")}</option>`).join("");}
+function addChildRow(value=""){let d=document.createElement("div");d.className="subrow";d.innerHTML=`<textarea placeholder="Sub-question (Tamil)">${safe(value)}</textarea><button type="button" class="dangerlink">Remove</button>`;d.querySelector("button").onclick=()=>d.remove();$("children").append(d);}
+function clear(){editing=null;childDraft=[];$("formTitle").textContent="Add bank entry";$("save").textContent="Save entry";$("cancel").classList.add("hidden");["marks","content","options","answer","source","notes"].forEach(x=>$(x).value="");$("children").innerHTML="";$("kind").value="single";$("category").value="";updateKind();refreshId();}
+async function refreshId(){if(!user||editing)return;let code=$("heading").value,k=$("kind").value;$("qid").value=k==="child"?"(allocated on save)":await nextId(code);}
+async function load(){let s=await getDocs(col());all=s.docs.map(d=>({id:d.id,...d.data()}));render();loadParents();}
+function render(){let f=$("filter").value,q=$("search").value.toLowerCase();let rows=all.filter(r=>(!f||r.heading===f)&&(!q||(r.id+" "+(r.content||r.question||"")+" "+(r.parentId||"")).toLowerCase().includes(q))).sort((a,b)=>a.heading.localeCompare(b.heading)||a.id.localeCompare(b.id,undefined,{numeric:true}));$("total").textContent=all.length;$("headCount").textContent=new Set(all.map(x=>x.heading)).size;$("legacyCount").textContent=all.filter(isLegacy).length;$("rows").innerHTML=rows.map(r=>`<tr><td><b>${safe(r.id)}</b></td><td>${safe(headingName(r.heading))}</td><td><span class="tag">${safe(r.recordType||"legacy")}</span></td><td>${safe(r.marks??"—")}</td><td class="qtext">${safe((r.content||r.question||"").slice(0,260))}${r.parentId?`<br><small>Parent: ${safe(r.parentId)}</small>`:""}</td><td><button class="secondary" data-edit="${safe(r.id)}">Edit</button> <button class="danger" data-del="${safe(r.id)}">Delete</button></td></tr>`).join("")||'<tr><td colspan="6" class="hint">No matching records.</td></tr>';$("rows").querySelectorAll("[data-edit]").forEach(b=>b.onclick=()=>edit(b.dataset.edit));$("rows").querySelectorAll("[data-del]").forEach(b=>b.onclick=()=>remove(b.dataset.del));}
+async function edit(id){let r=all.find(x=>x.id===id);if(!r)return;editing=id;$("formTitle").textContent="Edit "+id;$("save").textContent="Update record";$("cancel").classList.remove("hidden");$("heading").value=r.heading;$("kind").value=r.recordType||"single";updateKind();$("qid").value=id;$("marks").value=r.marks??"";$("content").value=r.content??r.question??"";$("options").value=Array.isArray(r.options)?r.options.join("\n"):r.options??"";$("answer").value=r.answer??"";$("source").value=r.source??"";$("notes").value=r.notes??"";$("parentId").value=r.parentId??"";$("category").value=r.category??"";$("children").innerHTML="";if(r.children){r.children.forEach(c=>addChildRow(c.content||c.question||""));} }
+async function remove(id){if(!confirm(`Delete ${id}? This cannot be undone.`))return;try{await deleteDoc(doc(col(),id));await load();msg("Record deleted.","ok");}catch(e){msg(e.message,"error");}}
+async function save(){try{let h=$("heading").value,k=$("kind").value,content=$("content").value.trim();if(!content)throw Error("Enter the question, main instruction, poem, passage or image description.");if(k==="child"&&!$("parentId").value)throw Error("Select a parent record.");if((h==="A"||h==="B")&&$("options").value.trim()&&$("options").value.trim().split(/\r?\n/).filter(Boolean).length!==4)throw Error("MCQ options must contain exactly four lines.");let id=editing||(k==="child"?await nextChildId($("parentId").value):await reserveId(h));let data={heading:h,recordType:k,marks:$("marks").value?Number($("marks").value):null,content,options:$("options").value.split(/\r?\n/).map(x=>x.trim()).filter(Boolean),answer:$("answer").value.trim(),source:$("source").value.trim(),notes:$("notes").value.trim(),category:$("category").value||null,updatedAt:serverTimestamp()};if(k==="child")data.parentId=$("parentId").value;
+if(["poem","passage"].includes(k)){let vals=[...$("children").querySelectorAll("textarea")].map(x=>x.value.trim()).filter(Boolean);if(vals.length<1)throw Error("Add at least one linked sub-question.");data.children=vals.map((v,i)=>({suffix:String.fromCharCode(65+i),content:v}));}
+if(!editing)data.createdAt=serverTimestamp();await setDoc(doc(col(),id),data,{merge:true});
+if(k==="poem"||k==="passage"){let suffix=k==="poem"?"P":"P";let childIds=data.children.map((c,i)=>`${id}${String.fromCharCode(65+i)}`);for(let i=0;i<data.children.length;i++){let cid=childIds[i];await setDoc(doc(col(),cid),{heading:h,recordType:"child",parentId:id,content:data.children[i].content,marks:null,updatedAt:serverTimestamp(),createdAt:serverTimestamp()},{merge:true});}}
+await load();clear();msg(`Saved ${id}.`,"ok");
+}catch(e){msg(e.message||String(e),"error");}}
+$("login").onclick=()=>signInWithEmailAndPassword(auth,$("email").value,$("password").value).catch(e=>msg(e.message,"error"));
+$("signup").onclick=()=>createUserWithEmailAndPassword(auth,$("email").value,$("password").value).catch(e=>msg(e.message,"error"));
+$("reset").onclick=()=>sendPasswordResetEmail(auth,$("email").value).then(()=>msg("Password reset email sent.","ok")).catch(e=>msg(e.message,"error"));
+$("logout").onclick=()=>signOut(auth);$("save").onclick=save;$("clear").onclick=clear;$("cancel").onclick=clear;$("addChild").onclick=()=>addChildRow();$("heading").onchange=()=>{updateKind();refreshId()};$("kind").onchange=updateKind;$("filter").onchange=render;$("search").oninput=render;
+$("export").onclick=()=>{let blob=new Blob([JSON.stringify(all,null,2)],{type:"application/json"}),a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="tamil-question-bank-backup.json";a.click();URL.revokeObjectURL(a.href);};
+$("importBtn").onclick=()=>$("importFile").click();$("importFile").onchange=async e=>{let file=e.target.files[0];if(!file)return;try{let data=JSON.parse(await file.text());if(!Array.isArray(data))throw Error("Backup must be a JSON array.");if(!confirm(`Import ${data.length} records? Existing IDs will be updated.`))return;for(let r of data){if(!r.id||!r.heading)continue;let {id,...v}=r;await setDoc(doc(col(),id),{...v,importedAt:serverTimestamp()},{merge:true});}await load();msg("Import completed.","ok");}catch(err){msg(err.message,"error");}e.target.value="";};
+fill();
+try{const app=initializeApp(firebaseConfig);auth=getAuth(app);db=getFirestore(app);onAuthStateChanged(auth,async u=>{user=u;$("authPanel").classList.toggle("hidden",!!u);$("app").classList.toggle("hidden",!u);if(u){$("userLabel").textContent=u.email||"Signed in";try{await load();clear();msg("Connected. Your existing Firebase question records have been loaded.","ok");}catch(e){msg(e.message,"error");}}else msg("Please sign in to access your question bank.");});}catch(e){msg("Firebase setup error: "+e.message,"error");}
+</script></body></html>
