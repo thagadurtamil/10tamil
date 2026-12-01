@@ -40,6 +40,15 @@ function fillSingle(slot){let r=pickOne(singles(slot.h));if(!r)return false;slot
 function fillPair(slot){let a=shuffle(singles(slot.h));if(a.length<2)return fillSingle(slot);slot.items=[item(a[0]),item(a[1])];slot.used=a.slice(0,2).map(x=>x.id);return true}
 function fillParentChildren(slot,requiredChildren=2){let p=pickOne(parents(slot.h));if(!p){let a=shuffle(singles(slot.h));if(!a.length)return false;slot.items=[item(a[0])];slot.used=[a[0].id];return true}let ch=shuffle(childrenOf(p));slot.items=[item(p,{children:ch.slice(0,requiredChildren).map(item)})];slot.used=[p.id,...ch.slice(0,requiredChildren).map(x=>x.id)];return true}
 function fillShared(slot,count){let p=pickOne(parents(slot.h));if(p){let ch=shuffle(childrenOf(p));slot.items=[item(p,{children:ch.slice(0,count).map(item)})];slot.used=[p.id,...ch.slice(0,count).map(x=>x.id)];return true}let a=shuffle(singles(slot.h)).slice(0,count);if(!a.length)return false;slot.items=a.map(item);slot.used=a.map(x=>x.id);return true}
+function fillVisual(slot){
+  const p=pickOne(parents(slot.h));
+  if(p){const ch=pickOne(childrenOf(p));if(!ch)return false;slot.items=[item(p,{visual:item(ch)})];slot.used=[p.id,ch.id];return true;}
+  const old=pickOne(singles(slot.h));if(!old)return false;slot.items=[item(old)];slot.used=[old.id];return true;
+}
+function mediaUrl(r){
+  const v=r?.imageUrl||r?.imageURL||r?.mediaUrl||r?.downloadURL||r?.image||r?.url||r?.src||'';
+  return typeof v==='string' && /^https?:\/\//i.test(v) ? v : '';
+}
 function grammarSlots(){let candidates=shuffle(parents('G')).filter(p=>childrenOf(p).length>=2);let out=[];for(let i=0;i<4;i++){let s=makeSlot(24+i,'G',2,'இலக்கணம்','grammar');let p=candidates[i];if(p){let ch=shuffle(childrenOf(p));s.items=[item(p,{children:ch.slice(0,2).map(item)})];s.used=[p.id,...ch.slice(0,2).map(x=>x.id)];}else{let a=shuffle(singles('G'));if(a.length){s.items=[item(a[i%a.length])];s.used=[a[i%a.length].id]}}out.push(s)}return out}
 function buildPaper(){let out=[];
 // Part I: Q1-11 from A; Q12-15 from one shared poem in B.
@@ -61,7 +70,13 @@ let l=makeSlot(34,'L',3,'மனப்பாடப் பாடல் – கட�
 for(let n=35;n<=36;n++){let s=makeSlot(n,'M',3,n);fillSingle(s);out.push(s)}
 let nn=makeSlot(37,'N',3,'அலகிடுதல்');fillSingle(nn);out.push(nn);
 // Parts IV and V: internal choice; two alternatives from each heading.
-for(let n=38;n<=42;n++){let hcode={38:'O',39:'P',40:'Q',41:'R',42:'S'}[n];let s=makeSlot(n,hcode,5,n,'choice');fillPair(s);out.push(s)}
+for(let n=38;n<=42;n++){
+ let hcode={38:'O',39:'P',40:'Q',41:'R',42:'S'}[n];
+ let mode=(n===40||n===41)?'single':'choice';
+ let s=makeSlot(n,hcode,5,n,mode);
+ if(n===40){s.mode='visual';fillVisual(s);}else if(mode==='choice')fillPair(s);else fillSingle(s);
+ out.push(s);
+}
 for(let n=43;n<=45;n++){let hcode={43:'T',44:'U',45:'V'}[n];let s=makeSlot(n,hcode,8,n,'choice');fillPair(s);out.push(s)}
 return out}
 function sectionFor(n){if(n<=15)return 'I';if(n<=28)return 'II';if(n<=37)return 'III';if(n<=42)return 'IV';return 'V'}
@@ -70,14 +85,20 @@ function renderPaper(){let school=esc($('school').value),exam=esc($('exam').valu
 const titles={I:'பகுதி – I (மதிப்பெண்கள் – 15)',II:'பகுதி – II (மதிப்பெண்கள் – 18)',III:'பகுதி – III (மதிப்பெண்கள் – 18)',IV:'பகுதி – IV (மதிப்பெண்கள் – 25)',V:'பகுதி – V (மதிப்பெண்கள் – 24)'};
 for(const s of paperSlots){let sec=sectionFor(s.n);if(sec!==current){current=sec;html+=`<div class="part">${titles[sec]}</div>`;if(sec==='I')html+='<div class="instruction">சரியான விடையைத் தேர்ந்தெடுத்து எழுதுக. (15 × 1 = 15)</div>';if(sec==='II')html+='<div class="instruction">பிரிவு – 1: எவையேனும் நான்கு வினாக்களுக்கு விடையளிக்கவும். வினா 21 கட்டாயம். (4 × 2 = 8)<br>பிரிவு – 2: எவையேனும் ஐந்து வினாக்களுக்கு விடையளிக்கவும். (5 × 2 = 10)</div>';if(sec==='III')html+='<div class="instruction">ஒவ்வொரு பிரிவிலும் எவையேனும் இரண்டு வினாக்களுக்கு விடையளிக்கவும். வினா 34 கட்டாயம். (2 × 3 = 6)</div>';if(sec==='IV')html+='<div class="instruction">அனைத்து வினாக்களுக்கும் விடையளிக்கவும். (5 × 5 = 25)</div>';if(sec==='V')html+='<div class="instruction">அனைத்து வினாக்களுக்கும் விடையளிக்கவும். (3 × 8 = 24)</div>'}
 html+=`<div class="paperq">${s.h==='B'?'':`<span class="qnum">${s.n}.</span> `}`;
-if(s.mode==='choice'){let a=s.items[0],b=s.items[1];html+=`<div class="paperchoice">அல்லது</div><div class="sub">அ) ${esc(a?.content||'')}</div><div class="paperchoice">(அல்லது)</div><div class="sub">ஆ) ${esc(b?.content||'')}</div>`}
+if(s.mode==='choice'){let a=s.items[0],b=s.items[1];html+=`<div class="sub">அ) ${esc(a?.content||'')}</div><div class="paperchoice">(அல்லது)</div><div class="sub">ஆ) ${esc(b?.content||'')}</div>`}
+else if(s.mode==='visual'){
+ let v=s.items[0],ch=v?.visual,src=mediaUrl(ch?.record);
+ html+=`<div class="parentcontent">${esc(v?.content||'காட்சியைக் கண்டு கவினுற எழுதுக.')}</div>`;
+ if(src)html+=`<div style="text-align:center;margin:8px 0"><img src="${esc(src)}" alt="வினா 40 காட்சி" style="max-width:100%;max-height:95mm;object-fit:contain"></div>`;
+ else html+=`<div class="sub">${esc(ch?.content||'காட்சி படம் இணைக்கப்படவில்லை. வினா வங்கியில் child பதிவின் பட URL அல்லது image field சரிபார்க்கவும்.')}</div>`;
+}
 else{for(let ix=0;ix<s.items.length;ix++){let it=s.items[ix];if(s.mode==='shared'&&ix===0&&it.children){html+=`<div class="parentcontent">${esc(it.content)}</div>`;it.children.forEach((ch,j)=>html+=s.h==='B'?`<div class="sub"><b>${12+j}.</b> ${esc(ch.content)}</div>`:`<div class="sub">${String.fromCharCode(0x0b85+j)} ) ${esc(ch.content)}</div>`)}else if(it.children){html+=`<div class="parentcontent">${esc(it.content)}</div>`;it.children.forEach((ch,j)=>html+=`<div class="sub">${String.fromCharCode(0x0b85+j)} ) ${esc(ch.content)}</div>`)}else html+=`<div class="sub">${s.items.length>1?String.fromCharCode(0x0b85+ix)+') ':''}${esc(it.content)}</div>`}}
 html+=`<div class="muted">(${s.mark} மதிப்பெண்) <span class="noprint">· தலைப்பு ${s.h} – ${names[s.h]}</span></div><div class="noprint"><button class="secondary" data-swap="${s.n}">இந்த வினாவை மாற்றுக</button></div></div>`;
 }
 html+='<div class="smallnote">வினாத்தாள் உருவாக்கி · TAU Marutham</div>';$('paper').innerHTML=html;
 $('paper').querySelectorAll('[data-swap]').forEach(b=>b.onclick=()=>swap(Number(b.dataset.swap)))}
 function swap(n){let s=paperSlots.find(x=>x.n===n);if(!s)return;let old=new Set(paperSlots.filter(x=>x!==s).flatMap(x=>x.used));let replacements=s.mode==='choice'?shuffle(singles(s.h).filter(x=>!old.has(x.id))).slice(0,2):s.mode==='parent'?[]:shuffle(singles(s.h).filter(x=>!old.has(x.id))).slice(0,1);
-if(s.mode==='choice'&&replacements.length>=2){s.items=replacements.map(item);s.used=replacements.map(x=>x.id)}else if(s.mode==='parent'){let p=pickOne(parents(s.h));if(p){let ch=shuffle(childrenOf(p)).slice(0,2);s.items=[item(p,{children:ch.map(item)})];s.used=[p.id,...ch.map(x=>x.id)]}}else if(s.mode==='shared'){let p=pickOne(parents(s.h));if(p){let ch=shuffle(childrenOf(p)).slice(0,s.h==='B'?4:3);s.items=[item(p,{children:ch.map(item)})];s.used=[p.id,...ch.map(x=>x.id)]}}else if(replacements.length){s.items=[item(replacements[0])];s.used=[replacements[0].id]}else alert('இந்தத் தலைப்பில் மாற்று வினா இல்லை.');renderPaper()}
+if(s.mode==='visual'){let p=pickOne(parents(s.h),old);if(p){let ch=pickOne(childrenOf(p));if(ch){s.items=[item(p,{visual:item(ch)})];s.used=[p.id,ch.id]}else alert('இந்தக் காட்சிக்கான child பதிவு இல்லை.')}else alert('Category Q-இல் parent பதிவு இல்லை.')}else if(s.mode==='choice'&&replacements.length>=2){s.items=replacements.map(item);s.used=replacements.map(x=>x.id)}else if(s.mode==='parent'){let p=pickOne(parents(s.h));if(p){let ch=shuffle(childrenOf(p)).slice(0,2);s.items=[item(p,{children:ch.map(item)})];s.used=[p.id,...ch.map(x=>x.id)]}}else if(s.mode==='shared'){let p=pickOne(parents(s.h));if(p){let ch=shuffle(childrenOf(p)).slice(0,s.h==='B'?4:3);s.items=[item(p,{children:ch.map(item)})];s.used=[p.id,...ch.map(x=>x.id)]}}else if(replacements.length){s.items=[item(replacements[0])];s.used=[replacements[0].id]}else alert('இந்தத் தலைப்பில் மாற்று வினா இல்லை.');renderPaper()}
 async function loadBank(uid){try{const snap=await getDocs(collection(db,'users',uid,'questions'));records=snap.docs.map(d=>({id:d.id,...d.data()}));$('total').textContent=records.length;$('headings').textContent=new Set(records.map(heading).filter(Boolean)).size;$('bankCard').classList.remove('hidden');$('setupCard').classList.remove('hidden');let c={};records.forEach(r=>{let h=heading(r)||'?';c[h]=(c[h]||0)+1});$('counts').innerHTML='<p class="muted">'+Object.entries(c).sort((a,b)=>a[0].localeCompare(b[0])).map(([h,n])=>`${h}: ${n}`).join(' · ')+'</p>';status('வெற்றிகரமாக இணைக்கப்பட்டது. '+records.length+' பதிவுகள் வாசிக்கப்பட்டன.');}catch(e){status('வினா வங்கியை வாசிக்க முடியவில்லை: '+e.message,true)}}
 try{if(!firebaseConfig||!firebaseConfig.apiKey||String(firebaseConfig.apiKey).includes('PASTE_'))throw new Error('firebase-config.js அமைப்பைச் சரிபார்க்கவும்.');const app=initializeApp(firebaseConfig);auth=getAuth(app);db=getFirestore(app);onAuthStateChanged(auth,async u=>{$('logout').disabled=!u;currentUser=u;if(u){status('வினா வங்கியை ஏற்றுகிறது…');await loadBank(u.uid)}else{$('bankCard').classList.add('hidden');$('setupCard').classList.add('hidden');$('previewCard').classList.add('hidden');status('ஆசிரியர் கணக்கில் உள்நுழைக.')}})}catch(e){status('Firebase அமைப்புப் பிழை: '+e.message,true)}
 $('login').onclick=async()=>{try{await signInWithEmailAndPassword(auth,$('email').value.trim(),$('password').value)}catch(e){status('உள்நுழைவு தோல்வி: '+e.message,true)}};$('logout').onclick=()=>signOut(auth);$('refresh').onclick=()=>currentUser&&loadBank(currentUser.uid);
