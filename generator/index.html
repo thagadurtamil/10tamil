@@ -1,1 +1,67 @@
-
+<!doctype html>
+<html lang="ta"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>பத்தாம் வகுப்பு தமிழ் – வினாத்தாள் உருவாக்கி</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f6fa;color:#182538;font-family:"Latha","Noto Sans Tamil",Arial,sans-serif}
+header{background:#173f70;color:white;padding:20px}main{max-width:1000px;margin:18px auto;padding:0 14px}
+.card{background:white;border:1px solid #dce4ed;border-radius:12px;padding:16px;margin:14px 0}
+h1{font-size:22px;margin:0 0 6px}h2{font-size:18px;color:#173f70;margin:0 0 12px}
+input,button{font:inherit;padding:10px;border-radius:7px}input{border:1px solid #cbd5e1;width:100%;margin:5px 0 10px}
+button{border:0;background:#2468a5;color:white;cursor:pointer;margin:4px 4px 4px 0}.secondary{background:#e8eef6;color:#173f70}
+.status{padding:10px;background:#edf4fb;border-radius:7px;margin:10px 0;white-space:pre-wrap}.error{background:#fff0ef;color:#a32119}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.stat{background:#f5f8fc;padding:12px;border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:14px}td,th{padding:8px;border-bottom:1px solid #e5eaf0;text-align:left}
+.hidden{display:none!important}.muted{color:#64748b;font-size:13px}.q{padding:10px;border-bottom:1px solid #e5eaf0;white-space:pre-wrap}
+@media(max-width:600px){.grid{grid-template-columns:1fr}}
+</style></head><body>
+<header><h1>பத்தாம் வகுப்பு தமிழ் – வினாத்தாள் உருவாக்கி</h1><div>Stage 2 · Firebase Question Bank Connection</div></header>
+<main>
+<section class="card" id="loginCard"><h2>ஆசிரியர் உள்நுழைவு</h2>
+<label>மின்னஞ்சல்</label><input id="email" type="email" autocomplete="username">
+<label>கடவுச்சொல்</label><input id="password" type="password" autocomplete="current-password">
+<button id="login">உள்நுழைக</button><button class="secondary" id="logout" disabled>வெளியேறு</button>
+<div class="status" id="status">Firebase அமைப்பைச் சரிபார்க்கிறது…</div></section>
+<section class="card hidden" id="bankCard"><h2>இணைக்கப்பட்ட வினா வங்கி</h2>
+<div class="grid"><div class="stat">மொத்த வினா பதிவுகள்: <strong id="total">0</strong></div><div class="stat">காணப்பட்ட தலைப்புகள்: <strong id="headings">0</strong></div></div>
+<p class="muted">இந்தப் பக்கம் உங்கள் தற்போதைய /users/{uid}/questions பதிவுகளை மட்டும் வாசிக்கிறது. எந்த வினாவையும் திருத்தவோ நீக்கவோ செய்யாது.</p>
+<button id="refresh">மீண்டும் ஏற்று</button><button class="secondary" id="showRecords">தலைப்பு வாரியான எண்ணிக்கை</button>
+<div id="counts"></div></section>
+<section class="card hidden" id="nextCard"><h2>அடுத்த கட்டம்</h2>
+<p>Firebase இணைப்பு சரிபார்க்கப்பட்டது. அடுத்த கட்டத்தில் A–V விதிகளின்படி வினாக்களைத் தேர்ந்தெடுத்து, முன்னோட்டத்தில் தனித்தனி வினாக்களை மாற்றும் வசதி சேர்க்கப்படும். இந்தக் கட்டத்தில் வினாத்தாள் உருவாக்கம் இன்னும் செயல்படுத்தப்படவில்லை.</p>
+</section></main>
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import { getFirestore, collection, getDocs } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import { firebaseConfig } from "./firebase-config.js";
+const $=id=>document.getElementById(id); let auth,db,records=[];
+function status(msg,error=false){$("status").textContent=msg;$("status").className="status"+(error?" error":"")}
+try{
+ if(!firebaseConfig || !firebaseConfig.apiKey || String(firebaseConfig.apiKey).includes("PASTE_")) throw new Error("firebase-config.js-ல் உண்மையான Firebase Web App config இல்லை.");
+ const app=initializeApp(firebaseConfig);auth=getAuth(app);db=getFirestore(app);
+ onAuthStateChanged(auth,async user=>{
+  $("logout").disabled=!user;
+  if(user){status("உள்நுழைந்துள்ளீர்கள். வினா வங்கியை ஏற்றுகிறது…");await loadBank(user.uid);}
+  else{$("bankCard").classList.add("hidden");$("nextCard").classList.add("hidden");status("உங்கள் ஆசிரியர் மின்னஞ்சல் மற்றும் கடவுச்சொல்லைப் பயன்படுத்தி உள்நுழைக.");}
+ });
+}catch(e){status("Firebase அமைப்புப் பிழை: "+e.message,true);}
+async function loadBank(uid){
+ try{
+  const snap=await getDocs(collection(db,"users",uid,"questions"));
+  records=snap.docs.map(d=>({id:d.id,...d.data()}));
+  $("total").textContent=records.length;
+  $("headings").textContent=new Set(records.map(x=>String(x.heading||"").trim()).filter(Boolean)).size;
+  $("bankCard").classList.remove("hidden");$("nextCard").classList.remove("hidden");
+  status("வெற்றிகரமாக இணைக்கப்பட்டது. "+records.length+" வினா பதிவுகள் வாசிக்கப்பட்டன.");
+  renderCounts();
+ }catch(e){status("வினா வங்கியை வாசிக்க முடியவில்லை: "+e.message,true);}
+}
+function renderCounts(){
+ const counts={};for(const r of records){const h=String(r.heading||"தலைப்பு குறிப்பிடப்படவில்லை").trim();counts[h]=(counts[h]||0)+1;}
+ $("counts").innerHTML="<table><thead><tr><th>தலைப்பு</th><th>பதிவுகள்</th></tr></thead><tbody>"+Object.entries(counts).sort((a,b)=>a[0].localeCompare(b[0],"ta")).map(([h,n])=>`<tr><td>${h.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}</td><td>${n}</td></tr>`).join("")+"</tbody></table>";
+}
+$("login").onclick=async()=>{try{await signInWithEmailAndPassword(auth,$("email").value.trim(),$("password").value);}catch(e){status("உள்நுழைவு தோல்வி: "+e.message,true);}};
+$("logout").onclick=()=>signOut(auth);
+$("refresh").onclick=()=>auth.currentUser&&loadBank(auth.currentUser.uid);
+$("showRecords").onclick=()=>{$("counts").classList.toggle("hidden");};
+</script></body></html>
