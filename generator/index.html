@@ -2,98 +2,84 @@
 <html lang="ta"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>பத்தாம் வகுப்பு தமிழ் – வினாத்தாள் உருவாக்கி</title>
 <style>
-
-@font-face {
-  font-family: "TAU Marutham";
-  src: url("./fonts/TAU-Marutham.ttf") format("truetype");
-  font-weight: 400;
-  font-style: normal;
-}
-
-@font-face {
-  font-family: "TAU Marutham";
-  src: url("./fonts/TAU-Marutham%20Bold.ttf") format("truetype");
-  font-weight: 700;
-  font-style: normal;
-}
-
-@font-face {
-  font-family: "TAU Marutham";
-  src: url("./fonts/TAU-Marutham%20Italic.ttf") format("truetype");
-  font-weight: 400;
-  font-style: italic;
-}
-
-* {
-  box-sizing: border-box;
-}
-
-body {
-  margin: 0;
-  background: #f3f6fa;
-  color: #182538;
-  font-family: "TAU Marutham", sans-serif;
-}
-
-header{background:#173f70;color:white;padding:20px}main{max-width:1000px;margin:18px auto;padding:0 14px}
-.card{background:white;border:1px solid #dce4ed;border-radius:12px;padding:16px;margin:14px 0}
-h1{font-size:22px;margin:0 0 6px}h2{font-size:18px;color:#173f70;margin:0 0 12px}
-input,button{font:inherit;padding:10px;border-radius:7px}input{border:1px solid #cbd5e1;width:100%;margin:5px 0 10px}
-button{border:0;background:#2468a5;color:white;cursor:pointer;margin:4px 4px 4px 0}.secondary{background:#e8eef6;color:#173f70}
-.status{padding:10px;background:#edf4fb;border-radius:7px;margin:10px 0;white-space:pre-wrap}.error{background:#fff0ef;color:#a32119}
-.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.stat{background:#f5f8fc;padding:12px;border-radius:8px}
-table{border-collapse:collapse;width:100%;font-size:14px}td,th{padding:8px;border-bottom:1px solid #e5eaf0;text-align:left}
-.hidden{display:none!important}.muted{color:#64748b;font-size:13px}.q{padding:10px;border-bottom:1px solid #e5eaf0;white-space:pre-wrap}
-@media(max-width:600px){.grid{grid-template-columns:1fr}}
+@font-face{font-family:'TAU Marutham';src:url('./fonts/TAU-Marutham.ttf') format('truetype');font-weight:400;font-style:normal;font-display:swap}
+@font-face{font-family:'TAU Marutham';src:url('./fonts/TAU-Marutham%20Bold.ttf') format('truetype');font-weight:700;font-style:normal;font-display:swap}
+@font-face{font-family:'TAU Marutham';src:url('./fonts/TAU-Marutham%20Italic.ttf') format('truetype');font-weight:400;font-style:italic;font-display:swap}
+*{box-sizing:border-box}body{margin:0;background:#f3f6fa;color:#182538;font-family:'TAU Marutham','Latha','Noto Sans Tamil',sans-serif;font-size:15px}header{background:#173f70;color:#fff;padding:16px}header h1{font-size:22px;margin:0 0 5px}main{max-width:1100px;margin:18px auto;padding:0 12px}.card{background:#fff;border:1px solid #dce4ed;border-radius:12px;padding:16px;margin:14px 0}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.field{display:flex;flex-direction:column;gap:5px}label{font-weight:700;font-size:14px}input,select,textarea,button{font:inherit;padding:9px;border-radius:7px}input,select,textarea{width:100%;border:1px solid #cbd5e1;background:#fff}button{border:0;background:#2468a5;color:white;cursor:pointer;margin:4px 4px 4px 0}.secondary{background:#e8eef6;color:#173f70}.danger{background:#fff0ef;color:#a32119}.status{padding:10px;background:#edf4fb;border-radius:7px;margin:10px 0;white-space:pre-wrap}.error{background:#fff0ef;color:#a32119}.muted{color:#64748b;font-size:13px}.hidden{display:none!important}.statrow{display:flex;gap:10px;flex-wrap:wrap}.stat{background:#f5f8fc;padding:9px 12px;border-radius:8px}.question{border:1px solid #dce4ed;border-radius:8px;padding:10px;margin:9px 0;background:#fff}.question .meta{font-size:12px;color:#64748b;margin-bottom:5px}.question .qtext{white-space:pre-wrap;line-height:1.45}.choice{margin:7px 0;padding:7px 9px;border-left:3px solid #9bb7d3;background:#f7f9fc;white-space:pre-wrap}.actions{display:flex;gap:6px;flex-wrap:wrap}.paper{background:#fff;color:#111;padding:20px;max-width:850px;margin:12px auto;border:1px solid #ddd}.paperhead{text-align:center;line-height:1.4}.paperhead h2{font-size:18px;margin:2px}.paperhead .examline{display:flex;justify-content:space-between;margin-top:10px}.part{text-align:center;font-weight:700;margin:14px 0 7px}.instruction{text-align:center;margin:4px 0 8px}.paperq{margin:7px 0;break-inside:avoid;page-break-inside:avoid;line-height:1.42}.paperq .qnum{font-weight:700}.paperq .sub{margin-left:22px;white-space:pre-wrap}.paperq .paperchoice{text-align:center;font-weight:700;margin:5px 0}.paperq .parentcontent{white-space:pre-wrap;margin:5px 0 7px}.paperq .options{margin-left:20px;white-space:pre-wrap}.paper .smallnote{font-size:11px;text-align:center;margin-top:10px}.paper-controls{max-width:850px;margin:8px auto}.pill{background:#e8eef6;border-radius:20px;padding:3px 8px;font-size:12px}
+@page{size:A4;margin:12mm 13mm}@media print{body{background:#fff;font-size:11pt}header,.noprint,#loginCard,#bankCard,#setupCard,.paper-controls{display:none!important}main{max-width:none;margin:0;padding:0}.card#previewCard{border:0;padding:0;margin:0}.paper{max-width:none;border:0;margin:0;padding:0}.paperhead h2{font-size:14pt}.paperq{font-size:10.5pt;margin:5px 0;break-inside:avoid;page-break-inside:avoid}.part{break-after:avoid-page}.question{display:none}}
+@media(max-width:650px){.grid{grid-template-columns:1fr}.paper{padding:10px}.paperhead .examline{gap:10px}}
 </style></head><body>
-<header><h1>பத்தாம் வகுப்பு தமிழ் – வினாத்தாள் உருவாக்கி</h1><div>Stage 2 · Firebase Question Bank Connection</div></header>
+<header><h1>பத்தாம் வகுப்பு தமிழ் – வினாத்தாள் உருவாக்கி</h1><div>March 2026 · Firebase Question Bank · TAU Marutham</div></header>
 <main>
-<section class="card" id="loginCard"><h2>ஆசிரியர் உள்நுழைவு</h2>
-<label>மின்னஞ்சல்</label><input id="email" type="email" autocomplete="username">
-<label>கடவுச்சொல்</label><input id="password" type="password" autocomplete="current-password">
-<button id="login">உள்நுழைக</button><button class="secondary" id="logout" disabled>வெளியேறு</button>
-<div class="status" id="status">Firebase அமைப்பைச் சரிபார்க்கிறது…</div></section>
-<section class="card hidden" id="bankCard"><h2>இணைக்கப்பட்ட வினா வங்கி</h2>
-<div class="grid"><div class="stat">மொத்த வினா பதிவுகள்: <strong id="total">0</strong></div><div class="stat">காணப்பட்ட தலைப்புகள்: <strong id="headings">0</strong></div></div>
-<p class="muted">இந்தப் பக்கம் உங்கள் தற்போதைய /users/{uid}/questions பதிவுகளை மட்டும் வாசிக்கிறது. எந்த வினாவையும் திருத்தவோ நீக்கவோ செய்யாது.</p>
-<button id="refresh">மீண்டும் ஏற்று</button><button class="secondary" id="showRecords">தலைப்பு வாரியான எண்ணிக்கை</button>
-<div id="counts"></div></section>
-<section class="card hidden" id="nextCard"><h2>அடுத்த கட்டம்</h2>
-<p>Firebase இணைப்பு சரிபார்க்கப்பட்டது. அடுத்த கட்டத்தில் A–V விதிகளின்படி வினாக்களைத் தேர்ந்தெடுத்து, முன்னோட்டத்தில் தனித்தனி வினாக்களை மாற்றும் வசதி சேர்க்கப்படும். இந்தக் கட்டத்தில் வினாத்தாள் உருவாக்கம் இன்னும் செயல்படுத்தப்படவில்லை.</p>
-</section></main>
+<section class="card" id="loginCard"><h2>ஆசிரியர் உள்நுழைவு</h2><div class="grid"><div class="field"><label>மின்னஞ்சல்</label><input id="email" type="email" autocomplete="username"></div><div class="field"><label>கடவுச்சொல்</label><input id="password" type="password" autocomplete="current-password"></div></div><button id="login">உள்நுழைக</button><button class="secondary" id="logout" disabled>வெளியேறு</button><div class="status" id="status">Firebase அமைப்பைச் சரிபார்க்கிறது…</div></section>
+<section class="card hidden" id="bankCard"><h2>இணைக்கப்பட்ட வினா வங்கி</h2><div class="statrow"><div class="stat">மொத்தப் பதிவுகள்: <b id="total">0</b></div><div class="stat">தலைப்புகள்: <b id="headings">0</b></div></div><p class="muted">வினா வங்கி வாசிப்பு மட்டுமே. இந்தக் கருவி Firebase பதிவுகளைத் திருத்தவோ நீக்கவோ செய்யாது.</p><button class="secondary" id="refresh">வினா வங்கியை மீண்டும் ஏற்று</button><div id="counts"></div></section>
+<section class="card hidden" id="setupCard"><h2>வினாத்தாள் அமைப்புகள்</h2><div class="grid"><div class="field"><label>பள்ளியின் பெயர்</label><input id="school" value="அரசு உயர்நிலைப் பள்ளி"></div><div class="field"><label>தேர்வின் பெயர்</label><input id="exam" value="மாதிரித் தேர்வு – மார்ச் 2026"></div><div class="field"><label>தேர்வு நேரம்</label><select id="duration"><option value="180">3 மணி நேரம்</option><option value="150">2 மணி 30 நிமிடம்</option><option value="120">2 மணி நேரம்</option><option value="90">1 மணி 30 நிமிடம்</option></select></div><div class="field"><label>வினாத்தாள் முறை</label><select id="pattern"><option value="standard">மார்ச் 2026 – நிலையான முறை</option></select></div></div><p class="muted">நிலையான முறை: 100 மதிப்பெண்கள் · 3 மணி நேரம் · 45 வினாக்கள். தேர்வு வினாக்கள் ஒவ்வொரு தலைப்பிலிருந்தும் சீரற்ற முறையில் எடுக்கப்படும்.</p><button id="generate">வினாத்தாளை உருவாக்குக</button><div class="status hidden" id="genStatus"></div></section>
+<section class="card hidden" id="previewCard"><h2 class="noprint">வினாத்தாள் முன்னோட்டம்</h2><div class="paper-controls noprint"><button id="regenerate">மீண்டும் சீரமைக்க</button><button class="secondary" id="print">PDF / அச்சிடு</button><button class="secondary" id="word">Word கோப்பாகச் சேமி</button><span class="muted">ஒவ்வொரு வினாவையும் அதே தலைப்பிலிருந்து மாற்றலாம்.</span></div><div id="paper" class="paper"></div></section>
+</main>
 <script type="module">
-import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import { getFirestore, collection, getDocs } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
-import { firebaseConfig } from "./firebase-config.js";
-const $=id=>document.getElementById(id); let auth,db,records=[];
-function status(msg,error=false){$("status").textContent=msg;$("status").className="status"+(error?" error":"")}
-try{
- if(!firebaseConfig || !firebaseConfig.apiKey || String(firebaseConfig.apiKey).includes("PASTE_")) throw new Error("firebase-config.js-ல் உண்மையான Firebase Web App config இல்லை.");
- const app=initializeApp(firebaseConfig);auth=getAuth(app);db=getFirestore(app);
- onAuthStateChanged(auth,async user=>{
-  $("logout").disabled=!user;
-  if(user){status("உள்நுழைந்துள்ளீர்கள். வினா வங்கியை ஏற்றுகிறது…");await loadBank(user.uid);}
-  else{$("bankCard").classList.add("hidden");$("nextCard").classList.add("hidden");status("உங்கள் ஆசிரியர் மின்னஞ்சல் மற்றும் கடவுச்சொல்லைப் பயன்படுத்தி உள்நுழைக.");}
- });
-}catch(e){status("Firebase அமைப்புப் பிழை: "+e.message,true);}
-async function loadBank(uid){
- try{
-  const snap=await getDocs(collection(db,"users",uid,"questions"));
-  records=snap.docs.map(d=>({id:d.id,...d.data()}));
-  $("total").textContent=records.length;
-  $("headings").textContent=new Set(records.map(x=>String(x.heading||"").trim()).filter(Boolean)).size;
-  $("bankCard").classList.remove("hidden");$("nextCard").classList.remove("hidden");
-  status("வெற்றிகரமாக இணைக்கப்பட்டது. "+records.length+" வினா பதிவுகள் வாசிக்கப்பட்டன.");
-  renderCounts();
- }catch(e){status("வினா வங்கியை வாசிக்க முடியவில்லை: "+e.message,true);}
+import {initializeApp} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
+import {getAuth,signInWithEmailAndPassword,onAuthStateChanged,signOut} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
+import {getFirestore,collection,getDocs} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
+import {firebaseConfig} from './firebase-config.js';
+const $=id=>document.getElementById(id);let auth,db,records=[],paperSlots=[],currentUser=null;
+const names={A:'சரியான விடையைத் தேர்ந்தெடுத்து எழுதுக',B:'பாடலைப் படித்துப் பின்வரும் வினாக்களுக்கு விடை தருக',C:'விடைகளுக்கேற்ற வினாக்கள் அமைக்க',D:'குறுவினாக்கள் – செய்யுள், உரைநடை',E:'திருக்குறள்',F:'குறுவினாக்கள் – இலக்கணம்',G:'மொழியை ஆள்வோம், மொழியோடு விளையாடு',H:'கலைச்சொல் அறிவோம்',I:'உரைப்பத்தியைப் படித்து வினாக்களுக்கு விடையளிக்க',J:'சிறுவினாக்கள் – உரைநடை',K:'சிறுவினாக்கள் – செய்யுள்',L:'மனப்பாடப் பாடல்',M:'சிறுவினாக்கள் – இலக்கணம்',N:'அலகிடுதல்',O:'நெடுவினா – செய்யுள்',P:'கடிதம்',Q:'காட்சியைக் கண்டு கவினுற எழுதுக',R:'படிவம்',S:'மொழிபெயர்க்க / நிற்க அதற்குத் தக',T:'நெடுவினாக்கள் – உரைநடை',U:'நெடுவினா – விரிவானம்',V:'நெடுவினா – பொதுக்கட்டுரை'};
+function status(s,e=false){$('status').textContent=s;$('status').className='status'+(e?' error':'')}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function shuffle(a){let x=[...a];for(let i=x.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[x[i],x[j]]=[x[j],x[i]]}return x}
+function heading(r){return String(r.heading||'').trim().toUpperCase()}
+function type(r){return String(r.recordType||'single').toLowerCase()}
+function text(r){return String(r.content||r.question||r.text||'').trim()}
+function childrenOf(parent){return records.filter(r=>r.parentId===parent.id&&type(r)==='child')}
+function pool(h){return records.filter(r=>heading(r)===h)}
+function singles(h){return pool(h).filter(r=>type(r)==='single'||(type(r)==='parent'&&!childrenOf(r).length))}
+function parents(h){return pool(h).filter(r=>type(r)==='parent'&&childrenOf(r).length)}
+function pickOne(arr,used=new Set()){let a=shuffle(arr.filter(x=>!used.has(x.id)));return a[0]||null}
+function makeSlot(n,h,mark,label,mode='single',opts={}){return {n,h,mark,label,mode,opts,items:[],used:[]}}
+function item(r,extra={}){return {record:r,content:text(r),...extra}}
+function fillSingle(slot){let r=pickOne(singles(slot.h));if(!r)return false;slot.items=[item(r)];slot.used=[r.id];return true}
+function fillPair(slot){let a=shuffle(singles(slot.h));if(a.length<2)return fillSingle(slot);slot.items=[item(a[0]),item(a[1])];slot.used=a.slice(0,2).map(x=>x.id);return true}
+function fillParentChildren(slot,requiredChildren=2){let p=pickOne(parents(slot.h));if(!p){let a=shuffle(singles(slot.h));if(!a.length)return false;slot.items=[item(a[0])];slot.used=[a[0].id];return true}let ch=shuffle(childrenOf(p));slot.items=[item(p,{children:ch.slice(0,requiredChildren).map(item)})];slot.used=[p.id,...ch.slice(0,requiredChildren).map(x=>x.id)];return true}
+function fillShared(slot,count){let p=pickOne(parents(slot.h));if(p){let ch=shuffle(childrenOf(p));slot.items=[item(p,{children:ch.slice(0,count).map(item)})];slot.used=[p.id,...ch.slice(0,count).map(x=>x.id)];return true}let a=shuffle(singles(slot.h)).slice(0,count);if(!a.length)return false;slot.items=a.map(item);slot.used=a.map(x=>x.id);return true}
+function grammarSlots(){let candidates=shuffle(parents('G')).filter(p=>childrenOf(p).length>=2);let out=[];for(let i=0;i<4;i++){let s=makeSlot(24+i,'G',2,'இலக்கணம்','grammar');let p=candidates[i];if(p){let ch=shuffle(childrenOf(p));s.items=[item(p,{children:ch.slice(0,2).map(item)})];s.used=[p.id,...ch.slice(0,2).map(x=>x.id)];}else{let a=shuffle(singles('G'));if(a.length){s.items=[item(a[i%a.length])];s.used=[a[i%a.length].id]}}out.push(s)}return out}
+function buildPaper(){let out=[];
+// Part I: Q1-11 from A; Q12-15 from one shared poem in B.
+for(let n=1;n<=11;n++){let s=makeSlot(n,'A',1,n,'single');fillSingle(s);out.push(s)}
+let b=makeSlot(12,'B',1,'12–15','shared',{count:4});fillShared(b,4);out.push(b);
+// Part II division 1: Q16 C, Q17-20 D, Q21 E compulsory. 3 of Q16-20 + Q21 answered.
+let c=makeSlot(16,'C',2,'விடைக்கேற்ற வினாக்கள்','parent',{});fillParentChildren(c,2);out.push(c);
+for(let n=17;n<=20;n++){let s=makeSlot(n,'D',2,n);fillSingle(s);out.push(s)}
+let e=makeSlot(21,'E',2,'திருக்குறள் – கட்டாயம்');fillSingle(e);out.push(e);
+// Part II division 2: Q22-28, choose any five.
+for(let n=22;n<=23;n++){let s=makeSlot(n,'F',2,n);fillSingle(s);out.push(s)}
+const grammarSet=grammarSlots();for(let n=24;n<=27;n++){let s=makeSlot(n,'G',2,n,'grammar');let g=grammarSet[n-24];s.items=g.items;s.used=g.used;out.push(s)}
+let h=makeSlot(28,'H',2,'கலைச்சொற்கள்');fillParentChildren(h,2);out.push(h);
+// Part III: 2/3 in each division; Q34 compulsory.
+let i=makeSlot(29,'I',3,'உரைப்பத்தி','shared');fillShared(i,3);out.push(i);
+for(let n=30;n<=31;n++){let s=makeSlot(n,'J',3,n);fillSingle(s);out.push(s)}
+for(let n=32;n<=33;n++){let s=makeSlot(n,'K',3,n);fillSingle(s);out.push(s)}
+let l=makeSlot(34,'L',3,'மனப்பாடப் பாடல் – கட்டாயம்');fillSingle(l);out.push(l);
+for(let n=35;n<=36;n++){let s=makeSlot(n,'M',3,n);fillSingle(s);out.push(s)}
+let nn=makeSlot(37,'N',3,'அலகிடுதல்');fillSingle(nn);out.push(nn);
+// Parts IV and V: internal choice; two alternatives from each heading.
+for(let n=38;n<=42;n++){let hcode={38:'O',39:'P',40:'Q',41:'R',42:'S'}[n];let s=makeSlot(n,hcode,5,n,'choice');fillPair(s);out.push(s)}
+for(let n=43;n<=45;n++){let hcode={43:'T',44:'U',45:'V'}[n];let s=makeSlot(n,hcode,8,n,'choice');fillPair(s);out.push(s)}
+return out}
+function sectionFor(n){if(n<=15)return 'I';if(n<=28)return 'II';if(n<=37)return 'III';if(n<=42)return 'IV';return 'V'}
+function validate(){let missing=paperSlots.filter(s=>!s.items.length);if(missing.length)return 'வினா வங்கியில் தேவையான பதிவுகள் இல்லை: '+missing.map(s=>s.n+' ('+s.h+')').join(', ');return ''}
+function renderPaper(){let school=esc($('school').value),exam=esc($('exam').value),duration=Number($('duration').value);let html=`<div class="paperhead"><h2>${school}</h2><h2>பத்தாம் வகுப்பு – தமிழ்</h2><div><b>${exam}</b></div><div class="examline"><span>மதிப்பெண்கள்: 100</span><span>கால அளவு: ${duration/60} மணி</span></div></div>`;let current='';
+const titles={I:'பகுதி – I (மதிப்பெண்கள் – 15)',II:'பகுதி – II (மதிப்பெண்கள் – 18)',III:'பகுதி – III (மதிப்பெண்கள் – 18)',IV:'பகுதி – IV (மதிப்பெண்கள் – 25)',V:'பகுதி – V (மதிப்பெண்கள் – 24)'};
+for(const s of paperSlots){let sec=sectionFor(s.n);if(sec!==current){current=sec;html+=`<div class="part">${titles[sec]}</div>`;if(sec==='I')html+='<div class="instruction">சரியான விடையைத் தேர்ந்தெடுத்து எழுதுக. (15 × 1 = 15)</div>';if(sec==='II')html+='<div class="instruction">பிரிவு – 1: எவையேனும் நான்கு வினாக்களுக்கு விடையளிக்கவும். வினா 21 கட்டாயம். (4 × 2 = 8)<br>பிரிவு – 2: எவையேனும் ஐந்து வினாக்களுக்கு விடையளிக்கவும். (5 × 2 = 10)</div>';if(sec==='III')html+='<div class="instruction">ஒவ்வொரு பிரிவிலும் எவையேனும் இரண்டு வினாக்களுக்கு விடையளிக்கவும். வினா 34 கட்டாயம். (2 × 3 = 6)</div>';if(sec==='IV')html+='<div class="instruction">அனைத்து வினாக்களுக்கும் விடையளிக்கவும். (5 × 5 = 25)</div>';if(sec==='V')html+='<div class="instruction">அனைத்து வினாக்களுக்கும் விடையளிக்கவும். (3 × 8 = 24)</div>'}
+html+=`<div class="paperq">${s.h==='B'?'':`<span class="qnum">${s.n}.</span> `}`;
+if(s.mode==='choice'){let a=s.items[0],b=s.items[1];html+=`<div class="paperchoice">அல்லது</div><div class="sub">அ) ${esc(a?.content||'')}</div><div class="paperchoice">(அல்லது)</div><div class="sub">ஆ) ${esc(b?.content||'')}</div>`}
+else{for(let ix=0;ix<s.items.length;ix++){let it=s.items[ix];if(s.mode==='shared'&&ix===0&&it.children){html+=`<div class="parentcontent">${esc(it.content)}</div>`;it.children.forEach((ch,j)=>html+=s.h==='B'?`<div class="sub"><b>${12+j}.</b> ${esc(ch.content)}</div>`:`<div class="sub">${String.fromCharCode(0x0b85+j)} ) ${esc(ch.content)}</div>`)}else if(it.children){html+=`<div class="parentcontent">${esc(it.content)}</div>`;it.children.forEach((ch,j)=>html+=`<div class="sub">${String.fromCharCode(0x0b85+j)} ) ${esc(ch.content)}</div>`)}else html+=`<div class="sub">${s.items.length>1?String.fromCharCode(0x0b85+ix)+') ':''}${esc(it.content)}</div>`}}
+html+=`<div class="muted">(${s.mark} மதிப்பெண்) <span class="noprint">· தலைப்பு ${s.h} – ${names[s.h]}</span></div><div class="noprint"><button class="secondary" data-swap="${s.n}">இந்த வினாவை மாற்றுக</button></div></div>`;
 }
-function renderCounts(){
- const counts={};for(const r of records){const h=String(r.heading||"தலைப்பு குறிப்பிடப்படவில்லை").trim();counts[h]=(counts[h]||0)+1;}
- $("counts").innerHTML="<table><thead><tr><th>தலைப்பு</th><th>பதிவுகள்</th></tr></thead><tbody>"+Object.entries(counts).sort((a,b)=>a[0].localeCompare(b[0],"ta")).map(([h,n])=>`<tr><td>${h.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}</td><td>${n}</td></tr>`).join("")+"</tbody></table>";
-}
-$("login").onclick=async()=>{try{await signInWithEmailAndPassword(auth,$("email").value.trim(),$("password").value);}catch(e){status("உள்நுழைவு தோல்வி: "+e.message,true);}};
-$("logout").onclick=()=>signOut(auth);
-$("refresh").onclick=()=>auth.currentUser&&loadBank(auth.currentUser.uid);
-$("showRecords").onclick=()=>{$("counts").classList.toggle("hidden");};
+html+='<div class="smallnote">வினாத்தாள் உருவாக்கி · TAU Marutham</div>';$('paper').innerHTML=html;
+$('paper').querySelectorAll('[data-swap]').forEach(b=>b.onclick=()=>swap(Number(b.dataset.swap)))}
+function swap(n){let s=paperSlots.find(x=>x.n===n);if(!s)return;let old=new Set(paperSlots.filter(x=>x!==s).flatMap(x=>x.used));let replacements=s.mode==='choice'?shuffle(singles(s.h).filter(x=>!old.has(x.id))).slice(0,2):s.mode==='parent'?[]:shuffle(singles(s.h).filter(x=>!old.has(x.id))).slice(0,1);
+if(s.mode==='choice'&&replacements.length>=2){s.items=replacements.map(item);s.used=replacements.map(x=>x.id)}else if(s.mode==='parent'){let p=pickOne(parents(s.h));if(p){let ch=shuffle(childrenOf(p)).slice(0,2);s.items=[item(p,{children:ch.map(item)})];s.used=[p.id,...ch.map(x=>x.id)]}}else if(s.mode==='shared'){let p=pickOne(parents(s.h));if(p){let ch=shuffle(childrenOf(p)).slice(0,s.h==='B'?4:3);s.items=[item(p,{children:ch.map(item)})];s.used=[p.id,...ch.map(x=>x.id)]}}else if(replacements.length){s.items=[item(replacements[0])];s.used=[replacements[0].id]}else alert('இந்தத் தலைப்பில் மாற்று வினா இல்லை.');renderPaper()}
+async function loadBank(uid){try{const snap=await getDocs(collection(db,'users',uid,'questions'));records=snap.docs.map(d=>({id:d.id,...d.data()}));$('total').textContent=records.length;$('headings').textContent=new Set(records.map(heading).filter(Boolean)).size;$('bankCard').classList.remove('hidden');$('setupCard').classList.remove('hidden');let c={};records.forEach(r=>{let h=heading(r)||'?';c[h]=(c[h]||0)+1});$('counts').innerHTML='<p class="muted">'+Object.entries(c).sort((a,b)=>a[0].localeCompare(b[0])).map(([h,n])=>`${h}: ${n}`).join(' · ')+'</p>';status('வெற்றிகரமாக இணைக்கப்பட்டது. '+records.length+' பதிவுகள் வாசிக்கப்பட்டன.');}catch(e){status('வினா வங்கியை வாசிக்க முடியவில்லை: '+e.message,true)}}
+try{if(!firebaseConfig||!firebaseConfig.apiKey||String(firebaseConfig.apiKey).includes('PASTE_'))throw new Error('firebase-config.js அமைப்பைச் சரிபார்க்கவும்.');const app=initializeApp(firebaseConfig);auth=getAuth(app);db=getFirestore(app);onAuthStateChanged(auth,async u=>{$('logout').disabled=!u;currentUser=u;if(u){status('வினா வங்கியை ஏற்றுகிறது…');await loadBank(u.uid)}else{$('bankCard').classList.add('hidden');$('setupCard').classList.add('hidden');$('previewCard').classList.add('hidden');status('ஆசிரியர் கணக்கில் உள்நுழைக.')}})}catch(e){status('Firebase அமைப்புப் பிழை: '+e.message,true)}
+$('login').onclick=async()=>{try{await signInWithEmailAndPassword(auth,$('email').value.trim(),$('password').value)}catch(e){status('உள்நுழைவு தோல்வி: '+e.message,true)}};$('logout').onclick=()=>signOut(auth);$('refresh').onclick=()=>currentUser&&loadBank(currentUser.uid);
+$('generate').onclick=()=>{paperSlots=buildPaper();let err=validate();$('genStatus').classList.remove('hidden');if(err){$('genStatus').textContent=err+'\nசில தலைப்புகளில் பதிவுகள் இல்லையோ அல்லது அவை வேறு recordType-இல் உள்ளனவோ இருக்கலாம். வினா வங்கி மாற்றப்படவில்லை.';$('genStatus').classList.add('error');return}$('genStatus').classList.remove('error');$('genStatus').textContent='45 வினா எண்களுக்கான தேர்வு உருவாக்கப்பட்டது. பகுதி II மற்றும் III-இல் தேர்வு விதிகள் அச்சிடப்பட்டுள்ளன.';$('previewCard').classList.remove('hidden');renderPaper();$('previewCard').scrollIntoView({behavior:'smooth'})};$('regenerate').onclick=()=>$('generate').click();$('print').onclick=()=>window.print();$('word').onclick=()=>{let html='<!doctype html><html><head><meta charset="utf-8"><style>body{font-family:Arial,sans-serif;font-size:11pt} .paperq{margin:8px 0;page-break-inside:avoid}.part{text-align:center;font-weight:bold;margin:14px}</style></head><body>'+ $('paper').innerHTML+'</body></html>';let blob=new Blob([html],{type:'application/msword'});let a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='10th_Tamil_Question_Paper.doc';a.click();URL.revokeObjectURL(a.href)};
 </script></body></html>
