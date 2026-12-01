@@ -62,8 +62,8 @@ function richContent(value){
 }
 function instructionHtml(raw){
  let html=String(raw||'');
- const div=html.match(/^\s*(<b>பிரிவு\s*[–-]\s*[123]:<\/b>)\s*(.*)$/i);
- let heading=''; if(div){heading=div[1];html=div[2];}
+ const div=html.match(/^\s*<b>பிரிவு\s*[–-]\s*([123]):?<\/b>\s*(.*)$/i);
+ let heading=''; if(div){heading=`<b>பிரிவு – ${div[1]}</b>`;html=div[2];}
  const m=html.match(/\s*(\([^()]*=\s*\d+\))\s*$/);
  let marks='';if(m){marks=m[1];html=html.slice(0,m.index).trim();}
  return `${heading?`<div class="division-heading">${heading}</div>`:''}<div class="instruction"><span class="instruction-text">${html}</span>${marks?`<span class="instruction-marks">${esc(marks)}</span>`:''}</div>`;
@@ -97,7 +97,7 @@ function optionHtml(r){const a=optionsOf(r);if(!a.length)return '';return `<div 
 function promptHtml(it,num='',prefix=''){return `<div class="question-line">${num?`<span class="qnum">${num}</span>`:''}<span class="qbody">${prefix}${recordContentHtml(it?.record)||richContent(it?.content||'')}</span></div>${optionHtml(it?.record)}`}
 function fillSingle(slot){let r=pickOne(singles(slot.h));if(!r)return false;slot.items=[item(r)];slot.used=[r.id];return true}
 function fillPair(slot){let a=shuffle(singles(slot.h));if(a.length<2)return fillSingle(slot);slot.items=[item(a[0]),item(a[1])];slot.used=a.slice(0,2).map(x=>x.id);return true}
-function fillParentChildren(slot,requiredChildren=2){let p=pickOne(parents(slot.h));if(!p){let a=shuffle(singles(slot.h));if(!a.length)return false;slot.items=[item(a[0])];slot.used=[a[0].id];return true}let ch=shuffle(childrenOf(p));if(slot.n===16&&ch.length){slot.items=[item(ch[0],{parentId:p.id})];slot.used=[p.id,ch[0].id];}else{slot.items=[item(p,{children:ch.slice(0,requiredChildren).map(item)})];slot.used=[p.id,...ch.slice(0,requiredChildren).map(x=>x.id)];}return true}
+function fillParentChildren(slot,requiredChildren=2){let p=pickOne(parents(slot.h));if(!p){let a=shuffle(singles(slot.h));if(!a.length)return false;slot.items=[item(a[0])];slot.used=[a[0].id];return true}let ch=shuffle(childrenOf(p));slot.items=[item(p,{children:ch.slice(0,requiredChildren).map(item)})];slot.used=[p.id,...ch.slice(0,requiredChildren).map(x=>x.id)];return true}
 function fillShared(slot,count){let p=pickOne(parents(slot.h));if(p){let ch=shuffle(childrenOf(p));slot.items=[item(p,{children:ch.slice(0,count).map(item)})];slot.used=[p.id,...ch.slice(0,count).map(x=>x.id)];return true}let a=shuffle(singles(slot.h)).slice(0,count);if(!a.length)return false;slot.items=a.map(item);slot.used=a.map(x=>x.id);return true}
 function fillVisual(slot){
   const p=pickOne(parents(slot.h));
@@ -128,6 +128,7 @@ function candidateLabel(r){
 }
 function selectedRecord(slot,index){
   if(slot.mode==='visual') return slot.items[0]?.visual?.record;
+  if(slot.mode==='parent' && slot.items[0]?.children) return slot.items[0].children[index]?.record;
   return slot.items[index]?.record;
 }
 function applySelection(n,index,id){
@@ -143,7 +144,12 @@ function applySelection(n,index,id){
     if(other===id){alert('ஒரே வினாவை இருமுறை தேர்ந்தெடுக்க முடியாது.');renderPaper();return;}
     slot.items[index]=item(chosen); slot.used=slot.items.map(x=>x.record.id);
   }else if(slot.mode==='parent'){
-    slot.items=[item(chosen)];slot.used=[chosen.id];
+    const parent=slot.items[0]?.record;
+    if(!parent)return;
+    const kids=[...(slot.items[0].children||[])];
+    kids[index]=item(chosen);
+    slot.items=[item(parent,{children:kids})];
+    slot.used=[parent.id,...kids.map(x=>x.record.id)];
   }else{
     if(type(chosen)==='parent'){
       const ch=childrenOf(chosen);
@@ -206,13 +212,13 @@ else if(s.mode==='visual'){
  if(src)html+=`<div style="text-align:center;margin:8px 0"><img src="${esc(src)}" alt="வினா 40 காட்சி" style="max-width:100%;max-height:95mm;object-fit:contain"></div>`;
  else html+=`<div class="sub">${esc(ch?.content||'காட்சி படம் இணைக்கப்படவில்லை. வினா வங்கியில் child பதிவின் பட URL அல்லது image field சரிபார்க்கவும்.')}</div>`;
 }
-else{for(let ix=0;ix<s.items.length;ix++){let it=s.items[ix];if(s.mode==='shared'&&ix===0&&it.children){if(s.h==='B'){html+=`<div class="parentcontent">${recordContentHtml(it.record)||richContent(it.content)}</div>`;it.children.forEach((ch,j)=>html+=promptHtml(ch,`${12+j}.`))}else{html+=`<div class="question-line"><span class="qnum">${s.n}.</span><span class="qbody">${recordContentHtml(it.record)||richContent(it.content)}</span></div>`;html+=`<div class="${s.n>=24&&s.n<=28?'subquestions-grid':'subquestions'}">`;it.children.forEach((ch,j)=>html+=`<div>${promptHtml(ch,'',`${String.fromCharCode(0x0b85+j)}) `)}</div>`);html+='</div>'}}else if(it.children){html+=`<div class="question-line"><span class="qnum">${s.n}.</span><span class="qbody">${recordContentHtml(it.record)||richContent(it.content)}</span></div>`;html+=`<div class="${s.n>=24&&s.n<=28?'subquestions-grid':'subquestions'}">`;it.children.forEach((ch,j)=>html+=`<div>${promptHtml(ch,'',`${String.fromCharCode(0x0b85+j)}) `)}</div>`);html+='</div>'}else html+=promptHtml(it,`${s.n}.`,s.items.length>1?`${String.fromCharCode(0x0b85+ix)}) `:'')}}
-html+=`<div class="noprint picker-wrap">${s.mode==='choice'?s.items.map((_,ix)=>selectorHtml(s,ix)).join(''):selectorHtml(s,0)}</div></div>`;
+else{for(let ix=0;ix<s.items.length;ix++){let it=s.items[ix];if(s.mode==='shared'&&ix===0&&it.children){if(s.h==='B'){html+=`<div class="parentcontent">${recordContentHtml(it.record)||richContent(it.content)}</div>`;it.children.forEach((ch,j)=>html+=promptHtml(ch,`${12+j}.`))}else{html+=`<div class="question-line"><span class="qnum">${s.n}.</span><span class="qbody">${recordContentHtml(it.record)||richContent(it.content)}</span></div>`;html+=`<div class="${[24,25,28].includes(s.n)?'subquestions-grid':'subquestions'}">`;it.children.forEach((ch,j)=>html+=`<div>${promptHtml(ch,'',`${String.fromCharCode(0x0b85+j)}) `)}</div>`);html+='</div>'}}else if(it.children){html+=`<div class="question-line"><span class="qnum">${s.n}.</span><span class="qbody">${recordContentHtml(it.record)||richContent(it.content)}</span></div>`;html+=`<div class="${[24,25,28].includes(s.n)?'subquestions-grid':'subquestions'}">`;it.children.forEach((ch,j)=>html+=`<div>${promptHtml(ch,'',`${String.fromCharCode(0x0b85+j)}) `)}</div>`);html+='</div>'}else html+=promptHtml(it,`${s.n}.`,s.items.length>1?`${String.fromCharCode(0x0b85+ix)}) `:'')}}
+html+=`<div class="noprint picker-wrap">${s.mode==='choice'?s.items.map((_,ix)=>selectorHtml(s,ix)).join(''):s.mode==='parent'&&s.items[0]?.children?s.items[0].children.map((_,ix)=>selectorHtml(s,ix)).join(''):selectorHtml(s,0)}</div></div>`;
 }
 html+='<div class="smallnote">வினாத்தாள் உருவாக்கி · TAU Marutham</div>';$('paper').innerHTML=html;
 $('paper').querySelectorAll('[data-pick]').forEach(sel=>sel.onchange=()=>applySelection(Number(sel.dataset.pick),Number(sel.dataset.index),sel.value))}
 function swap(n){let s=paperSlots.find(x=>x.n===n);if(!s)return;let old=new Set(paperSlots.filter(x=>x!==s).flatMap(x=>x.used));let replacements=s.mode==='choice'?shuffle(singles(s.h).filter(x=>!old.has(x.id))).slice(0,2):s.mode==='parent'?[]:shuffle(singles(s.h).filter(x=>!old.has(x.id))).slice(0,1);
-if(s.mode==='visual'){let p=pickOne(parents(s.h),old);if(p){let ch=pickOne(childrenOf(p));if(ch){s.items=[item(p,{visual:item(ch)})];s.used=[p.id,ch.id]}else alert('இந்தக் காட்சிக்கான child பதிவு இல்லை.')}else alert('Category Q-இல் parent பதிவு இல்லை.')}else if(s.mode==='choice'&&replacements.length>=2){s.items=replacements.map(item);s.used=replacements.map(x=>x.id)}else if(s.mode==='parent'){let p=pickOne(parents(s.h));if(p){let ch=shuffle(childrenOf(p)).slice(0,2);s.items=[item(p,{children:ch.map(item)})];s.used=[p.id,...ch.map(x=>x.id)]}}else if(s.mode==='shared'){let p=pickOne(parents(s.h));if(p){let ch=shuffle(childrenOf(p)).slice(0,s.h==='B'?4:3);s.items=[item(p,{children:ch.map(item)})];s.used=[p.id,...ch.map(x=>x.id)]}}else if(replacements.length){s.items=[item(replacements[0])];s.used=[replacements[0].id]}else alert('இந்தத் தலைப்பில் மாற்று வினா இல்லை.');renderPaper()}
+if(s.mode==='visual'){let p=pickOne(parents(s.h),old);if(p){let ch=pickOne(childrenOf(p));if(ch){s.items=[item(p,{visual:item(ch)})];s.used=[p.id,ch.id]}else alert('இந்தக் காட்சிக்கான child பதிவு இல்லை.')}else alert('Category Q-இல் parent பதிவு இல்லை.')}else if(s.mode==='choice'&&replacements.length>=2){s.items=replacements.map(item);s.used=replacements.map(x=>x.id)}else if(s.mode==='parent'){let p=s.items[0]?.record||pickOne(parents(s.h));if(p){let ch=shuffle(childrenOf(p)).slice(0,2);s.items=[item(p,{children:ch.map(item)})];s.used=[p.id,...ch.map(x=>x.id)]}}else if(s.mode==='shared'){let p=pickOne(parents(s.h));if(p){let ch=shuffle(childrenOf(p)).slice(0,s.h==='B'?4:3);s.items=[item(p,{children:ch.map(item)})];s.used=[p.id,...ch.map(x=>x.id)]}}else if(replacements.length){s.items=[item(replacements[0])];s.used=[replacements[0].id]}else alert('இந்தத் தலைப்பில் மாற்று வினா இல்லை.');renderPaper()}
 async function loadBank(uid){try{const snap=await getDocs(collection(db,'users',uid,'questions'));records=snap.docs.map(d=>({id:d.id,...d.data()}));$('total').textContent=records.length;$('headings').textContent=new Set(records.map(heading).filter(Boolean)).size;$('bankCard').classList.remove('hidden');$('setupCard').classList.remove('hidden');let c={};records.forEach(r=>{let h=heading(r)||'?';c[h]=(c[h]||0)+1});$('counts').innerHTML='<p class="muted">'+Object.entries(c).sort((a,b)=>a[0].localeCompare(b[0])).map(([h,n])=>`${h}: ${n}`).join(' · ')+'</p>';status('வெற்றிகரமாக இணைக்கப்பட்டது. '+records.length+' பதிவுகள் வாசிக்கப்பட்டன.');}catch(e){status('வினா வங்கியை வாசிக்க முடியவில்லை: '+e.message,true)}}
 try{if(!firebaseConfig||!firebaseConfig.apiKey||String(firebaseConfig.apiKey).includes('PASTE_'))throw new Error('firebase-config.js அமைப்பைச் சரிபார்க்கவும்.');const app=initializeApp(firebaseConfig);auth=getAuth(app);db=getFirestore(app);
 onAuthStateChanged(auth, async u => {
@@ -239,7 +245,7 @@ onAuthStateChanged(auth, async u => {
     status('ஆசிரியர் கணக்கில் உள்நுழைக.');
   }
 });
-catch(e){status('Firebase அமைப்புப் பிழை: '+e.message,true)}
+}catch(e){status('Firebase அமைப்புப் பிழை: '+e.message,true)}
 $('login').onclick=async()=>{try{await signInWithEmailAndPassword(auth,$('email').value.trim(),$('password').value)}catch(e){status('உள்நுழைவு தோல்வி: '+e.message,true)}};$('logout').onclick=()=>signOut(auth);$('refresh').onclick=()=>currentUser&&loadBank(currentUser.uid);
 $('generate').onclick=()=>{paperSlots=buildPaper();let err=validate();$('genStatus').classList.remove('hidden');if(err){$('genStatus').textContent=err+'\nசில தலைப்புகளில் பதிவுகள் இல்லையோ அல்லது அவை வேறு recordType-இல் உள்ளனவோ இருக்கலாம். வினா வங்கி மாற்றப்படவில்லை.';$('genStatus').classList.add('error');return}$('genStatus').classList.remove('error');$('genStatus').textContent='45 வினா எண்களுக்கான தேர்வு உருவாக்கப்பட்டது. பகுதி II மற்றும் III-இல் தேர்வு விதிகள் அச்சிடப்பட்டுள்ளன.';$('previewCard').classList.remove('hidden');renderPaper();$('previewCard').scrollIntoView({behavior:'smooth'})};$('regenerate').onclick=()=>$('generate').click();$('print').onclick=()=>window.print();$('word').onclick=()=>{let html=`<!doctype html><html><head><meta charset="utf-8"><style>@font-face{font-family:'TAU Marutham';src:url('./fonts/TAU-Marutham.ttf')}body{font-family:'TAU Marutham',sans-serif;font-size:11pt}.paperq{margin:8px 0;page-break-inside:avoid}.part{text-align:center;font-weight:bold;margin:14px}.instruction,.general-instructions{text-align:left}.instruction{display:flex;justify-content:space-between;gap:12px}.instruction-marks{white-space:nowrap;text-align:right;margin-left:auto}.division-heading{text-align:center;font-weight:bold}.subquestions-grid{display:grid;grid-template-columns:1fr 1fr;gap:4px 12px}.subquestions-grid>div{min-width:0}.question-table{border-collapse:collapse;width:100%}.question-table td,.question-table th{border:1px solid #333;padding:4px}.mcq-options{display:grid;grid-template-columns:1fr 1fr;gap:3px 18px;margin-left:11mm}.question-line{display:grid;grid-template-columns:9mm minmax(0,1fr);column-gap:2mm;align-items:start}.qnum{grid-column:1;display:block;text-align:right;padding-right:1mm}.qbody{grid-column:2;display:block;min-width:0;text-align:justify;text-justify:inter-word;text-align-last:auto}.qbody p,.qbody .paragraph{text-align:justify;text-justify:inter-word;text-align-last:auto}</style></head><body>`+ $('paper').innerHTML+'</body></html>';let blob=new Blob([html],{type:'application/msword'});let a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='10th_Tamil_Question_Paper.doc';a.click();URL.revokeObjectURL(a.href)};
 </script></body></html>
