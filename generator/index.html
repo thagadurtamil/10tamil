@@ -207,8 +207,13 @@ function inlineSwapHtml(slot,index){
 function promptWithSwapIcon(it,num,prefix,flow,slot,index){
  let html=promptHtml(it,num,prefix,flow);
  const icon=inlineSwapHtml(slot,index);
- const qnum=`<span class="qnum qnum-with-swap"><span class="question-number">${num||''}</span>${icon}</span>`;
- return html.replace(/<span class="qnum">[\s\S]*?<\/span>/,qnum);
+ if(num){
+   const qnum=`<span class="qnum qnum-with-swap"><span class="question-number">${num}</span>${icon}</span>`;
+   return html.replace(/<span class="qnum">[\s\S]*?<\/span>/,qnum);
+ }
+ // For the second alternative, there is no numeric question number.
+ // Put its own replacement icon immediately before the (ஆ) label.
+ return html.replace('<span class="qbody', '<span class="qbody').replace(/(<span class="qbody[^"]*">)/, '$1'+icon);
 }
 function promptWithSubSwap(it,prefix,slot,index){
  let html=promptHtml(it,'',prefix,false);
