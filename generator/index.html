@@ -269,7 +269,7 @@ $('generate').onclick=()=>{paperSlots=buildPaper();let err=validate();$('genStat
    if(!body)return;
    const table=document.createElement('table');table.className='word-qline';
    const tr=document.createElement('tr');const tdNum=document.createElement('td');const tdBody=document.createElement('td');
-   tdNum.className='word-qnum';tdNum.textContent=num?.textContent||'';tdBody.innerHTML=body.innerHTML;
+   tdNum.className='word-qnum';tdNum.textContent=num?.textContent||'';tdBody.innerHTML=body.innerHTML;tdBody.setAttribute('style','text-align:justify; text-justify:inter-word; vertical-align:top; white-space:pre-wrap; mso-line-height-rule:at-least;');tdBody.querySelectorAll('p,div,span').forEach(node=>{if(node.tagName==='P'||node.tagName==='DIV')node.style.cssText+=';text-align:justify;text-justify:inter-word;';});
    tr.append(tdNum,tdBody);table.append(tr);line.replaceWith(table);
  });
  // Convert two-column MCQ grids to a simple table for Microsoft Word compatibility.
@@ -291,7 +291,7 @@ $('generate').onclick=()=>{paperSlots=buildPaper();let err=validate();$('genStat
  .paperq{margin:6pt 0;page-break-inside:avoid;line-height:1.35}
  .word-qline{width:100%;border-collapse:collapse;table-layout:fixed;margin:2pt 0}
  .word-qline td{border:0;padding:0;vertical-align:top}.word-qnum{width:9mm;text-align:right;padding-right:2mm!important;white-space:nowrap;font-weight:bold}
- .word-qline td+td{text-align:justify}
+ .word-qline td+td{text-align:justify;text-justify:inter-word;vertical-align:top;mso-para-margin:0;}
  .mcq-options,.word-options{width:calc(100% - 11mm);margin:3pt 0 5pt 11mm;border-collapse:collapse;table-layout:fixed}
  .word-options td{width:50%;border:0;padding:2pt 5pt 2pt 0;vertical-align:top}
  .mcq-option{padding:1pt 0}
@@ -300,8 +300,8 @@ $('generate').onclick=()=>{paperSlots=buildPaper();let err=validate();$('genStat
  .subquestions{margin:4pt 0 6pt 11mm}.subquestions>div{margin:2pt 0}
  .subquestions-grid{margin:4pt 0 6pt 11mm;width:calc(100% - 11mm)}
  .subquestions-grid>div{width:49%;display:inline-block;vertical-align:top}
- .qbody,.parentcontent{white-space:pre-wrap;text-align:justify}
- .qbody.justify-flow,.qbody.justify-flow p,.qbody.justify-flow div{white-space:normal!important;text-align:justify!important}
+ .qbody,.parentcontent{white-space:pre-wrap;text-align:justify;text-justify:inter-word;mso-para-margin:0;}
+ .qbody.justify-flow,.qbody.justify-flow p,.qbody.justify-flow div{white-space:normal!important;text-align:justify!important;text-justify:inter-word!important}
  img{max-width:100%;height:auto}
  .paperchoice{text-align:center;font-weight:bold;margin:5pt 0}
  .smallnote{text-align:center;font-size:9pt;margin-top:10pt}
