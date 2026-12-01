@@ -11,8 +11,19 @@
 </style></head><body>
 <header><h1>பத்தாம் வகுப்பு தமிழ் – வினாத்தாள் உருவாக்கி</h1><div>March 2026 · Firebase Question Bank · TAU Marutham</div></header>
 <main>
-<section class="card" id="loginCard"><h2>ஆசிரியர் உள்நுழைவு</h2><div class="grid"><div class="field"><label>மின்னஞ்சல்</label><input id="email" type="email" autocomplete="username"></div><div class="field"><label>கடவுச்சொல்</label><input id="password" type="password" autocomplete="current-password"></div></div><button id="login">உள்நுழைக</button><button class="secondary" id="logout" disabled>வெளியேறு</button><div class="status" id="status">Firebase அமைப்பைச் சரிபார்க்கிறது…</div></section>
-<section class="card hidden" id="bankCard"><h2>இணைக்கப்பட்ட வினா வங்கி</h2><div class="statrow"><div class="stat">மொத்தப் பதிவுகள்: <b id="total">0</b></div><div class="stat">தலைப்புகள்: <b id="headings">0</b></div></div><p class="muted">வினா வங்கி வாசிப்பு மட்டுமே. இந்தக் கருவி Firebase பதிவுகளைத் திருத்தவோ நீக்கவோ செய்யாது.</p><button class="secondary" id="refresh">வினா வங்கியை மீண்டும் ஏற்று</button><div id="counts"></div></section>
+<section class="card" id="loginCard">
+  <h2>ஆசிரியர் உள்நுழைவு</h2>
+  <div id="loginFields">
+    <label>மின்னஞ்சல்</label>
+    <input id="email" type="email" autocomplete="username">
+    <label>கடவுச்சொல்</label>
+    <input id="password" type="password" autocomplete="current-password">
+    <button id="login">உள்நுழைக</button>
+  </div>
+  <button class="secondary hidden" id="logout">வெளியேறு</button>
+  <div class="status" id="status">Firebase அமைப்பைச் சரிபார்க்கிறது…</div>
+</section>
+ <section class="card hidden" id="bankCard"><h2>இணைக்கப்பட்ட வினா வங்கி</h2><div class="statrow"><div class="stat">மொத்தப் பதிவுகள்: <b id="total">0</b></div><div class="stat">தலைப்புகள்: <b id="headings">0</b></div></div><p class="muted">வினா வங்கி வாசிப்பு மட்டுமே. இந்தக் கருவி Firebase பதிவுகளைத் திருத்தவோ நீக்கவோ செய்யாது.</p><button class="secondary" id="refresh">வினா வங்கியை மீண்டும் ஏற்று</button><div id="counts"></div></section>
 <section class="card hidden" id="setupCard"><h2>வினாத்தாள் அமைப்புகள்</h2><div class="grid"><div class="field"><label>பள்ளியின் பெயர்</label><input id="school" value="அரசு உயர்நிலைப் பள்ளி"></div><div class="field"><label>தேர்வின் பெயர்</label><input id="exam" value="மாதிரித் தேர்வு – மார்ச் 2026"></div><div class="field"><label>தேர்வு நேரம்</label><select id="duration"><option value="180">3 மணி நேரம்</option><option value="150">2 மணி 30 நிமிடம்</option><option value="120">2 மணி நேரம்</option><option value="90">1 மணி 30 நிமிடம்</option></select></div><div class="field"><label>வினாத்தாள் முறை</label><select id="pattern"><option value="standard">மார்ச் 2026 – நிலையான முறை</option></select></div></div><p class="muted">நிலையான முறை: 100 மதிப்பெண்கள் · 3 மணி நேரம் · 45 வினாக்கள். தேர்வு வினாக்கள் ஒவ்வொரு தலைப்பிலிருந்தும் சீரற்ற முறையில் எடுக்கப்படும்.</p><button id="generate">வினாத்தாளை உருவாக்குக</button><div class="status hidden" id="genStatus"></div></section>
 <section class="card hidden" id="previewCard"><h2 class="noprint">வினாத்தாள் முன்னோட்டம்</h2><div class="paper-controls noprint"><button id="regenerate">மீண்டும் சீரமைக்க</button><button class="secondary" id="print">PDF / அச்சிடு</button><button class="secondary" id="word">Word கோப்பாகச் சேமி</button><span class="muted">ஒவ்வொரு வினாவையும் அதே தலைப்பிலிருந்து மாற்றலாம்.</span></div><div id="paper" class="paper"></div></section>
 </main>
@@ -203,7 +214,32 @@ $('paper').querySelectorAll('[data-pick]').forEach(sel=>sel.onchange=()=>applySe
 function swap(n){let s=paperSlots.find(x=>x.n===n);if(!s)return;let old=new Set(paperSlots.filter(x=>x!==s).flatMap(x=>x.used));let replacements=s.mode==='choice'?shuffle(singles(s.h).filter(x=>!old.has(x.id))).slice(0,2):s.mode==='parent'?[]:shuffle(singles(s.h).filter(x=>!old.has(x.id))).slice(0,1);
 if(s.mode==='visual'){let p=pickOne(parents(s.h),old);if(p){let ch=pickOne(childrenOf(p));if(ch){s.items=[item(p,{visual:item(ch)})];s.used=[p.id,ch.id]}else alert('இந்தக் காட்சிக்கான child பதிவு இல்லை.')}else alert('Category Q-இல் parent பதிவு இல்லை.')}else if(s.mode==='choice'&&replacements.length>=2){s.items=replacements.map(item);s.used=replacements.map(x=>x.id)}else if(s.mode==='parent'){let p=pickOne(parents(s.h));if(p){let ch=shuffle(childrenOf(p)).slice(0,2);s.items=[item(p,{children:ch.map(item)})];s.used=[p.id,...ch.map(x=>x.id)]}}else if(s.mode==='shared'){let p=pickOne(parents(s.h));if(p){let ch=shuffle(childrenOf(p)).slice(0,s.h==='B'?4:3);s.items=[item(p,{children:ch.map(item)})];s.used=[p.id,...ch.map(x=>x.id)]}}else if(replacements.length){s.items=[item(replacements[0])];s.used=[replacements[0].id]}else alert('இந்தத் தலைப்பில் மாற்று வினா இல்லை.');renderPaper()}
 async function loadBank(uid){try{const snap=await getDocs(collection(db,'users',uid,'questions'));records=snap.docs.map(d=>({id:d.id,...d.data()}));$('total').textContent=records.length;$('headings').textContent=new Set(records.map(heading).filter(Boolean)).size;$('bankCard').classList.remove('hidden');$('setupCard').classList.remove('hidden');let c={};records.forEach(r=>{let h=heading(r)||'?';c[h]=(c[h]||0)+1});$('counts').innerHTML='<p class="muted">'+Object.entries(c).sort((a,b)=>a[0].localeCompare(b[0])).map(([h,n])=>`${h}: ${n}`).join(' · ')+'</p>';status('வெற்றிகரமாக இணைக்கப்பட்டது. '+records.length+' பதிவுகள் வாசிக்கப்பட்டன.');}catch(e){status('வினா வங்கியை வாசிக்க முடியவில்லை: '+e.message,true)}}
-try{if(!firebaseConfig||!firebaseConfig.apiKey||String(firebaseConfig.apiKey).includes('PASTE_'))throw new Error('firebase-config.js அமைப்பைச் சரிபார்க்கவும்.');const app=initializeApp(firebaseConfig);auth=getAuth(app);db=getFirestore(app);onAuthStateChanged(auth,async u=>{$('logout').disabled=!u;currentUser=u;if(u){status('வினா வங்கியை ஏற்றுகிறது…');await loadBank(u.uid)}else{$('bankCard').classList.add('hidden');$('setupCard').classList.add('hidden');$('previewCard').classList.add('hidden');status('ஆசிரியர் கணக்கில் உள்நுழைக.')}})}catch(e){status('Firebase அமைப்புப் பிழை: '+e.message,true)}
+try{if(!firebaseConfig||!firebaseConfig.apiKey||String(firebaseConfig.apiKey).includes('PASTE_'))throw new Error('firebase-config.js அமைப்பைச் சரிபார்க்கவும்.');const app=initializeApp(firebaseConfig);auth=getAuth(app);db=getFirestore(app);
+onAuthStateChanged(auth, async u => {
+  $('logout').disabled = !u;
+  currentUser = u;
+
+  // Hide login fields after successful sign-in
+  $('email').classList.toggle('hidden', !!u);
+  $('password').classList.toggle('hidden', !!u);
+
+  // Hide login button after successful sign-in
+  $('login').classList.toggle('hidden', !!u);
+
+  // Show logout button only when signed in
+  $('logout').classList.toggle('hidden', !u);
+
+  if (u) {
+    status('வினா வங்கியை ஏற்றுகிறது…');
+    await loadBank(u.uid);
+  } else {
+    $('bankCard').classList.add('hidden');
+    $('setupCard').classList.add('hidden');
+    $('previewCard').classList.add('hidden');
+    status('ஆசிரியர் கணக்கில் உள்நுழைக.');
+  }
+});
+catch(e){status('Firebase அமைப்புப் பிழை: '+e.message,true)}
 $('login').onclick=async()=>{try{await signInWithEmailAndPassword(auth,$('email').value.trim(),$('password').value)}catch(e){status('உள்நுழைவு தோல்வி: '+e.message,true)}};$('logout').onclick=()=>signOut(auth);$('refresh').onclick=()=>currentUser&&loadBank(currentUser.uid);
 $('generate').onclick=()=>{paperSlots=buildPaper();let err=validate();$('genStatus').classList.remove('hidden');if(err){$('genStatus').textContent=err+'\nசில தலைப்புகளில் பதிவுகள் இல்லையோ அல்லது அவை வேறு recordType-இல் உள்ளனவோ இருக்கலாம். வினா வங்கி மாற்றப்படவில்லை.';$('genStatus').classList.add('error');return}$('genStatus').classList.remove('error');$('genStatus').textContent='45 வினா எண்களுக்கான தேர்வு உருவாக்கப்பட்டது. பகுதி II மற்றும் III-இல் தேர்வு விதிகள் அச்சிடப்பட்டுள்ளன.';$('previewCard').classList.remove('hidden');renderPaper();$('previewCard').scrollIntoView({behavior:'smooth'})};$('regenerate').onclick=()=>$('generate').click();$('print').onclick=()=>window.print();$('word').onclick=()=>{let html=`<!doctype html><html><head><meta charset="utf-8"><style>@font-face{font-family:'TAU Marutham';src:url('./fonts/TAU-Marutham.ttf')}body{font-family:'TAU Marutham',sans-serif;font-size:11pt}.paperq{margin:8px 0;page-break-inside:avoid}.part{text-align:center;font-weight:bold;margin:14px}.instruction,.general-instructions{text-align:left}.instruction{display:flex;justify-content:space-between;gap:12px}.instruction-marks{white-space:nowrap;text-align:right;margin-left:auto}.division-heading{text-align:center;font-weight:bold}.subquestions-grid{display:grid;grid-template-columns:1fr 1fr;gap:4px 12px}.subquestions-grid>div{min-width:0}.question-table{border-collapse:collapse;width:100%}.question-table td,.question-table th{border:1px solid #333;padding:4px}.mcq-options{display:grid;grid-template-columns:1fr 1fr;gap:3px 18px;margin-left:11mm}.question-line{display:grid;grid-template-columns:9mm minmax(0,1fr);column-gap:2mm;align-items:start}.qnum{grid-column:1;display:block;text-align:right;padding-right:1mm}.qbody{grid-column:2;display:block;min-width:0;text-align:justify;text-justify:inter-word;text-align-last:auto}.qbody p,.qbody .paragraph{text-align:justify;text-justify:inter-word;text-align-last:auto}</style></head><body>`+ $('paper').innerHTML+'</body></html>';let blob=new Blob([html],{type:'application/msword'});let a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='10th_Tamil_Question_Paper.doc';a.click();URL.revokeObjectURL(a.href)};
 </script></body></html>
