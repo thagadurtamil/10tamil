@@ -160,12 +160,12 @@ const names={A:'சரியான விடையைத் தேர்ந்�
 function status(s,e=false){$('status').textContent=s;$('status').className='status'+(e?' error':'');const ps=$('publicStatus');if(ps){ps.textContent=s;ps.className='muted'+(e?' error':'')}}
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function shuffle(a){let x=[...a];for(let i=x.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[x[i],x[j]]=[x[j],x[i]]}return x}
-function heading(r){return String(r.heading||'').trim().toUpperCase()}
+function heading(r){return String(r.heading??r.headingCode??r.category??'').trim().toUpperCase()}
 function headingCode(r){
  const value=heading(r);
- for(const code of Object.keys(names)){
-  if(value===code || value.startsWith(code+' ') || value.startsWith(code+'–') || value.startsWith(code+'—') || value.startsWith(code+'-')) return code;
- }
+ // Accept the same heading whether stored as 'Q', 'Q – ...', 'Q-...' or 'Q. ...'.
+ const match=value.match(/^([A-Z])(?:\s|[-–—.:)]|$)/);
+ if(match && names[match[1]]) return match[1];
  return value;
 }
 function type(r){return String(r.recordType||'single').toLowerCase()}
@@ -320,18 +320,19 @@ function customHeadingsAlreadyUsed(slot){
     .map(other=>headingCode({heading:other.h})).filter(Boolean));
 }
 function customHeadingCodes(slot){
-  // Show every heading that has eligible questions in this original
-  // question-bank marks category, even if another slot already uses it.
-  // Repeated headings are permitted for manual replacement; the automatic
-  // generation uniqueness rule remains unchanged.
-  const available=new Set(customCandidates(slot.key??slot.mark).map(headingCode).filter(Boolean));
-  
+  // Build the selector directly from question-bank heading + original marks.
+  // Do not require an image URL to recognise Heading Q: image availability
+  // affects rendering only, never whether a heading is selectable.
+  const mark=Number(slot.key??slot.mark);
+  const available=new Set(records.filter(r=>!r.parentId && markValue(r)===mark &&
+    (type(r)==='single'||type(r)==='parent')).map(headingCode).filter(Boolean));
   return Object.keys(names).filter(code=>available.has(code));
 }
 function customCandidatesForHeading(slot,code){
-  // The selected heading always displays its eligible questions. Do not hide
-  // a heading's questions merely because that heading appears in another slot.
-  return customCandidates(slot.key??slot.mark).filter(r=>headingCode(r)===code);
+  // All headings use the same mark -> heading -> question mapping.
+  const mark=Number(slot.key??slot.mark);
+  return records.filter(r=>!r.parentId && markValue(r)===mark &&
+    (type(r)==='single'||type(r)==='parent') && headingCode(r)===code);
 }
 function customQuestionOptions(slot,code){
   const current=selectedRecord(slot,0);
@@ -525,11 +526,10 @@ function independentQImageCandidates(mark){
     markValue(r)===Number(mark) && type(r)==='single' && !!mediaUrl(r));
 }
 function customCandidates(mark){
-  // One common pool for all headings, including image-bearing Heading Q.
-  // Images are rendered by promptHtml()/mediaUrl(), not by a separate Q map.
+  // Common candidate pool for every heading. Do not filter by image presence;
+  // images are optional attached media rendered by promptHtml()/mediaUrl().
   return records.filter(r=>!r.parentId && markValue(r)===Number(mark) &&
-    (type(r)==='single'||type(r)==='parent') &&
-    (headingCode(r)!=='Q' || !!mediaUrl(r)));
+    (type(r)==='single'||type(r)==='parent'));
 }
 function customConfig(){return [1,2,3,5,8].map(key=>({key,mark:key===1?1:Math.max(1,Math.floor(Number($('customMark'+key).value)||key)),generate:Math.max(0,Math.floor(Number($('customGenerate'+key).value)||0)),answer:Math.max(0,Math.floor(Number($('customAnswer'+key).value)||0))}))}
 function customTotalMarks(){return customConfig().reduce((a,r)=>a+r.mark*r.answer,0)}
