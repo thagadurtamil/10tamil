@@ -122,6 +122,62 @@ body.dark .paper input,body.dark .paper select{background:#fff;color:#111}
 .custom-instruction .instruction-marks{flex:0 0 auto;margin-left:auto;text-align:right;white-space:nowrap;font-weight:600}
 @media(max-width:520px){.custom-instruction{gap:6px}.custom-instruction .instruction-marks{font-size:.92em}}
 
+
+/* Mobile paper layout repair: prevent the paper and question grid from overflowing
+   the viewport, and keep Tamil question text inside the white paper area. */
+@media screen and (max-width:650px){
+  html,body{width:100%;max-width:100%;overflow-x:hidden}
+  main{width:100%;max-width:100%;padding-left:8px;padding-right:8px;margin-left:0;margin-right:0}
+  #previewCard{width:100%;max-width:100%;min-width:0;overflow:hidden;padding:8px}
+  #paper.paper,.paper{display:block;width:100%;max-width:100%;min-width:0;margin:8px 0;padding:10px;overflow:hidden}
+  .paper *{max-width:100%;min-width:0}
+  .paperq{width:100%;max-width:100%;min-width:0;overflow-wrap:anywhere}
+  .paperq .question-line{
+    display:grid!important;
+    width:100%!important;
+    max-width:100%!important;
+    min-width:0!important;
+    grid-template-columns:9mm minmax(0,1fr)!important;
+    column-gap:2mm!important;
+    align-items:start!important;
+  }
+  .paperq .qnum{grid-column:1!important;min-width:0!important}
+  .paperq .qbody{
+    grid-column:2!important;
+    width:100%!important;
+    max-width:100%!important;
+    min-width:0!important;
+    display:block!important;
+    white-space:pre-wrap!important;
+    overflow-wrap:anywhere;
+    word-break:normal;
+  }
+  .paperq .qbody img,.paperq img,.paperq table{max-width:100%!important}
+  .paperq .subquestions,.paperq .subquestions-grid,.paperq .grammar-subquestions-grid{
+    width:calc(100% - 8mm)!important;
+    max-width:calc(100% - 8mm)!important;
+    min-width:0!important;
+    margin-left:8mm!important;
+  }
+  .paperq .subquestions-grid,.paperq .grammar-subquestions-grid{
+    grid-template-columns:minmax(0,1fr)!important;
+  }
+  .paperq .subquestions-grid>div,.paperq .grammar-subquestions-grid>div{
+    width:100%!important;min-width:0!important;display:block!important;
+  }
+  .paperq .mcq-options{
+    width:calc(100% - 8mm)!important;
+    max-width:calc(100% - 8mm)!important;
+    min-width:0!important;
+    margin-left:8mm!important;
+    column-gap:8px!important;
+  }
+  .paperq .parentcontent,.paperq .poem-content{
+    width:100%;max-width:100%;min-width:0;overflow-wrap:anywhere;
+  }
+  .paperq .picker-wrap,.paperq .swap-control{max-width:calc(100% - 8mm)}
+}
+
 </style></head><body>
 <header><div class="header-inner"><div class="brand"><h1>பத்தாம் வகுப்பு தமிழ் – வினாத்தாள் உருவாக்கி</h1><div>March 2026 · Firebase Question Bank · TAU Marutham</div></div><div class="header-tools"><button class="icon-button" id="themeToggle" type="button" title="Dark theme" aria-label="Dark theme">☾</button><button class="icon-button" id="languageToggle" type="button" title="Switch to English" aria-label="Switch to English">文</button><button class="icon-button" id="teacherToggle" type="button" title="ஆசிரியர் உள்நுழைவு" aria-label="ஆசிரியர் உள்நுழைவு">♙</button><button class="icon-button" id="bankToggle" type="button" title="இணைக்கப்பட்ட வினா வங்கி" aria-label="இணைக்கப்பட்ட வினா வங்கி">▤</button></div></div></header>
 <main>
