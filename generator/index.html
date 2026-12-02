@@ -523,7 +523,10 @@ function customCandidates(mark){
   return records.filter(r=>{
     if(r.parentId)return false;
     const t=type(r),h=headingCode(r);
-    if(h==='Q' && t==='image')return independentQImageCandidates(mark).some(q=>q.id===r.id);
+    // Heading Q image questions are stored as independent image records
+    // (Q-002, Q-004 ... Q-009). Include them in the heading inventory as well
+    // as in the question dropdown; otherwise Q disappears from the heading list.
+    if(h==='Q' && independentQImageCandidates(mark).some(q=>q.id===r.id))return true;
     return markValue(r)===mark&&(t==='single'||t==='parent');
   });
 }
