@@ -26,10 +26,12 @@
 .paperq .q40-image-wrap img{display:block;margin:0 auto;max-height:75mm;max-width:100%;height:auto;object-fit:contain}
 /* Keep the Q40 picture close to its question and the following question. */
 .paperq:has(.q40-image-wrap){margin-top:2px!important;margin-bottom:2px!important;padding-top:0!important;padding-bottom:0!important}
-.paperq:has(.q40-image-wrap) .question-line{margin-top:0!important;margin-bottom:0!important}
-.paperq .q40-image-wrap{margin:0!important;padding:0!important;line-height:0!important}
-.paperq .q40-image-wrap img{margin:0 auto!important}
-.paperq:has(.q40-image-wrap)+.paperq{margin-top:2px!important}
+.paperq:has(.q40-image-wrap){margin:0!important;padding:0!important;line-height:1!important}
+.paperq:has(.q40-image-wrap) .question-line{margin:0!important;padding:0!important;line-height:1!important}
+.paperq:has(.q40-image-wrap) .question-line .qbody{margin:0!important;padding:0!important;line-height:1!important}
+.paperq .q40-image-wrap{margin:0!important;padding:0!important;line-height:0!important;height:auto!important}
+.paperq .q40-image-wrap img{margin:0 auto!important;vertical-align:top!important}
+.paperq:has(.q40-image-wrap)+.paperq{margin-top:0!important}
 
 @page{size:A4;margin:12mm 13mm}@media print{.paperq .inside-swap,.paperq .inside-swap *{display:none!important}body{background:#fff;font-size:11pt}header,.noprint,#loginCard,#bankCard,#setupCard,.paper-controls{display:none!important}main{max-width:none;margin:0;padding:0}.card#previewCard{border:0;padding:0;margin:0}.paper{max-width:none;border:0;margin:0;padding:0}.paperhead h2{font-size:14pt}.paperq{font-size:10.5pt;margin:5px 0;break-inside:avoid;page-break-inside:avoid}.part{break-after:avoid-page}.question{display:none}}
 @media(max-width:650px){header{padding:12px}.header-inner{align-items:flex-start}.brand h1{font-size:18px}.header-tools{gap:5px}.icon-button{width:34px;height:34px}.grid{grid-template-columns:1fr}.paper{padding:10px}.paperhead .examline{gap:10px}.subquestions-grid{grid-template-columns:1fr;margin-left:8mm}}@media print{.paperq .qbody.justify-flow,.paperq .qbody.justify-flow *{white-space:normal!important;text-align:justify!important;text-justify:inter-word!important;text-align-last:auto!important}.paperq .mcq-options{grid-template-columns:1fr 1fr}.general-instructions,.instruction{text-align:left!important}.subquestions-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.grammar-subquestions-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.grammar-subquestions-grid.grammar-single-column{grid-template-columns:1fr}.division-heading{break-after:avoid}}
@@ -383,7 +385,7 @@ $('generate').onclick=()=>{paperSlots=buildPaper();let err=validate();$('genStat
  .qbody,.parentcontent{white-space:pre-wrap;text-align:justify;text-justify:inter-word;mso-para-margin:0;}
  .qbody.justify-flow,.qbody.justify-flow p,.qbody.justify-flow div,.qbody.justify-flow span{white-space:normal!important;text-align:justify!important;text-justify:inter-word!important;text-align-last:auto!important}
  img{max-width:100%;height:auto;margin:0 auto}
- .q40-image-wrap{display:block;text-align:center;line-height:0;margin:1pt 0!important;padding:0!important}.q40-image-wrap img{display:block;margin:0 auto;max-height:75mm;max-width:100%;height:auto}
+ .q40-image-wrap{display:block;text-align:center;line-height:0;margin:0!important;padding:0!important}.q40-image-wrap img{display:block;margin:0 auto;max-height:75mm;max-width:100%;height:auto}
  .paperchoice{text-align:center;font-weight:bold;margin:5pt 0}
  .smallnote{text-align:center;font-size:9pt;margin-top:10pt}
  `;
