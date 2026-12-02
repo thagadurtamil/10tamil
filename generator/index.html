@@ -345,7 +345,10 @@ function customQuestionOptions(slot,code){
   // custom/display mark or heading transition cannot empty the dropdown.
   const sourceMark=Number(slot?.key??slot?.mark);
   const candidates=code==='Q'
-    ? records.filter(r=>['Q-002','Q-004','Q-005','Q-006','Q-007','Q-008','Q-009'].includes(String(r.id||'').toUpperCase()) && headingCode(r)==='Q' && markValue(r)===sourceMark)
+    // The Q image bank is a fixed set of seven 5-mark records. Do not filter
+    // this dropdown by slot.key/slot.mark: those fields can be rewritten when
+    // custom marks are configured, even though the source records remain 5 marks.
+    ? records.filter(r=>['Q-002','Q-004','Q-005','Q-006','Q-007','Q-008','Q-009'].includes(String(r.id||'').toUpperCase()) && headingCode(r)==='Q' && !r.parentId)
     : customCandidatesForHeading(slot,code);
   return candidates.map(r=>`<option value="${esc(r.id)}" ${r.id===current?.id?'selected':''}>${esc(candidateLabel(r))}</option>`).join('');
 }
@@ -385,7 +388,8 @@ function applySelection(n,index,id,isCustom=false,selectedHeading=""){
   // in the Q selector workflow after every replacement so it can be changed
   // repeatedly; do not fall through to generic mark-category alternatives.
   if(isCustom && slot.h==='Q'){
-    if(!independentQImageCandidates(Number(slot.key??slot.mark)).some(r=>r.id===chosen.id)){
+    const isKnownQImage=['Q-002','Q-004','Q-005','Q-006','Q-007','Q-008','Q-009'].includes(String(chosen.id||'').toUpperCase()) && headingCode(chosen)==='Q' && !chosen.parentId;
+    if(!isKnownQImage){
       alert('காட்சிப் பட வினாவைத் தேர்ந்தெடுக்கவும்.');renderPaper();return;
     }
     slot.items=[item(chosen)];
@@ -398,7 +402,7 @@ function applySelection(n,index,id,isCustom=false,selectedHeading=""){
     const parent=slot.items[0]?.record;
     // In custom papers, a new standalone Heading Q image record replaces the
     // complete visual question. The 100-mark parent/child behaviour is retained.
-    if(isCustom && independentQImageCandidates(Number(slot.key??slot.mark)).some(r=>r.id===chosen.id)){
+    if(isCustom && ['Q-002','Q-004','Q-005','Q-006','Q-007','Q-008','Q-009'].includes(String(chosen.id||'').toUpperCase()) && headingCode(chosen)==='Q' && !chosen.parentId){
       slot.items=[item(chosen)];
       slot.used=[chosen.id];
       slot.mode='single';
