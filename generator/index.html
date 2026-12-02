@@ -39,7 +39,7 @@
 .paperq:has(.q40-image-wrap) .q40-image-wrap{margin:0!important;padding:0!important;height:auto!important}
 .paperq:has(.q40-image-wrap)+.paperq .question-line{margin-top:0!important}
 
-@page{size:A4;margin:12mm 13mm}@media print{.paperq .inside-swap,.paperq .inside-swap *{display:none!important}body{background:#fff;font-size:11pt}header,.noprint,#loginCard,#bankCard,#setupCard,.paper-controls{display:none!important}main{max-width:none;margin:0;padding:0}.card#previewCard{border:0;padding:0;margin:0}.paper{max-width:none;border:0;margin:0;padding:0}.paperhead h2{font-size:14pt}.paperq{font-size:10.5pt;margin:5px 0;break-inside:avoid;page-break-inside:avoid}.part{break-after:avoid-page}.question{display:none}}
+@page{size:A4;margin:12mm 13mm}@media print{.paperq .inside-swap,.paperq .inside-swap *{display:none!important}body{background:#fff;font-size:10pt}header,.noprint,#loginCard,#bankCard,#setupCard,.paper-controls{display:none!important}main{max-width:none;margin:0;padding:0}.card#previewCard{border:0;padding:0;margin:0}.paper{max-width:none;border:0;margin:0;padding:0}.paperhead h2{font-size:13pt}.paperq{font-size:9.5pt;margin:5px 0;break-inside:avoid;page-break-inside:avoid}.part{break-after:avoid-page}.question{display:none}}
 @media(max-width:650px){header{padding:12px}.header-inner{align-items:flex-start}.brand h1{font-size:18px}.header-tools{gap:5px}.icon-button{width:34px;height:34px}.grid{grid-template-columns:1fr}.paper{padding:10px}.paperhead .examline{gap:10px}.subquestions-grid{grid-template-columns:1fr;margin-left:8mm}}@media print{
  .paperhead,.paperhead h2,.paperhead b,.part,.general-instructions,.instruction,.instruction b,.division-heading,.paperq .poem-instruction,.paper .smallnote{font-weight:700!important}
  .paperq .qbody.justify-flow,.paperq .qbody.justify-flow *{white-space:normal!important;text-align:justify!important;text-justify:inter-word!important;text-align-last:auto!important}
@@ -363,7 +363,11 @@ onAuthStateChanged(auth, async u => {
 });
 }catch(e){status('Firebase அமைப்புப் பிழை: '+e.message,true)}
 $('teacherToggle').onclick=()=>{const panel=$('loginCard');const opening=panel.classList.contains('hidden');panel.classList.toggle('hidden');if(opening){$('loginFields').classList.remove('hidden');$('email').focus()}};$('bankToggle').onclick=()=>{$('bankCard').classList.toggle('hidden')};$('publish').onclick=publishPublicBank;$('login').onclick=async()=>{try{await signInWithEmailAndPassword(auth,$('email').value.trim(),$('password').value)}catch(e){status('உள்நுழைவு தோல்வி: '+e.message,true)}};$('logout').onclick=()=>signOut(auth);$('refresh').onclick=()=>currentUser&&loadBank(currentUser.uid);
-$('generate').onclick=()=>{paperSlots=buildPaper();let err=validate();$('genStatus').classList.remove('hidden');if(err){$('genStatus').textContent=err+'\nசில தலைப்புகளில் பதிவுகள் இல்லையோ அல்லது அவை வேறு recordType-இல் உள்ளனவோ இருக்கலாம். வினா வங்கி மாற்றப்படவில்லை.';$('genStatus').classList.add('error');return}$('genStatus').classList.remove('error');$('genStatus').textContent='45 வினா எண்களுக்கான தேர்வு உருவாக்கப்பட்டது. பகுதி II மற்றும் III-இல் தேர்வு விதிகள் அச்சிடப்பட்டுள்ளன.';$('previewCard').classList.remove('hidden');renderPaper();$('previewCard').scrollIntoView({behavior:'smooth'})};$('regenerate').onclick=()=>$('generate').click();$('print').onclick=()=>window.print();$('word').onclick=()=>{
+$('generate').onclick=()=>{paperSlots=buildPaper();let err=validate();$('genStatus').classList.remove('hidden');if(err){$('genStatus').textContent=err+'\nசில தலைப்புகளில் பதிவுகள் இல்லையோ அல்லது அவை வேறு recordType-இல் உள்ளனவோ இருக்கலாம். வினா வங்கி மாற்றப்படவில்லை.';$('genStatus').classList.add('error');return}$('genStatus').classList.remove('error');$('genStatus').textContent='45 வினா எண்களுக்கான தேர்வு உருவாக்கப்பட்டது. பகுதி II மற்றும் III-இல் தேர்வு விதிகள் அச்சிடப்பட்டுள்ளன.';$('previewCard').classList.remove('hidden');renderPaper();$('previewCard').scrollIntoView({behavior:'smooth'})};$('regenerate').onclick=()=>$('generate').click();
+const originalDocumentTitle=document.title;
+$('print').onclick=()=>{const examName=$('exam').value.trim()||'வினாத்தாள்';document.title=`பத்தாம் வகுப்பு - தமிழ் - ${examName}`;window.print();};
+window.addEventListener('afterprint',()=>{document.title=originalDocumentTitle});
+$('word').onclick=()=>{
  const paperCopy=$('paper').cloneNode(true);
  // Never export on-screen question replacement controls or other UI-only elements.
  paperCopy.querySelectorAll('.noprint,.picker-wrap,[data-pick],select,button').forEach(el=>el.remove());
@@ -411,7 +415,15 @@ $('generate').onclick=()=>{paperSlots=buildPaper();let err=validate();$('genStat
  .paperchoice{text-align:center;font-weight:bold;margin:5pt 0}
  .smallnote{text-align:center;font-size:9pt;margin-top:10pt}
  `;
- const html=`<!doctype html><html><head><meta charset="utf-8"><style>${styles}</style></head><body>${paperCopy.outerHTML}</body></html>`;
+ const html=`<!doctype html><html><head><meta charset="utf-8"><style>${styles}
+/* Final PDF print sizing: reduce all paper typography by 1pt from the previous print version. */
+@media print{
+  .paper{font-size:9pt!important}
+  .paperhead h2{font-size:12pt!important}
+  .paperq{font-size:8.5pt!important}
+  .paper .smallnote{font-size:8pt!important}
+}
+</style></head><body>${paperCopy.outerHTML}</body></html>`;
  const blob=new Blob(['\ufeff',html],{type:'application/msword'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='10th_Tamil_Question_Paper.doc';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);
 };
 </script></body></html>
