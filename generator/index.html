@@ -340,12 +340,33 @@ function selectedRecord(slot,index){
   if(slot.mode==='parent' && slot.items[0]?.children) return slot.items[0].children[index]?.record;
   return slot.items[index]?.record;
 }
-function applySelection(n,index,id,isCustom=false){
+function applySelection(n,index,id,isCustom=false,selectedHeading=""){
   // Custom papers restart question numbering at 1. Resolve against the
   // originating paper, not whichever slot happens to share the same number.
   const source=isCustom?customSlots:paperSlots;
   const slot=source.find(x=>x.n===n); if(!slot)return;
   const chosen=records.find(r=>r.id===id); if(!chosen)return;
+  // In a custom paper, the heading selected in the first dropdown is
+  // authoritative. If the user chooses a non-Q heading for a slot that was
+  // originally an image question, replace the whole question instead of
+  // incorrectly applying the old Q-image validation.
+  if(isCustom && selectedHeading && selectedHeading!=='Q'){
+    slot.h=selectedHeading;
+    const childRecords=type(chosen)==='parent'?childrenOf(chosen):[];
+    if(childRecords.length){
+      const oldCount=slot.items[0]?.children?.length||1;
+      const kids=shuffle(childRecords).slice(0,oldCount);
+      slot.mode='parent';
+      slot.items=[item(chosen,{children:kids.map(item)})];
+      slot.used=[chosen.id,...kids.map(x=>x.id)];
+    }else{
+      slot.mode='single';
+      slot.items=[item(chosen)];
+      slot.used=[chosen.id];
+    }
+    renderPaper();
+    return;
+  }
   // Custom Heading-Q is a complete independent image question. Keep its slot
   // in the Q selector workflow after every replacement so it can be changed
   // repeatedly; do not fall through to generic mark-category alternatives.
@@ -605,7 +626,7 @@ function bindPaperSelectors(isCustom=false){
   else{questionSelect.classList.remove('open');if(code)alert('இந்தத் தலைப்பில் இந்த மதிப்பெண் வகைக்கான மாற்று வினாக்கள் இல்லை.');sel.classList.add('open');sel.focus();}
  });
  $('paper').querySelectorAll('[data-pick]').forEach(sel=>sel.onchange=()=>{
-  if(sel.value)applySelection(Number(sel.dataset.pick),Number(sel.dataset.index),sel.value,sel.dataset.custom==='1');
+  if(sel.value){const headingSelect=sel.closest('.swap-control')?.querySelector('[data-pick-heading]');applySelection(Number(sel.dataset.pick),Number(sel.dataset.index),sel.value,sel.dataset.custom==='1',headingSelect?.value||'');}
  });
 }
 
