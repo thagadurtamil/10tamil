@@ -256,11 +256,9 @@ function s42Pool(index){
   return singles('S').filter(r=>String(r.id||'').toUpperCase().startsWith(prefix));
 }
 function candidateRecords(slot,index=0){
-  if(slot.custom){
-    if(slot.mode==='visual'){const parent=slot.items[0]?.record;return parent?childrenOf(parent):[]}
-    if(slot.mode==='parent'){const parent=slot.items[0]?.record;return parent?childrenOf(parent):[]}
-    return customCandidates(slot.mark);
-  }
+  // Both standard and customised papers use the same category-based
+  // replacement engine. The custom mark is for generation only; once a
+  // question is selected, its original heading determines its alternatives.
   if(slot.mode==='splitChoice') return s42Pool(index);
   if(slot.mode==='visual'){
     // Q40 keeps its parent prompt fixed. Each image-child is an alternative
