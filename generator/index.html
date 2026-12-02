@@ -178,6 +178,73 @@ body.dark .paper input,body.dark .paper select{background:#fff;color:#111}
   .paperq .picker-wrap,.paperq .swap-control{max-width:calc(100% - 8mm)}
 }
 
+
+/* Definitive mobile correction for imported question blocks.
+   Use flex rather than grid so legacy/imported child styles cannot shift qbody
+   outside the paper's left edge. */
+@media screen and (max-width:650px){
+  #previewCard,#paper,.paper{box-sizing:border-box!important;width:100%!important;max-width:100%!important;min-width:0!important}
+  #paper,.paper{overflow:visible!important}
+  #paper .paperq,.paper .paperq{box-sizing:border-box!important;width:100%!important;max-width:100%!important;min-width:0!important;overflow:visible!important}
+  #paper .paperq .question-line,.paper .paperq .question-line{
+    display:flex!important;flex-flow:row nowrap!important;align-items:flex-start!important;
+    justify-content:flex-start!important;gap:2mm!important;
+    width:100%!important;max-width:100%!important;min-width:0!important;
+    margin:3px 0!important;padding:0!important;position:relative!important;
+    left:auto!important;right:auto!important;transform:none!important;
+  }
+  #paper .paperq .question-line>.qnum,.paper .paperq .question-line>.qnum{
+    display:block!important;position:relative!important;inset:auto!important;transform:none!important;
+    flex:0 0 9mm!important;width:9mm!important;max-width:9mm!important;min-width:9mm!important;
+    margin:0!important;padding:0 1mm 0 0!important;text-align:right!important;
+    white-space:nowrap!important;overflow:visible!important;
+  }
+  #paper .paperq .question-line>.qbody,.paper .paperq .question-line>.qbody{
+    display:block!important;position:static!important;inset:auto!important;transform:none!important;
+    flex:1 1 0!important;width:auto!important;max-width:calc(100% - 11mm)!important;
+    min-width:0!important;margin:0!important;padding:0!important;
+    white-space:pre-wrap!important;overflow-wrap:anywhere!important;word-break:normal!important;
+    text-align:left!important;
+  }
+  #paper .paperq .question-line>.qbody *,.paper .paperq .question-line>.qbody *{
+    max-width:100%!important;box-sizing:border-box!important;
+  }
+  #paper .paperq .question-line>.qbody table,.paper .paperq .question-line>.qbody table{
+    width:auto!important;max-width:100%!important;table-layout:auto!important;
+  }
+  #paper .paperq .question-line>.qbody p,.paper .paperq .question-line>.qbody p{
+    margin-left:0!important;margin-right:0!important;padding-left:0!important;
+    position:static!important;left:auto!important;transform:none!important;
+  }
+  #paper .paperq .mcq-options,.paper .paperq .mcq-options{
+    display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;
+    width:calc(100% - 11mm)!important;max-width:calc(100% - 11mm)!important;
+    min-width:0!important;margin:3px 0 7px 11mm!important;padding:0!important;
+    column-gap:8px!important;
+  }
+  #paper .paperq .mcq-options.mcq-single-column,.paper .paperq .mcq-options.mcq-single-column{
+    grid-template-columns:minmax(0,1fr)!important;
+  }
+  #paper .paperq .mcq-option,.paper .paperq .mcq-option{
+    min-width:0!important;max-width:100%!important;overflow-wrap:anywhere!important;
+  }
+  #paper .paperq .subquestions-grid,#paper .paperq .grammar-subquestions-grid,
+  .paper .paperq .subquestions-grid,.paper .paperq .grammar-subquestions-grid{
+    display:grid!important;grid-template-columns:minmax(0,1fr)!important;
+    width:calc(100% - 11mm)!important;max-width:calc(100% - 11mm)!important;
+    min-width:0!important;margin:4px 0 7px 11mm!important;
+  }
+  #paper .paperq .subquestions-grid>div,#paper .paperq .grammar-subquestions-grid>div,
+  .paper .paperq .subquestions-grid>div,.paper .paperq .grammar-subquestions-grid>div{
+    display:block!important;width:100%!important;max-width:100%!important;min-width:0!important;
+  }
+  #paper .paperq .parentcontent,#paper .paperq .poem-content,
+  .paper .paperq .parentcontent,.paper .paperq .poem-content{
+    display:block!important;width:100%!important;max-width:100%!important;min-width:0!important;
+    margin-left:0!important;position:static!important;transform:none!important;overflow-wrap:anywhere!important;
+  }
+}
+
 </style></head><body>
 <header><div class="header-inner"><div class="brand"><h1>பத்தாம் வகுப்பு தமிழ் – வினாத்தாள் உருவாக்கி</h1><div>March 2026 · Firebase Question Bank · TAU Marutham</div></div><div class="header-tools"><button class="icon-button" id="themeToggle" type="button" title="Dark theme" aria-label="Dark theme">☾</button><button class="icon-button" id="languageToggle" type="button" title="Switch to English" aria-label="Switch to English">文</button><button class="icon-button" id="teacherToggle" type="button" title="ஆசிரியர் உள்நுழைவு" aria-label="ஆசிரியர் உள்நுழைவு">♙</button><button class="icon-button" id="bankToggle" type="button" title="இணைக்கப்பட்ட வினா வங்கி" aria-label="இணைக்கப்பட்ட வினா வங்கி">▤</button></div></div></header>
 <main>
