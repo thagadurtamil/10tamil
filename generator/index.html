@@ -318,26 +318,17 @@ function customHeadingsAlreadyUsed(slot){
 function customHeadingCodes(slot){
   const available=new Set(customCandidates(slot.mark).map(headingCode).filter(Boolean));
   const used=customHeadingsAlreadyUsed(slot);
-  // A heading already represented by another question in this marks category
-  // must stay hidden, including Heading Q. Do not special-case the current Q slot.
-  if(isQVisualSlot(slot)){
-    const parent=slot.items[0]?.record;
-    return parent && available.has('Q') && !used.has('Q') ? ['Q'] : [];
-  }
+  // Show every eligible alternative heading, excluding headings used by
+  // other questions in this same marks category. Do not lock the selector
+  // to Q merely because the current generated question is an image question.
+  if(independentQImageCandidates(slot.mark).length)available.add('Q');
   return Object.keys(names).filter(code=>available.has(code) && !used.has(code));
 }
 function customCandidatesForHeading(slot,code){
   if(customHeadingsAlreadyUsed(slot).has(code))return [];
-  if(slot.h==='Q' && code==='Q'){
-    return independentQImageCandidates(slot.mark);
-  }
-  if(isQVisualSlot(slot)){
-    const parent=slot.items[0]?.record;
-    if(!parent || headingCode(parent)!==code)return [];
-    const independent=independentQImageCandidates(slot.mark);
-    if(independent.length)return independent;
-    return childrenOf(parent).filter(r=>isQVisualChoiceRecord(r,parent));
-  }
+  // Heading Q uses the independent image-question records.
+  if(code==='Q')return independentQImageCandidates(slot.mark);
+  // Other headings use the ordinary mark-category candidate pool.
   return customCandidates(slot.mark).filter(r=>headingCode(r)===code);
 }
 function customQuestionOptions(slot,code){
