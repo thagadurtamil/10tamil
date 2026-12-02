@@ -329,15 +329,19 @@ function customHeadingCodes(slot){
   return Object.keys(names).filter(code=>available.has(code) && !used.has(code));
 }
 function customCandidatesForHeading(slot,code){
+  // The heading dropdown already excludes headings used by other slots.
+  // Resolve Q using the original question-bank marks key (slot.key), not the
+  // displayed/custom mark value, so its image questions remain available.
+  const sourceMark=Number(slot?.key??slot?.mark);
+  if(code==='Q')return independentQImageCandidates(sourceMark);
   if(customHeadingsAlreadyUsed(slot).has(code))return [];
-  // Heading Q uses the independent image-question records.
-  if(code==='Q')return independentQImageCandidates(slot.mark);
   // Other headings use the ordinary mark-category candidate pool.
-  return customCandidates(slot.mark).filter(r=>headingCode(r)===code);
+  return customCandidates(sourceMark).filter(r=>headingCode(r)===code);
 }
 function customQuestionOptions(slot,code){
   const current=selectedRecord(slot,0);
-  return customCandidatesForHeading(slot,code).map(r=>`<option value="${esc(r.id)}" ${r.id===current?.id?'selected':''}>${esc(candidateLabel(r))}</option>`).join('');
+  const candidates=customCandidatesForHeading(slot,code);
+  return candidates.map(r=>`<option value="${esc(r.id)}" ${r.id===current?.id?'selected':''}>${esc(candidateLabel(r))}</option>`).join('');
 }
 function selectedRecord(slot,index){
   if(isQVisualSlot(slot)) return slot.items[0]?.visual?.record || slot.items[0]?.record;
@@ -621,13 +625,15 @@ function bindPaperSelectors(isCustom=false){
  $('paper').querySelectorAll('[data-pick-heading]').forEach(sel=>sel.onchange=()=>{
   const wrap=sel.closest('.swap-control'),questionSelect=wrap?.querySelector('[data-pick]');
   if(!questionSelect)return;
-  const slot=customSlots.find(x=>x.n===Number(sel.dataset.pickHeading));
-  const code=sel.value,options=slot&&code?customQuestionOptions(slot,code):'';
+  const slot=customSlots.find(x=>x.n===Number(sel.getAttribute('data-pick-heading')));
+  const code=sel.value;
+  const options=slot&&code?customQuestionOptions(slot,code):'';
   questionSelect.innerHTML='<option value="">வினாவைத் தேர்ந்தெடுக்கவும்</option>'+options;
-  questionSelect.disabled=!code||questionSelect.options.length<=1;
+  const hasQuestions=!!code && questionSelect.options.length>1;
+  questionSelect.disabled=!hasQuestions;
   sel.classList.remove('open');
-  if(code&&questionSelect.options.length>1){questionSelect.classList.add('open');questionSelect.focus();}
-  else{questionSelect.classList.remove('open');if(code)alert('இந்தத் தலைப்பில் இந்த மதிப்பெண் வகைக்கான மாற்று வினாக்கள் இல்லை.');sel.classList.add('open');sel.focus();}
+  if(hasQuestions){questionSelect.classList.add('open');questionSelect.focus();}
+  else{questionSelect.classList.remove('open');if(code)alert(slot?'இந்தத் தலைப்பில் இந்த மதிப்பெண் வகைக்கான மாற்று வினாக்கள் இல்லை.':'வினா விவரத்தைக் கண்டறிய முடியவில்லை. மீண்டும் முயற்சிக்கவும்.');sel.classList.add('open');sel.focus();}
  });
  $('paper').querySelectorAll('[data-pick]').forEach(sel=>sel.onchange=()=>{
   if(sel.value){const headingSelect=sel.closest('.swap-control')?.querySelector('[data-pick-heading]');applySelection(Number(sel.dataset.pick),Number(sel.dataset.index),sel.value,sel.dataset.custom==='1',headingSelect?.value||'');}
