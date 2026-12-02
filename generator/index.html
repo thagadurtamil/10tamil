@@ -373,9 +373,13 @@ function selectorHtml(slot,index){
   return `<div class="swap-control"><button type="button" class="swap-icon" data-toggle-pick="${slot.n}" data-index="${index}" title="${label}" aria-label="${label}" aria-expanded="false">✎</button><select class="question-picker swap-select" data-pick="${slot.n}" data-index="${index}" data-custom="${slot.custom?'1':'0'}" aria-label="${label}">${opts}</select></div>`;
 }
 function inlineSwapHtml(slot,index){
- return selectorHtml(slot,index)
-  .replace('<div class="swap-control">','<span class="swap-control noprint inside-swap">')
-  .replace('</div>','</span>');
+ const html=selectorHtml(slot,index);
+ // Convert the complete edit-control wrapper to an inline, non-printing wrapper.
+ // Match additional classes too (for example custom-two-step); the old exact
+ // match failed for that class and left an unclosed DIV inside the question number.
+ return html
+  .replace(/^<div class="swap-control([^"]*)">/,'<span class="swap-control noprint inside-swap$1">')
+  .replace(/<\/div>$/,'</span>');
 }
 function promptWithSwapIcon(it,num,prefix,flow,slot,index){
  let html=promptHtml(it,num,prefix,flow);
