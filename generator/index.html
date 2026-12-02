@@ -255,6 +255,11 @@ function s42Pool(index){
   const prefix=index===0?'S-A-':'S-B-';
   return singles('S').filter(r=>String(r.id||'').toUpperCase().startsWith(prefix));
 }
+function isQVisualSlot(slot){
+  const r=slot?.items?.[0]?.record;
+  return slot?.h==='Q' && !!r && !r.parentId &&
+    (type(r)==='parent' || String(r.id||'').startsWith('Q-P001') || slot.mode==='visual');
+}
 function candidateRecords(slot,index=0){
   // Q42 keeps its two distinct alternative pools.
   if(slot.mode==='splitChoice') return s42Pool(index);
@@ -262,9 +267,9 @@ function candidateRecords(slot,index=0){
   // question-bank marks value across ALL headings, not by heading.
   // Category Q is special: keep its parent fixed and offer its linked images.
   if(slot.custom){
-    if(slot.mode==='visual'){
+    if(isQVisualSlot(slot)){
       const parent=slot.items[0]?.record;
-      return parent ? childrenOf(parent) : [];
+      return parent ? childrenOf(parent).filter(r=>type(r)==='child' && r.parentId===parent.id) : [];
     }
     return customCandidates(slot.mark);
   }
@@ -290,7 +295,7 @@ function candidateLabel(r){
 // Custom-paper manual selection follows the existing question-bank hierarchy:
 // original marks category -> existing heading -> questions under that heading.
 function customHeadingCodes(slot){
-  if(slot.mode==='visual'){
+  if(isQVisualSlot(slot)){
     const parent=slot.items[0]?.record;
     return parent?[heading(parent)].filter(Boolean):[];
   }
@@ -298,15 +303,14 @@ function customHeadingCodes(slot){
   return Object.keys(names).filter(code=>available.has(code));
 }
 function customCandidatesForHeading(slot,code){
-  if(slot.mode==='visual'){
+  if(isQVisualSlot(slot)){
     const parent=slot.items[0]?.record;
     if(!parent || heading(parent)!==code)return [];
-    // Prefer the new Q40 parent-child image records. Some existing banks still
-    // contain the older Q-001...Q-007 format, where each image is a top-level
-    // single record rather than a child linked by parentId. Fall back to those
-    // image-bearing records when linked children are absent.
-    const linked=childrenOf(parent).filter(r=>!!mediaUrl(r));
+    // Q40's parent is fixed. Only its linked child image records are selectable.
+    // Never include the parent itself in the child-question dropdown.
+    const linked=childrenOf(parent).filter(r=>type(r)==='child' && r.parentId===parent.id);
     if(linked.length)return linked;
+    // Legacy imports used top-level image records Q-001...Q-007.
     return customCandidates(slot.mark).filter(r=>
       heading(r)===code && r.id!==parent.id &&
       (type(r)==='single'||type(r)==='parent') && !!mediaUrl(r)
@@ -319,7 +323,7 @@ function customQuestionOptions(slot,code){
   return customCandidatesForHeading(slot,code).map(r=>`<option value="${esc(r.id)}" ${r.id===current?.id?'selected':''}>${esc(candidateLabel(r))}</option>`).join('');
 }
 function selectedRecord(slot,index){
-  if(slot.mode==='visual') return slot.items[0]?.visual?.record;
+  if(isQVisualSlot(slot)) return slot.items[0]?.visual?.record;
   if(slot.mode==='parent' && slot.items[0]?.children) return slot.items[0].children[index]?.record;
   return slot.items[index]?.record;
 }
@@ -329,7 +333,8 @@ function applySelection(n,index,id,isCustom=false){
   const source=isCustom?customSlots:paperSlots;
   const slot=source.find(x=>x.n===n); if(!slot)return;
   const chosen=records.find(r=>r.id===id); if(!chosen)return;
-  if(slot.mode==='visual'){
+  if(isQVisualSlot(slot)){
+    slot.mode='visual';
     // Keep the parent instruction fixed. Accept linked child images and the
     // legacy top-level Q image records used by older question-bank imports.
     const parent=slot.items[0]?.record;
