@@ -160,13 +160,17 @@ const names={A:'சரியான விடையைத் தேர்ந்�
 function status(s,e=false){$('status').textContent=s;$('status').className='status'+(e?' error':'');const ps=$('publicStatus');if(ps){ps.textContent=s;ps.className='muted'+(e?' error':'')}}
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function shuffle(a){let x=[...a];for(let i=x.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[x[i],x[j]]=[x[j],x[i]]}return x}
-function heading(r){return String(r.heading||'').trim().toUpperCase()}
+function heading(r){
+ // Firestore imports may contain NBSP, narrow NBSP, zero-width marks, or
+ // different dash characters between the category code and its Tamil title.
+ return String(r?.heading||'').normalize('NFKC').replace(/[\u200B-\u200D\uFEFF]/g,'').replace(/[\u00A0\u202F]/g,' ').trim().toUpperCase();
+}
 function headingCode(r){
  const value=heading(r);
- for(const code of Object.keys(names)){
-  if(value===code || value.startsWith(code+' ') || value.startsWith(code+'–') || value.startsWith(code+'—') || value.startsWith(code+'-')) return code;
- }
- return value;
+ // Extract the leading A–V category code even when the stored heading is
+ // "Q – காட்சியைக்...", "Q–...", or contains a non-standard Unicode space.
+ const match=value.match(/^([A-V])(?=$|[\s\-‐‑‒–—―:：])/u);
+ return match?match[1]:value;
 }
 function type(r){return String(r.recordType||'single').toLowerCase()}
 function text(r){return String(r.content||r.question||r.text||'').trim()}
@@ -350,12 +354,13 @@ function applySelection(n,index,id,isCustom=false,selectedHeading=""){
   const source=isCustom?customSlots:paperSlots;
   const slot=source.find(x=>x.n===n); if(!slot)return;
   const chosen=records.find(r=>r.id===id); if(!chosen)return;
-  // In a custom paper, the heading selected in the first dropdown is
-  // authoritative. If the user chooses a non-Q heading for a slot that was
-  // originally an image question, replace the whole question instead of
-  // incorrectly applying the old Q-image validation.
+  // The selected heading is authoritative for BOTH directions of a change.
+  // Previously O -> Q left slot.h as O, so later replacement attempts used
+  // stale category state even though a Q image question had been selected.
+  if(isCustom && selectedHeading)slot.h=selectedHeading;
+  // In a custom paper, a non-Q heading replaces the whole question instead
+  // of applying the original Q-image validation.
   if(isCustom && selectedHeading && selectedHeading!=='Q'){
-    slot.h=selectedHeading;
     const childRecords=type(chosen)==='parent'?childrenOf(chosen):[];
     if(childRecords.length){
       const oldCount=slot.items[0]?.children?.length||1;
