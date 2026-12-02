@@ -122,8 +122,8 @@ body.dark .paper input,body.dark .paper select{background:#fff;color:#111}
 .custom-instruction .instruction-marks{flex:0 0 auto;margin-left:auto;text-align:right;white-space:nowrap;font-weight:600}
 @media(max-width:520px){.custom-instruction{gap:6px}.custom-instruction .instruction-marks{font-size:.92em}}
 
-</style></head><body class="dark">
-<header><div class="header-inner"><div class="brand"><h1>பத்தாம் வகுப்பு தமிழ் – வினாத்தாள் உருவாக்கி</h1><div>March 2026 · Firebase Question Bank · TAU Marutham</div></div><div class="header-tools"><button class="icon-button" id="themeToggle" type="button" title="Light theme" aria-label="Light theme">☀</button><button class="icon-button" id="languageToggle" type="button" title="Switch to English" aria-label="Switch to English">文</button><button class="icon-button" id="teacherToggle" type="button" title="ஆசிரியர் உள்நுழைவு" aria-label="ஆசிரியர் உள்நுழைவு">♙</button><button class="icon-button" id="bankToggle" type="button" title="இணைக்கப்பட்ட வினா வங்கி" aria-label="இணைக்கப்பட்ட வினா வங்கி">▤</button></div></div></header>
+</style></head><body>
+<header><div class="header-inner"><div class="brand"><h1>பத்தாம் வகுப்பு தமிழ் – வினாத்தாள் உருவாக்கி</h1><div>March 2026 · Firebase Question Bank · TAU Marutham</div></div><div class="header-tools"><button class="icon-button" id="themeToggle" type="button" title="Dark theme" aria-label="Dark theme">☾</button><button class="icon-button" id="languageToggle" type="button" title="Switch to English" aria-label="Switch to English">文</button><button class="icon-button" id="teacherToggle" type="button" title="ஆசிரியர் உள்நுழைவு" aria-label="ஆசிரியர் உள்நுழைவு">♙</button><button class="icon-button" id="bankToggle" type="button" title="இணைக்கப்பட்ட வினா வங்கி" aria-label="இணைக்கப்பட்ட வினா வங்கி">▤</button></div></div></header>
 <main>
 <section class="card utility-card hidden" id="loginCard">
   <h2>பொது வினாத்தாள் உருவாக்கி</h2>
@@ -161,13 +161,6 @@ function status(s,e=false){$('status').textContent=s;$('status').className='stat
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function shuffle(a){let x=[...a];for(let i=x.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[x[i],x[j]]=[x[j],x[i]]}return x}
 function heading(r){return String(r.heading||'').trim().toUpperCase()}
-function headingCode(r){
- const value=heading(r);
- for(const code of Object.keys(names)){
-  if(value===code || value.startsWith(code+' ') || value.startsWith(code+'–') || value.startsWith(code+'—') || value.startsWith(code+'-')) return code;
- }
- return value;
-}
 function type(r){return String(r.recordType||'single').toLowerCase()}
 function text(r){return String(r.content||r.question||r.text||'').trim()}
 // Preserve authored question tables while escaping ordinary text. Only a small, safe set of formatting tags is retained.
@@ -262,18 +255,6 @@ function s42Pool(index){
   const prefix=index===0?'S-A-':'S-B-';
   return singles('S').filter(r=>String(r.id||'').toUpperCase().startsWith(prefix));
 }
-function isQVisualSlot(slot){
-  const r=slot?.items?.[0]?.record;
-  // Keep custom Heading-Q slots identifiable even after an independent Q image
-  // record replaces the original parent question.
-  if(slot?.h==='Q' && slot?.custom)return true;
-  return slot?.h==='Q' && !!r && !r.parentId &&
-    (type(r)==='parent' || String(r.id||'').startsWith('Q-P001') || slot.mode==='visual');
-}
-function isQVisualChoiceRecord(r,parent){
-  return !!r && type(r)==='child' && r.parentId===parent?.id &&
-    /^Q-P001[A-G]$/i.test(String(r.id||''));
-}
 function candidateRecords(slot,index=0){
   // Q42 keeps its two distinct alternative pools.
   if(slot.mode==='splitChoice') return s42Pool(index);
@@ -281,10 +262,9 @@ function candidateRecords(slot,index=0){
   // question-bank marks value across ALL headings, not by heading.
   // Category Q is special: keep its parent fixed and offer its linked images.
   if(slot.custom){
-    if(slot.h==='Q') return independentQImageCandidates(Number(slot.key??slot.mark));
-    if(isQVisualSlot(slot)){
+    if(slot.mode==='visual'){
       const parent=slot.items[0]?.record;
-      return parent ? childrenOf(parent).filter(r=>isQVisualChoiceRecord(r,parent)) : [];
+      return parent ? childrenOf(parent) : [];
     }
     return customCandidates(slot.mark);
   }
@@ -309,111 +289,58 @@ function candidateLabel(r){
 }
 // Custom-paper manual selection follows the existing question-bank hierarchy:
 // original marks category -> existing heading -> questions under that heading.
-function customHeadingsAlreadyUsed(slot){
-  // In custom papers, only 3/5/8-mark categories enforce heading limits.
-  // 1-mark MCQs and 2-mark questions are exempt. Manual replacement must
-  // never offer a heading already used by another question in this category,
-  // including Q. Automatic generation has its own separate selection logic.
-  if(!slot || Number(slot.key??slot.mark)<=2)return new Set();
-  return new Set(customSlots
-    .filter(other=>other!==slot && Number(other.key??other.mark)===Number(slot.key??slot.mark))
-    .map(other=>headingCode({heading:other.h})).filter(Boolean));
-}
 function customHeadingCodes(slot){
-  const available=new Set(customCandidates(slot.mark).map(headingCode).filter(Boolean));
-  const used=customHeadingsAlreadyUsed(slot);
-  // Show every eligible alternative heading, excluding headings used by
-  // other questions in this same marks category. Do not lock the selector
-  // to Q merely because the current generated question is an image question.
-  if(independentQImageCandidates(Number(slot.key??slot.mark)).length)available.add('Q');
-  return Object.keys(names).filter(code=>available.has(code) && !used.has(code));
+  // In Custom mode, even a slot initially generated from the Q parent is
+  // replaceable by any eligible top-level question in the same bank-mark group.
+  // This deliberately does not lock the heading to the original visual parent.
+  const available=new Set(customCandidates(slot.mark).map(heading).filter(Boolean));
+  return Object.keys(names).filter(code=>available.has(code));
 }
 function customCandidatesForHeading(slot,code){
-  // Always enforce the one-heading-per-category rule before resolving any
-  // heading, including Q. Q records are selected from their original 5-mark
-  // bank category (slot.key), not a customised display-mark value.
-  if(customHeadingsAlreadyUsed(slot).has(code))return [];
-  const sourceMark=Number(slot?.key??slot?.mark);
-  if(code==='Q')return independentQImageCandidates(sourceMark);
-  return customCandidates(sourceMark).filter(r=>headingCode(r)===code);
+  // Q-002, Q-004 ... Q-009 are independent top-level single records with
+  // their own imageData. Select the whole record, not a child of Q-P001.
+  return customCandidates(slot.mark).filter(r=>heading(r)===code);
 }
 function customQuestionOptions(slot,code){
   const current=selectedRecord(slot,0);
-  // Use the same candidate resolver as the heading logic. This keeps the Q
-  // selector aligned with the verified question-bank structure and prevents
-  // a separate ID-only filter from disagreeing with the available headings.
   return customCandidatesForHeading(slot,code).map(r=>`<option value="${esc(r.id)}" ${r.id===current?.id?'selected':''}>${esc(candidateLabel(r))}</option>`).join('');
 }
 function selectedRecord(slot,index){
-  if(isQVisualSlot(slot)) return slot.items[0]?.visual?.record || slot.items[0]?.record;
+  if(slot.mode==='visual') return slot.items[0]?.visual?.record;
   if(slot.mode==='parent' && slot.items[0]?.children) return slot.items[0].children[index]?.record;
   return slot.items[index]?.record;
 }
-function applySelection(n,index,id,isCustom=false,selectedHeading=""){
+function applySelection(n,index,id,isCustom=false){
   // Custom papers restart question numbering at 1. Resolve against the
   // originating paper, not whichever slot happens to share the same number.
   const source=isCustom?customSlots:paperSlots;
   const slot=source.find(x=>x.n===n); if(!slot)return;
   const chosen=records.find(r=>r.id===id); if(!chosen)return;
-  // In a custom paper, the heading selected in the first dropdown is
-  // authoritative. If the user chooses a non-Q heading for a slot that was
-  // originally an image question, replace the whole question instead of
-  // incorrectly applying the old Q-image validation.
-  if(isCustom && selectedHeading && selectedHeading!=='Q'){
-    slot.h=selectedHeading;
-    const childRecords=type(chosen)==='parent'?childrenOf(chosen):[];
-    if(childRecords.length){
-      const oldCount=slot.items[0]?.children?.length||1;
-      const kids=shuffle(childRecords).slice(0,oldCount);
-      slot.mode='parent';
-      slot.items=[item(chosen,{children:kids.map(item)})];
-      slot.used=[chosen.id,...kids.map(x=>x.id)];
+  if(slot.mode==='visual' && isCustom){
+    // In a customised paper, changing the heading replaces the complete
+    // question record (including its own image), rather than retaining Q-P001.
+    if(!customCandidates(slot.mark).some(r=>r.id===chosen.id) || !heading(chosen)){
+      alert('தேர்ந்தெடுத்த மதிப்பெண் வகைக்கான வினாவைத் தேர்ந்தெடுக்கவும்.');renderPaper();return;
+    }
+    slot.h=heading(chosen);
+    if(type(chosen)==='parent' && slot.h!=='Q' && childrenOf(chosen).length){
+      const kids=shuffle(childrenOf(chosen)).slice(0,2);
+      slot.mode='parent';slot.items=[item(chosen,{children:kids.map(item)})];slot.used=[chosen.id,...kids.map(x=>x.id)];
     }else{
-      slot.mode='single';
-      slot.items=[item(chosen)];
-      slot.used=[chosen.id];
+      slot.mode='single';slot.items=[item(chosen)];slot.used=[chosen.id];
     }
-    renderPaper();
-    return;
-  }
-  // Custom Heading-Q is a complete independent image question. Keep its slot
-  // in the Q selector workflow after every replacement so it can be changed
-  // repeatedly; do not fall through to generic mark-category alternatives.
-  if(isCustom && slot.h==='Q'){
-    const isKnownQImage=['Q-002','Q-004','Q-005','Q-006','Q-007','Q-008','Q-009'].includes(String(chosen.id||'').toUpperCase()) && headingCode(chosen)==='Q' && !chosen.parentId;
-    if(!isKnownQImage){
-      alert('காட்சிப் பட வினாவைத் தேர்ந்தெடுக்கவும்.');renderPaper();return;
-    }
-    slot.items=[item(chosen)];
-    slot.used=[chosen.id];
-    slot.mode='single';
-    renderPaper();
-    return;
-  }
-  if(isQVisualSlot(slot)){
+  }else if(slot.mode==='visual'){
+    // Standard 100-mark Q40 remains parent + image-child; do not alter it.
     const parent=slot.items[0]?.record;
-    // In custom papers, a new standalone Heading Q image record replaces the
-    // complete visual question. The 100-mark parent/child behaviour is retained.
-    if(isCustom && ['Q-002','Q-004','Q-005','Q-006','Q-007','Q-008','Q-009'].includes(String(chosen.id||'').toUpperCase()) && headingCode(chosen)==='Q' && !chosen.parentId){
-      slot.items=[item(chosen)];
-      slot.used=[chosen.id];
-      slot.mode='single';
-    }else{
-      slot.mode='visual';
-      if(!parent || heading(chosen)!==slot.h){
-        alert('காட்சிக்கான அதே தலைப்பிலுள்ள வினாவைத் தேர்ந்தெடுக்கவும்.');renderPaper();return;
-      }
-      const isLinkedChild=isQVisualChoiceRecord(chosen,parent);
-      const isLegacyImage=(type(chosen)==='single'||type(chosen)==='parent') && !!mediaUrl(chosen);
-      if(!isLinkedChild && !isLegacyImage){
-        alert('தேர்ந்தெடுத்த பதிவு சரியான காட்சிப் படப் பதிவு அல்ல. வினா வங்கியில் படத்தைச் சரிபார்க்கவும்.');renderPaper();return;
-      }
-      if(!mediaUrl(chosen)){
-        alert('தேர்ந்தெடுத்த பதிவில் படம் இல்லை. வினா வங்கியில் படத்தைச் சரிபார்க்கவும்.');renderPaper();return;
-      }
-      slot.items=[item(parent,{visual:item(chosen)})];
-      slot.used=[parent.id,chosen.id];
+    if(!parent || chosen.parentId!==parent.id || type(chosen)!=='child'){
+      alert('இந்தக் காட்சிக்கான child பதிவைத் தேர்ந்தெடுக்கவும்.');renderPaper();return;
     }
+    const selectedImage=chosen;
+    if(!mediaUrl(selectedImage)){
+      alert('தேர்ந்தெடுத்த child பதிவில் படம் இல்லை. வினா வங்கியில் படத்தைச் சரிபார்க்கவும்.');renderPaper();return;
+    }
+    slot.items=[item(parent,{visual:item(selectedImage)})];
+    slot.used=[parent.id,selectedImage.id];
   }else if(slot.mode==='choice'||slot.mode==='splitChoice'){
     if(slot.mode==='splitChoice'&&!s42Pool(index).some(r=>r.id===id)){alert(index===0?'Q42 (அ) வினாவிற்கு மொழிபெயர்க்க வகை வினாவைத் தேர்ந்தெடுக்கவும்.':'Q42 (ஆ) வினாவிற்கு நிற்க அதற்குத் தக வகை வினாவைத் தேர்ந்தெடுக்கவும்.');renderPaper();return;}
     const other=slot.items[1-index]?.record?.id;
@@ -463,13 +390,9 @@ function selectorHtml(slot,index){
   return `<div class="swap-control"><button type="button" class="swap-icon" data-toggle-pick="${slot.n}" data-index="${index}" title="${label}" aria-label="${label}" aria-expanded="false">✎</button><select class="question-picker swap-select" data-pick="${slot.n}" data-index="${index}" data-custom="0" aria-label="${label}">${opts}</select></div>`;
 }
 function inlineSwapHtml(slot,index){
- // The selector is embedded inside the question-number span. Convert its outer
- // wrapper to a span for BOTH standard and custom selectors; a div inside a
- // span is invalid HTML and causes the browser to move question text outside
- // the question-line grid.
  return selectorHtml(slot,index)
-  .replace(/^<div class="swap-control([^"]*)">/, '<span class="swap-control$1 noprint inside-swap">')
-  .replace(/<\/div>$/, '</span>');
+  .replace('<div class="swap-control">','<span class="swap-control noprint inside-swap">')
+  .replace('</div>','</span>');
 }
 function promptWithSwapIcon(it,num,prefix,flow,slot,index){
  let html=promptHtml(it,num,prefix,flow);
@@ -524,35 +447,7 @@ for(let n=43;n<=45;n++){let hcode={43:'T',44:'U',45:'V'}[n];let s=makeSlot(n,hco
 return out}
 
 function markValue(r){const raw=r?.marks??r?.mark??r?.markValue??r?.mark_value??'';const m=String(raw).match(/\d+/);return m?Number(m[0]):0}
-function independentQImageCandidates(mark){
-  return records.filter(r=>{
-    if(headingCode(r)!=='Q')return false;
-    const id=String(r.id||'').toUpperCase();
-    // Current individual Heading-Q entries use IDs Q-002 and Q-004 ... Q-009.
-    // The JSON backup may omit binary image payloads, so do not require mediaUrl()
-    // merely to list an otherwise valid, marked question in the manual selector.
-    const isNumberedQImage=!r.parentId && /^Q-00[2-9]$/.test(id);
-    // Retain support for independently stored image records and the earlier
-    // linked Q-P001A ... Q-P001G format.
-    const isStandaloneImage=!r.parentId && type(r)==='image';
-    const isLetteredImageChild=type(r)==='child' &&
-      r.parentId==='Q-P001' && /^Q-P001[A-G]$/.test(id);
-    if(!isNumberedQImage && !isStandaloneImage && !isLetteredImageChild)return false;
-    const raw=r?.marks??r?.mark??r?.markValue??r?.mark_value??'';
-    return !!String(raw).trim() && markValue(r)===mark;
-  });
-}
-function customCandidates(mark){
-  return records.filter(r=>{
-    if(r.parentId)return false;
-    const t=type(r),h=headingCode(r);
-    // Heading Q image questions are stored as independent image records
-    // (Q-002, Q-004 ... Q-009). Include them in the heading inventory as well
-    // as in the question dropdown; otherwise Q disappears from the heading list.
-    if(h==='Q' && independentQImageCandidates(mark).some(q=>q.id===r.id))return true;
-    return markValue(r)===mark&&(t==='single'||t==='parent');
-  });
-}
+function customCandidates(mark){return records.filter(r=>markValue(r)===mark&&(type(r)==='single'||type(r)==='parent')&&!r.parentId)}
 function customConfig(){return [1,2,3,5,8].map(key=>({key,mark:key===1?1:Math.max(1,Math.floor(Number($('customMark'+key).value)||key)),generate:Math.max(0,Math.floor(Number($('customGenerate'+key).value)||0)),answer:Math.max(0,Math.floor(Number($('customAnswer'+key).value)||0))}))}
 function customTotalMarks(){return customConfig().reduce((a,r)=>a+r.mark*r.answer,0)}
 function customQuestionTotal(){return customConfig().reduce((a,r)=>a+r.generate,0)}
@@ -577,24 +472,7 @@ function generateCustom(){
  if(actual!==target)throw new Error(`தேர்ந்தெடுத்த மொத்த மதிப்பெண் ${target}; அட்டவணையின் அடிப்படையில் கிடைப்பது ${actual}. விடை எண்ணிக்கைகளை மாற்றவும்.`);
  if(!customQuestionTotal())throw new Error('குறைந்தது ஒரு வினாவையாவது உருவாக்கத் தேர்ந்தெடுக்கவும்.');
  customSlots=[];let n=1;
- for(const row of rows){
-  if(row.generate===0)continue;
-  const pool=shuffle(customCandidates(row.key));
-  let selected;
-  if(row.key<=2){
-    // 1-mark MCQs and 2-mark questions are exempt: headings may repeat.
-    if(row.generate>pool.length)throw new Error(`${row.mark} மதிப்பெண் வினாக்கள் ${row.generate} தேவை; வினா வங்கியில் ${pool.length} மட்டுமே உள்ளன.`);
-    selected=pool.slice(0,row.generate);
-  }else{
-    // For 3/5/8-mark custom sections, choose at most one question per heading.
-    const byHeading=new Map();
-    for(const record of pool){const code=headingCode(record);if(code && !byHeading.has(code))byHeading.set(code,record);}
-    const uniquePool=shuffle([...byHeading.values()]);
-    if(row.generate>uniquePool.length)throw new Error(`${row.mark} மதிப்பெண் வகையில் ${row.generate} வினாக்கள் தேவை. ஆனால் வெவ்வேறு தலைப்புகளில் ${uniquePool.length} வினாக்கள் மட்டுமே உள்ளன. ஒரே தலைப்பிலிருந்து மீண்டும் வினா வரக்கூடாது என்பதால், உருவாக்க வேண்டிய எண்ணிக்கையைக் குறைக்கவும் அல்லது வினா வங்கியில் தலைப்புகளைச் சேர்க்கவும்.`);
-    selected=uniquePool.slice(0,row.generate);
-  }
-  for(const record of selected){const h=headingCode(record);const mode=type(record)==='parent'?(h==='Q'?'visual':'parent'):'single';const slot=makeSlot(n++,h,row.mark,record.id,mode);slot.custom=true;slot.mark=row.key;slot.key=row.key;if(mode==='visual'){slot.items=[item(record,{visual:item(pickOne(childrenOf(record))||{})})];slot.used=[record.id,...(slot.items[0].visual.record?.id?[slot.items[0].visual.record.id]:[])];}else if(mode==='parent'){fillParentChildren(slot,2);if(!slot.items.length)slot.items=[item(record)];}else{slot.items=[item(record)];slot.used=[record.id];}customSlots.push(slot)}
- }
+ for(const row of rows){if(row.generate===0)continue;const pool=shuffle(customCandidates(row.key));if(row.generate>pool.length)throw new Error(`${row.mark} மதிப்பெண் (வினா வங்கி வகை ${row.key}) வினாக்கள் ${row.generate} தேவை; வினா வங்கியில் ${pool.length} மட்டுமே உள்ளன. பதிவுகளில் marks புலத்தைச் சரிபார்க்கவும்.`);for(const record of pool.slice(0,row.generate)){const h=heading(record);const mode=type(record)==='parent'?(h==='Q'?'visual':'parent'):'single';const slot=makeSlot(n++,h,row.mark,record.id,mode);slot.custom=true;slot.mark=row.key;slot.key=row.key;if(mode==='visual'){slot.items=[item(record,{visual:item(pickOne(childrenOf(record))||{})})];slot.used=[record.id,...(slot.items[0].visual.record?.id?[slot.items[0].visual.record.id]:[])];}else if(mode==='parent'){fillParentChildren(slot,2);if(!slot.items.length)slot.items=[item(record)];}else{slot.items=[item(record)];slot.used=[record.id];}customSlots.push(slot)}}
  customDurationMinutes=selectedCustomDuration();if(customDurationMinutes<=0)throw new Error('சரியான தேர்வு நேரத்தை உள்ளிடவும்.');
  renderCustomPaper();
 }
@@ -627,18 +505,16 @@ function bindPaperSelectors(isCustom=false){
  $('paper').querySelectorAll('[data-pick-heading]').forEach(sel=>sel.onchange=()=>{
   const wrap=sel.closest('.swap-control'),questionSelect=wrap?.querySelector('[data-pick]');
   if(!questionSelect)return;
-  const slot=customSlots.find(x=>x.n===Number(sel.getAttribute('data-pick-heading')));
-  const code=sel.value;
-  const options=slot&&code?customQuestionOptions(slot,code):'';
+  const slot=customSlots.find(x=>x.n===Number(sel.dataset.pick));
+  const code=sel.value,options=slot&&code?customQuestionOptions(slot,code):'';
   questionSelect.innerHTML='<option value="">வினாவைத் தேர்ந்தெடுக்கவும்</option>'+options;
-  const hasQuestions=!!code && questionSelect.options.length>1;
-  questionSelect.disabled=!hasQuestions;
+  questionSelect.disabled=!code||questionSelect.options.length<=1;
   sel.classList.remove('open');
-  if(hasQuestions){questionSelect.classList.add('open');questionSelect.focus();}
-  else{questionSelect.classList.remove('open');if(code)alert(slot?'இந்தத் தலைப்பில் இந்த மதிப்பெண் வகைக்கான மாற்று வினாக்கள் இல்லை.':'வினா விவரத்தைக் கண்டறிய முடியவில்லை. மீண்டும் முயற்சிக்கவும்.');sel.classList.add('open');sel.focus();}
+  if(code&&questionSelect.options.length>1){questionSelect.classList.add('open');questionSelect.focus();}
+  else{questionSelect.classList.remove('open');if(code)alert('இந்தத் தலைப்பில் இந்த மதிப்பெண் வகைக்கான மாற்று வினாக்கள் இல்லை.');sel.classList.add('open');sel.focus();}
  });
  $('paper').querySelectorAll('[data-pick]').forEach(sel=>sel.onchange=()=>{
-  if(sel.value){const headingSelect=sel.closest('.swap-control')?.querySelector('[data-pick-heading]');applySelection(Number(sel.dataset.pick),Number(sel.dataset.index),sel.value,sel.dataset.custom==='1',headingSelect?.value||'');}
+  if(sel.value)applySelection(Number(sel.dataset.pick),Number(sel.dataset.index),sel.value,sel.dataset.custom==='1');
  });
 }
 
