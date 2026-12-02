@@ -375,6 +375,7 @@ function updateCustomSummary(){
  $('customDurationWrap').classList.toggle('hidden',$('duration').value!=='custom');
  $('standardHint').classList.toggle('hidden',$('pattern').value!=='100');
  $('customModeFields').classList.toggle('hidden',$('pattern').value==='100');
+ $('duration').disabled=($('pattern').value==='100');
 }
 function selectedCustomDuration(){
  if($('duration').value!=='custom')return Number($('duration').value);
@@ -432,7 +433,7 @@ function fitMcqOptionLayouts(){
 }
 let mcqResizeTimer;window.addEventListener('resize',()=>{clearTimeout(mcqResizeTimer);mcqResizeTimer=setTimeout(fitPaperColumnLayouts,120)});
 window.addEventListener('beforeprint',()=>{fitPaperColumnLayouts()});
-function renderPaper(){if($('pattern').value!=='100'){renderCustomPaper();return;}let school=esc($('school').value),exam=esc($('exam').value),duration=Number($('duration').value);let html=`<div class="paperhead"><h2>${school}</h2><h2>பத்தாம் வகுப்பு – தமிழ்</h2><div><b>${exam}</b></div><div class="examline"><span>மதிப்பெண்கள்: 100</span><span>கால அளவு: ${duration>=60?`${Math.floor(duration/60)} மணி ${duration%60?duration%60+' நிமிடம்':''}`:`${duration} நிமிடம்`}</span></div></div><div class="general-instructions"><b>அறிவுரைகள்:</b><br>(1) அனைத்து வினாக்களையும் சரியாகப் படித்து, பொருத்தமான விடைகளைத் தேர்ந்தெடுத்து எழுதுக.<br>(2) விடைகளைத் தெளிவாகவும், குறித்த அளவினதாகவும் எழுதுக.</div>`;let current='';
+function renderPaper(){if($('pattern').value!=='100'){renderCustomPaper();return;}let school=esc($('school').value),exam=esc($('exam').value),duration=180;let html=`<div class="paperhead"><h2>${school}</h2><h2>பத்தாம் வகுப்பு – தமிழ்</h2><div><b>${exam}</b></div><div class="examline"><span>மதிப்பெண்கள்: 100</span><span>கால அளவு: ${duration>=60?`${Math.floor(duration/60)} மணி ${duration%60?duration%60+' நிமிடம்':''}`:`${duration} நிமிடம்`}</span></div></div><div class="general-instructions"><b>அறிவுரைகள்:</b><br>(1) அனைத்து வினாக்களையும் சரியாகப் படித்து, பொருத்தமான விடைகளைத் தேர்ந்தெடுத்து எழுதுக.<br>(2) விடைகளைத் தெளிவாகவும், குறித்த அளவினதாகவும் எழுதுக.</div>`;let current='';
 const titles={I:'பகுதி – I (மதிப்பெண்கள் – 15)',II:'பகுதி – II (மதிப்பெண்கள் – 18)',III:'பகுதி – III (மதிப்பெண்கள் – 18)',IV:'பகுதி – IV (மதிப்பெண்கள் – 25)',V:'பகுதி – V (மதிப்பெண்கள் – 24)'};
 for(const s of paperSlots){let sec=sectionFor(s.n);if(sec==='II'&&s.n===22)html+=instructionHtml('<b>பிரிவு – 2:</b> எவையேனும் ஐந்து வினாக்களுக்கு மட்டும் விடையளிக்கவும். (5 × 2 = 10)');if(sec==='III'&&s.n===32)html+=instructionHtml('<b>பிரிவு – 2:</b> எவையேனும் இரண்டு வினாக்களுக்கு மட்டும் விடையளிக்கவும். 34-ஆவது வினாவிற்குக் கட்டாயமாக விடையளிக்கவும். (2 × 3 = 6)');if(sec==='III'&&s.n===35)html+=instructionHtml('<b>பிரிவு – 3:</b> எவையேனும் இரண்டு வினாக்களுக்கு மட்டும் விடையளிக்கவும். (2 × 3 = 6)');if(sec!==current){current=sec;html+=`<div class="part">${titles[sec]}</div>`;if(sec==='I')html+=instructionHtml('சரியான விடையைத் தேர்ந்தெடுத்து எழுதுக. (15 × 1 = 15)');if(sec==='II')html+=instructionHtml('<b>பிரிவு – 1:</b> எவையேனும் நான்கு வினாக்களுக்கு மட்டும் விடையளிக்கவும். 21-ஆவது வினாவிற்குக் கட்டாயமாக விடையளிக்கவும். (4 × 2 = 8)');if(sec==='III')html+=instructionHtml('<b>பிரிவு – 1:</b> எவையேனும் இரண்டு வினாக்களுக்கு மட்டும் விடையளிக்கவும். (2 × 3 = 6)'); if(sec==='IV')html+=instructionHtml('அனைத்து வினாக்களுக்கும் விடையளிக்கவும். (5 × 5 = 25)');if(sec==='V')html+=instructionHtml('அனைத்து வினாக்களுக்கும் விடையளிக்கவும். (3 × 8 = 24)')}
 html+=`<div class="paperq">`;
@@ -524,7 +525,16 @@ onAuthStateChanged(auth, async u => {
 });
 }catch(e){status('Firebase அமைப்புப் பிழை: '+e.message,true)}
 $('teacherToggle').onclick=()=>{const panel=$('loginCard');const opening=panel.classList.contains('hidden');panel.classList.toggle('hidden');if(opening){$('loginFields').classList.remove('hidden');$('email').focus()}};$('bankToggle').onclick=()=>{$('bankCard').classList.toggle('hidden')};$('publish').onclick=publishPublicBank;$('login').onclick=async()=>{try{await signInWithEmailAndPassword(auth,$('email').value.trim(),$('password').value)}catch(e){status('உள்நுழைவு தோல்வி: '+e.message,true)}};$('logout').onclick=()=>signOut(auth);$('refresh').onclick=()=>currentUser&&loadBank(currentUser.uid);
+function clearGeneratedPaper(){
+ paperSlots=[];customSlots=[];
+ $('previewCard').classList.add('hidden');
+ $('paper').innerHTML='';
+ $('genStatus').textContent='';
+ $('genStatus').classList.add('hidden');
+ $('genStatus').classList.remove('error');
+}
 $('pattern').addEventListener('change',()=>{
+ clearGeneratedPaper();
  const mode=$('pattern').value;
  if(mode==='100')$('duration').value='180';
  else if(mode==='50')$('duration').value='90';
@@ -535,9 +545,14 @@ $('pattern').addEventListener('change',()=>{
   const defaults={1:[8,8],2:[7,5],3:[5,3],5:[4,3],8:[2,1]};
   Object.entries(defaults).forEach(([mark,values])=>{$('customGenerate'+mark).value=values[0];$('customAnswer'+mark).value=values[1];});
  }
+ $('duration').disabled=(mode==='100');
  updateCustomSummary();
-});$('duration').addEventListener('change',updateCustomSummary);
+});$('duration').addEventListener('change',()=>{
+ if($('pattern').value==='100')$('duration').value='180';
+ clearGeneratedPaper();updateCustomSummary();
+});
 ['customTotal','customHours','customMinutes',...[1,2,3,5,8].flatMap(m=>m===1?['customGenerate1','customAnswer1']:['customMark'+m,'customGenerate'+m,'customAnswer'+m])].forEach(id=>$(id).addEventListener('input',updateCustomSummary));
+if($('pattern').value==='100')$('duration').value='180';
 updateCustomSummary();
 document.querySelectorAll('[data-edit-mark]:not([data-edit-mark="1"])').forEach(btn=>btn.onclick=()=>{
  const key=btn.dataset.editMark,field=$('customMark'+key),label=$('markLabel'+key);
