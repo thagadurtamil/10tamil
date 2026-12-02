@@ -122,129 +122,6 @@ body.dark .paper input,body.dark .paper select{background:#fff;color:#111}
 .custom-instruction .instruction-marks{flex:0 0 auto;margin-left:auto;text-align:right;white-space:nowrap;font-weight:600}
 @media(max-width:520px){.custom-instruction{gap:6px}.custom-instruction .instruction-marks{font-size:.92em}}
 
-
-/* Mobile paper layout repair: prevent the paper and question grid from overflowing
-   the viewport, and keep Tamil question text inside the white paper area. */
-@media screen and (max-width:650px){
-  html,body{width:100%;max-width:100%;overflow-x:hidden}
-  main{width:100%;max-width:100%;padding-left:8px;padding-right:8px;margin-left:0;margin-right:0}
-  #previewCard{width:100%;max-width:100%;min-width:0;overflow:hidden;padding:8px}
-  #paper.paper,.paper{display:block;width:100%;max-width:100%;min-width:0;margin:8px 0;padding:10px;overflow:hidden}
-  .paper *{max-width:100%;min-width:0}
-  .paperq{width:100%;max-width:100%;min-width:0;overflow-wrap:anywhere}
-  .paperq .question-line{
-    display:grid!important;
-    width:100%!important;
-    max-width:100%!important;
-    min-width:0!important;
-    grid-template-columns:9mm minmax(0,1fr)!important;
-    column-gap:2mm!important;
-    align-items:start!important;
-  }
-  .paperq .qnum{grid-column:1!important;min-width:0!important}
-  .paperq .qbody{
-    grid-column:2!important;
-    width:100%!important;
-    max-width:100%!important;
-    min-width:0!important;
-    display:block!important;
-    white-space:pre-wrap!important;
-    overflow-wrap:anywhere;
-    word-break:normal;
-  }
-  .paperq .qbody img,.paperq img,.paperq table{max-width:100%!important}
-  .paperq .subquestions,.paperq .subquestions-grid,.paperq .grammar-subquestions-grid{
-    width:calc(100% - 8mm)!important;
-    max-width:calc(100% - 8mm)!important;
-    min-width:0!important;
-    margin-left:8mm!important;
-  }
-  .paperq .subquestions-grid,.paperq .grammar-subquestions-grid{
-    grid-template-columns:minmax(0,1fr)!important;
-  }
-  .paperq .subquestions-grid>div,.paperq .grammar-subquestions-grid>div{
-    width:100%!important;min-width:0!important;display:block!important;
-  }
-  .paperq .mcq-options{
-    width:calc(100% - 8mm)!important;
-    max-width:calc(100% - 8mm)!important;
-    min-width:0!important;
-    margin-left:8mm!important;
-    column-gap:8px!important;
-  }
-  .paperq .parentcontent,.paperq .poem-content{
-    width:100%;max-width:100%;min-width:0;overflow-wrap:anywhere;
-  }
-  .paperq .picker-wrap,.paperq .swap-control{max-width:calc(100% - 8mm)}
-}
-
-
-/* Definitive mobile correction for imported question blocks.
-   Use flex rather than grid so legacy/imported child styles cannot shift qbody
-   outside the paper's left edge. */
-@media screen and (max-width:650px){
-  #previewCard,#paper,.paper{box-sizing:border-box!important;width:100%!important;max-width:100%!important;min-width:0!important}
-  #paper,.paper{overflow:visible!important}
-  #paper .paperq,.paper .paperq{box-sizing:border-box!important;width:100%!important;max-width:100%!important;min-width:0!important;overflow:visible!important}
-  #paper .paperq .question-line,.paper .paperq .question-line{
-    display:flex!important;flex-flow:row nowrap!important;align-items:flex-start!important;
-    justify-content:flex-start!important;gap:2mm!important;
-    width:100%!important;max-width:100%!important;min-width:0!important;
-    margin:3px 0!important;padding:0!important;position:relative!important;
-    left:auto!important;right:auto!important;transform:none!important;
-  }
-  #paper .paperq .question-line>.qnum,.paper .paperq .question-line>.qnum{
-    display:block!important;position:relative!important;inset:auto!important;transform:none!important;
-    flex:0 0 9mm!important;width:9mm!important;max-width:9mm!important;min-width:9mm!important;
-    margin:0!important;padding:0 1mm 0 0!important;text-align:right!important;
-    white-space:nowrap!important;overflow:visible!important;
-  }
-  #paper .paperq .question-line>.qbody,.paper .paperq .question-line>.qbody{
-    display:block!important;position:static!important;inset:auto!important;transform:none!important;
-    flex:1 1 0!important;width:auto!important;max-width:calc(100% - 11mm)!important;
-    min-width:0!important;margin:0!important;padding:0!important;
-    white-space:pre-wrap!important;overflow-wrap:anywhere!important;word-break:normal!important;
-    text-align:left!important;
-  }
-  #paper .paperq .question-line>.qbody *,.paper .paperq .question-line>.qbody *{
-    max-width:100%!important;box-sizing:border-box!important;
-  }
-  #paper .paperq .question-line>.qbody table,.paper .paperq .question-line>.qbody table{
-    width:auto!important;max-width:100%!important;table-layout:auto!important;
-  }
-  #paper .paperq .question-line>.qbody p,.paper .paperq .question-line>.qbody p{
-    margin-left:0!important;margin-right:0!important;padding-left:0!important;
-    position:static!important;left:auto!important;transform:none!important;
-  }
-  #paper .paperq .mcq-options,.paper .paperq .mcq-options{
-    display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;
-    width:calc(100% - 11mm)!important;max-width:calc(100% - 11mm)!important;
-    min-width:0!important;margin:3px 0 7px 11mm!important;padding:0!important;
-    column-gap:8px!important;
-  }
-  #paper .paperq .mcq-options.mcq-single-column,.paper .paperq .mcq-options.mcq-single-column{
-    grid-template-columns:minmax(0,1fr)!important;
-  }
-  #paper .paperq .mcq-option,.paper .paperq .mcq-option{
-    min-width:0!important;max-width:100%!important;overflow-wrap:anywhere!important;
-  }
-  #paper .paperq .subquestions-grid,#paper .paperq .grammar-subquestions-grid,
-  .paper .paperq .subquestions-grid,.paper .paperq .grammar-subquestions-grid{
-    display:grid!important;grid-template-columns:minmax(0,1fr)!important;
-    width:calc(100% - 11mm)!important;max-width:calc(100% - 11mm)!important;
-    min-width:0!important;margin:4px 0 7px 11mm!important;
-  }
-  #paper .paperq .subquestions-grid>div,#paper .paperq .grammar-subquestions-grid>div,
-  .paper .paperq .subquestions-grid>div,.paper .paperq .grammar-subquestions-grid>div{
-    display:block!important;width:100%!important;max-width:100%!important;min-width:0!important;
-  }
-  #paper .paperq .parentcontent,#paper .paperq .poem-content,
-  .paper .paperq .parentcontent,.paper .paperq .poem-content{
-    display:block!important;width:100%!important;max-width:100%!important;min-width:0!important;
-    margin-left:0!important;position:static!important;transform:none!important;overflow-wrap:anywhere!important;
-  }
-}
-
 </style></head><body>
 <header><div class="header-inner"><div class="brand"><h1>பத்தாம் வகுப்பு தமிழ் – வினாத்தாள் உருவாக்கி</h1><div>March 2026 · Firebase Question Bank · TAU Marutham</div></div><div class="header-tools"><button class="icon-button" id="themeToggle" type="button" title="Dark theme" aria-label="Dark theme">☾</button><button class="icon-button" id="languageToggle" type="button" title="Switch to English" aria-label="Switch to English">文</button><button class="icon-button" id="teacherToggle" type="button" title="ஆசிரியர் உள்நுழைவு" aria-label="ஆசிரியர் உள்நுழைவு">♙</button><button class="icon-button" id="bankToggle" type="button" title="இணைக்கப்பட்ட வினா வங்கி" aria-label="இணைக்கப்பட்ட வினா வங்கி">▤</button></div></div></header>
 <main>
@@ -591,31 +468,18 @@ function generateCustom(){
 }
 function renderCustomPaper(){
  const school=esc($('school').value),exam=esc($('exam').value),target=customTotalMarks(),mins=customDurationMinutes,h=Math.floor(mins/60),m=mins%60,duration=(h?`${h} மணி `:'')+(m?`${m} நிமிடம்`:'')||'0 நிமிடம்';
- let html=`<div class="paperhead"><h2>${school}</h2><h2>பத்தாம் வகுப்பு – தமிழ்</h2><div><b>${exam}</b></div><div class="examline"><span>மதிப்பெண்கள்: ${target}</span><span>கால அளவு: ${duration}</span></div></div><div class="general-instructions">அறிவுரைகள்: ஒவ்வொரு மதிப்பெண் வகையிலும் குறிப்பிடப்பட்டுள்ள வினாக்களுக்கு மட்டும் விடையளிக்கவும்.</div>`;
+ let html=`<div class="paperhead"><h2>${school}</h2><h2>பத்தாம் வகுப்பு – தமிழ்</h2><div><b>${exam}</b></div><div class="examline"><span>மதிப்பெண்கள்: ${target}</span><span>கால அளவு: ${duration}</span></div></div><div class="general-instructions"><b>அறிவுரைகள்:</b> ஒவ்வொரு மதிப்பெண் வகையிலும் குறிப்பிடப்பட்டுள்ள வினாக்களுக்கு மட்டும் விடையளிக்கவும்.</div>`;
  for(const row of customConfig()){
   if(!row.generate)continue;
   html+=`<div class="instruction custom-instruction"><span class="instruction-text">எவையேனும் ${row.answer} வினாக்களுக்கு மட்டும் விடையளிக்கவும்.</span><span class="instruction-marks">(${row.answer} × ${row.mark} = ${row.answer*row.mark})</span></div>`;
-  for(const slot of customSlots.filter(x=>x.key===row.key)){
-   const it=slot.items[0];
-   html+='<div class="paperq">';
-   if(slot.mode==='visual'){
-    const ch=it?.visual,src=mediaUrl(ch?.record);
-    const prompt=recordContentHtml(it?.record)||richContent(it?.content||'காட்சியைக் கண்டு கவினுற எழுதுக.');
-    html+=numberedParentLine(slot,prompt);
-    if(src)html+=`<div class="q40-image-wrap"><img src="${esc(src)}" alt="வினா காட்சி"></div>`;
-    else html+='<div class="sub">காட்சி படம் இணைக்கப்படவில்லை.</div>';
-   }else if(slot.mode==='parent'&&it){
-    html+=numberedParentLine(slot,recordContentHtml(it.record)||richContent(it.content));
-    html+='<div class="subquestions">';
-    (it.children||[]).forEach((ch,i)=>html+=`<div>${promptWithSubSwap(ch,`${String.fromCharCode(0x0b85+i)}) `,slot,i)}</div>`);
-    html+='</div>';
-   }else if(it){
-    html+=promptWithSwapIcon(it,`${slot.n}.`,'',false,slot,0);
-   }
-   html+='</div>';
-  }
+  for(const slot of customSlots.filter(x=>x.key===row.key)) html+=renderSlotHtml(slot);
  }
- html+='<div class="smallnote">வினாத்தாள் உருவாக்கி · TAU Marutham</div>';$('paper').innerHTML=html;
+ html+='<div class="smallnote">வினாத்தாள் உருவாக்கி · TAU Marutham</div>';
+ $('paper').innerHTML=html;
+ fitPaperColumnLayouts();
+ bindPaperSelectors(true);
+}
+function bindPaperSelectors(isCustom=false){
  $('paper').querySelectorAll('[data-toggle-pick]').forEach(btn=>btn.onclick=()=>{
   const wrap=btn.closest('.swap-control');
   const headingSelect=wrap?.querySelector('[data-pick-heading]');
@@ -629,26 +493,15 @@ function renderCustomPaper(){
   if(opening)target.focus();
  });
  $('paper').querySelectorAll('[data-pick-heading]').forEach(sel=>sel.onchange=()=>{
-  const wrap=sel.closest('.swap-control');
-  const questionSelect=wrap?.querySelector('[data-pick]');
+  const wrap=sel.closest('.swap-control'),questionSelect=wrap?.querySelector('[data-pick]');
   if(!questionSelect)return;
-  const slot=customSlots.find(x=>x.n===Number(sel.dataset.pickHeading));
-  const code=sel.value;
-  const options=slot&&code?customQuestionOptions(slot,code):'';
+  const slot=customSlots.find(x=>x.n===Number(sel.dataset.pick));
+  const code=sel.value,options=slot&&code?customQuestionOptions(slot,code):'';
   questionSelect.innerHTML='<option value="">வினாவைத் தேர்ந்தெடுக்கவும்</option>'+options;
   questionSelect.disabled=!code||questionSelect.options.length<=1;
-  // Show only one dropdown at a time. This prevents the two selectors from
-  // overlapping beside the question number and keeps the paper layout intact.
   sel.classList.remove('open');
-  if(code&&questionSelect.options.length>1){
-    questionSelect.classList.add('open');
-    questionSelect.focus();
-  }else{
-    questionSelect.classList.remove('open');
-    if(code)alert('இந்தத் தலைப்பில் இந்த மதிப்பெண் வகைக்கான மாற்று வினாக்கள் இல்லை.');
-    sel.classList.add('open');
-    sel.focus();
-  }
+  if(code&&questionSelect.options.length>1){questionSelect.classList.add('open');questionSelect.focus();}
+  else{questionSelect.classList.remove('open');if(code)alert('இந்தத் தலைப்பில் இந்த மதிப்பெண் வகைக்கான மாற்று வினாக்கள் இல்லை.');sel.classList.add('open');sel.focus();}
  });
  $('paper').querySelectorAll('[data-pick]').forEach(sel=>sel.onchange=()=>{
   if(sel.value)applySelection(Number(sel.dataset.pick),Number(sel.dataset.index),sel.value,sel.dataset.custom==='1');
@@ -688,9 +541,7 @@ function fitMcqOptionLayouts(){
 }
 let mcqResizeTimer;window.addEventListener('resize',()=>{clearTimeout(mcqResizeTimer);mcqResizeTimer=setTimeout(fitPaperColumnLayouts,120)});
 window.addEventListener('beforeprint',()=>{fitPaperColumnLayouts()});
-function renderPaper(){if($('pattern').value!=='100'){renderCustomPaper();return;}let school=esc($('school').value),exam=esc($('exam').value),duration=180;let html=`<div class="paperhead"><h2>${school}</h2><h2>பத்தாம் வகுப்பு – தமிழ்</h2><div><b>${exam}</b></div><div class="examline"><span>மதிப்பெண்கள்: 100</span><span>கால அளவு: ${duration>=60?`${Math.floor(duration/60)} மணி ${duration%60?duration%60+' நிமிடம்':''}`:`${duration} நிமிடம்`}</span></div></div><div class="general-instructions"><b>அறிவுரைகள்:</b><br>(1) அனைத்து வினாக்களையும் சரியாகப் படித்து, பொருத்தமான விடைகளைத் தேர்ந்தெடுத்து எழுதுக.<br>(2) விடைகளைத் தெளிவாகவும், குறித்த அளவினதாகவும் எழுதுக.</div>`;let current='';
-const titles={I:'பகுதி – I (மதிப்பெண்கள் – 15)',II:'பகுதி – II (மதிப்பெண்கள் – 18)',III:'பகுதி – III (மதிப்பெண்கள் – 18)',IV:'பகுதி – IV (மதிப்பெண்கள் – 25)',V:'பகுதி – V (மதிப்பெண்கள் – 24)'};
-for(const s of paperSlots){let sec=sectionFor(s.n);if(sec==='II'&&s.n===22)html+=instructionHtml('<b>பிரிவு – 2:</b> எவையேனும் ஐந்து வினாக்களுக்கு மட்டும் விடையளிக்கவும். (5 × 2 = 10)');if(sec==='III'&&s.n===32)html+=instructionHtml('<b>பிரிவு – 2:</b> எவையேனும் இரண்டு வினாக்களுக்கு மட்டும் விடையளிக்கவும். 34-ஆவது வினாவிற்குக் கட்டாயமாக விடையளிக்கவும். (2 × 3 = 6)');if(sec==='III'&&s.n===35)html+=instructionHtml('<b>பிரிவு – 3:</b> எவையேனும் இரண்டு வினாக்களுக்கு மட்டும் விடையளிக்கவும். (2 × 3 = 6)');if(sec!==current){current=sec;html+=`<div class="part">${titles[sec]}</div>`;if(sec==='I')html+=instructionHtml('சரியான விடையைத் தேர்ந்தெடுத்து எழுதுக. (15 × 1 = 15)');if(sec==='II')html+=instructionHtml('<b>பிரிவு – 1:</b> எவையேனும் நான்கு வினாக்களுக்கு மட்டும் விடையளிக்கவும். 21-ஆவது வினாவிற்குக் கட்டாயமாக விடையளிக்கவும். (4 × 2 = 8)');if(sec==='III')html+=instructionHtml('<b>பிரிவு – 1:</b> எவையேனும் இரண்டு வினாக்களுக்கு மட்டும் விடையளிக்கவும். (2 × 3 = 6)'); if(sec==='IV')html+=instructionHtml('அனைத்து வினாக்களுக்கும் விடையளிக்கவும். (5 × 5 = 25)');if(sec==='V')html+=instructionHtml('அனைத்து வினாக்களுக்கும் விடையளிக்கவும். (3 × 8 = 24)')}
+function renderSlotHtml(s){let html='';
 html+=`<div class="paperq">`;
 if(s.mode==='choice'||s.mode==='splitChoice'){let a=s.items[0],b=s.items[1];let flow=s.n===44||s.n===45;/* Put each replacement icon directly beneath its alternative's question-number position. */html+=promptWithSwapIcon(a,`${s.n}.`,'அ) ',flow,s,0)+`<div class="paperchoice">(அல்லது)</div>`+promptWithSwapIcon(b,'','ஆ) ',flow,s,1)}
 else if(s.mode==='visual'){
@@ -701,10 +552,16 @@ else if(s.mode==='visual'){
 }
 else{for(let ix=0;ix<s.items.length;ix++){let it=s.items[ix];if(s.mode==='shared'&&ix===0&&it.children){if(s.h==='B'){const poemNums=it.children.map((_,j)=>s.n+j);const poemNumText=poemNums.join(', ');html+=instructionHtml(`பாடலைப் படித்து வினவரும் வினாக்களுக்கு (${poemNumText}) விடை தருக.`).replace('class="instruction"','class="instruction poem-instruction"');html+=`<div class="parentcontent poem-content">${recordContentHtml(it.record)||richContent(it.content)}</div>`;it.children.forEach((ch,j)=>html+=j===0?promptWithSwapIcon(ch,`${s.n+j}.`,'',false,s,0):promptHtml(ch,`${s.n+j}.`))}else{html+=numberedParentLine(s,recordContentHtml(it.record)||richContent(it.content));html+=`<div class="${[28].includes(s.n)?'subquestions-grid':[24,25,26,27].includes(s.n)?'grammar-subquestions-grid':'subquestions'}">`;it.children.forEach((ch,j)=>html+=`<div>${s.mode==='parent'?promptWithSubSwap(ch,`${String.fromCharCode(0x0b85+j)}) `,s,j):promptHtml(ch,'',`${String.fromCharCode(0x0b85+j)}) `)}</div>`);html+='</div>'}}else if(it.children){html+=numberedParentLine(s,recordContentHtml(it.record)||richContent(it.content));html+=`<div class="${[28].includes(s.n)?'subquestions-grid':[24,25,26,27].includes(s.n)?'grammar-subquestions-grid':'subquestions'}">`;it.children.forEach((ch,j)=>html+=`<div>${s.mode==='parent'?promptWithSubSwap(ch,`${String.fromCharCode(0x0b85+j)}) `,s,j):promptHtml(ch,'',`${String.fromCharCode(0x0b85+j)}) `)}</div>`);html+='</div>'}else html+=promptWithSwapIcon(it,`${s.n}.`,s.items.length>1?`${String.fromCharCode(0x0b85+ix)}) `:'',false,s,ix)}}
 html+='</div>';
+return html;}
+
+function renderPaper(){if($('pattern').value!=='100'){renderCustomPaper();return;}let school=esc($('school').value),exam=esc($('exam').value),duration=180;let html=`<div class="paperhead"><h2>${school}</h2><h2>பத்தாம் வகுப்பு – தமிழ்</h2><div><b>${exam}</b></div><div class="examline"><span>மதிப்பெண்கள்: 100</span><span>கால அளவு: ${duration>=60?`${Math.floor(duration/60)} மணி ${duration%60?duration%60+' நிமிடம்':''}`:`${duration} நிமிடம்`}</span></div></div><div class="general-instructions"><b>அறிவுரைகள்:</b><br>(1) அனைத்து வினாக்களையும் சரியாகப் படித்து, பொருத்தமான விடைகளைத் தேர்ந்தெடுத்து எழுதுக.<br>(2) விடைகளைத் தெளிவாகவும், குறித்த அளவினதாகவும் எழுதுக.</div>`;let current='';
+const titles={I:'பகுதி – I (மதிப்பெண்கள் – 15)',II:'பகுதி – II (மதிப்பெண்கள் – 18)',III:'பகுதி – III (மதிப்பெண்கள் – 18)',IV:'பகுதி – IV (மதிப்பெண்கள் – 25)',V:'பகுதி – V (மதிப்பெண்கள் – 24)'};
+for(const s of paperSlots){let sec=sectionFor(s.n);if(sec==='II'&&s.n===22)html+=instructionHtml('<b>பிரிவு – 2:</b> எவையேனும் ஐந்து வினாக்களுக்கு மட்டும் விடையளிக்கவும். (5 × 2 = 10)');if(sec==='III'&&s.n===32)html+=instructionHtml('<b>பிரிவு – 2:</b> எவையேனும் இரண்டு வினாக்களுக்கு மட்டும் விடையளிக்கவும். 34-ஆவது வினாவிற்குக் கட்டாயமாக விடையளிக்கவும். (2 × 3 = 6)');if(sec==='III'&&s.n===35)html+=instructionHtml('<b>பிரிவு – 3:</b> எவையேனும் இரண்டு வினாக்களுக்கு மட்டும் விடையளிக்கவும். (2 × 3 = 6)');if(sec!==current){current=sec;html+=`<div class="part">${titles[sec]}</div>`;if(sec==='I')html+=instructionHtml('சரியான விடையைத் தேர்ந்தெடுத்து எழுதுக. (15 × 1 = 15)');if(sec==='II')html+=instructionHtml('<b>பிரிவு – 1:</b> எவையேனும் நான்கு வினாக்களுக்கு மட்டும் விடையளிக்கவும். 21-ஆவது வினாவிற்குக் கட்டாயமாக விடையளிக்கவும். (4 × 2 = 8)');if(sec==='III')html+=instructionHtml('<b>பிரிவு – 1:</b> எவையேனும் இரண்டு வினாக்களுக்கு மட்டும் விடையளிக்கவும். (2 × 3 = 6)'); if(sec==='IV')html+=instructionHtml('அனைத்து வினாக்களுக்கும் விடையளிக்கவும். (5 × 5 = 25)');if(sec==='V')html+=instructionHtml('அனைத்து வினாக்களுக்கும் விடையளிக்கவும். (3 × 8 = 24)')}
+html+=renderSlotHtml(s);
 }
 html+='<div class="smallnote">வினாத்தாள் உருவாக்கி · TAU Marutham</div>';$('paper').innerHTML=html;
 fitPaperColumnLayouts();
-$('paper').querySelectorAll('[data-toggle-pick]').forEach(btn=>btn.onclick=()=>{const sel=btn.parentElement.querySelector('[data-pick]')||btn.closest('.swap-control')?.querySelector('[data-pick]');const opening=!sel.classList.contains('open');sel.classList.toggle('open',opening);btn.setAttribute('aria-expanded',String(opening));if(opening)sel.focus()});$('paper').querySelectorAll('[data-pick]').forEach(sel=>sel.onchange=()=>applySelection(Number(sel.dataset.pick),Number(sel.dataset.index),sel.value,sel.dataset.custom==='1'))}
+bindPaperSelectors(false)}
 function swap(n){let s=paperSlots.find(x=>x.n===n);if(!s)return;let old=new Set(paperSlots.filter(x=>x!==s).flatMap(x=>x.used));let replacements=s.mode==='splitChoice'?[pickOne(s42Pool(0).filter(x=>!old.has(x.id))),pickOne(s42Pool(1).filter(x=>!old.has(x.id)))].filter(Boolean):s.mode==='choice'?shuffle(singles(s.h).filter(x=>!old.has(x.id))).slice(0,2):s.mode==='parent'?[]:shuffle(singles(s.h).filter(x=>!old.has(x.id))).slice(0,1);
 if(s.mode==='visual'){let p=pickOne(parents(s.h),old);if(p){let ch=pickOne(childrenOf(p));if(ch){s.items=[item(p,{visual:item(ch)})];s.used=[p.id,ch.id]}else alert('இந்தக் காட்சிக்கான child பதிவு இல்லை.')}else alert('Category Q-இல் parent பதிவு இல்லை.')}else if(s.mode==='splitChoice'&&replacements.length===2){s.items=replacements.map(item);s.used=replacements.map(x=>x.id)}else if(s.mode==='choice'&&replacements.length>=2){s.items=replacements.map(item);s.used=replacements.map(x=>x.id)}else if(s.mode==='parent'){let p=s.items[0]?.record||pickOne(parents(s.h));if(p){let ch=shuffle(childrenOf(p)).slice(0,2);s.items=[item(p,{children:ch.map(item)})];s.used=[p.id,...ch.map(x=>x.id)]}}else if(s.mode==='shared'){let p=pickOne(parents(s.h));if(p){let ch=shuffle(childrenOf(p)).slice(0,s.h==='B'?4:3);s.items=[item(p,{children:ch.map(item)})];s.used=[p.id,...ch.map(x=>x.id)]}}else if(replacements.length){s.items=[item(replacements[0])];s.used=[replacements[0].id]}else alert('இந்தத் தலைப்பில் மாற்று வினா இல்லை.');renderPaper()}
 function showBank(){ $('total').textContent=records.length;$('headings').textContent=new Set(records.map(heading).filter(Boolean)).size;$('setupCard').classList.remove('hidden');let c={};records.forEach(r=>{let h=heading(r)||'?';c[h]=(c[h]||0)+1});$('counts').innerHTML='<p class="muted">'+Object.entries(c).sort((a,b)=>a[0].localeCompare(b[0])).map(([h,n])=>`${h}: ${n}`).join(' · ')+'</p>';}
