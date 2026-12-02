@@ -301,8 +301,7 @@ function candidateLabel(r){
 function customHeadingCodes(slot){
   if(isQVisualSlot(slot)){
     const parent=slot.items[0]?.record;
-    const hasIndependentQ=customCandidates(slot.mark).some(r=>heading(r)==='Q'&&!r.parentId&&type(r)==='image'&&!!mediaUrl(r));
-    return parent&&hasIndependentQ?['Q']:(parent?[heading(parent)].filter(Boolean):[]);
+    return parent?['Q']:[];
   }
   const available=new Set(customCandidates(slot.mark).map(heading).filter(Boolean));
   return Object.keys(names).filter(code=>available.has(code));
@@ -314,9 +313,7 @@ function customCandidatesForHeading(slot,code){
     // Custom modes use independent Q image-question records: each record
     // contains its own question text and image. Keep legacy linked children
     // as a fallback only when no independent image records are available.
-    const independent=customCandidates(slot.mark).filter(r=>
-      heading(r)==='Q'&&!r.parentId&&type(r)==='image'&&!!mediaUrl(r)
-    );
+    const independent=independentQImageCandidates(slot.mark);
     if(independent.length)return independent;
     return childrenOf(parent).filter(r=>isQVisualChoiceRecord(r,parent));
   }
@@ -341,7 +338,7 @@ function applySelection(n,index,id,isCustom=false){
     const parent=slot.items[0]?.record;
     // In custom papers, a new standalone Heading Q image record replaces the
     // complete visual question. The 100-mark parent/child behaviour is retained.
-    if(isCustom && heading(chosen)==='Q' && !chosen.parentId && type(chosen)==='image' && !!mediaUrl(chosen)){
+    if(isCustom && independentQImageCandidates(slot.mark).some(r=>r.id===chosen.id)){
       slot.items=[item(chosen)];
       slot.used=[chosen.id];
       slot.mode='single';
@@ -471,13 +468,31 @@ for(let n=43;n<=45;n++){let hcode={43:'T',44:'U',45:'V'}[n];let s=makeSlot(n,hco
 return out}
 
 function markValue(r){const raw=r?.marks??r?.mark??r?.markValue??r?.mark_value??'';const m=String(raw).match(/\d+/);return m?Number(m[0]):0}
+function independentQImageCandidates(mark){
+  return records.filter(r=>{
+    if(heading(r)!=='Q' || !mediaUrl(r))return false;
+    const id=String(r.id||'').toUpperCase();
+    // The seven independent Q image questions in the current bank are
+    // Q-002 and Q-004 ... Q-009 (Q-003 is not present in the bank screenshot).
+    // They are top-level records with their own text and image. Accept the
+    // bank's saved record type instead of assuming recordType="image".
+    const isNumberedQImage=!r.parentId && /^Q-00[2-9]$/.test(id);
+    // Also retain support for any separately-created top-level image records
+    // and the previous linked Q-P001A ... Q-P001G format.
+    const isStandaloneImage=!r.parentId && type(r)==='image';
+    const isLetteredImageChild=type(r)==='child' &&
+      r.parentId==='Q-P001' && /^Q-P001[A-G]$/.test(id);
+    if(!isNumberedQImage && !isStandaloneImage && !isLetteredImageChild)return false;
+    const raw=r?.marks??r?.mark??r?.markValue??r?.mark_value??'';
+    return !!String(raw).trim() && markValue(r)===mark;
+  });
+}
 function customCandidates(mark){
   return records.filter(r=>{
-    if(markValue(r)!==mark || r.parentId)return false;
+    if(r.parentId)return false;
     const t=type(r),h=heading(r);
-    // Include independent Heading Q image questions saved by the question-bank
-    // editor as recordType="image", provided an image is actually attached.
-    return t==='single'||t==='parent'||(h==='Q'&&t==='image'&&!!mediaUrl(r));
+    if(h==='Q' && t==='image')return independentQImageCandidates(mark).some(q=>q.id===r.id);
+    return markValue(r)===mark&&(t==='single'||t==='parent');
   });
 }
 function customConfig(){return [1,2,3,5,8].map(key=>({key,mark:key===1?1:Math.max(1,Math.floor(Number($('customMark'+key).value)||key)),generate:Math.max(0,Math.floor(Number($('customGenerate'+key).value)||0)),answer:Math.max(0,Math.floor(Number($('customAnswer'+key).value)||0))}))}
