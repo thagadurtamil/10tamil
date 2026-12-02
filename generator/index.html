@@ -281,7 +281,7 @@ function candidateRecords(slot,index=0){
   // question-bank marks value across ALL headings, not by heading.
   // Category Q is special: keep its parent fixed and offer its linked images.
   if(slot.custom){
-    if(slot.h==='Q') return independentQImageCandidates(slot.mark);
+    if(slot.h==='Q') return independentQImageCandidates(Number(slot.key??slot.mark));
     if(isQVisualSlot(slot)){
       const parent=slot.items[0]?.record;
       return parent ? childrenOf(parent).filter(r=>isQVisualChoiceRecord(r,parent)) : [];
@@ -325,7 +325,7 @@ function customHeadingCodes(slot){
   // Show every eligible alternative heading, excluding headings used by
   // other questions in this same marks category. Do not lock the selector
   // to Q merely because the current generated question is an image question.
-  if(independentQImageCandidates(slot.mark).length)available.add('Q');
+  if(independentQImageCandidates(Number(slot.key??slot.mark)).length)available.add('Q');
   return Object.keys(names).filter(code=>available.has(code) && !used.has(code));
 }
 function customCandidatesForHeading(slot,code){
@@ -340,7 +340,13 @@ function customCandidatesForHeading(slot,code){
 }
 function customQuestionOptions(slot,code){
   const current=selectedRecord(slot,0);
-  const candidates=customCandidatesForHeading(slot,code);
+  // Q image records are stored as independent 5-mark single records.
+  // Resolve them directly by their stable IDs and original marks key so a
+  // custom/display mark or heading transition cannot empty the dropdown.
+  const sourceMark=Number(slot?.key??slot?.mark);
+  const candidates=code==='Q'
+    ? records.filter(r=>['Q-002','Q-004','Q-005','Q-006','Q-007','Q-008','Q-009'].includes(String(r.id||'').toUpperCase()) && headingCode(r)==='Q' && markValue(r)===sourceMark)
+    : customCandidatesForHeading(slot,code);
   return candidates.map(r=>`<option value="${esc(r.id)}" ${r.id===current?.id?'selected':''}>${esc(candidateLabel(r))}</option>`).join('');
 }
 function selectedRecord(slot,index){
@@ -379,7 +385,7 @@ function applySelection(n,index,id,isCustom=false,selectedHeading=""){
   // in the Q selector workflow after every replacement so it can be changed
   // repeatedly; do not fall through to generic mark-category alternatives.
   if(isCustom && slot.h==='Q'){
-    if(!independentQImageCandidates(slot.mark).some(r=>r.id===chosen.id)){
+    if(!independentQImageCandidates(Number(slot.key??slot.mark)).some(r=>r.id===chosen.id)){
       alert('காட்சிப் பட வினாவைத் தேர்ந்தெடுக்கவும்.');renderPaper();return;
     }
     slot.items=[item(chosen)];
@@ -392,7 +398,7 @@ function applySelection(n,index,id,isCustom=false,selectedHeading=""){
     const parent=slot.items[0]?.record;
     // In custom papers, a new standalone Heading Q image record replaces the
     // complete visual question. The 100-mark parent/child behaviour is retained.
-    if(isCustom && independentQImageCandidates(slot.mark).some(r=>r.id===chosen.id)){
+    if(isCustom && independentQImageCandidates(Number(slot.key??slot.mark)).some(r=>r.id===chosen.id)){
       slot.items=[item(chosen)];
       slot.used=[chosen.id];
       slot.mode='single';
