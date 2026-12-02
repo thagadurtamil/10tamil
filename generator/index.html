@@ -320,20 +320,19 @@ function customHeadingsAlreadyUsed(slot){
     .map(other=>headingCode({heading:other.h})).filter(Boolean));
 }
 function customHeadingCodes(slot){
-  const available=new Set(customCandidates(slot.mark).map(headingCode).filter(Boolean));
-  const used=customHeadingsAlreadyUsed(slot);
-  // Show every eligible alternative heading, excluding headings used by
-  // other questions in this same marks category. Do not lock the selector
-  // to Q merely because the current generated question is an image question.
+  // Show every heading that has eligible questions in this original
+  // question-bank marks category, even if another slot already uses it.
+  // Repeated headings are permitted for manual replacement; the automatic
+  // generation uniqueness rule remains unchanged.
+  const available=new Set(customCandidates(slot.key??slot.mark).map(headingCode).filter(Boolean));
   if(independentQImageCandidates(slot.key??slot.mark).length)available.add('Q');
-  return Object.keys(names).filter(code=>available.has(code) && !used.has(code));
+  return Object.keys(names).filter(code=>available.has(code));
 }
 function customCandidatesForHeading(slot,code){
-  if(customHeadingsAlreadyUsed(slot).has(code))return [];
-  // Heading Q uses the independent image-question records.
+  // The selected heading always displays its eligible questions. Do not hide
+  // a heading's questions merely because that heading appears in another slot.
   if(code==='Q')return independentQImageCandidates(slot.key??slot.mark);
-  // Other headings use the ordinary mark-category candidate pool.
-  return customCandidates(slot.mark).filter(r=>headingCode(r)===code);
+  return customCandidates(slot.key??slot.mark).filter(r=>headingCode(r)===code);
 }
 function customQuestionOptions(slot,code){
   const current=selectedRecord(slot,0);
