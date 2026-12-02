@@ -161,6 +161,13 @@ function status(s,e=false){$('status').textContent=s;$('status').className='stat
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function shuffle(a){let x=[...a];for(let i=x.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[x[i],x[j]]=[x[j],x[i]]}return x}
 function heading(r){return String(r.heading||'').trim().toUpperCase()}
+function headingCode(r){
+ const value=heading(r);
+ for(const code of Object.keys(names)){
+  if(value===code || value.startsWith(code+' ') || value.startsWith(code+'–') || value.startsWith(code+'—') || value.startsWith(code+'-')) return code;
+ }
+ return value;
+}
 function type(r){return String(r.recordType||'single').toLowerCase()}
 function text(r){return String(r.content||r.question||r.text||'').trim()}
 // Preserve authored question tables while escaping ordinary text. Only a small, safe set of formatting tags is retained.
@@ -257,6 +264,9 @@ function s42Pool(index){
 }
 function isQVisualSlot(slot){
   const r=slot?.items?.[0]?.record;
+  // Keep custom Heading-Q slots identifiable even after an independent Q image
+  // record replaces the original parent question.
+  if(slot?.h==='Q' && slot?.custom)return true;
   return slot?.h==='Q' && !!r && !r.parentId &&
     (type(r)==='parent' || String(r.id||'').startsWith('Q-P001') || slot.mode==='visual');
 }
@@ -271,6 +281,7 @@ function candidateRecords(slot,index=0){
   // question-bank marks value across ALL headings, not by heading.
   // Category Q is special: keep its parent fixed and offer its linked images.
   if(slot.custom){
+    if(slot.h==='Q') return independentQImageCandidates(slot.mark);
     if(isQVisualSlot(slot)){
       const parent=slot.items[0]?.record;
       return parent ? childrenOf(parent).filter(r=>isQVisualChoiceRecord(r,parent)) : [];
@@ -303,28 +314,28 @@ function customHeadingCodes(slot){
     const parent=slot.items[0]?.record;
     return parent?['Q']:[];
   }
-  const available=new Set(customCandidates(slot.mark).map(heading).filter(Boolean));
+  const available=new Set(customCandidates(slot.mark).map(headingCode).filter(Boolean));
   return Object.keys(names).filter(code=>available.has(code));
 }
 function customCandidatesForHeading(slot,code){
+  if(slot.h==='Q' && code==='Q'){
+    return independentQImageCandidates(slot.mark);
+  }
   if(isQVisualSlot(slot)){
     const parent=slot.items[0]?.record;
     if(!parent || heading(parent)!==code)return [];
-    // Custom modes use independent Q image-question records: each record
-    // contains its own question text and image. Keep legacy linked children
-    // as a fallback only when no independent image records are available.
     const independent=independentQImageCandidates(slot.mark);
     if(independent.length)return independent;
     return childrenOf(parent).filter(r=>isQVisualChoiceRecord(r,parent));
   }
-  return customCandidates(slot.mark).filter(r=>heading(r)===code);
+  return customCandidates(slot.mark).filter(r=>headingCode(r)===code);
 }
 function customQuestionOptions(slot,code){
   const current=selectedRecord(slot,0);
   return customCandidatesForHeading(slot,code).map(r=>`<option value="${esc(r.id)}" ${r.id===current?.id?'selected':''}>${esc(candidateLabel(r))}</option>`).join('');
 }
 function selectedRecord(slot,index){
-  if(isQVisualSlot(slot)) return slot.items[0]?.visual?.record;
+  if(isQVisualSlot(slot)) return slot.items[0]?.visual?.record || slot.items[0]?.record;
   if(slot.mode==='parent' && slot.items[0]?.children) return slot.items[0].children[index]?.record;
   return slot.items[index]?.record;
 }
@@ -334,6 +345,19 @@ function applySelection(n,index,id,isCustom=false){
   const source=isCustom?customSlots:paperSlots;
   const slot=source.find(x=>x.n===n); if(!slot)return;
   const chosen=records.find(r=>r.id===id); if(!chosen)return;
+  // Custom Heading-Q is a complete independent image question. Keep its slot
+  // in the Q selector workflow after every replacement so it can be changed
+  // repeatedly; do not fall through to generic mark-category alternatives.
+  if(isCustom && slot.h==='Q'){
+    if(!independentQImageCandidates(slot.mark).some(r=>r.id===chosen.id)){
+      alert('காட்சிப் பட வினாவைத் தேர்ந்தெடுக்கவும்.');renderPaper();return;
+    }
+    slot.items=[item(chosen)];
+    slot.used=[chosen.id];
+    slot.mode='single';
+    renderPaper();
+    return;
+  }
   if(isQVisualSlot(slot)){
     const parent=slot.items[0]?.record;
     // In custom papers, a new standalone Heading Q image record replaces the
@@ -470,7 +494,7 @@ return out}
 function markValue(r){const raw=r?.marks??r?.mark??r?.markValue??r?.mark_value??'';const m=String(raw).match(/\d+/);return m?Number(m[0]):0}
 function independentQImageCandidates(mark){
   return records.filter(r=>{
-    if(heading(r)!=='Q' || !mediaUrl(r))return false;
+    if(headingCode(r)!=='Q' || !mediaUrl(r))return false;
     const id=String(r.id||'').toUpperCase();
     // The seven independent Q image questions in the current bank are
     // Q-002 and Q-004 ... Q-009 (Q-003 is not present in the bank screenshot).
@@ -490,7 +514,7 @@ function independentQImageCandidates(mark){
 function customCandidates(mark){
   return records.filter(r=>{
     if(r.parentId)return false;
-    const t=type(r),h=heading(r);
+    const t=type(r),h=headingCode(r);
     if(h==='Q' && t==='image')return independentQImageCandidates(mark).some(q=>q.id===r.id);
     return markValue(r)===mark&&(t==='single'||t==='parent');
   });
@@ -519,7 +543,7 @@ function generateCustom(){
  if(actual!==target)throw new Error(`தேர்ந்தெடுத்த மொத்த மதிப்பெண் ${target}; அட்டவணையின் அடிப்படையில் கிடைப்பது ${actual}. விடை எண்ணிக்கைகளை மாற்றவும்.`);
  if(!customQuestionTotal())throw new Error('குறைந்தது ஒரு வினாவையாவது உருவாக்கத் தேர்ந்தெடுக்கவும்.');
  customSlots=[];let n=1;
- for(const row of rows){if(row.generate===0)continue;const pool=shuffle(customCandidates(row.key));if(row.generate>pool.length)throw new Error(`${row.mark} மதிப்பெண் (வினா வங்கி வகை ${row.key}) வினாக்கள் ${row.generate} தேவை; வினா வங்கியில் ${pool.length} மட்டுமே உள்ளன. பதிவுகளில் marks புலத்தைச் சரிபார்க்கவும்.`);for(const record of pool.slice(0,row.generate)){const h=heading(record);const mode=type(record)==='parent'?(h==='Q'?'visual':'parent'):'single';const slot=makeSlot(n++,h,row.mark,record.id,mode);slot.custom=true;slot.mark=row.key;slot.key=row.key;if(mode==='visual'){slot.items=[item(record,{visual:item(pickOne(childrenOf(record))||{})})];slot.used=[record.id,...(slot.items[0].visual.record?.id?[slot.items[0].visual.record.id]:[])];}else if(mode==='parent'){fillParentChildren(slot,2);if(!slot.items.length)slot.items=[item(record)];}else{slot.items=[item(record)];slot.used=[record.id];}customSlots.push(slot)}}
+ for(const row of rows){if(row.generate===0)continue;const pool=shuffle(customCandidates(row.key));if(row.generate>pool.length)throw new Error(`${row.mark} மதிப்பெண் (வினா வங்கி வகை ${row.key}) வினாக்கள் ${row.generate} தேவை; வினா வங்கியில் ${pool.length} மட்டுமே உள்ளன. பதிவுகளில் marks புலத்தைச் சரிபார்க்கவும்.`);for(const record of pool.slice(0,row.generate)){const h=headingCode(record);const mode=type(record)==='parent'?(h==='Q'?'visual':'parent'):'single';const slot=makeSlot(n++,h,row.mark,record.id,mode);slot.custom=true;slot.mark=row.key;slot.key=row.key;if(mode==='visual'){slot.items=[item(record,{visual:item(pickOne(childrenOf(record))||{})})];slot.used=[record.id,...(slot.items[0].visual.record?.id?[slot.items[0].visual.record.id]:[])];}else if(mode==='parent'){fillParentChildren(slot,2);if(!slot.items.length)slot.items=[item(record)];}else{slot.items=[item(record)];slot.used=[record.id];}customSlots.push(slot)}}
  customDurationMinutes=selectedCustomDuration();if(customDurationMinutes<=0)throw new Error('சரியான தேர்வு நேரத்தை உள்ளிடவும்.');
  renderCustomPaper();
 }
