@@ -40,7 +40,22 @@
 .paperq:has(.q40-image-wrap)+.paperq .question-line{margin-top:0!important}
 
 @page{size:A4;margin:12mm 13mm}@media print{.paperq .inside-swap,.paperq .inside-swap *{display:none!important}body{background:#fff;font-size:11pt}header,.noprint,#loginCard,#bankCard,#setupCard,.paper-controls{display:none!important}main{max-width:none;margin:0;padding:0}.card#previewCard{border:0;padding:0;margin:0}.paper{max-width:none;border:0;margin:0;padding:0}.paperhead h2{font-size:14pt}.paperq{font-size:10.5pt;margin:5px 0;break-inside:avoid;page-break-inside:avoid}.part{break-after:avoid-page}.question{display:none}}
-@media(max-width:650px){header{padding:12px}.header-inner{align-items:flex-start}.brand h1{font-size:18px}.header-tools{gap:5px}.icon-button{width:34px;height:34px}.grid{grid-template-columns:1fr}.paper{padding:10px}.paperhead .examline{gap:10px}.subquestions-grid{grid-template-columns:1fr;margin-left:8mm}}@media print{.paperq .qbody.justify-flow,.paperq .qbody.justify-flow *{white-space:normal!important;text-align:justify!important;text-justify:inter-word!important;text-align-last:auto!important}.paperq .mcq-options{grid-template-columns:1fr 1fr}.general-instructions,.instruction{text-align:left!important}.subquestions-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.grammar-subquestions-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.grammar-subquestions-grid.grammar-single-column{grid-template-columns:1fr}.division-heading{break-after:avoid}}
+@media(max-width:650px){header{padding:12px}.header-inner{align-items:flex-start}.brand h1{font-size:18px}.header-tools{gap:5px}.icon-button{width:34px;height:34px}.grid{grid-template-columns:1fr}.paper{padding:10px}.paperhead .examline{gap:10px}.subquestions-grid{grid-template-columns:1fr;margin-left:8mm}}@media print{
+ .paperhead,.paperhead h2,.paperhead b,.part,.general-instructions,.instruction,.instruction b,.division-heading,.paperq .poem-instruction,.paper .smallnote{font-weight:700!important}
+ .paperq .qbody.justify-flow,.paperq .qbody.justify-flow *{white-space:normal!important;text-align:justify!important;text-justify:inter-word!important;text-align-last:auto!important}
+ .paperq .mcq-options{display:grid!important;grid-template-columns:1fr 1fr}
+ .paperq .mcq-options.mcq-single-column{grid-template-columns:1fr!important}
+ .general-instructions,.instruction{text-align:left!important}
+ .subquestions-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .grammar-subquestions-grid{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))}
+ .grammar-subquestions-grid.grammar-single-column{grid-template-columns:1fr!important}
+ .grammar-subquestions-grid>div{width:auto!important;display:block;min-width:0}
+ .paperq:has(.q40-image-wrap),.paperq:has(.q40-image-wrap) .question-line,.paperq:has(.q40-image-wrap) .question-line .qbody,.paperq:has(.q40-image-wrap)+.paperq{margin:0!important;padding:0!important;line-height:1!important}
+ .paperq:has(.q40-image-wrap) .q40-image-wrap{margin:0!important;padding:0!important;line-height:0!important;height:auto!important}
+ .paperq:has(.q40-image-wrap) .q40-image-wrap img{display:block;margin:0 auto!important;vertical-align:top!important}
+ .paperq:has(.q40-image-wrap) .question-line .qbody br{display:none!important}
+ .division-heading{break-after:avoid}
+}
 </style></head><body>
 <header><div class="header-inner"><div class="brand"><h1>பத்தாம் வகுப்பு தமிழ் – வினாத்தாள் உருவாக்கி</h1><div>March 2026 · Firebase Question Bank · TAU Marutham</div></div><div class="header-tools"><button class="icon-button" id="teacherToggle" type="button" title="ஆசிரியர் உள்நுழைவு" aria-label="ஆசிரியர் உள்நுழைவு">♙</button><button class="icon-button" id="bankToggle" type="button" title="இணைக்கப்பட்ட வினா வங்கி" aria-label="இணைக்கப்பட்ட வினா வங்கி">▤</button></div></div></header>
 <main>
@@ -311,6 +326,7 @@ function fitMcqOptionLayouts(){
   });
 }
 let mcqResizeTimer;window.addEventListener('resize',()=>{clearTimeout(mcqResizeTimer);mcqResizeTimer=setTimeout(fitPaperColumnLayouts,120)});
+window.addEventListener('beforeprint',()=>{fitPaperColumnLayouts()});
 function renderPaper(){let school=esc($('school').value),exam=esc($('exam').value),duration=Number($('duration').value);let html=`<div class="paperhead"><h2>${school}</h2><h2>பத்தாம் வகுப்பு – தமிழ்</h2><div><b>${exam}</b></div><div class="examline"><span>மதிப்பெண்கள்: 100</span><span>கால அளவு: ${duration/60} மணி</span></div></div><div class="general-instructions"><b>அறிவுரைகள்:</b><br>(1) அனைத்து வினாக்களையும் சரியாகப் படித்து, பொருத்தமான விடைகளைத் தேர்ந்தெடுத்து எழுதுக.<br>(2) விடைகளைத் தெளிவாகவும், குறித்த அளவினதாகவும் எழுதுக.</div>`;let current='';
 const titles={I:'பகுதி – I (மதிப்பெண்கள் – 15)',II:'பகுதி – II (மதிப்பெண்கள் – 18)',III:'பகுதி – III (மதிப்பெண்கள் – 18)',IV:'பகுதி – IV (மதிப்பெண்கள் – 25)',V:'பகுதி – V (மதிப்பெண்கள் – 24)'};
 for(const s of paperSlots){let sec=sectionFor(s.n);if(sec==='II'&&s.n===22)html+=instructionHtml('<b>பிரிவு – 2:</b> எவையேனும் ஐந்து வினாக்களுக்கு மட்டும் விடையளிக்கவும். (5 × 2 = 10)');if(sec==='III'&&s.n===32)html+=instructionHtml('<b>பிரிவு – 2:</b> எவையேனும் இரண்டு வினாக்களுக்கு மட்டும் விடையளிக்கவும். 34-ஆவது வினாவிற்குக் கட்டாயமாக விடையளிக்கவும். (2 × 3 = 6)');if(sec==='III'&&s.n===35)html+=instructionHtml('<b>பிரிவு – 3:</b> எவையேனும் இரண்டு வினாக்களுக்கு மட்டும் விடையளிக்கவும். (2 × 3 = 6)');if(sec!==current){current=sec;html+=`<div class="part">${titles[sec]}</div>`;if(sec==='I')html+=instructionHtml('சரியான விடையைத் தேர்ந்தெடுத்து எழுதுக. (15 × 1 = 15)');if(sec==='II')html+=instructionHtml('<b>பிரிவு – 1:</b> எவையேனும் நான்கு வினாக்களுக்கு மட்டும் விடையளிக்கவும். 21-ஆவது வினாவிற்குக் கட்டாயமாக விடையளிக்கவும். (4 × 2 = 8)');if(sec==='III')html+=instructionHtml('<b>பிரிவு – 1:</b> எவையேனும் இரண்டு வினாக்களுக்கு மட்டும் விடையளிக்கவும். (2 × 3 = 6)'); if(sec==='IV')html+=instructionHtml('அனைத்து வினாக்களுக்கும் விடையளிக்கவும். (5 × 5 = 25)');if(sec==='V')html+=instructionHtml('அனைத்து வினாக்களுக்கும் விடையளிக்கவும். (3 × 8 = 24)')}
