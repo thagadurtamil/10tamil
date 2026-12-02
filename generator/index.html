@@ -256,10 +256,18 @@ function s42Pool(index){
   return singles('S').filter(r=>String(r.id||'').toUpperCase().startsWith(prefix));
 }
 function candidateRecords(slot,index=0){
-  // Both standard and customised papers use the same category-based
-  // replacement engine. The custom mark is for generation only; once a
-  // question is selected, its original heading determines its alternatives.
+  // Q42 keeps its two distinct alternative pools.
   if(slot.mode==='splitChoice') return s42Pool(index);
+  // In customised papers, manual alternatives are grouped by the original
+  // question-bank marks value across ALL headings, not by heading.
+  // Category Q is special: keep its parent fixed and offer its linked images.
+  if(slot.custom){
+    if(slot.mode==='visual'){
+      const parent=slot.items[0]?.record;
+      return parent ? childrenOf(parent) : [];
+    }
+    return customCandidates(slot.mark);
+  }
   if(slot.mode==='visual'){
     // Q40 keeps its parent prompt fixed. Each image-child is an alternative
     // visual for that same parent, so list all seven linked child records.
@@ -307,6 +315,16 @@ function applySelection(n,index,id,isCustom=false){
     const other=slot.items[1-index]?.record?.id;
     if(other===id){alert('ஒரே வினாவை இருமுறை தேர்ந்தெடுக்க முடியாது.');renderPaper();return;}
     slot.items[index]=item(chosen); slot.used=slot.items.map(x=>x.record.id);
+  }else if(slot.mode==='parent' && isCustom && !chosen.parentId && type(chosen)==='parent'){
+    const oldChildren=slot.items[0]?.children||[];
+    const count=Math.max(1,oldChildren.length);
+    const kids=shuffle(childrenOf(chosen)).slice(0,count);
+    slot.items=[item(chosen,{children:kids.map(item)})];
+    slot.used=[chosen.id,...kids.map(x=>x.id)];
+  }else if(slot.mode==='parent' && isCustom && !chosen.parentId && type(chosen)==='single'){
+    slot.items=[item(chosen)];
+    slot.used=[chosen.id];
+    slot.mode='single';
   }else if(slot.mode==='parent'){
     const parent=slot.items[0]?.record;
     if(!parent)return;
