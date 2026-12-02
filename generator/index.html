@@ -325,13 +325,12 @@ function customHeadingCodes(slot){
   // Repeated headings are permitted for manual replacement; the automatic
   // generation uniqueness rule remains unchanged.
   const available=new Set(customCandidates(slot.key??slot.mark).map(headingCode).filter(Boolean));
-  if(independentQImageCandidates(slot.key??slot.mark).length)available.add('Q');
+  
   return Object.keys(names).filter(code=>available.has(code));
 }
 function customCandidatesForHeading(slot,code){
   // The selected heading always displays its eligible questions. Do not hide
   // a heading's questions merely because that heading appears in another slot.
-  if(code==='Q')return independentQImageCandidates(slot.key??slot.mark);
   return customCandidates(slot.key??slot.mark).filter(r=>headingCode(r)===code);
 }
 function customQuestionOptions(slot,code){
@@ -374,7 +373,7 @@ function applySelection(n,index,id,isCustom=false,selectedHeading=""){
   // in the Q selector workflow after every replacement so it can be changed
   // repeatedly; do not fall through to generic mark-category alternatives.
   if(isCustom && slot.h==='Q'){
-    if(!independentQImageCandidates(slot.key??slot.mark).some(r=>r.id===chosen.id)){
+    if(!customCandidatesForHeading(slot,'Q').some(r=>r.id===chosen.id)){
       alert('காட்சிப் பட வினாவைத் தேர்ந்தெடுக்கவும்.');renderPaper();return;
     }
     slot.items=[item(chosen)];
@@ -387,7 +386,7 @@ function applySelection(n,index,id,isCustom=false,selectedHeading=""){
     const parent=slot.items[0]?.record;
     // In custom papers, a new standalone Heading Q image record replaces the
     // complete visual question. The 100-mark parent/child behaviour is retained.
-    if(isCustom && independentQImageCandidates(slot.mark).some(r=>r.id===chosen.id)){
+    if(isCustom && customCandidatesForHeading(slot,'Q').some(r=>r.id===chosen.id)){
       slot.items=[item(chosen)];
       slot.used=[chosen.id];
       slot.mode='single';
@@ -518,28 +517,19 @@ return out}
 
 function markValue(r){const raw=r?.marks??r?.mark??r?.markValue??r?.mark_value??'';const m=String(raw).match(/\d+/);return m?Number(m[0]):0}
 function independentQImageCandidates(mark){
-  // Category Q is made up of independent, complete questions Q-002 and Q-004–Q-009.
-  // Use these same records for automatic generation and manual replacement.
-  // They are single records: the prompt and image belong to the same question.
-  const allowedIds=new Set(['Q-002','Q-004','Q-005','Q-006','Q-007','Q-008','Q-009']);
-  return records.filter(r=>{
-    const id=String(r.id||'').trim().toUpperCase();
-    if(!allowedIds.has(id) || r.parentId) return false;
-    // These seven IDs are the authoritative standalone Heading-Q records.
-    // Do not depend on the heading text field: some Firestore copies may
-    // omit or normalize that field, which previously hid Q from the selector.
-    return markValue(r)===5 && Number(mark)===5;
-  });
+  // Treat Heading Q exactly like every other heading. Its only special
+  // property is that eligible single-question records must carry an image.
+  // Do not hard-code document IDs: Firestore document IDs may differ between
+  // the teacher and public collections while the question fields stay equal.
+  return records.filter(r=>!r.parentId && headingCode(r)==='Q' &&
+    markValue(r)===Number(mark) && type(r)==='single' && !!mediaUrl(r));
 }
 function customCandidates(mark){
-  const qRecords=independentQImageCandidates(mark);
-  return records.filter(r=>{
-    const id=String(r.id||'').trim().toUpperCase();
-    if(qRecords.some(q=>String(q.id).toUpperCase()===id)) return true;
-    if(r.parentId) return false;
-    const t=type(r),h=headingCode(r);
-    return h!=='Q' && markValue(r)===Number(mark) && (t==='single'||t==='parent');
-  });
+  // One common pool for all headings, including image-bearing Heading Q.
+  // Images are rendered by promptHtml()/mediaUrl(), not by a separate Q map.
+  return records.filter(r=>!r.parentId && markValue(r)===Number(mark) &&
+    (type(r)==='single'||type(r)==='parent') &&
+    (headingCode(r)!=='Q' || !!mediaUrl(r)));
 }
 function customConfig(){return [1,2,3,5,8].map(key=>({key,mark:key===1?1:Math.max(1,Math.floor(Number($('customMark'+key).value)||key)),generate:Math.max(0,Math.floor(Number($('customGenerate'+key).value)||0)),answer:Math.max(0,Math.floor(Number($('customAnswer'+key).value)||0))}))}
 function customTotalMarks(){return customConfig().reduce((a,r)=>a+r.mark*r.answer,0)}
