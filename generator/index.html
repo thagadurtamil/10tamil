@@ -301,7 +301,8 @@ function candidateLabel(r){
 function customHeadingCodes(slot){
   if(isQVisualSlot(slot)){
     const parent=slot.items[0]?.record;
-    return parent?[heading(parent)].filter(Boolean):[];
+    const hasIndependentQ=customCandidates(slot.mark).some(r=>heading(r)==='Q'&&!r.parentId&&type(r)==='image'&&!!mediaUrl(r));
+    return parent&&hasIndependentQ?['Q']:(parent?[heading(parent)].filter(Boolean):[]);
   }
   const available=new Set(customCandidates(slot.mark).map(heading).filter(Boolean));
   return Object.keys(names).filter(code=>available.has(code));
@@ -310,15 +311,14 @@ function customCandidatesForHeading(slot,code){
   if(isQVisualSlot(slot)){
     const parent=slot.items[0]?.record;
     if(!parent || heading(parent)!==code)return [];
-    // Q40's parent is fixed. Only its linked child image records are selectable.
-    // Never include the parent itself in the child-question dropdown.
-    const linked=childrenOf(parent).filter(r=>isQVisualChoiceRecord(r,parent));
-    if(linked.length)return linked;
-    // Legacy imports used top-level image records Q-001...Q-007.
-    return customCandidates(slot.mark).filter(r=>
-      heading(r)===code && r.id!==parent.id &&
-      (type(r)==='single'||type(r)==='parent') && !!mediaUrl(r)
+    // Custom modes use independent Q image-question records: each record
+    // contains its own question text and image. Keep legacy linked children
+    // as a fallback only when no independent image records are available.
+    const independent=customCandidates(slot.mark).filter(r=>
+      heading(r)==='Q'&&!r.parentId&&type(r)==='image'&&!!mediaUrl(r)
     );
+    if(independent.length)return independent;
+    return childrenOf(parent).filter(r=>isQVisualChoiceRecord(r,parent));
   }
   return customCandidates(slot.mark).filter(r=>heading(r)===code);
 }
@@ -338,23 +338,29 @@ function applySelection(n,index,id,isCustom=false){
   const slot=source.find(x=>x.n===n); if(!slot)return;
   const chosen=records.find(r=>r.id===id); if(!chosen)return;
   if(isQVisualSlot(slot)){
-    slot.mode='visual';
-    // Keep the parent instruction fixed. Accept linked child images and the
-    // legacy top-level Q image records used by older question-bank imports.
     const parent=slot.items[0]?.record;
-    if(!parent || heading(chosen)!==slot.h){
-      alert('காட்சிக்கான அதே தலைப்பிலுள்ள வினாவைத் தேர்ந்தெடுக்கவும்.');renderPaper();return;
+    // In custom papers, a new standalone Heading Q image record replaces the
+    // complete visual question. The 100-mark parent/child behaviour is retained.
+    if(isCustom && heading(chosen)==='Q' && !chosen.parentId && type(chosen)==='image' && !!mediaUrl(chosen)){
+      slot.items=[item(chosen)];
+      slot.used=[chosen.id];
+      slot.mode='single';
+    }else{
+      slot.mode='visual';
+      if(!parent || heading(chosen)!==slot.h){
+        alert('காட்சிக்கான அதே தலைப்பிலுள்ள வினாவைத் தேர்ந்தெடுக்கவும்.');renderPaper();return;
+      }
+      const isLinkedChild=isQVisualChoiceRecord(chosen,parent);
+      const isLegacyImage=(type(chosen)==='single'||type(chosen)==='parent') && !!mediaUrl(chosen);
+      if(!isLinkedChild && !isLegacyImage){
+        alert('தேர்ந்தெடுத்த பதிவு சரியான காட்சிப் படப் பதிவு அல்ல. வினா வங்கியில் படத்தைச் சரிபார்க்கவும்.');renderPaper();return;
+      }
+      if(!mediaUrl(chosen)){
+        alert('தேர்ந்தெடுத்த பதிவில் படம் இல்லை. வினா வங்கியில் படத்தைச் சரிபார்க்கவும்.');renderPaper();return;
+      }
+      slot.items=[item(parent,{visual:item(chosen)})];
+      slot.used=[parent.id,chosen.id];
     }
-    const isLinkedChild=isQVisualChoiceRecord(chosen,parent);
-    const isLegacyImage=(type(chosen)==='single'||type(chosen)==='parent') && !!mediaUrl(chosen);
-    if(!isLinkedChild && !isLegacyImage){
-      alert('தேர்ந்தெடுத்த பதிவு சரியான காட்சிப் படப் பதிவு அல்ல. வினா வங்கியில் படத்தைச் சரிபார்க்கவும்.');renderPaper();return;
-    }
-    if(!mediaUrl(chosen)){
-      alert('தேர்ந்தெடுத்த பதிவில் படம் இல்லை. வினா வங்கியில் படத்தைச் சரிபார்க்கவும்.');renderPaper();return;
-    }
-    slot.items=[item(parent,{visual:item(chosen)})];
-    slot.used=[parent.id,chosen.id];
   }else if(slot.mode==='choice'||slot.mode==='splitChoice'){
     if(slot.mode==='splitChoice'&&!s42Pool(index).some(r=>r.id===id)){alert(index===0?'Q42 (அ) வினாவிற்கு மொழிபெயர்க்க வகை வினாவைத் தேர்ந்தெடுக்கவும்.':'Q42 (ஆ) வினாவிற்கு நிற்க அதற்குத் தக வகை வினாவைத் தேர்ந்தெடுக்கவும்.');renderPaper();return;}
     const other=slot.items[1-index]?.record?.id;
@@ -465,7 +471,15 @@ for(let n=43;n<=45;n++){let hcode={43:'T',44:'U',45:'V'}[n];let s=makeSlot(n,hco
 return out}
 
 function markValue(r){const raw=r?.marks??r?.mark??r?.markValue??r?.mark_value??'';const m=String(raw).match(/\d+/);return m?Number(m[0]):0}
-function customCandidates(mark){return records.filter(r=>markValue(r)===mark&&(type(r)==='single'||type(r)==='parent')&&!r.parentId)}
+function customCandidates(mark){
+  return records.filter(r=>{
+    if(markValue(r)!==mark || r.parentId)return false;
+    const t=type(r),h=heading(r);
+    // Include independent Heading Q image questions saved by the question-bank
+    // editor as recordType="image", provided an image is actually attached.
+    return t==='single'||t==='parent'||(h==='Q'&&t==='image'&&!!mediaUrl(r));
+  });
+}
 function customConfig(){return [1,2,3,5,8].map(key=>({key,mark:key===1?1:Math.max(1,Math.floor(Number($('customMark'+key).value)||key)),generate:Math.max(0,Math.floor(Number($('customGenerate'+key).value)||0)),answer:Math.max(0,Math.floor(Number($('customAnswer'+key).value)||0))}))}
 function customTotalMarks(){return customConfig().reduce((a,r)=>a+r.mark*r.answer,0)}
 function customQuestionTotal(){return customConfig().reduce((a,r)=>a+r.generate,0)}
