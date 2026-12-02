@@ -380,9 +380,13 @@ function selectorHtml(slot,index){
   return `<div class="swap-control"><button type="button" class="swap-icon" data-toggle-pick="${slot.n}" data-index="${index}" title="${label}" aria-label="${label}" aria-expanded="false">✎</button><select class="question-picker swap-select" data-pick="${slot.n}" data-index="${index}" data-custom="0" aria-label="${label}">${opts}</select></div>`;
 }
 function inlineSwapHtml(slot,index){
+ // The selector is embedded inside the question-number span. Convert its outer
+ // wrapper to a span for BOTH standard and custom selectors; a div inside a
+ // span is invalid HTML and causes the browser to move question text outside
+ // the question-line grid.
  return selectorHtml(slot,index)
-  .replace('<div class="swap-control">','<span class="swap-control noprint inside-swap">')
-  .replace('</div>','</span>');
+  .replace(/^<div class="swap-control([^"]*)">/, '<span class="swap-control$1 noprint inside-swap">')
+  .replace(/<\/div>$/, '</span>');
 }
 function promptWithSwapIcon(it,num,prefix,flow,slot,index){
  let html=promptHtml(it,num,prefix,flow);
@@ -495,7 +499,7 @@ function bindPaperSelectors(isCustom=false){
  $('paper').querySelectorAll('[data-pick-heading]').forEach(sel=>sel.onchange=()=>{
   const wrap=sel.closest('.swap-control'),questionSelect=wrap?.querySelector('[data-pick]');
   if(!questionSelect)return;
-  const slot=customSlots.find(x=>x.n===Number(sel.dataset.pick));
+  const slot=customSlots.find(x=>x.n===Number(sel.dataset.pickHeading));
   const code=sel.value,options=slot&&code?customQuestionOptions(slot,code):'';
   questionSelect.innerHTML='<option value="">வினாவைத் தேர்ந்தெடுக்கவும்</option>'+options;
   questionSelect.disabled=!code||questionSelect.options.length<=1;
