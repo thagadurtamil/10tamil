@@ -329,28 +329,20 @@ function customHeadingCodes(slot){
   return Object.keys(names).filter(code=>available.has(code) && !used.has(code));
 }
 function customCandidatesForHeading(slot,code){
-  // The heading dropdown already excludes headings used by other slots.
-  // Resolve Q using the original question-bank marks key (slot.key), not the
-  // displayed/custom mark value, so its image questions remain available.
+  // Always enforce the one-heading-per-category rule before resolving any
+  // heading, including Q. Q records are selected from their original 5-mark
+  // bank category (slot.key), not a customised display-mark value.
+  if(customHeadingsAlreadyUsed(slot).has(code))return [];
   const sourceMark=Number(slot?.key??slot?.mark);
   if(code==='Q')return independentQImageCandidates(sourceMark);
-  if(customHeadingsAlreadyUsed(slot).has(code))return [];
-  // Other headings use the ordinary mark-category candidate pool.
   return customCandidates(sourceMark).filter(r=>headingCode(r)===code);
 }
 function customQuestionOptions(slot,code){
   const current=selectedRecord(slot,0);
-  // Q image records are stored as independent 5-mark single records.
-  // Resolve them directly by their stable IDs and original marks key so a
-  // custom/display mark or heading transition cannot empty the dropdown.
-  const sourceMark=Number(slot?.key??slot?.mark);
-  const candidates=code==='Q'
-    // The Q image bank is a fixed set of seven 5-mark records. Do not filter
-    // this dropdown by slot.key/slot.mark: those fields can be rewritten when
-    // custom marks are configured, even though the source records remain 5 marks.
-    ? records.filter(r=>['Q-002','Q-004','Q-005','Q-006','Q-007','Q-008','Q-009'].includes(String(r.id||'').toUpperCase()) && headingCode(r)==='Q' && !r.parentId)
-    : customCandidatesForHeading(slot,code);
-  return candidates.map(r=>`<option value="${esc(r.id)}" ${r.id===current?.id?'selected':''}>${esc(candidateLabel(r))}</option>`).join('');
+  // Use the same candidate resolver as the heading logic. This keeps the Q
+  // selector aligned with the verified question-bank structure and prevents
+  // a separate ID-only filter from disagreeing with the available headings.
+  return customCandidatesForHeading(slot,code).map(r=>`<option value="${esc(r.id)}" ${r.id===current?.id?'selected':''}>${esc(candidateLabel(r))}</option>`).join('');
 }
 function selectedRecord(slot,index){
   if(isQVisualSlot(slot)) return slot.items[0]?.visual?.record || slot.items[0]?.record;
