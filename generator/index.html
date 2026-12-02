@@ -101,8 +101,22 @@
     letter-spacing:normal!important;
   }
 }
+
+/* Dark theme for the application UI; the generated question paper stays white. */
+body.dark{background:#111827;color:#e5e7eb}
+body.dark main .card:not(.paper){background:#1f2937;border-color:#374151;color:#e5e7eb}
+body.dark input,body.dark select,body.dark textarea{background:#111827;color:#f9fafb;border-color:#4b5563}
+body.dark .stat,body.dark .choice{background:#273449;color:#e5e7eb}
+body.dark .status{background:#26364b;color:#e5e7eb}
+body.dark .muted{color:#bdc7d5}
+body.dark .secondary{background:#37465b;color:#f3f4f6}
+body.dark .question{background:#1f2937;border-color:#374151}
+body.dark .paper{background:#fff!important;color:#111!important}
+body.dark .paper input,body.dark .paper select{background:#fff;color:#111}
+.header-tools{align-items:center}
+
 </style></head><body>
-<header><div class="header-inner"><div class="brand"><h1>பத்தாம் வகுப்பு தமிழ் – வினாத்தாள் உருவாக்கி</h1><div>March 2026 · Firebase Question Bank · TAU Marutham</div></div><div class="header-tools"><button class="icon-button" id="teacherToggle" type="button" title="ஆசிரியர் உள்நுழைவு" aria-label="ஆசிரியர் உள்நுழைவு">♙</button><button class="icon-button" id="bankToggle" type="button" title="இணைக்கப்பட்ட வினா வங்கி" aria-label="இணைக்கப்பட்ட வினா வங்கி">▤</button></div></div></header>
+<header><div class="header-inner"><div class="brand"><h1>பத்தாம் வகுப்பு தமிழ் – வினாத்தாள் உருவாக்கி</h1><div>March 2026 · Firebase Question Bank · TAU Marutham</div></div><div class="header-tools"><button class="icon-button" id="themeToggle" type="button" title="Dark theme" aria-label="Dark theme">☾</button><button class="icon-button" id="languageToggle" type="button" title="Switch to English" aria-label="Switch to English">文</button><button class="icon-button" id="teacherToggle" type="button" title="ஆசிரியர் உள்நுழைவு" aria-label="ஆசிரியர் உள்நுழைவு">♙</button><button class="icon-button" id="bankToggle" type="button" title="இணைக்கப்பட்ட வினா வங்கி" aria-label="இணைக்கப்பட்ட வினா வங்கி">▤</button></div></div></header>
 <main>
 <section class="card utility-card hidden" id="loginCard">
   <h2>பொது வினாத்தாள் உருவாக்கி</h2>
@@ -432,6 +446,62 @@ async function loadBank(uid){try{const snap=await getDocs(collection(db,'users',
 async function loadPublicBank(){try{const snap=await getDocs(collection(db,'publicQuestions'));records=snap.docs.map(d=>({id:d.id,...d.data()}));showBank();$('publish').classList.add('hidden');status(records.length?'பொது வினா வங்கி ஏற்றப்பட்டது. '+records.length+' பதிவுகள்.':'பொது வினா வங்கி இன்னும் வெளியிடப்படவில்லை. ஆசிரியர் உள்நுழைந்து வெளியிட வேண்டும்.',!records.length);}catch(e){status('பொது வினா வங்கியை வாசிக்க முடியவில்லை. Firebase விதிகளில் publicQuestions வாசிப்பு அனுமதி உள்ளதா எனச் சரிபார்க்கவும். '+e.message,true)}}
 function publicProjection(r){const out={};for(const k of ['content','question','text','heading','marks','options','choices','recordType','parentId','imageData','imageUrl','imageURL','mediaUrl','downloadURL','image','url','src','tableHtml','tableHTML','htmlTable','tableData','table','rows','tableRows'])if(r[k]!==undefined)out[k]=r[k];return out;}
 async function publishPublicBank(){if(!currentUser||currentUser.uid!==TEACHER_UID){status('இந்த ஆசிரியர் கணக்கிற்கு வெளியிட அனுமதி இல்லை.',true);return;}try{$('publish').disabled=true;status('பொது வினா வங்கியைப் பாதுகாப்பாக வெளியிடுகிறது…');for(let i=0;i<records.length;i+=400){const batch=writeBatch(db);for(const r of records.slice(i,i+400))batch.set(doc(db,'publicQuestions',r.id),publicProjection(r));await batch.commit();}status('வெற்றிகரமாக வெளியிடப்பட்டது. '+records.length+' பதிவுகள். answer, notes, importedAt போன்ற புலங்கள் வெளியிடப்படவில்லை.');}catch(e){status('வெளியிட முடியவில்லை: '+e.message,true)}finally{$('publish').disabled=false;}}
+
+// Theme and interface language controls. Paper content/question bank text is not translated.
+const uiTamilToEnglish={
+'பத்தாம் வகுப்பு தமிழ் – வினாத்தாள் உருவாக்கி':'Class 10 Tamil – Question Paper Generator',
+'பொது வினாத்தாள் உருவாக்கி':'Public Question Paper Generator',
+'உள்நுழையாமல் வினாத்தாளை உருவாக்கலாம். ஆசிரியர் நிர்வாகத்திற்குத் தனியாக உள்நுழைக.':'You can generate a paper without signing in. Sign in separately for teacher administration.',
+'மின்னஞ்சல்':'Email','கடவுச்சொல்':'Password','உள்நுழைக':'Sign in','வெளியேறு':'Sign out',
+'பொது வினா வங்கியைப் புதுப்பிக்க':'Publish public question bank',
+'இணைக்கப்பட்ட வினா வங்கி':'Connected Question Bank','மொத்தப் பதிவுகள்: ':'Total records: ','தலைப்புகள்: ':'Categories: ',
+'ஆசிரியர் வினா வங்கி. பொது வினா வங்கிக்குப் பாதுகாப்பான வினா விவரங்கள் மட்டுமே வெளியிடப்படும்.':'Teacher question bank. Only safe question details are published to the public bank.',
+'வினா வங்கியை மீண்டும் ஏற்று':'Reload question bank','வினாத்தாள் அமைப்புகள்':'Question Paper Settings',
+'பொது வினா வங்கி தயார்.':'Public question bank ready.','பள்ளியின் பெயர்':'School Name','தேர்வின் பெயர்':'Exam Name',
+'வினாத்தாள் முறை':'Question Paper Mode','மார்ச் 2026 – நிலையான முறை':'March 2026 – Standard Pattern',
+'தனிப்பயன் வினாத்தாள்':'Custom Question Paper','தேர்வு நேரம்':'Exam Duration',
+'3 மணி நேரம்':'3 hours','2 மணி 30 நிமிடம்':'2 hours 30 minutes','2 மணி நேரம்':'2 hours','1 மணி 30 நிமிடம்':'1 hour 30 minutes',
+'மொத்த மதிப்பெண்கள்':'Total Marks','50 மதிப்பெண்கள்':'50 Marks','25 மதிப்பெண்கள்':'25 Marks','100 மதிப்பெண்கள்':'100 Marks',
+'Custom – விருப்ப மதிப்பெண்கள்':'Custom – Enter marks','விருப்ப மொத்த மதிப்பெண்கள்':'Custom Total Marks',
+'கால அளவு':'Duration','1½ மணி நேரம்':'1½ hours','1 மணி நேரம்':'1 hour','Custom – விருப்ப நேரம்':'Custom – Enter duration',
+'மணி':'Hours','நிமிடம்':'Minutes','வினா தேர்வு அட்டவணை':'Question Selection Table','மதிப்பெண்':'Marks',
+'மொத்த வினாக்கள்':'Total Questions','விடையளிக்க வேண்டிய வினாக்கள்':'Questions to Answer',
+'கணக்கிடப்பட்ட மதிப்பெண்கள்: ':'Calculated Marks: ','மொத்த வினாக்கள்: ':'Total Questions: ',
+'உருவாக்கப்படும் அனைத்து வினாக்களும் காட்டப்படும்; குறிப்பிட்ட எண்ணிக்கையிலான வினாக்களுக்கு மட்டும் விடையளிக்க வேண்டும்.':'All generated questions will be displayed; answer only the specified number of questions.',
+'நிலையான முறை: 100 மதிப்பெண்கள் · 3 மணி நேரம் · 45 வினாக்கள். தேர்வு வினாக்கள் ஒவ்வொரு தலைப்பிலிருந்தும் சீரற்ற முறையில் எடுக்கப்படும்.':'Standard pattern: 100 marks · 3 hours · 45 questions. Questions are selected randomly from each category.',
+'வினாத்தாளை உருவாக்குக':'Generate Question Paper','வினாத்தாள் முன்னோட்டம்':'Question Paper Preview',
+'மீண்டும் சீரமைக்க':'Regenerate','PDF / அச்சிடு':'PDF / Print','Word கோப்பாகச் சேமி':'Save as Word',
+'ஒவ்வொரு வினாவையும் அதே தலைப்பிலிருந்து மாற்றலாம்.':'Each question can be replaced from the same category.',
+'ஆசிரியர் உள்நுழைவு':'Teacher Login','மார்ச் 2026 · Firebase Question Bank · TAU Marutham':'March 2026 · Firebase Question Bank · TAU Marutham'
+};
+const uiEnglishToTamil=Object.fromEntries(Object.entries(uiTamilToEnglish).map(([ta,en])=>[en,ta]));
+let uiLanguage='ta';
+function setInterfaceLanguage(lang){
+ uiLanguage=lang;
+ const map=lang==='en'?uiTamilToEnglish:uiEnglishToTamil;
+ const roots=[$('loginCard'),$('bankCard'),$('setupCard'),$('previewCard'),document.querySelector('header')];
+ roots.forEach(root=>{
+  if(!root)return;
+  const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);
+  const nodes=[];while(walker.nextNode())nodes.push(walker.currentNode);
+  nodes.forEach(node=>{const key=node.nodeValue.trim();if(map[key])node.nodeValue=node.nodeValue.replace(key,map[key]);});
+  root.querySelectorAll('label,button,h1,h2,p,th,option,span,div').forEach(el=>{
+   if(el.children.length===0){const key=el.textContent.trim();if(map[key])el.textContent=map[key];}
+  });
+ });
+ $('languageToggle').textContent=lang==='ta'?'文':'அ';
+ $('languageToggle').title=lang==='ta'?'Switch to English':'தமிழுக்கு மாற்று';
+ $('languageToggle').setAttribute('aria-label',$('languageToggle').title);
+ document.documentElement.lang=lang;
+}
+$('themeToggle').onclick=()=>{
+ const dark=document.body.classList.toggle('dark');
+ $('themeToggle').textContent=dark?'☀':'☾';
+ $('themeToggle').title=dark?'Light theme':'Dark theme';
+ $('themeToggle').setAttribute('aria-label',$('themeToggle').title);
+};
+$('languageToggle').onclick=()=>setInterfaceLanguage(uiLanguage==='ta'?'en':'ta');
+
 try{if(!firebaseConfig||!firebaseConfig.apiKey||String(firebaseConfig.apiKey).includes('PASTE_'))throw new Error('firebase-config.js அமைப்பைச் சரிபார்க்கவும்.');const app=initializeApp(firebaseConfig);auth=getAuth(app);db=getFirestore(app);
 onAuthStateChanged(auth, async u => {
   currentUser=u;
