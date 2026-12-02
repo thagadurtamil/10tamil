@@ -148,7 +148,7 @@ body.dark .paper input,body.dark .paper select{background:#fff;color:#111}
 <div class="statrow"><div class="stat">கணக்கிடப்பட்ட மதிப்பெண்கள்: <b id="customCalculated">0</b></div><div class="stat">மொத்த வினாக்கள்: <b id="customQuestionCount">0</b></div></div>
 <p class="muted">உருவாக்கப்படும் அனைத்து வினாக்களும் காட்டப்படும்; குறிப்பிட்ட எண்ணிக்கையிலான வினாக்களுக்கு மட்டும் விடையளிக்க வேண்டும்.</p></div>
 <p class="muted" id="standardHint">நிலையான முறை: 100 மதிப்பெண்கள் · 3 மணி நேரம் · 45 வினாக்கள். தேர்வு வினாக்கள் ஒவ்வொரு தலைப்பிலிருந்தும் சீரற்ற முறையில் எடுக்கப்படும்.</p><button id="generate">வினாத்தாளை உருவாக்குக</button><div class="status hidden" id="genStatus"></div></section>
-<section class="card hidden" id="previewCard"><h2 class="noprint">வினாத்தாள் முன்னோட்டம்</h2><div class="paper-controls noprint"><button id="regenerate">மீண்டும் சீரமைக்க</button><button class="secondary" id="print">PDF / அச்சிடு</button><button class="secondary" id="word">Word கோப்பாகச் சேமி</button><span class="muted">ஒவ்வொரு வினாவையும் அதே தலைப்பிலிருந்து மாற்றலாம்.</span></div><div id="paper" class="paper"></div></section>
+<section class="card hidden" id="previewCard"><h2 class="noprint">வினாத்தாள் முன்னோட்டம்</h2><div class="paper-controls noprint"><button id="regenerate">மீண்டும் சீரமைக்க</button><button class="secondary" id="print">PDF / அச்சிடு</button><button class="secondary" id="word">Word கோப்பாகச் சேமி</button><span class="muted">ஒவ்வொரு வினாவையும் அதே மதிப்பெண் வகையிலிருந்து மாற்றலாம்.</span></div><div id="paper" class="paper"></div></section>
 </main>
 <script type="module">
 import {initializeApp} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
@@ -287,29 +287,9 @@ function candidateLabel(r){
   const t=text(r)||r.notes||r.id;
   return `${r.id} – ${t.replace(/\s+/g,' ').slice(0,95)}`;
 }
-// Custom-paper manual selection follows the existing question-bank hierarchy:
-// original marks category -> existing heading -> questions under that heading.
-function customHeadingCodes(slot){
-  if(slot.mode==='visual'){
-    const parent=slot.items[0]?.record;
-    return parent?[heading(parent)].filter(Boolean):[];
-  }
-  const available=new Set(customCandidates(slot.mark).map(heading).filter(Boolean));
-  return Object.keys(names).filter(code=>available.has(code));
-}
-function customCandidatesForHeading(slot,code){
-  if(slot.mode==='visual'){
-    const parent=slot.items[0]?.record;
-    return parent&&heading(parent)===code?childrenOf(parent):[];
-  }
-  return customCandidates(slot.mark).filter(r=>heading(r)===code);
-}
-function customQuestionOptions(slot,code){
-  const current=selectedRecord(slot,0);
-  return customCandidatesForHeading(slot,code).map(r=>`<option value="${esc(r.id)}" ${r.id===current?.id?'selected':''}>${esc(candidateLabel(r))}</option>`).join('');
-}
 function selectedRecord(slot,index){
   if(slot.mode==='visual') return slot.items[0]?.visual?.record;
+  if(slot.custom && slot.mode==='parent') return slot.items[0]?.record;
   if(slot.mode==='parent' && slot.items[0]?.children) return slot.items[0].children[index]?.record;
   return slot.items[index]?.record;
 }
@@ -369,10 +349,10 @@ function selectorHtml(slot,index){
   const current=selectedRecord(slot,index);
   const label=slot.mode==='splitChoice'?(index===0?'Q42 (அ) – மொழிபெயர்க்க மாற்று வினா':'Q42 (ஆ) – நிற்க அதற்குத் தக மாற்று வினா'):'மாற்று வினாவைத் தேர்ந்தெடுக்க';
   if(slot.custom){
-    const headings=customHeadingCodes(slot);
-    if(!headings.length)return '<span class="muted">மாற்று வினாக்கள் இல்லை</span>';
-    const headingOptions=headings.map(code=>`<option value="${esc(code)}">${esc(code+' – '+(names[code]||code))}</option>`).join('');
-    return `<div class="swap-control custom-two-step"><button type="button" class="swap-icon" data-toggle-pick="${slot.n}" data-index="${index}" title="${label}" aria-label="${label}" aria-expanded="false">✎</button><select class="question-picker swap-select custom-heading-picker" data-pick-heading="${slot.n}" data-index="${index}" data-custom="1" aria-label="முதலில் தலைப்பைத் தேர்ந்தெடுக்க"><option value="">முதலில் தலைப்பைத் தேர்ந்தெடுக்க</option>${headingOptions}</select><select class="question-picker swap-select custom-question-picker" data-pick="${slot.n}" data-index="${index}" data-custom="1" aria-label="${label}" disabled><option value="">பிறகு வினாவைத் தேர்ந்தெடுக்கவும்</option></select></div>`;
+    const candidates=customCandidates(slot.mark);
+    if(!candidates.length)return '<span class="muted">இந்த மதிப்பெண் வகையில் மாற்று வினாக்கள் இல்லை</span>';
+    const opts=candidates.map(r=>`<option value="${esc(r.id)}" ${r.id===current?.id?'selected':''}>${esc(candidateLabel(r))}</option>`).join('');
+    return `<div class="swap-control"><button type="button" class="swap-icon" data-toggle-pick="${slot.n}" data-index="${index}" title="${label}" aria-label="${label}" aria-expanded="false">✎</button><select class="question-picker swap-select" data-pick="${slot.n}" data-index="${index}" data-custom="1" aria-label="${label}">${opts}</select></div>`;
   }
   const candidates=candidateRecords(slot,index);
   if(!candidates.length)return '<span class="muted">மாற்று வினாக்கள் இல்லை</span>';
@@ -438,14 +418,12 @@ return out}
 
 function markValue(r){const raw=r?.marks??r?.mark??r?.markValue??r?.mark_value??'';const m=String(raw).match(/\d+/);return m?Number(m[0]):0}
 function customCandidates(mark){
-  // In custom 5-mark papers, Heading Q must use the seven standalone
-  // image questions. The legacy Q-P001 parent and its linked image children
-  // belong only to the original 100-mark paper and must never enter this pool.
-  const independentQIds=new Set(['Q-002','Q-004','Q-005','Q-006','Q-007','Q-008','Q-009']);
+  // Custom generation is mapped ONLY by the question-bank marks value.
+  // Top-level single questions and parent questions are eligible; child
+  // records stay attached to their parent and are never selected separately.
   return records.filter(r=>{
-    if(markValue(r)!==mark || r.parentId || type(r)==='child') return false;
-    if(heading(r)==='Q') return mark===5 && independentQIds.has(String(r.id||'').toUpperCase()) && type(r)==='single';
-    return type(r)==='single'||type(r)==='parent';
+    if(markValue(r)!==Number(mark) || r.parentId || type(r)==='child') return false;
+    return type(r)==='single'||(type(r)==='parent'&&childrenOf(r).length>0);
   });
 }
 function customConfig(){return [1,2,3,5,8].map(key=>({key,mark:key===1?1:Math.max(1,Math.floor(Number($('customMark'+key).value)||key)),generate:Math.max(0,Math.floor(Number($('customGenerate'+key).value)||0)),answer:Math.max(0,Math.floor(Number($('customAnswer'+key).value)||0))}))}
@@ -472,7 +450,7 @@ function generateCustom(){
  if(actual!==target)throw new Error(`தேர்ந்தெடுத்த மொத்த மதிப்பெண் ${target}; அட்டவணையின் அடிப்படையில் கிடைப்பது ${actual}. விடை எண்ணிக்கைகளை மாற்றவும்.`);
  if(!customQuestionTotal())throw new Error('குறைந்தது ஒரு வினாவையாவது உருவாக்கத் தேர்ந்தெடுக்கவும்.');
  customSlots=[];let n=1;
- for(const row of rows){if(row.generate===0)continue;const pool=shuffle(customCandidates(row.key));if(row.generate>pool.length)throw new Error(`${row.mark} மதிப்பெண் (வினா வங்கி வகை ${row.key}) வினாக்கள் ${row.generate} தேவை; வினா வங்கியில் ${pool.length} மட்டுமே உள்ளன. பதிவுகளில் marks புலத்தைச் சரிபார்க்கவும்.`);for(const record of pool.slice(0,row.generate)){const h=heading(record);const mode=type(record)==='parent'?(h==='Q'?'visual':'parent'):'single';const slot=makeSlot(n++,h,row.mark,record.id,mode);slot.custom=true;slot.mark=row.key;slot.key=row.key;if(mode==='visual'){slot.items=[item(record,{visual:item(pickOne(childrenOf(record))||{})})];slot.used=[record.id,...(slot.items[0].visual.record?.id?[slot.items[0].visual.record.id]:[])];}else if(mode==='parent'){fillParentChildren(slot,2);if(!slot.items.length)slot.items=[item(record)];}else{slot.items=[item(record)];slot.used=[record.id];}customSlots.push(slot)}}
+ for(const row of rows){if(row.generate===0)continue;const pool=shuffle(customCandidates(row.mark));if(row.generate>pool.length)throw new Error(`${row.mark} மதிப்பெண் (வினா வங்கி வகை ${row.key}) வினாக்கள் ${row.generate} தேவை; வினா வங்கியில் ${pool.length} மட்டுமே உள்ளன. பதிவுகளில் marks புலத்தைச் சரிபார்க்கவும்.`);for(const record of pool.slice(0,row.generate)){const h=heading(record);const mode=type(record)==='parent'?'parent':'single';const slot=makeSlot(n++,h,row.mark,record.id,mode);slot.custom=true;slot.mark=row.mark;slot.key=row.key;if(mode==='parent'){const kids=shuffle(childrenOf(record)).slice(0,2);slot.items=[item(record,{children:kids.map(item)})];slot.used=[record.id,...kids.map(x=>x.id)];}else{slot.items=[item(record)];slot.used=[record.id];}customSlots.push(slot)}}
  customDurationMinutes=selectedCustomDuration();if(customDurationMinutes<=0)throw new Error('சரியான தேர்வு நேரத்தை உள்ளிடவும்.');
  renderCustomPaper();
 }
@@ -492,26 +470,13 @@ function renderCustomPaper(){
 function bindPaperSelectors(isCustom=false){
  $('paper').querySelectorAll('[data-toggle-pick]').forEach(btn=>btn.onclick=()=>{
   const wrap=btn.closest('.swap-control');
-  const headingSelect=wrap?.querySelector('[data-pick-heading]');
   const questionSelect=wrap?.querySelector('[data-pick]');
-  const target=headingSelect||questionSelect;
+  const target=questionSelect;
   if(!target)return;
   const opening=!target.classList.contains('open');
-  if(headingSelect){headingSelect.classList.toggle('open',opening);if(questionSelect)questionSelect.classList.remove('open');}
-  else target.classList.toggle('open',opening);
+  target.classList.toggle('open',opening);
   btn.setAttribute('aria-expanded',String(opening));
   if(opening)target.focus();
- });
- $('paper').querySelectorAll('[data-pick-heading]').forEach(sel=>sel.onchange=()=>{
-  const wrap=sel.closest('.swap-control'),questionSelect=wrap?.querySelector('[data-pick]');
-  if(!questionSelect)return;
-  const slot=customSlots.find(x=>x.n===Number(sel.dataset.pick));
-  const code=sel.value,options=slot&&code?customQuestionOptions(slot,code):'';
-  questionSelect.innerHTML='<option value="">வினாவைத் தேர்ந்தெடுக்கவும்</option>'+options;
-  questionSelect.disabled=!code||questionSelect.options.length<=1;
-  sel.classList.remove('open');
-  if(code&&questionSelect.options.length>1){questionSelect.classList.add('open');questionSelect.focus();}
-  else{questionSelect.classList.remove('open');if(code)alert('இந்தத் தலைப்பில் இந்த மதிப்பெண் வகைக்கான மாற்று வினாக்கள் இல்லை.');sel.classList.add('open');sel.focus();}
  });
  $('paper').querySelectorAll('[data-pick]').forEach(sel=>sel.onchange=()=>{
   if(sel.value)applySelection(Number(sel.dataset.pick),Number(sel.dataset.index),sel.value,sel.dataset.custom==='1');
@@ -560,7 +525,7 @@ else if(s.mode==='visual'){
  if(src)html+=`<div class="q40-image-wrap"><img src="${esc(src)}" alt="வினா 40 காட்சி"></div>`;
  else html+=`<div class="sub">${esc(ch?.content||'காட்சி படம் இணைக்கப்படவில்லை. வினா வங்கியில் child பதிவின் பட URL அல்லது image field சரிபார்க்கவும்.')}</div>`;
 }
-else{for(let ix=0;ix<s.items.length;ix++){let it=s.items[ix];if(s.mode==='shared'&&ix===0&&it.children){if(s.h==='B'){const poemNums=it.children.map((_,j)=>s.n+j);const poemNumText=poemNums.join(', ');html+=instructionHtml(`பாடலைப் படித்து வினவரும் வினாக்களுக்கு (${poemNumText}) விடை தருக.`).replace('class="instruction"','class="instruction poem-instruction"');html+=`<div class="parentcontent poem-content">${recordContentHtml(it.record)||richContent(it.content)}</div>`;it.children.forEach((ch,j)=>html+=j===0?promptWithSwapIcon(ch,`${s.n+j}.`,'',false,s,0):promptHtml(ch,`${s.n+j}.`))}else{html+=numberedParentLine(s,recordContentHtml(it.record)||richContent(it.content));html+=`<div class="${[28].includes(s.n)?'subquestions-grid':[24,25,26,27].includes(s.n)?'grammar-subquestions-grid':'subquestions'}">`;it.children.forEach((ch,j)=>html+=`<div>${s.mode==='parent'?promptWithSubSwap(ch,`${String.fromCharCode(0x0b85+j)}) `,s,j):promptHtml(ch,'',`${String.fromCharCode(0x0b85+j)}) `)}</div>`);html+='</div>'}}else if(it.children){html+=numberedParentLine(s,recordContentHtml(it.record)||richContent(it.content));html+=`<div class="${[28].includes(s.n)?'subquestions-grid':[24,25,26,27].includes(s.n)?'grammar-subquestions-grid':'subquestions'}">`;it.children.forEach((ch,j)=>html+=`<div>${s.mode==='parent'?promptWithSubSwap(ch,`${String.fromCharCode(0x0b85+j)}) `,s,j):promptHtml(ch,'',`${String.fromCharCode(0x0b85+j)}) `)}</div>`);html+='</div>'}else html+=promptWithSwapIcon(it,`${s.n}.`,s.items.length>1?`${String.fromCharCode(0x0b85+ix)}) `:'',false,s,ix)}}
+else{for(let ix=0;ix<s.items.length;ix++){let it=s.items[ix];if(s.mode==='shared'&&ix===0&&it.children){if(s.h==='B'){const poemNums=it.children.map((_,j)=>s.n+j);const poemNumText=poemNums.join(', ');html+=instructionHtml(`பாடலைப் படித்து வினவரும் வினாக்களுக்கு (${poemNumText}) விடை தருக.`).replace('class="instruction"','class="instruction poem-instruction"');html+=`<div class="parentcontent poem-content">${recordContentHtml(it.record)||richContent(it.content)}</div>`;it.children.forEach((ch,j)=>html+=j===0?promptWithSwapIcon(ch,`${s.n+j}.`,'',false,s,0):promptHtml(ch,`${s.n+j}.`))}else{html+=numberedParentLine(s,recordContentHtml(it.record)||richContent(it.content));html+=`<div class="${[28].includes(s.n)?'subquestions-grid':[24,25,26,27].includes(s.n)?'grammar-subquestions-grid':'subquestions'}">`;it.children.forEach((ch,j)=>html+=`<div>${s.mode==='parent'&&!s.custom?promptWithSubSwap(ch,`${String.fromCharCode(0x0b85+j)}) `,s,j):promptHtml(ch,'',`${String.fromCharCode(0x0b85+j)}) `)}</div>`);html+='</div>'}}else if(it.children){html+=numberedParentLine(s,recordContentHtml(it.record)||richContent(it.content));html+=`<div class="${[28].includes(s.n)?'subquestions-grid':[24,25,26,27].includes(s.n)?'grammar-subquestions-grid':'subquestions'}">`;it.children.forEach((ch,j)=>html+=`<div>${s.mode==='parent'&&!s.custom?promptWithSubSwap(ch,`${String.fromCharCode(0x0b85+j)}) `,s,j):promptHtml(ch,'',`${String.fromCharCode(0x0b85+j)}) `)}</div>`);html+='</div>'}else html+=promptWithSwapIcon(it,`${s.n}.`,s.items.length>1?`${String.fromCharCode(0x0b85+ix)}) `:'',false,s,ix)}}
 html+='</div>';
 return html;}
 
@@ -604,7 +569,7 @@ const uiTamilToEnglish={
 'நிலையான முறை: 100 மதிப்பெண்கள் · 3 மணி நேரம் · 45 வினாக்கள். தேர்வு வினாக்கள் ஒவ்வொரு தலைப்பிலிருந்தும் சீரற்ற முறையில் எடுக்கப்படும்.':'Standard pattern: 100 marks · 3 hours · 45 questions. Questions are selected randomly from each category.',
 'வினாத்தாளை உருவாக்குக':'Generate Question Paper','வினாத்தாள் முன்னோட்டம்':'Question Paper Preview',
 'மீண்டும் சீரமைக்க':'Regenerate','PDF / அச்சிடு':'PDF / Print','Word கோப்பாகச் சேமி':'Save as Word',
-'ஒவ்வொரு வினாவையும் அதே தலைப்பிலிருந்து மாற்றலாம்.':'Each question can be replaced from the same category.',
+'ஒவ்வொரு வினாவையும் அதே மதிப்பெண் வகையிலிருந்து மாற்றலாம்.':'Each question can be replaced from the same marks group.',
 'ஆசிரியர் உள்நுழைவு':'Teacher Login','மார்ச் 2026 · Firebase Question Bank · TAU Marutham':'March 2026 · Firebase Question Bank · TAU Marutham'
 };
 const uiEnglishToTamil=Object.fromEntries(Object.entries(uiTamilToEnglish).map(([ta,en])=>[en,ta]));
