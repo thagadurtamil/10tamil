@@ -524,7 +524,19 @@ onAuthStateChanged(auth, async u => {
 });
 }catch(e){status('Firebase அமைப்புப் பிழை: '+e.message,true)}
 $('teacherToggle').onclick=()=>{const panel=$('loginCard');const opening=panel.classList.contains('hidden');panel.classList.toggle('hidden');if(opening){$('loginFields').classList.remove('hidden');$('email').focus()}};$('bankToggle').onclick=()=>{$('bankCard').classList.toggle('hidden')};$('publish').onclick=publishPublicBank;$('login').onclick=async()=>{try{await signInWithEmailAndPassword(auth,$('email').value.trim(),$('password').value)}catch(e){status('உள்நுழைவு தோல்வி: '+e.message,true)}};$('logout').onclick=()=>signOut(auth);$('refresh').onclick=()=>currentUser&&loadBank(currentUser.uid);
-$('pattern').addEventListener('change',updateCustomSummary);$('duration').addEventListener('change',updateCustomSummary);
+$('pattern').addEventListener('change',()=>{
+ const mode=$('pattern').value;
+ if(mode==='100')$('duration').value='180';
+ else if(mode==='50')$('duration').value='90';
+ else if(mode==='25')$('duration').value='45';
+ if(mode==='25'){
+  [1,2,3,5,8].forEach(mark=>{$('customGenerate'+mark).value=0;$('customAnswer'+mark).value=0;});
+ }else if(mode==='50'){
+  const defaults={1:[8,8],2:[7,5],3:[5,3],5:[4,3],8:[2,1]};
+  Object.entries(defaults).forEach(([mark,values])=>{$('customGenerate'+mark).value=values[0];$('customAnswer'+mark).value=values[1];});
+ }
+ updateCustomSummary();
+});$('duration').addEventListener('change',updateCustomSummary);
 ['customTotal','customHours','customMinutes',...[1,2,3,5,8].flatMap(m=>m===1?['customGenerate1','customAnswer1']:['customMark'+m,'customGenerate'+m,'customAnswer'+m])].forEach(id=>$(id).addEventListener('input',updateCustomSummary));
 updateCustomSummary();
 document.querySelectorAll('[data-edit-mark]:not([data-edit-mark="1"])').forEach(btn=>btn.onclick=()=>{
