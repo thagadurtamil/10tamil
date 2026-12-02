@@ -310,9 +310,9 @@ function candidateLabel(r){
 // Custom-paper manual selection follows the existing question-bank hierarchy:
 // original marks category -> existing heading -> questions under that heading.
 function customHeadingsAlreadyUsed(slot){
-  // In custom papers, marks categories above 1 may contain only one question
-  // from each heading. Exclude headings occupied by the other generated slots.
-  if(!slot || Number(slot.key??slot.mark)===1)return new Set();
+  // In custom papers, only 3/5/8-mark categories enforce one question per heading.
+  // 1-mark MCQs and 2-mark questions are exempt.
+  if(!slot || Number(slot.key??slot.mark)<=2)return new Set();
   return new Set(customSlots.filter(other=>other!==slot && Number(other.key??other.mark)===Number(slot.key??slot.mark)).map(other=>headingCode({heading:other.h})).filter(Boolean));
 }
 function customHeadingCodes(slot){
@@ -555,12 +555,12 @@ function generateCustom(){
   if(row.generate===0)continue;
   const pool=shuffle(customCandidates(row.key));
   let selected;
-  if(row.key===1){
-    // MCQs (1 mark) are exempt: multiple questions may come from one heading.
+  if(row.key<=2){
+    // 1-mark MCQs and 2-mark questions are exempt: headings may repeat.
     if(row.generate>pool.length)throw new Error(`${row.mark} மதிப்பெண் வினாக்கள் ${row.generate} தேவை; வினா வங்கியில் ${pool.length} மட்டுமே உள்ளன.`);
     selected=pool.slice(0,row.generate);
   }else{
-    // For 2/3/5/8-mark custom sections, choose at most one question per heading.
+    // For 3/5/8-mark custom sections, choose at most one question per heading.
     const byHeading=new Map();
     for(const record of pool){const code=headingCode(record);if(code && !byHeading.has(code))byHeading.set(code,record);}
     const uniquePool=shuffle([...byHeading.values()]);
