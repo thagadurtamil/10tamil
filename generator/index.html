@@ -525,8 +525,10 @@ function independentQImageCandidates(mark){
   return records.filter(r=>{
     const id=String(r.id||'').trim().toUpperCase();
     if(!allowedIds.has(id) || r.parentId) return false;
-    if(headingCode(r)!=='Q') return false;
-    return markValue(r)===Number(mark);
+    // These seven IDs are the authoritative standalone Heading-Q records.
+    // Do not depend on the heading text field: some Firestore copies may
+    // omit or normalize that field, which previously hid Q from the selector.
+    return markValue(r)===5 && Number(mark)===5;
   });
 }
 function customCandidates(mark){
