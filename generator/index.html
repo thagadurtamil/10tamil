@@ -213,7 +213,7 @@ function recordContentHtml(r){
  else {const table=tableDataHtml(r.tableData||r.table||r.rows||r.tableRows);if(table)content+=table;}
  return content;
 }
-function childrenOf(parent){return records.filter(r=>r.parentId===parent.id&&type(r)==='child')}
+function childrenOf(parent){if(!parent?.id)return [];const parentId=String(parent.id);return records.filter(r=>type(r)==='child'&&String(r.parentId??'')===parentId)}
 function pool(h){return records.filter(r=>heading(r)===h)}
 function singles(h){return pool(h).filter(r=>type(r)==='single'||(type(r)==='parent'&&!childrenOf(r).length))}
 function parents(h){return pool(h).filter(r=>type(r)==='parent'&&childrenOf(r).length)}
@@ -369,7 +369,7 @@ for(let n=43;n<=45;n++){let hcode={43:'T',44:'U',45:'V'}[n];let s=makeSlot(n,hco
 return out}
 
 function markValue(r){const raw=r?.marks??r?.mark??r?.markValue??r?.mark_value??'';const m=String(raw).match(/\d+/);return m?Number(m[0]):0}
-function customCandidates(mark){return records.filter(r=>markValue(r)===mark&&(type(r)==='single'||type(r)==='parent')&&!r.parentId)}
+function customCandidates(mark){return records.filter(r=>markValue(r)===mark&&!r.parentId&&(type(r)==='single'||(type(r)==='parent'&&childrenOf(r).length>0)))}
 function customConfig(){return [1,2,3,5,8].map(key=>({key,mark:key===1?1:Math.max(1,Math.floor(Number($('customMark'+key).value)||key)),generate:Math.max(0,Math.floor(Number($('customGenerate'+key).value)||0)),answer:Math.max(0,Math.floor(Number($('customAnswer'+key).value)||0))}))}
 function customTotalMarks(){return customConfig().reduce((a,r)=>a+r.mark*r.answer,0)}
 function customQuestionTotal(){return customConfig().reduce((a,r)=>a+r.generate,0)}
@@ -394,16 +394,16 @@ function generateCustom(){
  if(actual!==target)throw new Error(`தேர்ந்தெடுத்த மொத்த மதிப்பெண் ${target}; அட்டவணையின் அடிப்படையில் கிடைப்பது ${actual}. விடை எண்ணிக்கைகளை மாற்றவும்.`);
  if(!customQuestionTotal())throw new Error('குறைந்தது ஒரு வினாவையாவது உருவாக்கத் தேர்ந்தெடுக்கவும்.');
  customSlots=[];let n=1;
- for(const row of rows){if(row.generate===0)continue;const pool=shuffle(customCandidates(row.key));if(row.generate>pool.length)throw new Error(`${row.mark} மதிப்பெண் (வினா வங்கி வகை ${row.key}) வினாக்கள் ${row.generate} தேவை; வினா வங்கியில் ${pool.length} மட்டுமே உள்ளன. பதிவுகளில் marks புலத்தைச் சரிபார்க்கவும்.`);for(const record of pool.slice(0,row.generate))customSlots.push({n:n++,key:row.key,mark:row.mark,record})}
+ for(const row of rows){if(row.generate===0)continue;const pool=shuffle(customCandidates(row.key));if(row.generate>pool.length)throw new Error(`${row.mark} மதிப்பெண் (வினா வங்கி வகை ${row.key}) வினாக்கள் ${row.generate} தேவை; வினா வங்கியில் ${pool.length} மட்டுமே உள்ளன. பதிவுகளில் marks புலத்தைச் சரிபார்க்கவும்.`);for(const record of pool.slice(0,row.generate)){const kids=type(record)==='parent'?childrenOf(record).map(child=>({...child})):[];customSlots.push({n:n++,key:row.key,mark:row.mark,record:{...record},children:kids})}}
  customDurationMinutes=selectedCustomDuration();if(customDurationMinutes<=0)throw new Error('சரியான தேர்வு நேரத்தை உள்ளிடவும்.');
  renderCustomPaper();
 }
 function renderCustomPaper(){
  const school=esc($('school').value),exam=esc($('exam').value),target=customTotalMarks(),mins=customDurationMinutes,h=Math.floor(mins/60),m=mins%60,duration=(h?`${h} மணி `:'')+(m?`${m} நிமிடம்`:'')||'0 நிமிடம்';
  let html=`<div class="paperhead"><h2>${school}</h2><h2>பத்தாம் வகுப்பு – தமிழ்</h2><div><b>${exam}</b></div><div class="examline"><span>மதிப்பெண்கள்: ${target}</span><span>கால அளவு: ${duration}</span></div></div><div class="general-instructions">அறிவுரைகள்: ஒவ்வொரு மதிப்பெண் வகையிலும் குறிப்பிடப்பட்டுள்ள வினாக்களுக்கு மட்டும் விடையளிக்கவும்.</div>`;
- for(const row of customConfig()){if(!row.generate)continue;html+=`<div class="instruction custom-instruction"><span class="instruction-text">எவையேனும் ${row.answer} வினாக்களுக்கு மட்டும் விடையளிக்கவும்.</span><span class="instruction-marks">(${row.answer} × ${row.mark} = ${row.answer*row.mark})</span></div>`;for(const slot of customSlots.filter(x=>x.key===row.key)){let body=promptHtml(item(slot.record),`${slot.n}.`);if(type(slot.record)==='parent'){const kids=childrenOf(slot.record);if(kids.length)body+=`<div class="subquestions">${kids.map((ch,i)=>`<div class="question-line"><span class="qbody">${String.fromCharCode(0x0b85+i)}) ${recordContentHtml(ch)}</span></div>`).join('')}</div>`}const used=new Set(customSlots.filter(x=>x!==slot).map(x=>x.record.id));const options=customCandidates(slot.key).filter(r=>!used.has(r.id)).map(r=>`<option value="${esc(r.id)}" ${r.id===slot.record.id?'selected':''}>${esc(candidateLabel(r))}</option>`).join('');html+=`<div class="paperq">${body}<div class="picker-wrap noprint"><label class="swap-label">வினாவை மாற்றுக <select class="question-picker" data-custom-pick="${slot.n}">${options}</select></label></div></div>`}}
+ for(const row of customConfig()){if(!row.generate)continue;html+=`<div class="instruction custom-instruction"><span class="instruction-text">எவையேனும் ${row.answer} வினாக்களுக்கு மட்டும் விடையளிக்கவும்.</span><span class="instruction-marks">(${row.answer} × ${row.mark} = ${row.answer*row.mark})</span></div>`;for(const slot of customSlots.filter(x=>x.key===row.key)){let body=promptHtml(item(slot.record),`${slot.n}.`);if(type(slot.record)==='parent'){const kids=slot.children||[];if(kids.length)body+=`<div class="subquestions">${kids.map((ch,i)=>`<div class="question-line"><span class="qbody">${String.fromCharCode(0x0b85+i)}) ${recordContentHtml(ch)}</span></div>`).join('')}</div>`}const used=new Set(customSlots.filter(x=>x!==slot).map(x=>x.record.id));const options=customCandidates(slot.key).filter(r=>!used.has(r.id)).map(r=>`<option value="${esc(r.id)}" ${r.id===slot.record.id?'selected':''}>${esc(candidateLabel(r))}</option>`).join('');html+=`<div class="paperq">${body}<div class="picker-wrap noprint"><label class="swap-label">வினாவை மாற்றுக <select class="question-picker" data-custom-pick="${slot.n}">${options}</select></label></div></div>`}}
  html+='<div class="smallnote">வினாத்தாள் உருவாக்கி · TAU Marutham</div>';$('paper').innerHTML=html;
- $('paper').querySelectorAll('[data-custom-pick]').forEach(sel=>sel.onchange=()=>{const slot=customSlots.find(x=>x.n===Number(sel.dataset.customPick));const chosen=records.find(r=>r.id===sel.value);if(slot&&chosen){slot.record=chosen;renderCustomPaper();}});
+ $('paper').querySelectorAll('[data-custom-pick]').forEach(sel=>sel.onchange=()=>{const slot=customSlots.find(x=>x.n===Number(sel.dataset.customPick));const chosen=records.find(r=>r.id===sel.value);if(slot&&chosen){slot.record={...chosen};slot.children=type(chosen)==='parent'?childrenOf(chosen).map(child=>({...child})):[];renderCustomPaper();}});
 }
 
 function sectionFor(n){if(n<=15)return 'I';if(n<=28)return 'II';if(n<=37)return 'III';if(n<=42)return 'IV';return 'V'}
