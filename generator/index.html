@@ -260,6 +260,10 @@ function isQVisualSlot(slot){
   return slot?.h==='Q' && !!r && !r.parentId &&
     (type(r)==='parent' || String(r.id||'').startsWith('Q-P001') || slot.mode==='visual');
 }
+function isQVisualChoiceRecord(r,parent){
+  return !!r && type(r)==='child' && r.parentId===parent?.id &&
+    /^Q-P001[A-G]$/i.test(String(r.id||''));
+}
 function candidateRecords(slot,index=0){
   // Q42 keeps its two distinct alternative pools.
   if(slot.mode==='splitChoice') return s42Pool(index);
@@ -269,7 +273,7 @@ function candidateRecords(slot,index=0){
   if(slot.custom){
     if(isQVisualSlot(slot)){
       const parent=slot.items[0]?.record;
-      return parent ? childrenOf(parent).filter(r=>type(r)==='child' && r.parentId===parent.id) : [];
+      return parent ? childrenOf(parent).filter(r=>isQVisualChoiceRecord(r,parent)) : [];
     }
     return customCandidates(slot.mark);
   }
@@ -308,7 +312,7 @@ function customCandidatesForHeading(slot,code){
     if(!parent || heading(parent)!==code)return [];
     // Q40's parent is fixed. Only its linked child image records are selectable.
     // Never include the parent itself in the child-question dropdown.
-    const linked=childrenOf(parent).filter(r=>type(r)==='child' && r.parentId===parent.id);
+    const linked=childrenOf(parent).filter(r=>isQVisualChoiceRecord(r,parent));
     if(linked.length)return linked;
     // Legacy imports used top-level image records Q-001...Q-007.
     return customCandidates(slot.mark).filter(r=>
@@ -341,7 +345,7 @@ function applySelection(n,index,id,isCustom=false){
     if(!parent || heading(chosen)!==slot.h){
       alert('காட்சிக்கான அதே தலைப்பிலுள்ள வினாவைத் தேர்ந்தெடுக்கவும்.');renderPaper();return;
     }
-    const isLinkedChild=type(chosen)==='child' && chosen.parentId===parent.id;
+    const isLinkedChild=isQVisualChoiceRecord(chosen,parent);
     const isLegacyImage=(type(chosen)==='single'||type(chosen)==='parent') && !!mediaUrl(chosen);
     if(!isLinkedChild && !isLegacyImage){
       alert('தேர்ந்தெடுத்த பதிவு சரியான காட்சிப் படப் பதிவு அல்ல. வினா வங்கியில் படத்தைச் சரிபார்க்கவும்.');renderPaper();return;
