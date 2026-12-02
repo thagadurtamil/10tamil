@@ -253,6 +253,11 @@ function s42Pool(index){
   return singles('S').filter(r=>String(r.id||'').toUpperCase().startsWith(prefix));
 }
 function candidateRecords(slot,index=0){
+  if(slot.custom){
+    if(slot.mode==='visual'){const parent=slot.items[0]?.record;return parent?childrenOf(parent):[]}
+    if(slot.mode==='parent'){const parent=slot.items[0]?.record;return parent?childrenOf(parent):[]}
+    return customCandidates(slot.mark);
+  }
   if(slot.mode==='splitChoice') return s42Pool(index);
   if(slot.mode==='visual'){
     // Q40 keeps its parent prompt fixed. Each image-child is an alternative
@@ -279,7 +284,7 @@ function selectedRecord(slot,index){
   return slot.items[index]?.record;
 }
 function applySelection(n,index,id){
-  const slot=paperSlots.find(x=>x.n===n); if(!slot)return;
+  const slot=paperSlots.find(x=>x.n===n)||customSlots.find(x=>x.n===n); if(!slot)return;
   const chosen=records.find(r=>r.id===id); if(!chosen)return;
   if(slot.mode==='visual'){
     // The parent prompt remains unchanged; only its linked image-child changes.
@@ -407,16 +412,39 @@ function generateCustom(){
  if(actual!==target)throw new Error(`தேர்ந்தெடுத்த மொத்த மதிப்பெண் ${target}; அட்டவணையின் அடிப்படையில் கிடைப்பது ${actual}. விடை எண்ணிக்கைகளை மாற்றவும்.`);
  if(!customQuestionTotal())throw new Error('குறைந்தது ஒரு வினாவையாவது உருவாக்கத் தேர்ந்தெடுக்கவும்.');
  customSlots=[];let n=1;
- for(const row of rows){if(row.generate===0)continue;const pool=shuffle(customCandidates(row.key));if(row.generate>pool.length)throw new Error(`${row.mark} மதிப்பெண் (வினா வங்கி வகை ${row.key}) வினாக்கள் ${row.generate} தேவை; வினா வங்கியில் ${pool.length} மட்டுமே உள்ளன. பதிவுகளில் marks புலத்தைச் சரிபார்க்கவும்.`);for(const record of pool.slice(0,row.generate))customSlots.push({n:n++,key:row.key,mark:row.mark,record})}
+ for(const row of rows){if(row.generate===0)continue;const pool=shuffle(customCandidates(row.key));if(row.generate>pool.length)throw new Error(`${row.mark} மதிப்பெண் (வினா வங்கி வகை ${row.key}) வினாக்கள் ${row.generate} தேவை; வினா வங்கியில் ${pool.length} மட்டுமே உள்ளன. பதிவுகளில் marks புலத்தைச் சரிபார்க்கவும்.`);for(const record of pool.slice(0,row.generate)){const h=heading(record);const mode=type(record)==='parent'?(h==='Q'?'visual':'parent'):'single';const slot=makeSlot(n++,h,row.mark,record.id,mode);slot.custom=true;slot.mark=row.key;slot.key=row.key;if(mode==='visual'){slot.items=[item(record,{visual:item(pickOne(childrenOf(record))||{})})];slot.used=[record.id,...(slot.items[0].visual.record?.id?[slot.items[0].visual.record.id]:[])];}else if(mode==='parent'){fillParentChildren(slot,2);if(!slot.items.length)slot.items=[item(record)];}else{slot.items=[item(record)];slot.used=[record.id];}customSlots.push(slot)}}
  customDurationMinutes=selectedCustomDuration();if(customDurationMinutes<=0)throw new Error('சரியான தேர்வு நேரத்தை உள்ளிடவும்.');
  renderCustomPaper();
 }
 function renderCustomPaper(){
  const school=esc($('school').value),exam=esc($('exam').value),target=customTotalMarks(),mins=customDurationMinutes,h=Math.floor(mins/60),m=mins%60,duration=(h?`${h} மணி `:'')+(m?`${m} நிமிடம்`:'')||'0 நிமிடம்';
  let html=`<div class="paperhead"><h2>${school}</h2><h2>பத்தாம் வகுப்பு – தமிழ்</h2><div><b>${exam}</b></div><div class="examline"><span>மதிப்பெண்கள்: ${target}</span><span>கால அளவு: ${duration}</span></div></div><div class="general-instructions">அறிவுரைகள்: ஒவ்வொரு மதிப்பெண் வகையிலும் குறிப்பிடப்பட்டுள்ள வினாக்களுக்கு மட்டும் விடையளிக்கவும்.</div>`;
- for(const row of customConfig()){if(!row.generate)continue;html+=`<div class="instruction custom-instruction"><span class="instruction-text">எவையேனும் ${row.answer} வினாக்களுக்கு மட்டும் விடையளிக்கவும்.</span><span class="instruction-marks">(${row.answer} × ${row.mark} = ${row.answer*row.mark})</span></div>`;for(const slot of customSlots.filter(x=>x.key===row.key)){let body=promptHtml(item(slot.record),`${slot.n}.`);if(type(slot.record)==='parent'){const kids=childrenOf(slot.record);if(kids.length)body+=`<div class="subquestions">${kids.map((ch,i)=>`<div class="question-line"><span class="qbody">${String.fromCharCode(0x0b85+i)}) ${recordContentHtml(ch)}</span></div>`).join('')}</div>`}const used=new Set(customSlots.filter(x=>x!==slot).map(x=>x.record.id));const options=customCandidates(slot.key).filter(r=>!used.has(r.id)).map(r=>`<option value="${esc(r.id)}" ${r.id===slot.record.id?'selected':''}>${esc(candidateLabel(r))}</option>`).join('');html+=`<div class="paperq">${body}<div class="picker-wrap noprint"><label class="swap-label">வினாவை மாற்றுக <select class="question-picker" data-custom-pick="${slot.n}">${options}</select></label></div></div>`}}
+ for(const row of customConfig()){
+  if(!row.generate)continue;
+  html+=`<div class="instruction custom-instruction"><span class="instruction-text">எவையேனும் ${row.answer} வினாக்களுக்கு மட்டும் விடையளிக்கவும்.</span><span class="instruction-marks">(${row.answer} × ${row.mark} = ${row.answer*row.mark})</span></div>`;
+  for(const slot of customSlots.filter(x=>x.key===row.key)){
+   const it=slot.items[0];
+   html+='<div class="paperq">';
+   if(slot.mode==='visual'){
+    const ch=it?.visual,src=mediaUrl(ch?.record);
+    const prompt=recordContentHtml(it?.record)||richContent(it?.content||'காட்சியைக் கண்டு கவினுற எழுதுக.');
+    html+=numberedParentLine(slot,prompt);
+    if(src)html+=`<div class="q40-image-wrap"><img src="${esc(src)}" alt="வினா காட்சி"></div>`;
+    else html+='<div class="sub">காட்சி படம் இணைக்கப்படவில்லை.</div>';
+   }else if(slot.mode==='parent'&&it){
+    html+=numberedParentLine(slot,recordContentHtml(it.record)||richContent(it.content));
+    html+='<div class="subquestions">';
+    (it.children||[]).forEach((ch,i)=>html+=`<div>${promptWithSubSwap(ch,`${String.fromCharCode(0x0b85+i)}) `,slot,i)}</div>`);
+    html+='</div>';
+   }else if(it){
+    html+=promptWithSwapIcon(it,`${slot.n}.`,'',false,slot,0);
+   }
+   html+='</div>';
+  }
+ }
  html+='<div class="smallnote">வினாத்தாள் உருவாக்கி · TAU Marutham</div>';$('paper').innerHTML=html;
- $('paper').querySelectorAll('[data-custom-pick]').forEach(sel=>sel.onchange=()=>{const slot=customSlots.find(x=>x.n===Number(sel.dataset.customPick));const chosen=records.find(r=>r.id===sel.value);if(slot&&chosen){slot.record=chosen;renderCustomPaper();}});
+ $('paper').querySelectorAll('[data-toggle-pick]').forEach(btn=>btn.onclick=()=>{const sel=btn.parentElement.querySelector('[data-pick]')||btn.closest('.swap-control')?.querySelector('[data-pick]');if(!sel)return;const opening=!sel.classList.contains('open');sel.classList.toggle('open',opening);btn.setAttribute('aria-expanded',String(opening));if(opening)sel.focus()});
+ $('paper').querySelectorAll('[data-pick]').forEach(sel=>sel.onchange=()=>applySelection(Number(sel.dataset.pick),Number(sel.dataset.index),sel.value));
 }
 
 function sectionFor(n){if(n<=15)return 'I';if(n<=28)return 'II';if(n<=37)return 'III';if(n<=42)return 'IV';return 'V'}
