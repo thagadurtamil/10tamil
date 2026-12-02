@@ -310,10 +310,14 @@ function candidateLabel(r){
 // Custom-paper manual selection follows the existing question-bank hierarchy:
 // original marks category -> existing heading -> questions under that heading.
 function customHeadingsAlreadyUsed(slot){
-  // In custom papers, only 3/5/8-mark categories enforce one question per heading.
-  // 1-mark MCQs and 2-mark questions are exempt.
+  // In custom papers, only 3/5/8-mark categories enforce heading limits.
+  // 1-mark MCQs and 2-mark questions are exempt. Manual replacement must
+  // never offer a heading already used by another question in this category,
+  // including Q. Automatic generation has its own separate selection logic.
   if(!slot || Number(slot.key??slot.mark)<=2)return new Set();
-  return new Set(customSlots.filter(other=>other!==slot && Number(other.key??other.mark)===Number(slot.key??slot.mark)).map(other=>headingCode({heading:other.h})).filter(Boolean));
+  return new Set(customSlots
+    .filter(other=>other!==slot && Number(other.key??other.mark)===Number(slot.key??slot.mark))
+    .map(other=>headingCode({heading:other.h})).filter(Boolean));
 }
 function customHeadingCodes(slot){
   const available=new Set(customCandidates(slot.mark).map(headingCode).filter(Boolean));
