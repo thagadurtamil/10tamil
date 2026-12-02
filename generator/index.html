@@ -509,7 +509,7 @@ function renderCustomPaper(){
   const wrap=sel.closest('.swap-control');
   const questionSelect=wrap?.querySelector('[data-pick]');
   if(!questionSelect)return;
-  const slot=customSlots.find(x=>x.n===Number(sel.dataset.pick));
+  const slot=customSlots.find(x=>x.n===Number(sel.dataset.pickHeading));
   const code=sel.value;
   const options=slot&&code?customQuestionOptions(slot,code):'';
   questionSelect.innerHTML='<option value="">வினாவைத் தேர்ந்தெடுக்கவும்</option>'+options;
