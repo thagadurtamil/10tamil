@@ -72,6 +72,18 @@
   word-spacing:normal!important;
   letter-spacing:normal!important;
 }
+
+/* Improve readability of Tamil word boundaries: the TAU Marutham font renders normal spaces very tightly. */
+.paperq .qbody,
+.paperq .qbody p,
+.paperq .qbody div,
+.paperq .qbody span,
+.paperq .mcq-option,
+.paperq .subquestions-grid .qbody,
+.paperq .grammar-subquestions-grid .qbody {
+  word-spacing: 0.14em !important;
+}
+
 @media print {
   .paperq .qbody,
   .paperq .qbody p,
@@ -441,8 +453,8 @@ $('word').onclick=()=>{
  .subquestions{margin:4pt 0 6pt 11mm}.subquestions>div{margin:2pt 0}
  .subquestions-grid{margin:4pt 0 6pt 11mm;width:calc(100% - 11mm)}
  .subquestions-grid>div,.grammar-subquestions-grid>div{width:49%;display:inline-block;vertical-align:top}.grammar-subquestions-grid.grammar-single-column>div{width:100%;display:block}
- .qbody,.parentcontent{white-space:pre-wrap;text-align:left;text-justify:auto;mso-para-margin:0;}
- .qbody.justify-flow,.qbody.justify-flow p,.qbody.justify-flow div,.qbody.justify-flow span{white-space:normal!important;text-align:left!important;text-justify:auto!important;text-align-last:auto!important}
+ .qbody,.parentcontent{white-space:pre-wrap;text-align:left;text-justify:auto;word-spacing:0.14em;mso-para-margin:0;}
+ .qbody.justify-flow,.qbody.justify-flow p,.qbody.justify-flow div,.qbody.justify-flow span{white-space:normal!important;text-align:left!important;text-justify:auto!important;text-align-last:auto!important;word-spacing:0.14em!important}
  img{max-width:100%;height:auto;margin:0 auto}
  .q40-image-wrap{display:block;text-align:center;line-height:0;margin:0!important;padding:0!important}.q40-image-wrap img{display:block;margin:0 auto;max-height:75mm;max-width:100%;height:auto}
  .paperchoice{text-align:center;font-weight:bold;margin:5pt 0}
