@@ -40,7 +40,7 @@
 .paperq:has(.q40-image-wrap)+.paperq .question-line{margin-top:0!important}
 
 @page{size:A4;margin:12mm 13mm}@media print{.paperq .inside-swap,.paperq .inside-swap *{display:none!important}body{background:#fff;font-size:10pt}header,.noprint,#loginCard,#bankCard,#setupCard,.paper-controls{display:none!important}main{max-width:none;margin:0;padding:0}.card#previewCard{border:0;padding:0;margin:0}.paper{max-width:none;border:0;margin:0;padding:0}.paperhead h2{font-size:13pt}.paperq{font-size:9.5pt;margin:5px 0;break-inside:avoid;page-break-inside:avoid}.part{break-after:avoid-page}.question{display:none}}
-@media(max-width:650px){header{padding:12px}.header-inner{display:flex;flex-direction:column;align-items:stretch;gap:10px}.header-tools{order:0;align-self:flex-end;justify-content:flex-end;gap:5px;flex-wrap:nowrap}.brand{order:1;width:100%;min-width:0}.brand h1{font-size:18px;line-height:1.35;white-space:nowrap;margin:0}.icon-button{width:34px;height:34px;flex:0 0 34px}.grid{grid-template-columns:1fr}.paper{padding:10px}.paperhead .examline{gap:10px}.subquestions-grid{grid-template-columns:1fr;margin-left:8mm}}@media print{
+@media(max-width:650px){header{padding:12px}.header-inner{display:flex;flex-direction:column;align-items:stretch;gap:10px}.header-tools{order:0;align-self:flex-end;justify-content:flex-end;gap:5px;flex-wrap:nowrap}.brand{order:1;width:100%;min-width:0}.brand h1{font-size:clamp(11px,4.8vw,18px);line-height:1.35;white-space:nowrap;margin:0;display:block;max-width:100%;}.icon-button{width:34px;height:34px;flex:0 0 34px}.grid{grid-template-columns:1fr}.paper{padding:10px}.paperhead .examline{gap:10px}.subquestions-grid{grid-template-columns:1fr;margin-left:8mm}}@media print{
  .paperhead,.paperhead h2,.paperhead b,.part,.general-instructions,.instruction,.instruction b,.division-heading,.paperq .poem-instruction,.paper .smallnote{font-weight:700!important}
  .paperq .qbody.justify-flow,.paperq .qbody.justify-flow *{white-space:normal!important;text-align:justify!important;text-justify:inter-word!important;text-align-last:auto!important}
  .paperq .mcq-options{display:grid!important;grid-template-columns:1fr 1fr}
@@ -729,9 +729,16 @@ document.addEventListener('keydown',e=>{
  if(e.key==='Escape' && !$('helpPanel').classList.contains('hidden')) $('closeHelp').click();
 });
 
-// Desktop layout switch: remembers the selected layout on this device.
+// Automatically choose desktop/mobile layout, with a manual override.
 const desktopModeButton=$('desktopModeToggle');
 const viewportMeta=document.querySelector('meta[name="viewport"]');
+const layoutPreferenceKey='tamilQpLayoutPreferenceV2';
+
+function detectDesktopDevice(){
+  const ua=navigator.userAgent||'';
+  const mobileDevice=/Android|iPhone|iPad|iPod|Mobile|Windows Phone/i.test(ua);
+  return !mobileDevice && window.matchMedia('(min-width: 900px)').matches;
+}
 function applyDesktopMode(enabled){
   document.body.classList.toggle('desktop-mode',enabled);
   document.documentElement.style.minWidth=enabled?'1100px':'';
@@ -741,18 +748,38 @@ function applyDesktopMode(enabled){
       ?'width=1100, initial-scale=0.36, maximum-scale=5, user-scalable=yes'
       :'width=device-width, initial-scale=1, maximum-scale=5, user-scalable=yes');
   }
-  desktopModeButton.textContent=enabled?'▣':'▣';
+  desktopModeButton.textContent='▣';
   desktopModeButton.title=enabled?'Switch to mobile mode':'Switch to desktop mode';
   desktopModeButton.setAttribute('aria-label',desktopModeButton.title);
   desktopModeButton.setAttribute('aria-pressed',String(enabled));
 }
-let desktopModeEnabled=false;
-try{desktopModeEnabled=localStorage.getItem('tamilQpDesktopMode')==='true';}catch(e){}
+function fitHeaderTitle(){
+  const title=document.querySelector('.brand h1');
+  if(!title) return;
+  title.style.fontSize='';
+  const max=18, min=10.5;
+  let size=max;
+  while(title.scrollWidth>title.clientWidth && size>min){
+    size-=0.5;
+    title.style.fontSize=size+'px';
+  }
+}
+function refreshResponsiveLayout(){
+  fitHeaderTitle();
+}
+let savedLayout=null;
+try{savedLayout=localStorage.getItem(layoutPreferenceKey);}catch(e){}
+let desktopModeEnabled=savedLayout==='desktop' ? true : savedLayout==='mobile' ? false : detectDesktopDevice();
 applyDesktopMode(desktopModeEnabled);
+requestAnimationFrame(refreshResponsiveLayout);
+window.addEventListener('resize',refreshResponsiveLayout);
+if(document.fonts && document.fonts.ready) document.fonts.ready.then(refreshResponsiveLayout);
+
 desktopModeButton.onclick=()=>{
   desktopModeEnabled=!document.body.classList.contains('desktop-mode');
-  try{localStorage.setItem('tamilQpDesktopMode',String(desktopModeEnabled));}catch(e){}
+  try{localStorage.setItem(layoutPreferenceKey,desktopModeEnabled?'desktop':'mobile');}catch(e){}
   applyDesktopMode(desktopModeEnabled);
+  requestAnimationFrame(refreshResponsiveLayout);
 };
 
 // Restore dark mode as the default appearance on every fresh page load.
