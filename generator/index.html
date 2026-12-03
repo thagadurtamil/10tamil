@@ -172,7 +172,121 @@ body.dark .paper .swap-icon{background:#273449;color:#fff;border-color:#64748b}
 .custom-instruction .instruction-marks{flex:0 0 auto;margin-left:auto;text-align:right;white-space:nowrap;font-weight:600}
 @media(max-width:520px){.custom-instruction{gap:6px}.custom-instruction .instruction-marks{font-size:.92em}}
 
+
+/* Floating feedback form */
+.feedback-fab{position:fixed;right:22px;bottom:22px;z-index:9998;width:58px;height:58px;border:0;border-radius:50%;background:#25D366;color:#fff;box-shadow:0 4px 16px rgba(0,0,0,.28);display:flex;align-items:center;justify-content:center;cursor:pointer}
+.feedback-fab:hover{filter:brightness(.96);transform:translateY(-1px)}
+.feedback-fab svg{width:31px;height:31px;fill:currentColor}
+.feedback-backdrop{position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.48);display:none;align-items:flex-end;justify-content:flex-end;padding:94px 22px 22px}
+.feedback-backdrop.show{display:flex}
+.feedback-dialog{width:min(390px,100%);max-height:calc(100vh - 130px);overflow:auto;background:#fff;color:#172033;border-radius:16px;box-shadow:0 12px 40px rgba(0,0,0,.3);padding:20px}
+.feedback-dialog h3{margin:0 36px 6px 0;font-size:19px}
+.feedback-dialog .feedback-help{margin:0 0 15px;color:#64748b;font-size:13px}
+.feedback-dialog label{display:block;margin:11px 0 5px;font-size:13px;font-weight:600}
+.feedback-dialog input,.feedback-dialog select,.feedback-dialog textarea{box-sizing:border-box;width:100%;border:1px solid #cbd5e1;border-radius:8px;padding:10px;font:inherit;font-size:14px;background:#fff;color:#172033}
+.feedback-dialog textarea{min-height:112px;resize:vertical}
+.feedback-actions{display:flex;gap:9px;margin-top:15px}
+.feedback-actions button{flex:1;border:0;border-radius:8px;padding:11px 12px;font-weight:600;cursor:pointer}
+.feedback-send{background:#25D366;color:#073b1d}
+.feedback-cancel{background:#e2e8f0;color:#1e293b}
+.feedback-close{position:absolute;right:calc(22px + min(390px, 100%) - 42px);margin-top:-5px;border:0;background:transparent;color:#64748b;font-size:25px;cursor:pointer}
+body.dark .feedback-dialog{background:#1f2937;color:#f9fafb}
+body.dark .feedback-dialog .feedback-help{color:#cbd5e1}
+body.dark .feedback-dialog input,body.dark .feedback-dialog select,body.dark .feedback-dialog textarea{background:#111827;color:#f9fafb;border-color:#4b5563}
+body.dark .feedback-cancel{background:#374151;color:#f9fafb}
+@media(max-width:520px){
+ .feedback-fab{right:16px;bottom:16px;width:54px;height:54px}
+ .feedback-backdrop{padding:16px;align-items:flex-end;justify-content:center}
+ .feedback-dialog{max-height:85vh}
+ .feedback-close{right:calc(16px + 38px)}
+}
+
 </style></head><body>
+
+<!-- Feedback and suggestions form: submitted text is prepared in WhatsApp for the site owner. -->
+<button class="feedback-fab" id="feedbackFab" type="button" aria-label="Feedback and suggestions" title="Feedback & Suggestions">
+  <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 3.2C8.9 3.2 3.2 8.8 3.2 15.8c0 2.3.6 4.5 1.8 6.4L3.1 29l7-1.8c1.8 1 3.8 1.5 5.9 1.5h.1c7 0 12.7-5.7 12.7-12.7 0-3.4-1.3-6.6-3.7-9C22.7 4.5 19.5 3.2 16 3.2zm0 23.2h-.1c-1.8 0-3.6-.5-5.1-1.4l-.4-.2-4.1 1.1 1.1-4-.3-.4a10.5 10.5 0 0 1-1.6-5.6C5.5 10 10.2 5.4 16 5.4c2.8 0 5.4 1.1 7.4 3.1s3.1 4.6 3.1 7.4c0 5.8-4.7 10.5-10.5 10.5zm5.8-7.9c-.3-.2-1.8-.9-2.1-1-.3-.1-.5-.2-.7.2-.2.3-.8 1-1 1.2-.2.2-.4.2-.7.1-.3-.2-1.3-.5-2.5-1.6-.9-.8-1.6-1.8-1.8-2.1-.2-.3 0-.5.1-.6l.5-.6c.2-.2.2-.3.3-.5.1-.2 0-.4 0-.6-.1-.2-.7-1.7-1-2.3-.2-.6-.5-.5-.7-.5h-.6c-.2 0-.6.1-.9.4-.3.3-1.1 1.1-1.1 2.6s1.1 3 1.2 3.2c.2.2 2.2 3.4 5.3 4.7.7.3 1.3.5 1.7.6.7.2 1.4.2 1.9.1.6-.1 1.8-.7 2.1-1.4.3-.7.3-1.3.2-1.4-.1-.1-.3-.2-.6-.4z"/></svg>
+</button>
+<div class="feedback-backdrop" id="feedbackBackdrop" role="dialog" aria-modal="true" aria-labelledby="feedbackTitle">
+  <form class="feedback-dialog" id="feedbackForm">
+    <button class="feedback-close" id="feedbackClose" type="button" aria-label="Close">×</button>
+    <h3 id="feedbackTitle">Feedback & Suggestions</h3>
+    <p class="feedback-help">Please fill in your details and share your feedback or suggestion.</p>
+
+    <label for="feedbackName">Name</label>
+    <input id="feedbackName" name="name" type="text" maxlength="100" autocomplete="name" required placeholder="Enter your name">
+
+    <label for="feedbackContact">Contact No</label>
+    <input id="feedbackContact" name="contact" type="tel" inputmode="numeric" maxlength="15" autocomplete="tel" required placeholder="Enter mobile number">
+
+    <label for="feedbackDesignation">Designation</label>
+    <select id="feedbackDesignation" name="designation" required>
+      <option value="">Select designation</option>
+      <option value="Graduate Teacher">Graduate Teacher</option>
+      <option value="PG Teacher">PG Teacher</option>
+    </select>
+    <label for="feedbackDesignationCustom">Custom Designation (if applicable)</label>
+    <input id="feedbackDesignationCustom" name="designationCustom" type="text" maxlength="80" placeholder="Type your designation" aria-label="Custom designation">
+
+    <label for="feedbackSchool">School</label>
+    <input id="feedbackSchool" name="school" type="text" maxlength="150" required placeholder="Enter school name">
+
+    <label for="feedbackCity">City</label>
+    <input id="feedbackCity" name="city" type="text" maxlength="100" required placeholder="Enter city / town">
+
+    <label for="feedbackDistrict">District</label>
+    <select id="feedbackDistrict" name="district" required>
+      <option value="">Select district</option>
+      <option>Ariyalur</option>
+      <option>Chengalpattu</option>
+      <option>Chennai</option>
+      <option>Coimbatore</option>
+      <option>Cuddalore</option>
+      <option>Dharmapuri</option>
+      <option>Dindigul</option>
+      <option>Erode</option>
+      <option>Kallakurichi</option>
+      <option>Kancheepuram</option>
+      <option>Kanniyakumari</option>
+      <option>Karur</option>
+      <option>Krishnagiri</option>
+      <option>Madurai</option>
+      <option>Mayiladuthurai</option>
+      <option>Nagapattinam</option>
+      <option>Namakkal</option>
+      <option>Nilgiris</option>
+      <option>Perambalur</option>
+      <option>Pudukkottai</option>
+      <option>Ramanathapuram</option>
+      <option>Ranipet</option>
+      <option>Salem</option>
+      <option>Sivaganga</option>
+      <option>Tenkasi</option>
+      <option>Thanjavur</option>
+      <option>Theni</option>
+      <option>Thoothukudi</option>
+      <option>Tiruchirappalli</option>
+      <option>Tirunelveli</option>
+      <option>Tirupathur</option>
+      <option>Tiruppur</option>
+      <option>Tiruvallur</option>
+      <option>Tiruvannamalai</option>
+      <option>Tiruvarur</option>
+      <option>Vellore</option>
+      <option>Viluppuram</option>
+      <option>Virudhunagar</option>
+    </select>
+
+    <label for="feedbackMessage">Feedback / Suggestion</label>
+    <textarea id="feedbackMessage" name="message" maxlength="2000" required placeholder="Type your feedback or suggestion here..."></textarea>
+
+    <div class="feedback-actions">
+      <button class="feedback-cancel" id="feedbackCancel" type="button">Cancel</button>
+      <button class="feedback-send" type="submit">Final Submit</button>
+    </div>
+  </form>
+</div>
+
 <header><div class="header-inner"><div class="brand"><h1>பத்தாம் வகுப்பு தமிழ் – வினாத்தாள் உருவாக்கி</h1><div>March 2026 · Firebase Question Bank · TAU Marutham</div></div><div class="header-tools"><button class="icon-button" id="themeToggle" type="button" title="Dark theme" aria-label="Dark theme">☾</button><button class="icon-button" id="languageToggle" type="button" title="Switch to English" aria-label="Switch to English">文</button><button class="icon-button" id="teacherToggle" type="button" title="ஆசிரியர் உள்நுழைவு" aria-label="ஆசிரியர் உள்நுழைவு">♙</button><button class="icon-button" id="bankToggle" type="button" title="இணைக்கப்பட்ட வினா வங்கி" aria-label="இணைக்கப்பட்ட வினா வங்கி">▤</button></div></div></header>
 <main>
 <section class="card utility-card hidden" id="loginCard">
@@ -829,7 +943,61 @@ $('word').onclick=()=>{
   .paperq{font-size:8.5pt!important}
   .paper .smallnote{font-size:8pt!important}
 }
-</style></head><body>${paperCopy.outerHTML}</body></html>`;
+</style></head><body>${paperCopy.outerHTML}
+<script>
+(function(){
+  const fab=document.getElementById('feedbackFab');
+  const backdrop=document.getElementById('feedbackBackdrop');
+  const form=document.getElementById('feedbackForm');
+  const message=document.getElementById('feedbackMessage');
+  const designation=document.getElementById('feedbackDesignation');
+  const designationCustom=document.getElementById('feedbackDesignationCustom');
+  const closeBtn=document.getElementById('feedbackClose');
+  const cancelBtn=document.getElementById('feedbackCancel');
+  const open=()=>{backdrop.classList.add('show');message.focus();};
+  const close=()=>{backdrop.classList.remove('show');fab.focus();};
+  fab.addEventListener('click',open);
+  closeBtn.addEventListener('click',close);
+  cancelBtn.addEventListener('click',close);
+  backdrop.addEventListener('click',e=>{if(e.target===backdrop)close();});
+  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&backdrop.classList.contains('show'))close();});
+  form.addEventListener('submit',e=>{
+    e.preventDefault();
+    const name=document.getElementById('feedbackName').value.trim();
+    const contact=document.getElementById('feedbackContact').value.trim();
+    const selectedDesignation=designation.value;
+    const customDesignation=designationCustom.value.trim();
+    const finalDesignation=customDesignation || selectedDesignation;
+    const school=document.getElementById('feedbackSchool').value.trim();
+    const city=document.getElementById('feedbackCity').value.trim();
+    const district=document.getElementById('feedbackDistrict').value;
+    const text=message.value.trim();
+    if(!form.reportValidity())return;
+    const digits=contact.replace(/\\D/g,'');
+    if(digits.length<10||digits.length>15){
+      document.getElementById('feedbackContact').setCustomValidity('Please enter a valid contact number (10 to 15 digits).');
+      document.getElementById('feedbackContact').reportValidity();
+      document.getElementById('feedbackContact').setCustomValidity('');
+      return;
+    }
+    const lines=[
+      'Feedback / Suggestion - Class 10 Tamil Question Paper Generator',
+      'Name: '+name,
+      'Contact No: '+contact,
+      'Designation: '+finalDesignation,
+      'School: '+school,
+      'City: '+city,
+      'District: '+district,
+      'Feedback / Suggestion: '+text
+    ];
+    const url='https://wa.me/919150161668?text='+encodeURIComponent(lines.join('\\n'));
+    window.open(url,'_blank','noopener,noreferrer');
+    close();
+  });
+})();
+</script>
+
+</body></html>`;
  const blob=new Blob(['\ufeff',html],{type:'application/msword'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='10th_Tamil_Question_Paper.doc';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);
 };
 </script></body></html>
