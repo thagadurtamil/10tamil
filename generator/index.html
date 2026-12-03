@@ -122,8 +122,17 @@ body.dark .paper input,body.dark .paper select{background:#fff;color:#111}
 .custom-instruction .instruction-marks{flex:0 0 auto;margin-left:auto;text-align:right;white-space:nowrap;font-weight:600}
 @media(max-width:520px){.custom-instruction{gap:6px}.custom-instruction .instruction-marks{font-size:.92em}}
 
+
+.help-overlay{position:fixed;inset:0;z-index:99999;background:rgba(8,18,32,.78);padding:12px;overflow:auto}
+.help-sheet{max-width:900px;margin:0 auto;background:#fff;color:#17263a;border-radius:12px;padding:18px 20px 26px;box-shadow:0 12px 40px rgba(0,0,0,.3);font-family:'TAU Marutham','Latha','Noto Sans Tamil',sans-serif;line-height:1.6}
+.help-top{display:flex;align-items:center;justify-content:space-between;gap:12px;border-bottom:2px solid #1d4777;padding-bottom:8px}
+.help-top h2{margin:0;color:#1d4777;font-size:21px}.help-close{background:#173f70;color:#fff;border:0;border-radius:8px;padding:8px 13px;font-size:18px}
+.help-intro{font-weight:700;color:#40566f}.help-sheet h3{font-size:17px;color:#1d4777;margin:20px 0 6px;border-bottom:1px solid #d9e2ed;padding-bottom:4px}
+.help-sheet ul{padding-left:22px;margin:6px 0}.help-sheet li{margin:7px 0}.help-foot{text-align:center;color:#64748b;font-size:12px;margin-top:25px}
+@media(max-width:520px){.help-overlay{padding:6px}.help-sheet{padding:13px 14px 22px}.help-top h2{font-size:18px}.help-sheet h3{font-size:16px}}
+
 </style></head><body>
-<header><div class="header-inner"><div class="brand"><h1>பத்தாம் வகுப்பு தமிழ் – வினாத்தாள் உருவாக்கி</h1><div>March 2026 · Firebase Question Bank · TAU Marutham</div></div><div class="header-tools"><button class="icon-button" id="homeToggle" type="button" title="Home" aria-label="Home">⌂</button><button class="icon-button" id="themeToggle" type="button" title="Dark theme" aria-label="Dark theme">☾</button><button class="icon-button" id="languageToggle" type="button" title="Switch to English" aria-label="Switch to English">文</button><button class="icon-button" id="teacherToggle" type="button" title="ஆசிரியர் உள்நுழைவு" aria-label="ஆசிரியர் உள்நுழைவு">♙</button><button class="icon-button" id="bankToggle" type="button" title="இணைக்கப்பட்ட வினா வங்கி" aria-label="இணைக்கப்பட்ட வினா வங்கி">▤</button><button class="icon-button" id="backToggle" type="button" title="Back" aria-label="Back">←</button><a class="icon-button help-button" href="https://docs.google.com/gview?embedded=1&amp;url=https%3A%2F%2Fthagadurtamil.github.io%2F10tamil%2Fgenerator%2FClass10_Tamil_Question_Paper_Generator_User_Manual_TAU_MARUTHAM.pdf" title="Help / உதவி – Open user manual" aria-label="Help / உதவி – Open user manual">?</a></div></div></header>
+<header><div class="header-inner"><div class="brand"><h1>பத்தாம் வகுப்பு தமிழ் – வினாத்தாள் உருவாக்கி</h1><div>March 2026 · Firebase Question Bank · TAU Marutham</div></div><div class="header-tools"><button class="icon-button" id="homeToggle" type="button" title="Home" aria-label="Home">⌂</button><button class="icon-button" id="themeToggle" type="button" title="Dark theme" aria-label="Dark theme">☾</button><button class="icon-button" id="languageToggle" type="button" title="Switch to English" aria-label="Switch to English">文</button><button class="icon-button" id="teacherToggle" type="button" title="ஆசிரியர் உள்நுழைவு" aria-label="ஆசிரியர் உள்நுழைவு">♙</button><button class="icon-button" id="bankToggle" type="button" title="இணைக்கப்பட்ட வினா வங்கி" aria-label="இணைக்கப்பட்ட வினா வங்கி">▤</button><button class="icon-button" id="backToggle" type="button" title="Back" aria-label="Back">←</button><button class="icon-button help-button" id="helpToggle" type="button" title="Help / உதவி" aria-label="Help / உதவி">?</button></div></div></header>
 <main>
 <section class="card utility-card hidden" id="loginCard">
   <h2>பொது வினாத்தாள் உருவாக்கி</h2>
@@ -150,6 +159,77 @@ body.dark .paper input,body.dark .paper select{background:#fff;color:#111}
 <p class="muted" id="standardHint">நிலையான முறை: 100 மதிப்பெண்கள் · 3 மணி நேரம் · 45 வினாக்கள். தேர்வு வினாக்கள் ஒவ்வொரு தலைப்பிலிருந்தும் சீரற்ற முறையில் எடுக்கப்படும்.</p><button id="generate">வினாத்தாளை உருவாக்குக</button><div class="status hidden" id="genStatus"></div></section>
 <section class="card hidden" id="previewCard"><h2 class="noprint">வினாத்தாள் முன்னோட்டம்</h2><div class="paper-controls noprint"><button id="regenerate">மீண்டும் சீரமைக்க</button><button class="secondary" id="print">PDF / அச்சிடு</button><button class="secondary" id="word">Word கோப்பாகச் சேமி</button><span class="muted">ஒவ்வொரு வினாவையும் அதே மதிப்பெண் வகையிலிருந்து மாற்றலாம்.</span></div><div id="paper" class="paper"></div></section>
 </main>
+
+<section id="helpPanel" class="help-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
+ <div class="help-sheet">
+  <div class="help-top"><h2 id="helpTitle">பயனர் கையேடு / User Manual</h2><button type="button" id="closeHelp" class="help-close" aria-label="Close help">✕</button></div>
+  <p class="help-intro">பத்தாம் வகுப்பு – தமிழ் வினாத்தாள் உருவாக்கி / Class 10 Tamil Question Paper Generator</p>
+  <h3>1. தொடங்குவதற்கு முன் / Before You Start</h3>
+  <ul>
+   <li>வினாத்தாள் உருவாக்கி இணையதளத்தைத் திறந்து, பொது வினா வங்கி ஏற்றப்படும் வரை காத்திருக்கவும். / Open the generator and wait for the public question bank to load.</li>
+   <li>வினா வங்கி ஏற்றப்படவில்லை என்றால், ஆசிரியர் நிர்வாகி வினா வங்கியை வெளியிட்டுள்ளாரா எனச் சரிபார்க்கவும். / If it does not load, ask the teacher administrator to publish the public question bank.</li>
+   <li>பள்ளியின் பெயர் மற்றும் தேர்வின் பெயரைச் சரியாக உள்ளிடவும்; அவை வினாத்தாள் தலைப்பில் அச்சாகும். / Enter the school name and exam name; they appear in the paper heading.</li>
+  </ul>
+  <h3>2. பொதுவான அமைப்புகள் / Common Setup</h3>
+  <ul>
+   <li><b>பள்ளியின் பெயர் / School Name:</b> பள்ளியின் முழுப் பெயரை உள்ளிடவும். / Enter the full school name.</li>
+   <li><b>தேர்வின் பெயர் / Exam Name:</b> உதா: காலாண்டுத் தேர்வு, மாதிரித் தேர்வு. / e.g. Quarterly Examination or Model Examination.</li>
+   <li><b>வினாத்தாள் முறை / Paper Type:</b> 100, 50 அல்லது 25 மதிப்பெண்களைத் தேர்ந்தெடுக்கவும். / Select 100, 50 or 25 marks.</li>
+   <li><b>தேர்வு நேரம் / Duration:</b> 100 மதிப்பெண் – 3 மணி; 50 மதிப்பெண் – 1½ மணி; 25 மதிப்பெண் – 45 நிமிடங்கள். / 100 marks – 3 hours; 50 marks – 1½ hours; 25 marks – 45 minutes.</li>
+  </ul>
+  <h3>3. நிலையான 100 மதிப்பெண் வினாத்தாள் / Standard 100-Mark Paper</h3>
+  <ul>
+   <li>Paper Type-இல் 100 மதிப்பெண்களைத் தேர்ந்தெடுக்கவும். / Select 100 Marks.</li>
+   <li>இந்த முறை 100 மதிப்பெண், 3 மணி நேரம், 45 வினா அமைப்பைப் பயன்படுத்துகிறது. / This mode uses the standard 100-mark, 3-hour, 45-question structure.</li>
+   <li>வினாக்கள் வினா வங்கியிலிருந்து சீரற்ற முறையில் தேர்ந்தெடுக்கப்படும். Generate Paper அழுத்தியதும் Preview பகுதியில் வினாத்தாள் தோன்றும். / Questions are selected randomly. Click Generate Paper; the paper appears in Preview.</li>
+   <li>ஒவ்வொரு வினாவையும் சரிபார்க்கவும். மாற்று வினாவிற்கு அருகிலுள்ள ✎ குறியீட்டைப் பயன்படுத்தவும். / Review every question and use ✎ beside a question to replace it.</li>
+  </ul>
+  <h3>4. தனிப்பயன் 50 மதிப்பெண் வினாத்தாள் / Customised 50-Mark Paper</h3>
+  <ul>
+   <li>50 மதிப்பெண்களைத் தேர்ந்தெடுக்கவும்; கால அளவு 1½ மணி நேரமாக மாறும். / Select 50 Marks; duration changes to 1½ hours.</li>
+   <li>இயல்புநிலை அட்டவணை: 1 மதிப்பெண் – Generate 8 / Answer 8; 2 – 7 / 5; 3 – 5 / 3; 5 – 4 / 3; 8 – 2 / 1.</li>
+   <li>Generate என்பது தாளில் காட்டப்படும் மொத்த வினாக்கள்; Answer என்பது மாணவர்கள் விடையளிக்க வேண்டிய வினாக்கள். Answer எண்ணிக்கை Generate எண்ணிக்கையை விட அதிகமாக இருக்கக்கூடாது. / Generate is the number displayed; Answer is the number students must answer. Answer must not exceed Generate.</li>
+   <li>2, 3, 5 அல்லது 8 மதிப்பெண் வகையை மாற்ற ✎ அழுத்தி மதிப்பெண்ணைத் திருத்தவும். கணக்கிடப்பட்ட மொத்தம் 50 ஆக இருக்க வேண்டும். / Use ✎ to edit a mark value. The calculated total must be 50.</li>
+  </ul>
+  <h3>5. தனிப்பயன் 25 மதிப்பெண் வினாத்தாள் / Customised 25-Mark Paper</h3>
+  <ul>
+   <li>25 மதிப்பெண்களைத் தேர்ந்தெடுக்கவும்; கால அளவு 45 நிமிடங்களாக மாறும். / Select 25 Marks; duration changes to 45 minutes.</li>
+   <li>அட்டவணை எண்ணிக்கைகள் பூஜ்ஜியமாகும். தேவையான மதிப்பெண் வகைகளில் Generate மற்றும் Answer எண்ணிக்கைகளை உள்ளிடவும். / Counts reset to zero; enter Generate and Answer counts for the mark categories you need.</li>
+   <li>ஒவ்வொரு வரியிலும் Generate எண்ணிக்கை, Answer எண்ணிக்கைக்கு சமமாகவோ அதிகமாகவோ இருக்க வேண்டும். கணக்கிடப்பட்ட மொத்தம் 25 ஆக இருக்க வேண்டும். / Generate must be at least Answer in each row; the calculated total must equal 25.</li>
+  </ul>
+  <h3>6. முன்னோட்டம், மாற்று வினா, PDF மற்றும் Word / Preview, Replacement, PDF and Word</h3>
+  <ul>
+   <li><b>மீண்டும் சீரமைக்க / Regenerate:</b> அதே அமைப்பில் புதிய சீரற்ற வினாக்களை உருவாக்கும். / Creates a new random set using the same settings.</li>
+   <li><b>PDF / அச்சிடு / Print:</b> அச்சு உரையாடலைத் திறக்கும். Printer பட்டியலில் Save as PDF தேர்ந்தெடுத்து சேமிக்கவும். / Opens the print dialog; choose Save as PDF.</li>
+   <li><b>Word கோப்பாகச் சேமி / Save as Word:</b> திருத்தக்கூடிய Word கோப்பை உருவாக்கும். / Creates an editable Word document.</li>
+   <li><b>மாற்று வினா / Replace Question:</b> வினாவின் அருகிலுள்ள ✎ அழுத்தவும். 2 மற்றும் 3 மதிப்பெண் பெற்றோர்/துணை வினாக்களுக்கு முதலில் தலைப்பையும் பின்னர் வினாவையும் தேர்ந்தெடுக்கவும். / For 2- and 3-mark parent/child questions, first choose a heading, then choose a question.</li>
+   <li>Q வகை காட்சிப் பட வினாக்களில், முன்னோட்டத்திலும் PDF-லும்கூட படம் சரியாகத் தோன்றுகிறதா எனச் சரிபார்க்கவும். / For image-based Q-category questions, confirm the image appears in Preview and PDF.</li>
+  </ul>
+  <h3>7. பொதுவான பிழைகள் மற்றும் தீர்வுகள் / Common Issues and Fixes</h3>
+  <ul>
+   <li><b>மொத்த மதிப்பெண் பொருந்தவில்லை / Total marks mismatch:</b> Generate / Answer எண்ணிக்கைகளைச் சரிசெய்து சரியான மொத்தத்தை அமைக்கவும். / Adjust counts until the calculated total matches.</li>
+   <li><b>வினா வங்கி பதிவுகள் போதவில்லை / Not enough questions:</b> தேவையான மதிப்பெண் வகையில் போதுமான வினாக்கள் உள்ளனவா என நிர்வாகி சரிபார்க்க வேண்டும். / Ask the administrator to check the required mark category.</li>
+   <li><b>காட்சிப் படமில்லை / Missing image:</b> வினா வங்கியில் parent/child இணைப்பு மற்றும் image URL / படத் தரவைச் சரிபார்க்கவும். / Check the parent/child link and image URL/data.</li>
+   <li><b>PDF-ல் தமிழ் எழுத்துரு மாறுபட்டால் / Tamil font issue:</b> அச்சிடும் முன் Preview-ஐச் சரிபார்த்து, தேவையானால் Word ஏற்றுமதியைப் பயன்படுத்தவும். / Check Preview before printing; use Word export if needed.</li>
+  </ul>
+  <h3>8. ஆசிரியர் கருத்து / Teacher Feedback</h3>
+  <ul>
+   <li>கீழ் வலது மூலையில் உள்ள பச்சை Feedback WhatsApp ஐகானை அழுத்தவும். / Click the green Feedback WhatsApp icon at the bottom right.</li>
+   <li>பெயர், தொடர்பு எண், பதவி, பள்ளி, நகரம், மாவட்டம் மற்றும் கருத்தை நிரப்பி Submit செய்யவும். திறக்கும் WhatsApp செய்தியைச் சரிபார்த்து அனுப்பவும். / Enter the requested details, submit, review the pre-filled WhatsApp message and send it.</li>
+  </ul>
+  <h3>9. இறுதி சரிபார்ப்பு பட்டியல் / Final Checklist</h3>
+  <ul>
+   <li>☐ பள்ளி மற்றும் தேர்வுப் பெயர் சரியா? / Are school and exam names correct?</li>
+   <li>☐ தேர்ந்தெடுத்த மதிப்பெண் முறை சரியா? / Is the selected marks mode correct?</li>
+   <li>☐ மொத்த மதிப்பெண் சரியாக உள்ளதா? / Is the calculated total correct?</li>
+   <li>☐ அனைத்து வினாக்களும் தலைப்புகளும் சரியா? / Are all questions and headings correct?</li>
+   <li>☐ பட வினாக்கள் தெரிகிறதா? / Are image-based questions visible?</li>
+   <li>☐ PDF / Word கோப்பு சரியாகச் சேமிக்கப்பட்டதா? / Did the PDF / Word file save correctly?</li>
+  </ul>
+  <p class="help-foot">Class 10 Tamil Question Paper Generator – User Manual</p>
+ </div>
+</section>
+
 <script type="module">
 import {initializeApp} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
 import {getAuth,signInWithEmailAndPassword,onAuthStateChanged,signOut} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
@@ -594,6 +674,7 @@ function setInterfaceLanguage(lang){
 }
 // Header navigation: Home returns to the generator settings; Back closes the preview first.
 $('homeToggle').onclick=()=>{
+ if($('helpPanel') && !$('helpPanel').classList.contains('hidden')){$('closeHelp').click();}
  const preview=$('previewCard');
  if(preview) preview.classList.add('hidden');
  const setup=$('setupCard');
@@ -601,6 +682,7 @@ $('homeToggle').onclick=()=>{
  else window.scrollTo({top:0,behavior:'smooth'});
 };
 $('backToggle').onclick=()=>{
+ if($('helpPanel') && !$('helpPanel').classList.contains('hidden')){$('closeHelp').click();return;}
  const preview=$('previewCard');
  if(preview && !preview.classList.contains('hidden')){
    preview.classList.add('hidden');
@@ -611,6 +693,24 @@ $('backToggle').onclick=()=>{
  if(window.history.length>1) window.history.back();
  else window.scrollTo({top:0,behavior:'smooth'});
 };
+$('helpToggle').onclick=()=>{
+ const panel=$('helpPanel');
+ panel.classList.remove('hidden');
+ panel.scrollTop=0;
+ document.body.style.overflow='hidden';
+ $('closeHelp').focus();
+};
+$('closeHelp').onclick=()=>{
+ $('helpPanel').classList.add('hidden');
+ document.body.style.overflow='';
+ $('helpToggle').focus();
+};
+$('helpPanel').addEventListener('click',e=>{
+ if(e.target===$('helpPanel')) $('closeHelp').click();
+});
+document.addEventListener('keydown',e=>{
+ if(e.key==='Escape' && !$('helpPanel').classList.contains('hidden')) $('closeHelp').click();
+});
 
 $('themeToggle').onclick=()=>{
  const dark=document.body.classList.toggle('dark');
