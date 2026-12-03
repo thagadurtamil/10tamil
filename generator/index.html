@@ -960,35 +960,20 @@ $('generate').onclick=()=>{$('genStatus').classList.remove('hidden','error');try
 const originalDocumentTitle=document.title;
 $('print').onclick=()=>{fitPaperColumnLayouts();const examName=$('exam').value.trim()||'வினாத்தாள்';document.title=`பத்தாம் வகுப்பு - தமிழ் - ${examName}`;window.print();};
 window.addEventListener('afterprint',()=>{document.title=originalDocumentTitle});
-
 $('downloadPdf').onclick=()=>{
   if (!$('paper').children.length) {
     alert('முதலில் வினாத்தாளை உருவாக்கவும்.');
     return;
   }
 
-  fitPaperColumnLayouts();
-
-  const examName = $('exam').value.trim() || 'வினாத்தாள்';
-  const documentName = `பத்தாம் வகுப்பு - தமிழ் - ${examName}`;
-
-  // Android app: send print command to MIT App Inventor
-  if (
-    window.AppInventor &&
-    typeof window.AppInventor.setWebViewString === 'function'
-  ) {
-    window.AppInventor.setWebViewString('PRINT_PDF');
+  if (!window.AppInventor ||
+      typeof window.AppInventor.setWebViewString !== 'function') {
+    alert('App Inventor bridge NOT detected.');
     return;
   }
 
-  // Desktop browser: use the browser's native print dialog
-  const oldTitle = document.title;
-  document.title = documentName;
-  window.print();
+  window.AppInventor.setWebViewString('PRINT_PDF');
 
-  window.addEventListener('afterprint', function restoreTitle() {
-    document.title = oldTitle;
-  }, { once: true });
+  alert('Print command sent to Android app.');
 };
-
 </script></body></html>
