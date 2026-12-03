@@ -216,9 +216,8 @@ body.dark .feedback-cancel{background:#374151;color:#f9fafb}
       <option value="">Select designation</option>
       <option value="Graduate Teacher">Graduate Teacher</option>
       <option value="PG Teacher">PG Teacher</option>
+      <option value=""> </option>
     </select>
-    <label for="feedbackDesignationCustom">Custom Designation</label>
-    <input id="feedbackDesignationCustom" name="designationCustom" type="text" maxlength="80" placeholder="Type your designation">
     <label for="feedbackSchool">School</label>
     <input id="feedbackSchool" name="school" type="text" maxlength="150" required placeholder="Enter school name">
     <label for="feedbackCity">City</label>
@@ -937,9 +936,7 @@ $('word').onclick=()=>{
         contactField.setCustomValidity('');
         return;
       }
-      const designation=document.getElementById('feedbackDesignation').value;
-      const customDesignation=document.getElementById('feedbackDesignationCustom').value.trim();
-      const finalDesignation=customDesignation||designation;
+      const finalDesignation=document.getElementById('feedbackDesignation').value;
       const school=document.getElementById('feedbackSchool').value.trim();
       const city=document.getElementById('feedbackCity').value.trim();
       const district=document.getElementById('feedbackDistrict').value;
