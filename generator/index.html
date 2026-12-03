@@ -374,7 +374,7 @@ function selectorHtml(slot,index){
     const headings=customHeadingCodes(slot);
     if(!headings.length)return '<span class="muted">இந்த மதிப்பெண் வகையில் மாற்று வினாக்கள் இல்லை</span>';
     const headingOptions=headings.map(code=>`<option value="${esc(code)}">${esc(code+' – '+(names[code]||code))}</option>`).join('');
-    return `<div class="swap-control custom-two-step"><button type="button" class="swap-icon" data-toggle-pick="${slot.n}" data-index="${index}" title="${label}" aria-label="${label}" aria-expanded="false">✎</button><select class="question-picker swap-select custom-heading-picker" data-pick-heading="${slot.n}" data-index="${index}" data-custom="1" aria-label="முதலில் தலைப்பைத் தேர்ந்தெடுக்க"><option value="">முதலில் தலைப்பைத் தேர்ந்தெடுக்க</option>${headingOptions}</select><select class="question-picker swap-select custom-question-picker" data-pick="${slot.n}" data-index="${index}" data-custom="1" aria-label="${label}" disabled><option value="">பிறகு வினாவைத் தேர்ந்தெடுக்கவும்</option></select></div>`;
+    return `<div class="swap-control custom-two-step"><button type="button" class="swap-icon" data-toggle-pick="${slot.n}" data-index="${index}" title="${label}" aria-label="${label}" aria-expanded="false">✎</button><select class="question-picker swap-select custom-heading-picker" data-pick-heading="${slot.n}" data-index="${index}" data-custom="1" aria-label="தலைப்பைத் தேர்ந்தெடுக்க">${headingOptions}</select><select class="question-picker swap-select custom-question-picker" data-pick="${slot.n}" data-index="${index}" data-custom="1" aria-label="${label}" disabled><option value="">பிறகு வினாவைத் தேர்ந்தெடுக்கவும்</option></select></div>`;
   }
   const candidates=candidateRecords(slot,index);
   if(!candidates.length)return '<span class="muted">மாற்று வினாக்கள் இல்லை</span>';
@@ -508,7 +508,11 @@ function bindPaperSelectors(isCustom=false){
   btn.setAttribute('aria-expanded',String(opening));
   if(opening)target.focus();
  });
- $('paper').querySelectorAll('[data-pick-heading]').forEach(sel=>sel.onchange=()=>{
+ $('paper').querySelectorAll('[data-pick-heading]').forEach(sel=>{
+  // Keep the heading selector, but do not show a placeholder option.
+  // Start with no heading selected so the user explicitly chooses one.
+  sel.selectedIndex=-1;
+  sel.onchange=()=>{
   const wrap=sel.closest('.swap-control'),questionSelect=wrap?.querySelector('[data-pick]');
   if(!questionSelect)return;
   const slot=customSlots.find(x=>x.n===Number(sel.dataset.pickHeading));
@@ -529,6 +533,7 @@ function bindPaperSelectors(isCustom=false){
     if(code)alert('இந்தத் தலைப்பில் இந்த மதிப்பெண் வகைக்கான மாற்று வினாக்கள் இல்லை.');
     sel.classList.add('open');sel.focus();
   }
+  };
  });
  $('paper').querySelectorAll('[data-pick]').forEach(sel=>sel.onchange=()=>{
   if(sel.value){
