@@ -729,6 +729,12 @@ document.addEventListener('keydown',e=>{
  if(e.key==='Escape' && !$('helpPanel').classList.contains('hidden')) $('closeHelp').click();
 });
 
+// Restore dark mode as the default appearance on every fresh page load.
+document.body.classList.add('dark');
+$('themeToggle').textContent='☀';
+$('themeToggle').title='Light theme';
+$('themeToggle').setAttribute('aria-label','Light theme');
+
 $('themeToggle').onclick=()=>{
  const dark=document.body.classList.toggle('dark');
  $('themeToggle').textContent=dark?'☀':'☾';
