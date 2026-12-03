@@ -969,15 +969,15 @@ $('downloadPdf').onclick=async()=>{
  const paperCopy=$('paper').cloneNode(true);
  paperCopy.querySelectorAll('.noprint,.picker-wrap,[data-pick],select,button,.inside-swap').forEach(el=>el.remove());
  const holder=document.createElement('div');
- // Match the A4 printable area exactly: 210 mm - 15 mm left - 12.5 mm right = 182.5 mm.
- // Use physical units for the capture wrapper so browser rounding cannot shrink the right edge.
  holder.id='pdfCaptureHolder';
- holder.style.cssText='position:fixed;left:-20000px;top:0;width:182.5mm;box-sizing:border-box;background:#fff;color:#111;z-index:-1;overflow:visible;';
+ // Capture a complete A4-width page. Apply the Word-template side margins
+ // inside that page instead of adding a second set of margins in html2pdf.
+ holder.style.cssText='position:fixed;left:-20000px;top:0;width:210mm;min-height:297mm;box-sizing:border-box;background:#fff;color:#111;z-index:-1;overflow:visible;';
  const pdfStyle=document.createElement('style');
  pdfStyle.textContent=`
-  @page{size:A4 portrait;margin:10mm 12.5mm 10mm 15mm}
+  @page{size:A4 portrait;margin:0}
   #pdfPaperClone,#pdfPaperClone *{box-sizing:border-box!important;font-family:'TAU Marutham','Latha','Noto Sans Tamil',sans-serif!important}
-  #pdfPaperClone{display:block!important;width:100%!important;max-width:none!important;min-width:0!important;box-sizing:border-box!important;overflow:visible!important;margin:0!important;padding:0!important;border:0!important;background:#fff!important;color:#111!important;font-size:12pt!important;line-height:1.35!important}
+  #pdfPaperClone{display:block!important;width:182.5mm!important;max-width:none!important;min-width:0!important;margin:0 12.5mm 0 15mm!important;padding:0!important;border:0!important;overflow:visible!important;background:#fff!important;color:#111!important;font-size:12pt!important;line-height:1.35!important}
   #pdfPaperClone .paperhead,#pdfPaperClone .paperhead *,#pdfPaperClone .part,#pdfPaperClone .instruction,#pdfPaperClone .instruction *,#pdfPaperClone .general-instructions,#pdfPaperClone .division-heading,#pdfPaperClone .paperq,#pdfPaperClone .paperq *,#pdfPaperClone .smallnote{font-size:12pt!important;font-family:'TAU Marutham','Latha','Noto Sans Tamil',sans-serif!important}
   #pdfPaperClone .paperhead h2{font-size:12pt!important;line-height:1.35!important;margin:0 0 2mm!important}
   #pdfPaperClone .paperq{margin:2mm 0!important;line-height:1.35!important;break-inside:auto!important;page-break-inside:auto!important}
@@ -990,35 +990,34 @@ $('downloadPdf').onclick=async()=>{
   #pdfPaperClone img{max-width:100%!important;height:auto!important}
  `;
  paperCopy.id='pdfPaperClone';
- paperCopy.style.cssText='display:block!important;width:100%!important;max-width:none!important;min-width:0!important;box-sizing:border-box!important;overflow:visible!important;margin:0!important;padding:0!important;border:0!important;background:#fff!important;color:#111!important;font-family:TAU Marutham,Latha,sans-serif!important;font-size:12pt!important;';
+ paperCopy.style.cssText='display:block!important;width:182.5mm!important;max-width:none!important;min-width:0!important;box-sizing:border-box!important;margin:0 12.5mm 0 15mm!important;padding:0!important;border:0!important;overflow:visible!important;background:#fff!important;color:#111!important;font-family:TAU Marutham,Latha,sans-serif!important;font-size:12pt!important;';
  holder.appendChild(pdfStyle);holder.appendChild(paperCopy);document.body.appendChild(holder);
  button.disabled=true;const oldText=button.textContent;button.textContent='PDF தயாராகிறது…';
  try{
   if(document.fonts&&document.fonts.load){await document.fonts.load("12pt 'TAU Marutham'");await document.fonts.ready;}
   await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
   await window.html2pdf().set({
-   margin:[10,12.5,10,15],
-   pagebreak:{mode:['css','legacy']},
+   margin:0,
    filename:safeName+'.pdf',
    image:{type:'jpeg',quality:0.98},
    html2canvas:{
     scale:2,useCORS:true,backgroundColor:'#ffffff',logging:false,
-    windowWidth:794,scrollX:0,scrollY:0,
+    windowWidth:794,windowHeight:1123,scrollX:0,scrollY:0,
     onclone:(clonedDoc)=>{
      const clonedHolder=clonedDoc.getElementById('pdfCaptureHolder');
      if(clonedHolder){
-      // Bring the PDF clone into the capture viewport; the live page stays untouched.
       clonedHolder.style.position='static';
       clonedHolder.style.left='auto';
       clonedHolder.style.top='auto';
-      clonedHolder.style.width='182.5mm';
+      clonedHolder.style.width='210mm';
       clonedHolder.style.margin='0';
       clonedHolder.style.zIndex='auto';
      }
     }
    },
    jsPDF:{unit:'mm',format:'a4',orientation:'portrait'},
-  }).from(paperCopy).save();
+   pagebreak:{mode:['css','legacy']}
+  }).from(holder).save();
  }catch(err){console.error('PDF export failed',err);alert('PDF உருவாக்க முடியவில்லை. மீண்டும் முயற்சிக்கவும்.');}
  finally{holder.remove();button.disabled=false;button.textContent=oldText;}
 };
