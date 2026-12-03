@@ -266,7 +266,7 @@ function candidateRecords(slot,index=0){
       const parent=slot.items[0]?.record;
       return parent ? childrenOf(parent) : [];
     }
-    return customCandidates(slot.mark);
+    return customCandidates(slot.key ?? slot.mark);
   }
   if(slot.mode==='visual'){
     // Q40 keeps its parent prompt fixed. Each image-child is an alternative
@@ -289,11 +289,11 @@ function candidateLabel(r){
 }
 // Custom-paper replacement hierarchy: marks group -> heading -> question.
 function customHeadingCodes(slot){
-  const available=new Set(customCandidates(slot.mark).map(heading).filter(Boolean));
+  const available=new Set(customCandidates(slot.key ?? slot.mark).map(heading).filter(Boolean));
   return Object.keys(names).filter(code=>available.has(code));
 }
 function customCandidatesForHeading(slot,code){
-  return customCandidates(slot.mark).filter(r=>heading(r)===code);
+  return customCandidates(slot.key ?? slot.mark).filter(r=>heading(r)===code);
 }
 function customQuestionOptions(slot,code){
   const current=selectedRecord(slot,0);
@@ -434,12 +434,14 @@ for(let n=43;n<=45;n++){let hcode={43:'T',44:'U',45:'V'}[n];let s=makeSlot(n,hco
 return out}
 
 function markValue(r){const raw=r?.marks??r?.mark??r?.markValue??r?.mark_value??'';const m=String(raw).match(/\d+/);return m?Number(m[0]):0}
-function customCandidates(mark){
-  // Custom generation is mapped ONLY by the question-bank marks value.
+function customCandidates(bankMark){
+  // The pattern row key identifies the question-bank marks group. The visible
+  // pattern mark may be customised (for example 5 displayed as 4, or 8 as 7),
+  // but must never change which question-bank records are eligible.
   // Top-level single questions and parent questions are eligible; child
   // records stay attached to their parent and are never selected separately.
   return records.filter(r=>{
-    if(markValue(r)!==Number(mark) || r.parentId || type(r)==='child') return false;
+    if(markValue(r)!==Number(bankMark) || r.parentId || type(r)==='child') return false;
     return type(r)==='single'||(type(r)==='parent'&&childrenOf(r).length>0);
   });
 }
@@ -467,7 +469,7 @@ function generateCustom(){
  if(actual!==target)throw new Error(`தேர்ந்தெடுத்த மொத்த மதிப்பெண் ${target}; அட்டவணையின் அடிப்படையில் கிடைப்பது ${actual}. விடை எண்ணிக்கைகளை மாற்றவும்.`);
  if(!customQuestionTotal())throw new Error('குறைந்தது ஒரு வினாவையாவது உருவாக்கத் தேர்ந்தெடுக்கவும்.');
  customSlots=[];let n=1;
- for(const row of rows){if(row.generate===0)continue;const pool=shuffle(customCandidates(row.mark));if(row.generate>pool.length)throw new Error(`${row.mark} மதிப்பெண் (வினா வங்கி வகை ${row.key}) வினாக்கள் ${row.generate} தேவை; வினா வங்கியில் ${pool.length} மட்டுமே உள்ளன. பதிவுகளில் marks புலத்தைச் சரிபார்க்கவும்.`);for(const record of pool.slice(0,row.generate)){const h=heading(record);const mode=type(record)==='parent'?'parent':'single';const slot=makeSlot(n++,h,row.mark,record.id,mode);slot.custom=true;slot.mark=row.mark;slot.key=row.key;if(mode==='parent'){const kids=shuffle(childrenOf(record)).slice(0,2);slot.items=[item(record,{children:kids.map(item)})];slot.used=[record.id,...kids.map(x=>x.id)];}else{slot.items=[item(record)];slot.used=[record.id];}customSlots.push(slot)}}
+ for(const row of rows){if(row.generate===0)continue;const pool=shuffle(customCandidates(row.key));if(row.generate>pool.length)throw new Error(`${row.mark} மதிப்பெண் (வினா வங்கி வகை ${row.key}) வினாக்கள் ${row.generate} தேவை; வினா வங்கியின் ${row.key} மதிப்பெண் வகையில் ${pool.length} மட்டுமே உள்ளன. பதிவுகளில் marks புலத்தைச் சரிபார்க்கவும்.`);for(const record of pool.slice(0,row.generate)){const h=heading(record);const mode=type(record)==='parent'?'parent':'single';const slot=makeSlot(n++,h,row.mark,record.id,mode);slot.custom=true;slot.mark=row.mark;slot.key=row.key;if(mode==='parent'){const kids=shuffle(childrenOf(record)).slice(0,2);slot.items=[item(record,{children:kids.map(item)})];slot.used=[record.id,...kids.map(x=>x.id)];}else{slot.items=[item(record)];slot.used=[record.id];}customSlots.push(slot)}}
  customDurationMinutes=selectedCustomDuration();if(customDurationMinutes<=0)throw new Error('சரியான தேர்வு நேரத்தை உள்ளிடவும்.');
  renderCustomPaper();
 }
@@ -500,7 +502,7 @@ function bindPaperSelectors(isCustom=false){
  $('paper').querySelectorAll('[data-pick-heading]').forEach(sel=>sel.onchange=()=>{
   const wrap=sel.closest('.swap-control'),questionSelect=wrap?.querySelector('[data-pick]');
   if(!questionSelect)return;
-  const slot=customSlots.find(x=>x.n===Number(sel.dataset.pick));
+  const slot=customSlots.find(x=>x.n===Number(sel.dataset.pickHeading));
   const code=sel.value,options=slot&&code?customQuestionOptions(slot,code):'';
   questionSelect.innerHTML='<option value="">வினாவைத் தேர்ந்தெடுக்கவும்</option>'+options;
   questionSelect.disabled=!code||questionSelect.options.length<=1;
