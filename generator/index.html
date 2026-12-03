@@ -318,6 +318,11 @@ function candidateRecords(slot,index=0){
     }
     return customCandidates(slot.key ?? slot.mark);
   }
+  // In the standard 100-mark paper, 2- and 3-mark manual editing must also
+  // browse the complete question-bank mark group across all headings.
+  if([2,3].includes(Number(slot.mark))){
+    return customCandidates(slot.mark);
+  }
   if(slot.mode==='visual'){
     // Q40 keeps its parent prompt fixed. Each image-child is an alternative
     // visual for that same parent, so list all seven linked child records.
@@ -380,13 +385,13 @@ function applySelection(n,index,id,isCustom=false){
     const other=slot.items[1-index]?.record?.id;
     if(other===id){alert('ஒரே வினாவை இருமுறை தேர்ந்தெடுக்க முடியாது.');renderPaper();return;}
     slot.items[index]=item(chosen); slot.used=slot.items.map(x=>x.record.id);
-  }else if(slot.mode==='parent' && isCustom && !chosen.parentId && type(chosen)==='parent'){
+  }else if(slot.mode==='parent' && !chosen.parentId && type(chosen)==='parent'){
     const oldChildren=slot.items[0]?.children||[];
     const count=Math.max(1,oldChildren.length);
     const kids=shuffle(childrenOf(chosen)).slice(0,count);
     slot.items=[item(chosen,{children:kids.map(item)})];
     slot.used=[chosen.id,...kids.map(x=>x.id)];
-  }else if(slot.mode==='parent' && isCustom && !chosen.parentId && type(chosen)==='single'){
+  }else if(slot.mode==='parent' && !chosen.parentId && type(chosen)==='single'){
     slot.items=[item(chosen)];
     slot.used=[chosen.id];
     slot.mode='single';
