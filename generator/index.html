@@ -102,7 +102,7 @@
   }
 }
 
-/* Dark theme for the application UI; the generated question paper stays white. */
+/* Dark theme applies to both the application and the generated paper. */
 body.dark{background:#111827;color:#e5e7eb}
 body.dark main .card:not(.paper){background:#1f2937;border-color:#374151;color:#e5e7eb}
 body.dark input,body.dark select,body.dark textarea{background:#111827;color:#f9fafb;border-color:#4b5563}
@@ -111,8 +111,17 @@ body.dark .status{background:#26364b;color:#e5e7eb}
 body.dark .muted{color:#bdc7d5}
 body.dark .secondary{background:#37465b;color:#f3f4f6}
 body.dark .question{background:#1f2937;border-color:#374151}
-body.dark .paper{background:#fff!important;color:#111!important}
-body.dark .paper input,body.dark .paper select{background:#fff;color:#111}
+body.dark .paper{background:#000!important;color:#fff!important;border-color:#374151!important;color-scheme:dark; -webkit-print-color-adjust:exact; print-color-adjust:exact}
+body.dark .paper :where(h1,h2,h3,h4,p,div,span,b,strong,em,td,th,li,label){color:#fff}
+body.dark .paper .question-table td,body.dark .paper .question-table th{border-color:#cbd5e1!important}
+body.dark .paper .smallnote{color:#fff!important}
+body.dark .paper input,body.dark .paper select{background:#111827!important;color:#fff!important;border-color:#64748b!important}
+body.dark .paper .swap-icon{background:#273449;color:#fff;border-color:#64748b}
+@media print{
+ body.dark .paper{background:#000!important;color:#fff!important;-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}
+ body.dark .paper *{color:#fff!important}
+ body.dark .paper .question-table td,body.dark .paper .question-table th{border-color:#fff!important}
+}
 .header-tools{align-items:center}
 
 .mark-edit{border:0;background:transparent;color:#2563eb;padding:2px 5px;font-size:14px;cursor:pointer}.mark-value{width:58px!important;display:inline-block!important;padding:4px!important}
@@ -701,11 +710,14 @@ $('word').onclick=()=>{
    const items=[...grid.children];const table=document.createElement('table');table.className='word-options';
    for(let i=0;i<items.length;i+=2){const tr=document.createElement('tr');for(let j=0;j<2;j++){const td=document.createElement('td');if(items[i+j])td.innerHTML=items[i+j].innerHTML;tr.append(td)}table.append(tr)}grid.replaceWith(table);
  });
+ const paperDark=document.body.classList.contains('dark');
+ const paperBg=paperDark?'#000':'#fff';
+ const paperFg=paperDark?'#fff':'#111';
  const styles=`
  @page{size:A4;margin:12mm 13mm}
- body,body *{font-family:'TAU Marutham','Latha',sans-serif!important;color:#111}
- body{font-size:11pt;line-height:1.35;margin:0;mso-line-height-rule:at-least}
- .paper{width:100%;max-width:none;margin:0;padding:0;border:0}
+ body,body *{font-family:'TAU Marutham','Latha',sans-serif!important;color:${paperFg}!important}
+ body{background:${paperBg}!important;font-size:11pt;line-height:1.35;margin:0;mso-line-height-rule:at-least}
+ .paper{background:${paperBg}!important;color:${paperFg}!important;width:100%;max-width:none;margin:0;padding:0;border:0;-webkit-print-color-adjust:exact;print-color-adjust:exact}
  .paperhead{text-align:center;line-height:1.35}.paperhead h2{font-size:14pt;margin:2pt 0;font-weight:bold}
  .examline{margin-top:8pt}.part{text-align:center;font-weight:bold;margin:12pt 0 6pt;page-break-after:avoid}
  .general-instructions{margin:8pt 0 10pt;text-align:left;line-height:1.35}
@@ -714,7 +726,7 @@ $('word').onclick=()=>{
  .division-heading{text-align:center;font-weight:bold;margin:7pt 0 3pt}
  .paperq{margin:6pt 0;page-break-inside:avoid;line-height:1.35}
  .word-qline{width:100%;border-collapse:collapse;table-layout:fixed;margin:2pt 0}
- .word-qline td{border:0;padding:0;vertical-align:top}.word-qnum{width:9mm;text-align:right;padding-right:2mm!important;white-space:nowrap;font-weight:bold}
+ .word-qline td{border:0;padding:0;vertical-align:top;color:${paperFg}!important}.word-qnum{width:9mm;text-align:right;padding-right:2mm!important;white-space:nowrap;font-weight:bold}
  .word-qline td+td{text-align:left;text-justify:auto;vertical-align:top;mso-para-margin:0;}
  .mcq-options,.word-options{width:calc(100% - 11mm);margin:3pt 0 5pt 11mm;border-collapse:collapse;table-layout:fixed}
  .word-options td{width:50%;border:0;padding:2pt 5pt 2pt 0;vertical-align:top}
