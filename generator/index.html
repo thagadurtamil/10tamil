@@ -733,8 +733,21 @@ document.querySelectorAll('[data-edit-mark]:not([data-edit-mark="1"])').forEach(
 [2,3,5,8].forEach(key=>$('customMark'+key).addEventListener('input',()=>{$('markLabel'+key).textContent=$('customMark'+key).value||key;updateCustomSummary();}));
 $('generate').onclick=()=>{$('genStatus').classList.remove('hidden','error');try{if($('pattern').value!=='100'){generateCustom();$('genStatus').textContent=`வினாத்தாள் உருவாக்கப்பட்டது. ${customSlots.length} வினாக்கள் · ${customTotalMarks()} மதிப்பெண்கள்.`;}else{paperSlots=buildPaper();let err=validate();if(err)throw new Error(err+'\\nசில தலைப்புகளில் பதிவுகள் இல்லையோ அல்லது அவை வேறு recordType-இல் உள்ளனவோ இருக்கலாம். வினா வங்கி மாற்றப்படவில்லை.');$('genStatus').textContent='45 வினா எண்களுக்கான தேர்வு உருவாக்கப்பட்டது. பகுதி II மற்றும் III-இல் தேர்வு விதிகள் அச்சிடப்பட்டுள்ளன.';}$('previewCard').classList.remove('hidden');renderPaper();$('previewCard').scrollIntoView({behavior:'smooth'});}catch(e){$('genStatus').textContent=e.message;$('genStatus').classList.add('error');}};$('regenerate').onclick=()=>$('generate').click();
 const originalDocumentTitle=document.title;
-$('print').onclick=()=>{const examName=$('exam').value.trim()||'வினாத்தாள்';document.title=`பத்தாம் வகுப்பு - தமிழ் - ${examName}`;window.print();};
-window.addEventListener('afterprint',()=>{document.title=originalDocumentTitle});
+let restoreDarkModeAfterPrint=false;
+$('print').onclick=()=>{
+ const examName=$('exam').value.trim()||'வினாத்தாள்';
+ document.title=`பத்தாம் வகுப்பு - தமிழ் - ${examName}`;
+ // Temporarily turn OFF the app's dark theme while the browser creates the print/PDF preview.
+ // This avoids dark-theme rules being captured as black paper with white text.
+ restoreDarkModeAfterPrint=document.body.classList.contains('dark');
+ if(restoreDarkModeAfterPrint) document.body.classList.remove('dark');
+ window.print();
+};
+window.addEventListener('afterprint',()=>{
+ document.title=originalDocumentTitle;
+ if(restoreDarkModeAfterPrint) document.body.classList.add('dark');
+ restoreDarkModeAfterPrint=false;
+});
 $('word').onclick=()=>{
  const paperCopy=$('paper').cloneNode(true);
  // Never export on-screen question replacement controls or other UI-only elements.
