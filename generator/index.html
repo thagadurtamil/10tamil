@@ -146,7 +146,7 @@ body.dark .paper input,body.dark .paper select{background:#fff;color:#111}
 }
 
 </style></head><body>
-<header><div class="header-inner"><div class="brand"><h1>பத்தாம் வகுப்பு தமிழ் – வினாத்தாள் உருவாக்கி</h1></div><div class="header-tools"><button class="icon-button" id="homeToggle" type="button" title="Home" aria-label="Home">⌂</button><button class="icon-button" id="themeToggle" type="button" title="Dark theme" aria-label="Dark theme">☾</button><button class="icon-button" id="languageToggle" type="button" title="Switch to English" aria-label="Switch to English">文</button><button class="icon-button" id="teacherToggle" type="button" title="ஆசிரியர் உள்நுழைவு" aria-label="ஆசிரியர் உள்நுழைவு">♙</button><button class="icon-button" id="bankToggle" type="button" title="இணைக்கப்பட்ட வினா வங்கி" aria-label="இணைக்கப்பட்ட வினா வங்கி">▤</button><button class="icon-button" id="backToggle" type="button" title="Back" aria-label="Back">←</button><button class="icon-button help-button" id="helpToggle" type="button" title="Help / உதவி" aria-label="Help / உதவி">?</button></div></div></header>
+<header><div class="header-inner"><div class="brand"><h1>பத்தாம் வகுப்பு தமிழ் – வினாத்தாள் உருவாக்கி</h1></div><div class="header-tools"><button class="icon-button" id="homeToggle" type="button" title="Home" aria-label="Home">⌂</button><button class="icon-button" id="desktopModeToggle" type="button" title="Desktop mode" aria-label="Desktop mode">▣</button><button class="icon-button" id="themeToggle" type="button" title="Dark theme" aria-label="Dark theme">☾</button><button class="icon-button" id="languageToggle" type="button" title="Switch to English" aria-label="Switch to English">文</button><button class="icon-button" id="teacherToggle" type="button" title="ஆசிரியர் உள்நுழைவு" aria-label="ஆசிரியர் உள்நுழைவு">♙</button><button class="icon-button" id="bankToggle" type="button" title="இணைக்கப்பட்ட வினா வங்கி" aria-label="இணைக்கப்பட்ட வினா வங்கி">▤</button><button class="icon-button" id="backToggle" type="button" title="Back" aria-label="Back">←</button><button class="icon-button help-button" id="helpToggle" type="button" title="Help / உதவி" aria-label="Help / உதவி">?</button></div></div></header>
 <main>
 <section class="card utility-card hidden" id="loginCard">
   <h2>பொது வினாத்தாள் உருவாக்கி</h2>
@@ -728,6 +728,32 @@ $('helpPanel').addEventListener('click',e=>{
 document.addEventListener('keydown',e=>{
  if(e.key==='Escape' && !$('helpPanel').classList.contains('hidden')) $('closeHelp').click();
 });
+
+// Desktop layout switch: remembers the selected layout on this device.
+const desktopModeButton=$('desktopModeToggle');
+const viewportMeta=document.querySelector('meta[name="viewport"]');
+function applyDesktopMode(enabled){
+  document.body.classList.toggle('desktop-mode',enabled);
+  document.documentElement.style.minWidth=enabled?'1100px':'';
+  document.body.style.minWidth=enabled?'1100px':'';
+  if(viewportMeta){
+    viewportMeta.setAttribute('content',enabled
+      ?'width=1100, initial-scale=0.36, maximum-scale=5, user-scalable=yes'
+      :'width=device-width, initial-scale=1, maximum-scale=5, user-scalable=yes');
+  }
+  desktopModeButton.textContent=enabled?'▣':'▣';
+  desktopModeButton.title=enabled?'Switch to mobile mode':'Switch to desktop mode';
+  desktopModeButton.setAttribute('aria-label',desktopModeButton.title);
+  desktopModeButton.setAttribute('aria-pressed',String(enabled));
+}
+let desktopModeEnabled=false;
+try{desktopModeEnabled=localStorage.getItem('tamilQpDesktopMode')==='true';}catch(e){}
+applyDesktopMode(desktopModeEnabled);
+desktopModeButton.onclick=()=>{
+  desktopModeEnabled=!document.body.classList.contains('desktop-mode');
+  try{localStorage.setItem('tamilQpDesktopMode',String(desktopModeEnabled));}catch(e){}
+  applyDesktopMode(desktopModeEnabled);
+};
 
 // Restore dark mode as the default appearance on every fresh page load.
 document.body.classList.add('dark');
