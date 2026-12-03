@@ -970,6 +970,7 @@ $('downloadPdf').onclick=async()=>{
  paperCopy.querySelectorAll('.noprint,.picker-wrap,[data-pick],select,button,.inside-swap').forEach(el=>el.remove());
  const holder=document.createElement('div');
  // 690 CSS px is the A4 content width after the Word template's 15 mm / 12.5 mm side margins.
+ holder.id='pdfCaptureHolder';
  holder.style.cssText='position:fixed;left:-20000px;top:0;width:690px;background:#fff;color:#111;z-index:-1;';
  const pdfStyle=document.createElement('style');
  pdfStyle.textContent=`
@@ -998,7 +999,22 @@ $('downloadPdf').onclick=async()=>{
    margin:[10,12.5,10,15],
    filename:safeName+'.pdf',
    image:{type:'jpeg',quality:0.98},
-   html2canvas:{scale:2,useCORS:true,backgroundColor:'#ffffff',logging:false,windowWidth:690,scrollX:0,scrollY:0},
+   html2canvas:{
+    scale:2,useCORS:true,backgroundColor:'#ffffff',logging:false,
+    windowWidth:690,scrollX:0,scrollY:0,
+    onclone:(clonedDoc)=>{
+     const clonedHolder=clonedDoc.getElementById('pdfCaptureHolder');
+     if(clonedHolder){
+      // Bring the PDF clone into the capture viewport; the live page stays untouched.
+      clonedHolder.style.position='static';
+      clonedHolder.style.left='auto';
+      clonedHolder.style.top='auto';
+      clonedHolder.style.width='690px';
+      clonedHolder.style.margin='0';
+      clonedHolder.style.zIndex='auto';
+     }
+    }
+   },
    jsPDF:{unit:'mm',format:'a4',orientation:'portrait'},
    pagebreak:{mode:['css']}
   }).from(paperCopy).save();
