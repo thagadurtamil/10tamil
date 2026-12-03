@@ -196,6 +196,20 @@ body.dark .feedback-dialog input,body.dark .feedback-dialog select,body.dark .fe
 body.dark .feedback-cancel{background:#374151;color:#f9fafb}
 @media(max-width:520px){.feedback-fab{right:16px;bottom:16px;width:54px;height:54px}.feedback-backdrop{padding:16px;align-items:flex-end;justify-content:center}.feedback-dialog{max-height:85vh}}
 
+
+.feedback-designation-picker{position:relative;width:100%}
+.feedback-designation-toggle{box-sizing:border-box;width:100%;text-align:left;border:1px solid #cbd5e1;border-radius:8px;padding:10px;background:#fff;color:#172033;font:inherit;font-size:14px;cursor:pointer}
+.feedback-designation-menu{position:absolute;left:0;right:0;top:calc(100% + 3px);z-index:10002;background:#fff;border:1px solid #cbd5e1;border-radius:8px;box-shadow:0 8px 22px rgba(0,0,0,.2);padding:5px;max-height:220px;overflow-y:auto}
+.feedback-designation-menu[hidden]{display:none}
+.feedback-designation-option{display:block;width:100%;border:0;border-radius:6px;background:transparent;color:#172033;text-align:left;padding:10px;font:inherit;font-size:14px;cursor:pointer}
+.feedback-designation-option:hover{background:#e2e8f0}
+.feedback-designation-custom-wrap{padding:7px 5px 5px;border-top:1px solid #e2e8f0;margin-top:4px}
+.feedback-designation-custom-wrap input{width:100%;box-sizing:border-box}
+body.dark .feedback-designation-toggle,body.dark .feedback-designation-menu{background:#111827;color:#f9fafb;border-color:#4b5563}
+body.dark .feedback-designation-option{color:#f9fafb}
+body.dark .feedback-designation-option:hover{background:#374151}
+body.dark .feedback-designation-custom-wrap{border-color:#4b5563}
+
 </style></head><body>
 
 <!-- Floating feedback button and form -->
@@ -211,13 +225,18 @@ body.dark .feedback-cancel{background:#374151;color:#f9fafb}
     <input id="feedbackName" name="name" type="text" maxlength="100" autocomplete="name" required placeholder="Enter your name">
     <label for="feedbackContact">Contact No</label>
     <input id="feedbackContact" name="contact" type="tel" inputmode="numeric" maxlength="15" autocomplete="tel" required placeholder="Enter mobile number">
-    <label for="feedbackDesignation">Designation</label>
-    <select id="feedbackDesignation" name="designation" required>
-      <option value="">Select designation</option>
-      <option value="Graduate Teacher">Graduate Teacher</option>
-      <option value="PG Teacher">PG Teacher</option>
-      <option value=""> </option>
-    </select>
+    <label for="feedbackDesignationToggle">Designation</label>
+    <div class="feedback-designation-picker" id="feedbackDesignationPicker">
+      <input id="feedbackDesignation" name="designation" type="hidden" required>
+      <button class="feedback-designation-toggle" id="feedbackDesignationToggle" type="button" aria-expanded="false">Select designation</button>
+      <div class="feedback-designation-menu" id="feedbackDesignationMenu" hidden>
+        <button type="button" class="feedback-designation-option" data-designation="Graduate Teacher">Graduate Teacher</button>
+        <button type="button" class="feedback-designation-option" data-designation="PG Teacher">PG Teacher</button>
+        <div class="feedback-designation-custom-wrap">
+          <input id="feedbackDesignationCustom" type="text" maxlength="80" placeholder="Enter designation" aria-label="Enter designation">
+        </div>
+      </div>
+    </div>
     <label for="feedbackSchool">School</label>
     <input id="feedbackSchool" name="school" type="text" maxlength="150" required placeholder="Enter school name">
     <label for="feedbackCity">City</label>
@@ -917,6 +936,36 @@ $('word').onclick=()=>{
     const message=document.getElementById('feedbackMessage');
     const closeBtn=document.getElementById('feedbackClose');
     const cancelBtn=document.getElementById('feedbackCancel');
+    const designationSelect=document.getElementById('feedbackDesignation');
+    const designationCustom=document.getElementById('feedbackDesignationCustom');
+    const designationToggle=document.getElementById('feedbackDesignationToggle');
+    const designationMenu=document.getElementById('feedbackDesignationMenu');
+    const designationOptions=designationMenu.querySelectorAll('[data-designation]');
+    const closeDesignationMenu=()=>{
+      designationMenu.hidden=true;
+      designationToggle.setAttribute('aria-expanded','false');
+    };
+    designationToggle.addEventListener('click',()=>{
+      designationMenu.hidden=!designationMenu.hidden;
+      designationToggle.setAttribute('aria-expanded',String(!designationMenu.hidden));
+      if(!designationMenu.hidden)designationCustom.focus();
+    });
+    designationOptions.forEach(option=>{
+      option.addEventListener('click',()=>{
+        designationSelect.value=option.dataset.designation;
+        designationToggle.textContent=option.dataset.designation;
+        designationCustom.value='';
+        closeDesignationMenu();
+      });
+    });
+    designationCustom.addEventListener('input',()=>{
+      const customValue=designationCustom.value.trim();
+      designationSelect.value=customValue;
+      designationToggle.textContent=customValue||'Select designation';
+    });
+    document.addEventListener('click',event=>{
+      if(!event.target.closest('#feedbackDesignationPicker'))closeDesignationMenu();
+    });
     const close=()=>{backdrop.classList.remove('show');fab.focus();};
     fab.addEventListener('click',()=>{backdrop.classList.add('show');message.focus();});
     closeBtn.addEventListener('click',close);
@@ -936,7 +985,14 @@ $('word').onclick=()=>{
         contactField.setCustomValidity('');
         return;
       }
-      const finalDesignation=document.getElementById('feedbackDesignation').value;
+      const finalDesignation=designationSelect.value.trim();
+      if(!finalDesignation){
+        designationToggle.focus();
+        designationToggle.setCustomValidity('Please select or enter your designation.');
+        designationToggle.reportValidity();
+        designationToggle.setCustomValidity('');
+        return;
+      }
       const school=document.getElementById('feedbackSchool').value.trim();
       const city=document.getElementById('feedbackCity').value.trim();
       const district=document.getElementById('feedbackDistrict').value;
