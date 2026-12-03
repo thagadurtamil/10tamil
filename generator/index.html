@@ -39,7 +39,7 @@
 .paperq:has(.q40-image-wrap) .q40-image-wrap{margin:0!important;padding:0!important;height:auto!important}
 .paperq:has(.q40-image-wrap)+.paperq .question-line{margin-top:0!important}
 
-@page{size:A4;margin:10mm 12.5mm 10mm 15mm}@media print{.paperq .inside-swap,.paperq .inside-swap *{display:none!important}body{background:#fff;font-size:12pt}header,.noprint,#loginCard,#bankCard,#setupCard,.paper-controls{display:none!important}main{max-width:none;margin:0;padding:0}.card#previewCard{border:0;padding:0;margin:0}.paper{width:100%;max-width:none;border:0;margin:0;padding:0;font-size:12pt}.paperhead h2{font-size:12pt}.part,.instruction,.general-instructions,.division-heading{font-size:12pt}.paperq{font-size:12pt;line-height:1.35;margin:5pt 0;break-inside:avoid;page-break-inside:avoid}.instruction{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:start;column-gap:6mm;width:100%}.instruction .instruction-text{min-width:0}.instruction .instruction-marks{justify-self:end;white-space:nowrap;text-align:right;margin:0}.part{break-after:avoid-page}.question{display:none}}
+@page{size:A4;margin:12mm 13mm}@media print{.paperq .inside-swap,.paperq .inside-swap *{display:none!important}body{background:#fff;font-size:10pt}header,.noprint,#loginCard,#bankCard,#setupCard,.paper-controls{display:none!important}main{max-width:none;margin:0;padding:0}.card#previewCard{border:0;padding:0;margin:0}.paper{max-width:none;border:0;margin:0;padding:0}.paperhead h2{font-size:13pt}.paperq{font-size:9.5pt;margin:5px 0;break-inside:avoid;page-break-inside:avoid}.part{break-after:avoid-page}.question{display:none}}
 @media(max-width:650px){header{padding:12px}.header-inner{display:flex;flex-direction:column;align-items:stretch;gap:10px}.header-tools{order:0;align-self:flex-end;justify-content:flex-end;gap:5px;flex-wrap:nowrap}.brand{order:1;width:100%;min-width:0}.brand h1{font-size:clamp(11px,4.8vw,18px);line-height:1.35;white-space:nowrap;margin:0;display:block;max-width:100%;}.icon-button{width:34px;height:34px;flex:0 0 34px}.grid{grid-template-columns:1fr}.paper{padding:10px}.paperhead .examline{gap:10px}.subquestions-grid{grid-template-columns:1fr;margin-left:8mm}}@media print{
  .paperhead,.paperhead h2,.paperhead b,.part,.general-instructions,.instruction,.instruction b,.division-heading,.paperq .poem-instruction,.paper .smallnote{font-weight:700!important}
  .paperq .qbody.justify-flow,.paperq .qbody.justify-flow *{white-space:normal!important;text-align:justify!important;text-justify:inter-word!important;text-align-last:auto!important}
@@ -866,17 +866,17 @@ $('word').onclick=()=>{
    for(let i=0;i<items.length;i+=2){const tr=document.createElement('tr');for(let j=0;j<2;j++){const td=document.createElement('td');if(items[i+j])td.innerHTML=items[i+j].innerHTML;tr.append(td)}table.append(tr)}grid.replaceWith(table);
  });
  const styles=`
- @page{size:A4;margin:10mm 12.5mm 10mm 15mm}
+ @page{size:A4;margin:12mm 13mm}
  body,body *{font-family:'TAU Marutham','Latha',sans-serif!important;color:#111}
- body{font-size:12pt;line-height:1.35;margin:0;mso-line-height-rule:at-least}
- .paper{width:100%;max-width:none;margin:0;padding:0;border:0;font-size:12pt}
- .paperhead{text-align:center;line-height:1.35}.paperhead h2{font-size:12pt;margin:2pt 0;font-weight:bold}
+ body{font-size:11pt;line-height:1.35;margin:0;mso-line-height-rule:at-least}
+ .paper{width:100%;max-width:none;margin:0;padding:0;border:0}
+ .paperhead{text-align:center;line-height:1.35}.paperhead h2{font-size:14pt;margin:2pt 0;font-weight:bold}
  .examline{margin-top:8pt}.part{text-align:center;font-weight:bold;margin:12pt 0 6pt;page-break-after:avoid}
  .general-instructions{margin:8pt 0 10pt;text-align:left;line-height:1.35}
- .instruction{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:6mm;align-items:start;width:100%;margin:4pt 0 7pt;text-align:left;line-height:1.35}
- .instruction-text{min-width:0}.instruction-marks{white-space:nowrap;text-align:right;justify-self:end}
+ .instruction{margin:4pt 0 7pt;text-align:left;line-height:1.35}
+ .instruction-text{width:82%}.instruction-marks{white-space:nowrap;text-align:right}
  .division-heading{text-align:center;font-weight:bold;margin:7pt 0 3pt}
- .paperq{font-size:12pt;margin:6pt 0;page-break-inside:avoid;line-height:1.35}
+ .paperq{margin:6pt 0;page-break-inside:avoid;line-height:1.35}
  .word-qline{width:100%;border-collapse:collapse;table-layout:fixed;margin:2pt 0}
  .word-qline td{border:0;padding:0;vertical-align:top}.word-qnum{width:9mm;text-align:right;padding-right:2mm!important;white-space:nowrap;font-weight:bold}
  .word-qline td+td{text-align:left;text-justify:auto;vertical-align:top;mso-para-margin:0;}
@@ -896,12 +896,12 @@ $('word').onclick=()=>{
  .smallnote{text-align:center;font-size:9pt;margin-top:10pt}
  `;
  const html=`<!doctype html><html><head><meta charset="utf-8"><style>${styles}
-/* Keep Word/PDF export typography consistent with the A4 Tamil template. */
+/* Final PDF print sizing: reduce all paper typography by 1pt from the previous print version. */
 @media print{
-  .paper{font-size:12pt!important}
+  .paper{font-size:9pt!important}
   .paperhead h2{font-size:12pt!important}
-  .paperq{font-size:12pt!important}
-  .paper .smallnote{font-size:9pt!important}
+  .paperq{font-size:8.5pt!important}
+  .paper .smallnote{font-size:8pt!important}
 }
 </style></head><body>${paperCopy.outerHTML}</body></html>`;
  const blob=new Blob(['\ufeff',html],{type:'application/msword'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='10th_Tamil_Question_Paper.doc';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);
