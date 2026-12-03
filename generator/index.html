@@ -794,6 +794,36 @@ $('word').onclick=()=>{
   .paperq{font-size:8.5pt!important}
   .paper .smallnote{font-size:8pt!important}
 }
+
+/* Export/print must always use a light paper, regardless of the website theme. */
+@media print {
+  html, body, body.dark {
+    background: #fff !important;
+    color: #111 !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+  body.dark .paper,
+  body.dark #paper,
+  body.dark .paper * {
+    color: #111 !important;
+  }
+  body.dark .paper,
+  body.dark #paper {
+    background: #fff !important;
+    border-color: #fff !important;
+  }
+  body.dark .paper * {
+    background-color: transparent !important;
+    border-color: #333 !important;
+    box-shadow: none !important;
+    text-shadow: none !important;
+  }
+  body.dark .paper a {
+    color: #111 !important;
+  }
+}
+
 </style></head><body>${paperCopy.outerHTML}</body></html>`;
  const blob=new Blob(['\ufeff',html],{type:'application/msword'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='10th_Tamil_Question_Paper.doc';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);
 };
