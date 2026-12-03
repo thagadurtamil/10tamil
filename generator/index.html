@@ -513,14 +513,28 @@ function bindPaperSelectors(isCustom=false){
   if(!questionSelect)return;
   const slot=customSlots.find(x=>x.n===Number(sel.dataset.pickHeading));
   const code=sel.value,options=slot&&code?customQuestionOptions(slot,code):'';
-  questionSelect.innerHTML='<option value="">வினாவைத் தேர்ந்தெடுக்கவும்</option>'+options;
-  questionSelect.disabled=!code||questionSelect.options.length<=1;
+  // Show the actual questions immediately after a heading is chosen.
+  // Do not insert an extra "select a question" placeholder.
+  questionSelect.innerHTML=options;
+  questionSelect.disabled=!code||questionSelect.options.length===0;
+  questionSelect.selectedIndex=-1; // require an intentional question choice
+  questionSelect.size=code?Math.min(Math.max(questionSelect.options.length,2),5):1;
   sel.classList.remove('open');
-  if(code&&questionSelect.options.length>1){questionSelect.classList.add('open');questionSelect.focus();}
-  else{questionSelect.classList.remove('open');if(code)alert('இந்தத் தலைப்பில் இந்த மதிப்பெண் வகைக்கான மாற்று வினாக்கள் இல்லை.');sel.classList.add('open');sel.focus();}
+  if(code&&questionSelect.options.length){
+    questionSelect.classList.add('open');
+    questionSelect.focus();
+  }else{
+    questionSelect.classList.remove('open');
+    questionSelect.size=1;
+    if(code)alert('இந்தத் தலைப்பில் இந்த மதிப்பெண் வகைக்கான மாற்று வினாக்கள் இல்லை.');
+    sel.classList.add('open');sel.focus();
+  }
  });
  $('paper').querySelectorAll('[data-pick]').forEach(sel=>sel.onchange=()=>{
-  if(sel.value)applySelection(Number(sel.dataset.pick),Number(sel.dataset.index),sel.value,sel.dataset.custom==='1');
+  if(sel.value){
+    sel.size=1;
+    applySelection(Number(sel.dataset.pick),Number(sel.dataset.index),sel.value,sel.dataset.custom==='1');
+  }
  });
 }
 
