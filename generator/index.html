@@ -319,17 +319,19 @@ function candidateLabel(r){
   const t=text(r)||r.notes||r.id;
   return `${r.id} – ${t.replace(/\s+/g,' ').slice(0,95)}`;
 }
-// Custom-paper replacement hierarchy: marks group -> heading -> question.
-function customHeadingCodes(slot){
-  const available=new Set(customCandidates(slot.key ?? slot.mark).map(heading).filter(Boolean));
+// Heading-first manual editing is shared by standard and customised papers,
+// but is intentionally enabled only for 2- and 3-mark sections.
+function headingCodesForSlot(slot,index=0){
+  const available=new Set(candidateRecords(slot,index).map(heading).filter(Boolean));
   return Object.keys(names).filter(code=>available.has(code));
 }
-function customCandidatesForHeading(slot,code){
-  return customCandidates(slot.key ?? slot.mark).filter(r=>heading(r)===code);
+function candidatesForSlotHeading(slot,index,code){
+  return candidateRecords(slot,index).filter(r=>heading(r)===code);
 }
-function customQuestionOptions(slot,code){
-  const current=selectedRecord(slot,0);
-  return customCandidatesForHeading(slot,code).map(r=>`<option value="${esc(r.id)}" ${r.id===current?.id?'selected':''}>${esc(candidateLabel(r))}</option>`).join('');
+function questionOptionsForSlotHeading(slot,index,code){
+  const current=selectedRecord(slot,index);
+  return candidatesForSlotHeading(slot,index,code)
+    .map(r=>`<option value="${esc(r.id)}" ${r.id===current?.id?'selected':''}>${esc(candidateLabel(r))}</option>`).join('');
 }
 function selectedRecord(slot,index){
   if(slot.mode==='visual') return slot.items[0]?.visual?.record;
@@ -392,13 +394,13 @@ function applySelection(n,index,id,isCustom=false){
 function selectorHtml(slot,index){
   const current=selectedRecord(slot,index);
   const label=slot.mode==='splitChoice'?(index===0?'Q42 (அ) – மொழிபெயர்க்க மாற்று வினா':'Q42 (ஆ) – நிற்க அதற்குத் தக மாற்று வினா'):'மாற்று வினாவைத் தேர்ந்தெடுக்க';
-  if(slot.custom && [2,3].includes(Number(slot.mark))){
+  if([2,3].includes(Number(slot.mark))){
     // Only 2- and 3-mark custom questions use heading-first, then question selection.
-    const headings=customHeadingCodes(slot);
+    const headings=headingCodesForSlot(slot,index);
     if(!headings.length)return '<span class="muted">இந்த மதிப்பெண் வகையில் மாற்று வினாக்கள் இல்லை</span>';
     const currentHeading=heading(current);
     const headingOptions=headings.map(code=>`<option value="${esc(code)}" ${code===currentHeading?'selected':''}>${esc(code+' – '+(names[code]||code))}</option>`).join('');
-    return `<div class="swap-control custom-two-step"><button type="button" class="swap-icon" data-toggle-pick="${slot.n}" data-index="${index}" title="${label}" aria-label="${label}" aria-expanded="false">✎</button><select class="question-picker swap-select custom-heading-picker" data-pick-heading="${slot.n}" data-index="${index}" data-custom="1" aria-label="தலைப்பைத் தேர்ந்தெடுக்க">${headingOptions}</select><select class="question-picker swap-select custom-question-picker" data-pick="${slot.n}" data-index="${index}" data-custom="1" aria-label="${label}" disabled><option value="">வினாவைத் தேர்ந்தெடுக்கவும்</option></select></div>`;
+    return `<div class="swap-control custom-two-step"><button type="button" class="swap-icon" data-toggle-pick="${slot.n}" data-index="${index}" title="${label}" aria-label="${label}" aria-expanded="false">✎</button><select class="question-picker swap-select custom-heading-picker" data-pick-heading="${slot.n}" data-index="${index}" data-custom="${slot.custom?1:0}" aria-label="தலைப்பைத் தேர்ந்தெடுக்க">${headingOptions}</select><select class="question-picker swap-select custom-question-picker" data-pick="${slot.n}" data-index="${index}" data-custom="${slot.custom?1:0}" aria-label="${label}" disabled><option value="">வினாவைத் தேர்ந்தெடுக்கவும்</option></select></div>`;
   }
   const candidates=candidateRecords(slot,index);
   if(!candidates.length)return '<span class="muted">மாற்று வினாக்கள் இல்லை</span>';
@@ -533,37 +535,39 @@ function bindPaperSelectors(isCustom=false){
   if(opening)target.focus();
  });
  $('paper').querySelectorAll('[data-pick-heading]').forEach(sel=>{
-  // Heading stays visible with the current question's heading selected.
-  // Its corresponding question choices are populated immediately.
-  const initialWrap=sel.closest('.swap-control');
-  const initialQuestionSelect=initialWrap?.querySelector('[data-pick]');
-  const initialSlot=customSlots.find(x=>x.n===Number(sel.dataset.pickHeading));
-  if(initialQuestionSelect && initialSlot && sel.value){
-    const initialOptions=customQuestionOptions(initialSlot,sel.value);
-    initialQuestionSelect.innerHTML=initialOptions;
-    initialQuestionSelect.disabled=initialQuestionSelect.options.length===0;
+  const slotNumber=Number(sel.dataset.pickHeading);
+  const index=Number(sel.dataset.index);
+  const source=sel.dataset.custom==='1'?customSlots:paperSlots;
+  const slot=source.find(x=>x.n===slotNumber);
+  const wrap=sel.closest('.swap-control');
+  const questionSelect=wrap?.querySelector('[data-pick]');
+  if(questionSelect && slot && sel.value){
+    const options=questionOptionsForSlotHeading(slot,index,sel.value);
+    questionSelect.innerHTML=options;
+    questionSelect.disabled=questionSelect.options.length===0;
   }
   sel.onchange=()=>{
-  const wrap=sel.closest('.swap-control'),questionSelect=wrap?.querySelector('[data-pick]');
-  if(!questionSelect)return;
-  const slot=customSlots.find(x=>x.n===Number(sel.dataset.pickHeading));
-  const code=sel.value,options=slot&&code?customQuestionOptions(slot,code):'';
-  // Show the actual questions immediately after a heading is chosen.
-  // Do not insert an extra "select a question" placeholder.
-  questionSelect.innerHTML=options;
-  questionSelect.disabled=!code||questionSelect.options.length===0;
-  questionSelect.selectedIndex=-1; // require an intentional question choice
-  questionSelect.size=code?Math.min(Math.max(questionSelect.options.length,2),5):1;
-  sel.classList.remove('open');
-  if(code&&questionSelect.options.length){
-    questionSelect.classList.add('open');
-    questionSelect.focus();
-  }else{
-    questionSelect.classList.remove('open');
-    questionSelect.size=1;
-    if(code)alert('இந்தத் தலைப்பில் இந்த மதிப்பெண் வகைக்கான மாற்று வினாக்கள் இல்லை.');
-    sel.classList.add('open');sel.focus();
-  }
+    const currentWrap=sel.closest('.swap-control');
+    const currentQuestionSelect=currentWrap?.querySelector('[data-pick]');
+    if(!currentQuestionSelect)return;
+    const currentSlot=source.find(x=>x.n===slotNumber);
+    const code=sel.value;
+    const options=currentSlot&&code?questionOptionsForSlotHeading(currentSlot,index,code):'';
+    currentQuestionSelect.innerHTML=options;
+    currentQuestionSelect.disabled=!code||currentQuestionSelect.options.length===0;
+    currentQuestionSelect.selectedIndex=-1;
+    currentQuestionSelect.size=code?Math.min(Math.max(currentQuestionSelect.options.length,2),5):1;
+    sel.classList.remove('open');
+    if(code&&currentQuestionSelect.options.length){
+      currentQuestionSelect.classList.add('open');
+      currentQuestionSelect.focus();
+    }else{
+      currentQuestionSelect.classList.remove('open');
+      currentQuestionSelect.size=1;
+      if(code)alert('இந்தத் தலைப்பில் மாற்று வினாக்கள் இல்லை.');
+      sel.classList.add('open');
+      sel.focus();
+    }
   };
  });
  $('paper').querySelectorAll('[data-pick]').forEach(sel=>sel.onchange=()=>{
