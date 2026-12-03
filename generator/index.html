@@ -960,65 +960,35 @@ $('generate').onclick=()=>{$('genStatus').classList.remove('hidden','error');try
 const originalDocumentTitle=document.title;
 $('print').onclick=()=>{fitPaperColumnLayouts();const examName=$('exam').value.trim()||'வினாத்தாள்';document.title=`பத்தாம் வகுப்பு - தமிழ் - ${examName}`;window.print();};
 window.addEventListener('afterprint',()=>{document.title=originalDocumentTitle});
-$('downloadPdf').onclick=async()=>{
- const button=$('downloadPdf');
- if(!window.html2pdf){alert('PDF library load ஆகவில்லை. இணைய இணைப்பைச் சரிபார்த்து மீண்டும் முயற்சிக்கவும்.');return;}
- if(!$('paper').children.length){alert('முதலில் வினாத்தாளை உருவாக்கவும்.');return;}
- const examName=$('exam').value.trim()||'வினாத்தாள்';
- const safeName=(`பத்தாம் வகுப்பு - தமிழ் - ${examName}`).replace(/[\\/:*?"<>|]/g,'-');
- const paperCopy=$('paper').cloneNode(true);
- paperCopy.querySelectorAll('.noprint,.picker-wrap,[data-pick],select,button,.inside-swap').forEach(el=>el.remove());
- const holder=document.createElement('div');
- holder.id='pdfCaptureHolder';
- // Capture a complete A4-width page. Apply the Word-template side margins
- // inside that page instead of adding a second set of margins in html2pdf.
- holder.style.cssText='position:fixed;left:-20000px;top:0;width:210mm;min-height:297mm;box-sizing:border-box;background:#fff;color:#111;z-index:-1;overflow:visible;';
- const pdfStyle=document.createElement('style');
- pdfStyle.textContent=`
-  @page{size:A4 portrait;margin:0}
-  #pdfPaperClone,#pdfPaperClone *{box-sizing:border-box!important;font-family:'TAU Marutham','Latha','Noto Sans Tamil',sans-serif!important}
-  #pdfPaperClone{display:block!important;width:182.5mm!important;max-width:none!important;min-width:0!important;margin:0 12.5mm 0 15mm!important;padding:0!important;border:0!important;overflow:visible!important;background:#fff!important;color:#111!important;font-size:12pt!important;line-height:1.35!important}
-  #pdfPaperClone .paperhead,#pdfPaperClone .paperhead *,#pdfPaperClone .part,#pdfPaperClone .instruction,#pdfPaperClone .instruction *,#pdfPaperClone .general-instructions,#pdfPaperClone .division-heading,#pdfPaperClone .paperq,#pdfPaperClone .paperq *,#pdfPaperClone .smallnote{font-size:12pt!important;font-family:'TAU Marutham','Latha','Noto Sans Tamil',sans-serif!important}
-  #pdfPaperClone .paperhead h2{font-size:12pt!important;line-height:1.35!important;margin:0 0 2mm!important}
-  #pdfPaperClone .paperq{margin:2mm 0!important;line-height:1.35!important;break-inside:auto!important;page-break-inside:auto!important}
-  #pdfPaperClone .question-line,#pdfPaperClone .mcq-option,#pdfPaperClone .subquestions-grid>div{break-inside:avoid!important;page-break-inside:avoid!important}
-  #pdfPaperClone .part,#pdfPaperClone .division-heading{text-align:center!important;break-after:avoid!important;page-break-after:avoid!important;margin:4mm 0 2mm!important}
-  #pdfPaperClone .instruction{display:flex!important;justify-content:space-between!important;align-items:flex-start!important;gap:4mm!important;width:100%!important}
-  #pdfPaperClone .instruction .instruction-text{flex:1 1 auto!important;min-width:0!important}
-  #pdfPaperClone .instruction .instruction-marks{flex:0 0 auto!important;white-space:nowrap!important;text-align:right!important;margin-left:3mm!important}
-  #pdfPaperClone .inside-swap,#pdfPaperClone .inside-swap *{display:none!important}
-  #pdfPaperClone img{max-width:100%!important;height:auto!important}
- `;
- paperCopy.id='pdfPaperClone';
- paperCopy.style.cssText='display:block!important;width:182.5mm!important;max-width:none!important;min-width:0!important;box-sizing:border-box!important;margin:0 12.5mm 0 15mm!important;padding:0!important;border:0!important;overflow:visible!important;background:#fff!important;color:#111!important;font-family:TAU Marutham,Latha,sans-serif!important;font-size:12pt!important;';
- holder.appendChild(pdfStyle);holder.appendChild(paperCopy);document.body.appendChild(holder);
- button.disabled=true;const oldText=button.textContent;button.textContent='PDF தயாராகிறது…';
- try{
-  if(document.fonts&&document.fonts.load){await document.fonts.load("12pt 'TAU Marutham'");await document.fonts.ready;}
-  await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
-  await window.html2pdf().set({
-   margin:0,
-   filename:safeName+'.pdf',
-   image:{type:'jpeg',quality:0.98},
-   html2canvas:{
-    scale:2,useCORS:true,backgroundColor:'#ffffff',logging:false,
-    windowWidth:794,windowHeight:1123,scrollX:0,scrollY:0,
-    onclone:(clonedDoc)=>{
-     const clonedHolder=clonedDoc.getElementById('pdfCaptureHolder');
-     if(clonedHolder){
-      clonedHolder.style.position='static';
-      clonedHolder.style.left='auto';
-      clonedHolder.style.top='auto';
-      clonedHolder.style.width='210mm';
-      clonedHolder.style.margin='0';
-      clonedHolder.style.zIndex='auto';
-     }
-    }
-   },
-   jsPDF:{unit:'mm',format:'a4',orientation:'portrait'},
-   pagebreak:{mode:['css','legacy']}
-  }).from(holder).save();
- }catch(err){console.error('PDF export failed',err);alert('PDF உருவாக்க முடியவில்லை. மீண்டும் முயற்சிக்கவும்.');}
- finally{holder.remove();button.disabled=false;button.textContent=oldText;}
+
+$('downloadPdf').onclick=()=>{
+  if (!$('paper').children.length) {
+    alert('முதலில் வினாத்தாளை உருவாக்கவும்.');
+    return;
+  }
+
+  fitPaperColumnLayouts();
+
+  const examName = $('exam').value.trim() || 'வினாத்தாள்';
+  const documentName = `பத்தாம் வகுப்பு - தமிழ் - ${examName}`;
+
+  // Android app: send print command to MIT App Inventor
+  if (
+    window.AppInventor &&
+    typeof window.AppInventor.setWebViewString === 'function'
+  ) {
+    window.AppInventor.setWebViewString('PRINT_PDF');
+    return;
+  }
+
+  // Desktop browser: use the browser's native print dialog
+  const oldTitle = document.title;
+  document.title = documentName;
+  window.print();
+
+  window.addEventListener('afterprint', function restoreTitle() {
+    document.title = oldTitle;
+  }, { once: true });
 };
+
 </script></body></html>
