@@ -3,8 +3,33 @@
 <title>10th Tamil Question Bank Manager – Stage 1</title>
 <style>
 *{box-sizing:border-box}.toast{position:fixed;z-index:9999;top:18px;right:18px;max-width:min(420px,calc(100vw - 36px));padding:14px 18px;border-radius:10px;color:#fff;box-shadow:0 8px 28px #0003;font-size:14px;line-height:1.45;opacity:0;transform:translateY(-12px);pointer-events:none;transition:opacity .2s,transform .2s}.toast.show{opacity:1;transform:translateY(0)}.toast.ok{background:#187344}.toast.error{background:#b42318}.toast.info{background:#245a91}body{margin:0;background:#f3f6fa;color:#243447;font-family:Arial,"Noto Sans Tamil",sans-serif}header{background:#17365d;color:white;padding:18px}header h1{margin:0 0 5px;font-size:22px}main{max-width:1200px;margin:18px auto;padding:0 14px}.card{background:white;border:1px solid #d9e1ea;border-radius:12px;padding:16px;margin-bottom:15px}h2{font-size:18px;color:#17365d;margin:0 0 13px}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.field{display:flex;flex-direction:column;gap:5px}.full{grid-column:1/-1}label{font-size:13px;font-weight:bold}input,select,textarea{width:100%;padding:10px;border:1px solid #cbd5e1;border-radius:7px;font:inherit;background:white}textarea{min-height:90px;resize:vertical;line-height:1.5}button{border:0;border-radius:7px;padding:10px 13px;font-weight:bold;cursor:pointer}.primary{background:#245a91;color:white}.secondary{background:#e8eef5;color:#23384f}.danger{background:#fff0ef;color:#a32119}.actions,.toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:end;margin-top:12px}.hint,.note{font-size:12px;color:#64748b;line-height:1.5}.status{padding:10px 12px;border-radius:8px;background:#edf4fb;color:#244e78;margin-bottom:14px;font-size:13px}.status.error{background:#fff0ef;color:#a32119}.status.ok{background:#e8f6ee;color:#166534}.hidden{display:none!important}.auth{max-width:480px;margin:25px auto}.auth .field{margin:10px 0}.stats{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}.stat{background:#f4f8fc;border:1px solid #d9e1ea;border-radius:8px;padding:8px 12px}.stat b{font-size:18px;color:#17365d;margin-right:5px}.tablewrap{overflow:auto}table{border-collapse:collapse;width:100%;min-width:800px}th,td{padding:9px;border-bottom:1px solid #e5eaf0;text-align:left;vertical-align:top;font-size:13px}th{background:#f1f5f9}.qtext{white-space:pre-wrap;max-width:460px;line-height:1.45}.tag{display:inline-block;background:#edf4fb;color:#244e78;border-radius:20px;padding:3px 8px;font-size:12px}.subbox{border:1px dashed #b9c7d6;padding:12px;border-radius:8px;margin:8px 0}.subrow{display:grid;grid-template-columns:1fr auto;gap:8px;margin:7px 0}.subrow textarea{min-height:55px}.dangerlink{background:#fff0ef;color:#a32119}.topline{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap}@media(max-width:680px){.grid{grid-template-columns:1fr}.full{grid-column:auto}header h1{font-size:18px}.card{padding:12px}.subrow{grid-template-columns:1fr}}
+
+/* Dark theme */
+body.dark{background:#0f1724;color:#e5edf7;color-scheme:dark}
+body.dark header{background:#101b2d;color:#f8fafc}
+body.dark .card{background:#1b2738;border-color:#344256;color:#e5edf7}
+body.dark h2{color:#d8e7fb}
+body.dark label,body.dark summary{color:#e5edf7}
+body.dark input,body.dark select,body.dark textarea{background:#111a29;color:#f1f5f9;border-color:#46556b}
+body.dark input::placeholder,body.dark textarea::placeholder{color:#94a3b8}
+body.dark .secondary{background:#29384d;color:#e5edf7}
+body.dark .danger,body.dark .dangerlink{background:#482b32;color:#ffc6c6}
+body.dark .hint,body.dark .note{color:#a9b8ca}
+body.dark .status{background:#23364d;color:#d8eaff}
+body.dark .status.error{background:#482b32;color:#ffd5d5}
+body.dark .status.ok{background:#193d32;color:#c4f3d8}
+body.dark .stat{background:#202f43;border-color:#3a4b62}
+body.dark .stat b{color:#d8e7fb}
+body.dark th{background:#26364b;color:#e5edf7}
+body.dark td{border-color:#344256;color:#e5edf7}
+body.dark .tag{background:#263d57;color:#d8eaff}
+body.dark .subbox{border-color:#52647c}
+body.dark img{border-color:#46556b!important}
+body.dark #themeToggle{background:#29384d;color:#f8fafc;border:1px solid #52647c}
+#themeToggle{white-space:nowrap}
+@media(max-width:480px){header .headrow{align-items:flex-start}#themeToggle{padding:8px 10px}}
 </style></head><body>
-<header><h1>பத்தாம் வகுப்பு தமிழ் – Question Bank Manager</h1><div>Stage 1 · Structured A–V bank · Firebase cloud storage</div></header>
+<header><div class="headrow" style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap"><div><h1>பத்தாம் வகுப்பு தமிழ் – Question Bank Manager</h1><div>Stage 1 · Structured A–V bank · Firebase cloud storage</div></div><button type="button" id="themeToggle" class="secondary" aria-label="Switch to dark mode">🌙 Dark mode</button></div></header>
 <div id="toast" class="toast" role="alert" aria-live="assertive"></div><main><div id="status" class="status">Loading…</div>
 <section id="authPanel" class="card auth"><h2>Teacher Login</h2><p class="hint">Use the same Firebase account that you already created. Existing saved questions remain in the same Firestore collection.</p>
 <div class="field"><label>Email</label><input id="email" type="email" autocomplete="username"></div><div class="field"><label>Password</label><input id="password" type="password" autocomplete="current-password"></div>
@@ -58,6 +83,15 @@ import{getAuth,createUserWithEmailAndPassword,signInWithEmailAndPassword,sendPas
 import{getFirestore,collection,doc,getDocs,setDoc,deleteDoc,runTransaction,serverTimestamp}from"https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
 import{firebaseConfig}from"./firebase-config.js";
 const $=x=>document.getElementById(x);
+// Theme preference: follow the device on first visit, then remember the teacher's choice.
+(function initTheme(){
+ const saved=localStorage.getItem("qbManagerTheme");
+ const dark=saved? saved==="dark" : window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches;
+ document.body.classList.toggle("dark",dark);
+ const btn=$("themeToggle");
+ const paint=()=>{const isDark=document.body.classList.contains("dark");btn.textContent=isDark?"☀️ Light mode":"🌙 Dark mode";btn.setAttribute("aria-label",isDark?"Switch to light mode":"Switch to dark mode");};
+ paint();btn.addEventListener("click",()=>{const next=!document.body.classList.contains("dark");document.body.classList.toggle("dark",next);localStorage.setItem("qbManagerTheme",next?"dark":"light");paint();});
+})();
 const heads=[["A","சரியான விடையைத் தேர்ந்தெடுத்து எழுதுக"],["B","பின்வரும் பாடலைப் படித்து வினாக்களுக்கு விடை தருக."],["C","விடைக்கேற்ற வினாத் தொடர் அமைக்க."],["D","குறுவினாக்கள் - செய்யுள், உரைநடை"],["E","திருக்குறள்"],["F","குறுவினாக்கள் - இலக்கணம்"],["G","மொழியை ஆள்வோம், மொழியோடு விளையாடு"],["H","கலைச்சொல் அறிவோம்"],["I","உரைப்பத்தியைப் படித்து வினாக்களுக்கு விடையளிக்க."],["J","சிறுவினாக்கள் - உரைநடை"],["K","சிறுவினாக்கள் - செய்யுள்"],["L","மனப்பாடப் பாடல்"],["M","சிறுவினாக்கள் - இலக்கணம்"],["N","அலகிடுதல்"],["O","நெடுவினா – செய்யுள்"],["P","கடிதம்"],["Q","காட்சியைக் கண்டு கவினுற எழுதுக."],["R","படிவம்"],["S","மொழிபெயர்க்க / நிற்க அதற்குத் தக"],["T","நெடுவினாக்கள் - உரைநடை"],["U","நெடுவினா - விரிவானம்"],["V","நெடுவினா - பொதுக்கட்டுரை"]];
 let db,auth,user,all=[],editing=null,childDraft=[],savedLessons=[],savedPortions=[];
 const col=()=>collection(db,"users",user.uid,"questions");
