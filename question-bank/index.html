@@ -94,8 +94,22 @@ async function manageClassification(field,action){
  if(action==="edit"){
   const next=prompt(`Edit ${label}:`,oldValue);if(next===null)return;const value=next.trim();if(!value){msg(`Enter a valid ${label} name.`,"error");return;}
   const values=isLesson?lessonValues():portionValues();const duplicate=values.find(v=>v.trim().toLowerCase()===value.toLowerCase()&&v.trim().toLowerCase()!==oldValue.trim().toLowerCase());if(duplicate){alert(`Duplicate ${label} entry!\n\n“${duplicate}” already exists.\nPlease choose a different name.`);msg(`This ${label} already exists.`,"error");return;}
-  try{const matches=all.filter(r=>String(r[field]||"").trim()===oldValue);for(const r of matches)await setDoc(doc(col(),r.id),{[field]:value,updatedAt:serverTimestamp()},{merge:true});await load();sel.value=value;msg(`${label} renamed to ${value}. Updated ${matches.length} question record(s).`,"ok");}
-  catch(e){msg(`Could not rename ${label}: ${e.message}`,"error");}return;
+  try{
+   // Match without case/outer-space differences so every record using this
+   // classification is renamed consistently.
+   const matches=all.filter(r=>String(r[field]||"").trim().toLocaleLowerCase()===oldValue.trim().toLocaleLowerCase());
+   for(const r of matches) await setDoc(doc(col(),r.id),{[field]:value,updatedAt:serverTimestamp()},{merge:true});
+   // Update the in-memory records first, then rebuild the dropdown. This avoids
+   // losing the newly edited option when the old selected value is no longer valid.
+   all=all.map(r=>matches.some(m=>m.id===r.id)?{...r,[field]:value}:r);
+   refreshClassificationOptions(false);
+   const target=$(field);
+   if(!Array.from(target.options).some(o=>o.value===value)) target.add(new Option(value,value));
+   target.value=value;
+   render();
+   msg(`${label} renamed to ${value}. Updated ${matches.length} question record(s).`,"ok");
+  }catch(e){msg(`Could not rename ${label}: ${e.message}`,"error");}
+  return;
  }
  if(action==="delete"){
   if(!confirm(`Delete ${label} “${oldValue}”?
