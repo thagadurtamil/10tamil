@@ -118,14 +118,11 @@ body.dark #customQuestionFilters{background:#1f2937!important;border-color:#4b55
 body.dark #customQuestionFilters label{color:#e5e7eb!important}
 body.dark #customQuestionFilters .muted{color:#bdc7d5!important}
 .multi-filter-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:7px;max-height:190px;overflow:auto;padding:9px;border:1px solid #cbd5e1;border-radius:9px;background:#fff}
-.multi-filter-list .multi-filter-option{display:flex;align-items:center;gap:8px;min-width:0;margin:0;padding:9px 10px;border-radius:7px;background:#f1f5f9;color:#1f2937;font-weight:500;cursor:pointer}
-.multi-filter-list .multi-filter-option input[type="checkbox"]{appearance:auto!important;-webkit-appearance:checkbox!important;display:inline-block!important;visibility:visible!important;opacity:1!important;position:static!important;width:20px!important;min-width:20px!important;height:20px!important;flex:0 0 20px!important;margin:0!important;padding:0!important;accent-color:#2563eb}
-.multi-filter-list .multi-filter-option span{display:block;min-width:0;overflow-wrap:anywhere}
-.filter-empty{grid-column:1/-1;padding:10px 12px;border-radius:7px;background:#fff7ed;color:#9a3412;font-size:.92em;line-height:1.5}
+.multi-filter-list label{display:flex;align-items:center;gap:8px;margin:0;padding:7px 8px;border-radius:7px;background:#f1f5f9;color:#1f2937;font-weight:500;cursor:pointer}
+.multi-filter-list input{width:18px;height:18px;flex:0 0 auto;margin:0}
 .filter-actions{display:flex;gap:8px;flex-wrap:wrap;margin:5px 0 8px}.filter-action{padding:7px 10px;font-size:.9em}.filter-count{margin-top:5px}
 body.dark .multi-filter-list{background:#111827;border-color:#4b5563}
-body.dark .multi-filter-list .multi-filter-option{background:#273449;color:#e5e7eb}
-body.dark .filter-empty{background:#3b2d1e;color:#fed7aa}
+body.dark .multi-filter-list label{background:#273449;color:#e5e7eb}
 body.dark .secondary{background:#37465b;color:#f3f4f6}
 body.dark .question{background:#1f2937;border-color:#374151}
 body.dark .paper{background:#fff!important;color:#111!important}
@@ -338,8 +335,8 @@ body.dark .feedback-panel input,body.dark .feedback-panel select,body.dark .feed
    <div class="grid">
     <div class="field"><label for="fbName">பெயர் / Name *</label><input id="fbName" required maxlength="80" autocomplete="name"></div>
     <div class="field"><label for="fbPhone">தொடர்பு எண் / Contact No. *</label><input id="fbPhone" type="tel" required maxlength="20" placeholder="Mobile number"></div>
-    <div class="field"><label for="fbDesignation">பதவி / Designation *</label><select id="fbDesignation" required><option value="">தேர்வு செய்க / Select</option><option>Graduate Teacher</option><option>PG Teacher</option><option>Other</option></select></div>
-    <div class="field hidden" id="fbOtherWrap"><label for="fbOther">பிற பதவி / Other designation *</label><input id="fbOther" maxlength="80"></div>
+    <div class="field"><label for="fbDesignation">பதவி / Designation *</label><select id="fbDesignation" required><option value="">தேர்வு செய்க / Select</option><option>Graduate Teacher</option><option>PG Teacher</option></select></div>
+    <div class="field"><label for="fbOther">மற்ற பதவி / Other designation (if applicable)</label><input id="fbOther" maxlength="80" placeholder="Enter your designation"></div>
     <div class="field"><label for="fbSchool">பள்ளி / School *</label><input id="fbSchool" required maxlength="120"></div>
     <div class="field"><label for="fbCity">நகரம் / City *</label><input id="fbCity" required maxlength="80"></div>
     <div class="field"><label for="fbDistrict">மாவட்டம் / District *</label><select id="fbDistrict" required><option value="">மாவட்டத்தைத் தேர்வு செய்க / Select district</option><option value="அரியலூர்">அரியலூர்</option>
@@ -382,6 +379,7 @@ body.dark .feedback-panel input,body.dark .feedback-panel select,body.dark .feed
 <option value="விருதுநகர்">விருதுநகர்</option></select></div>
    </div>
    <div class="field"><label for="fbMessage">கருத்து / Feedback or Suggestion *</label><textarea id="fbMessage" required maxlength="2000" placeholder="உங்கள் கருத்தை இங்கே எழுதவும்..."></textarea></div>
+   <div class="field"><label for="fbImage">Screenshot / Image (Optional)</label><input id="fbImage" type="file" accept="image/jpeg,image/png,image/webp,image/gif"><p class="feedback-note">ஒரு படத்தை மட்டும் இணைக்கலாம். / Attach one image (up to 5 MB).</p><div id="fbImagePreviewWrap" class="hidden"><img id="fbImagePreview" alt="Selected screenshot preview" style="display:block;max-width:100%;max-height:220px;object-fit:contain;border-radius:8px;margin-top:8px"><button type="button" id="fbImageRemove" class="feedback-close" style="margin-top:8px">Remove image</button></div></div>
    <button type="submit" class="feedback-submit">WhatsApp மூலம் அனுப்புக / Send Feedback</button>
    <p class="feedback-note">WhatsApp திறந்ததும் செய்தியைச் சரிபார்த்து Send அழுத்தவும். / WhatsApp will open with a prepared message; review it and tap Send.</p>
   </form>
@@ -738,12 +736,7 @@ function selectedLessonFilter(){return selectedFilterValues('filterLessonList')}
 function selectedPortionFilter(){return selectedFilterValues('filterPortionList')}
 function renderMultiFilterList(containerId,values,selectedValues){
  const box=$(containerId);if(!box)return;
- if(!values.length){
-  const isLesson=containerId==='filterLessonList';
-  box.innerHTML=`<div class="filter-empty" role="status">${isLesson?'பாட விவரங்கள் பொது வினா வங்கியில் இல்லை. ஆசிரியர் வினா வங்கி மேலாளரில் பாடங்களைச் சேமித்து, “பொது வினா வங்கியைப் புதுப்பிக்க” என்பதை அழுத்தவும்.':'பகுதி / வகை விவரங்கள் பொது வினா வங்கியில் இல்லை. ஆசிரியர் வினா வங்கி மேலாளரில் வகைகளைச் சேமித்து, “பொது வினா வங்கியைப் புதுப்பிக்க” என்பதை அழுத்தவும்.'}</div>`;
-  return;
- }
- box.innerHTML=values.map(v=>`<label class="multi-filter-option"><input type="checkbox" value="${esc(v)}" ${selectedValues.includes(v)?'checked':''}><span>${esc(v)}</span></label>`).join('');
+ box.innerHTML=values.map((v,i)=>`<label><input type="checkbox" value="${esc(v)}" ${selectedValues.includes(v)?'checked':''}><span>${esc(v)}</span></label>`).join('');
 }
 function updateFilterCounts(){
  const lessons=selectedLessonFilter(),portions=selectedPortionFilter();
@@ -1112,22 +1105,36 @@ $('downloadPdf').onclick=()=>{
   alert('Print command sent to Android app.');
 };
 
-// Teacher feedback: open a private WhatsApp chat with the configured recipient.
+// Teacher feedback: prepare the message and share an optional screenshot.
 (()=>{
  const panel=$('feedbackPanel'), form=$('teacherFeedbackForm');
+ const imageInput=$('fbImage'), previewWrap=$('fbImagePreviewWrap'), preview=$('fbImagePreview');
  const close=()=>panel.classList.add('hidden');
  $('feedbackOpen').addEventListener('click',()=>panel.classList.remove('hidden'));
  $('feedbackClose').addEventListener('click',close);
  panel.addEventListener('click',e=>{if(e.target===panel)close();});
- $('fbDesignation').addEventListener('change',()=>{
-   const other=$('fbDesignation').value==='Other';
-   $('fbOtherWrap').classList.toggle('hidden',!other);
-   $('fbOther').required=other;
+ const designationSelect=$('fbDesignation'), otherDesignationInput=$('fbOther');
+ const syncDesignationRequired=()=>{
+   const hasOther=otherDesignationInput.value.trim().length>0;
+   designationSelect.required=!hasOther;
+   otherDesignationInput.required=!designationSelect.value;
+ };
+ designationSelect.addEventListener('change',syncDesignationRequired);
+ otherDesignationInput.addEventListener('input',syncDesignationRequired);
+ syncDesignationRequired();
+ imageInput.addEventListener('change',()=>{
+   const file=imageInput.files && imageInput.files[0];
+   if(!file){preview.removeAttribute('src');previewWrap.classList.add('hidden');return;}
+   if(!file.type.startsWith('image/')){alert('Please select an image file.');imageInput.value='';previewWrap.classList.add('hidden');return;}
+   if(file.size>5*1024*1024){alert('Image size must be 5 MB or less.');imageInput.value='';previewWrap.classList.add('hidden');return;}
+   preview.src=URL.createObjectURL(file);previewWrap.classList.remove('hidden');
  });
- form.addEventListener('submit',e=>{
+ $('fbImageRemove').addEventListener('click',()=>{imageInput.value='';preview.removeAttribute('src');previewWrap.classList.add('hidden');});
+ form.addEventListener('submit',async e=>{
    e.preventDefault();
    if(!form.reportValidity())return;
-   const designation=$('fbDesignation').value==='Other' ? $('fbOther').value.trim() : $('fbDesignation').value;
+   const otherDesignation=$('fbOther').value.trim();
+   const designation=otherDesignation || $('fbDesignation').value;
    const message=[
     'பத்தாம் வகுப்பு தமிழ் – வினாத்தாள் உருவாக்கி',
     'ஆசிரியர் கருத்து / Teacher Feedback',
@@ -1139,10 +1146,25 @@ $('downloadPdf').onclick=()=>{
     'மாவட்டம் / District: '+$('fbDistrict').value,
     'கருத்து / Feedback: '+$('fbMessage').value.trim()
    ].join('\n');
+   const file=imageInput.files && imageInput.files[0];
+   if(file && navigator.share && navigator.canShare){
+     try{
+       const shareData={title:'Teacher Feedback',text:message,files:[file]};
+       if(navigator.canShare({files:[file]})){
+         await navigator.share(shareData);
+         close();
+         return;
+       }
+     }catch(err){
+       if(err && err.name==='AbortError')return;
+       console.warn('Image sharing unavailable:',err);
+     }
+   }
    const url='https://wa.me/919150161668?text='+encodeURIComponent(message);
    const link=document.createElement('a');
    link.href=url;link.target='_blank';link.rel='noopener noreferrer';
    document.body.appendChild(link);link.click();link.remove();
+   if(file)alert('WhatsApp opened with the feedback text. Please attach the selected image manually because image sharing is not supported by this browser.');
    close();
  });
  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!panel.classList.contains('hidden'))close();});
