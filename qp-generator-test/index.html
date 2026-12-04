@@ -275,6 +275,9 @@ body.dark .feedback-close{background:#37465b;color:#fff}
 body.dark .feedback-panel input,body.dark .feedback-panel select,body.dark .feedback-panel textarea{background:#111827;color:#f9fafb;border-color:#4b5563}
 @media print{.feedback-fab,.feedback-overlay{display:none!important}}
 
+/* Back navigation is shown on mobile only; desktop browser navigation remains available. */
+@media (min-width:651px){#backToggle{display:none!important}}
+@media (max-width:650px){#backToggle{display:grid!important}}
 </style></head><body>
 <header><div class="header-inner"><div class="brand"><h1>பத்தாம் வகுப்பு தமிழ் – வினாத்தாள் உருவாக்கி</h1></div><div class="header-tools"><button class="icon-button" id="homeToggle" type="button" title="Home" aria-label="Home">⌂</button><button class="icon-button" id="desktopModeToggle" type="button" title="Desktop mode" aria-label="Desktop mode">▣</button><button class="icon-button" id="themeToggle" type="button" title="Dark theme" aria-label="Dark theme">☾</button><button class="icon-button" id="languageToggle" type="button" title="Switch to English" aria-label="Switch to English">文</button><button class="icon-button" id="teacherToggle" type="button" title="ஆசிரியர் உள்நுழைவு" aria-label="ஆசிரியர் உள்நுழைவு">♙</button><button class="icon-button" id="bankToggle" type="button" title="இணைக்கப்பட்ட வினா வங்கி" aria-label="இணைக்கப்பட்ட வினா வங்கி">▤</button><button class="icon-button" id="backToggle" type="button" title="Back" aria-label="Back">←</button><button class="icon-button help-button" id="helpToggle" type="button" title="Help / உதவி" aria-label="Help / உதவி">?</button></div></div></header>
 <main>
@@ -305,7 +308,7 @@ body.dark .feedback-panel input,body.dark .feedback-panel select,body.dark .feed
 </main>
 
 
-<button type="button" class="feedback-fab" id="feedbackOpen" aria-label="Teacher feedback via WhatsApp" title="ஆசிரியர் கருத்து / Teacher Feedback">☏</button>
+<button type="button" class="feedback-fab" id="feedbackOpen" aria-label="Teacher feedback via WhatsApp" title="ஆசிரியர் கருத்து / Teacher Feedback"><svg viewBox="0 0 32 32" width="34" height="34" aria-hidden="true" focusable="false"><path fill="currentColor" d="M16 3.2C9.1 3.2 3.5 8.7 3.5 15.5c0 2.2.6 4.3 1.7 6.1L3.4 28.8l7.4-1.9c1.6.9 3.4 1.3 5.2 1.3 6.9 0 12.5-5.5 12.5-12.3S22.9 3.2 16 3.2zm0 22.8c-1.7 0-3.3-.4-4.7-1.3l-.4-.2-4.4 1.1 1.2-4.2-.3-.4a9.9 9.9 0 0 1-1.5-5.3C5.9 10.2 10.4 5.8 16 5.8s10.1 4.4 10.1 9.9S21.6 26 16 26zm5.5-7.4c-.3-.2-1.8-.9-2.1-1s-.5-.2-.7.2-.8 1-1 1.2-.4.2-.7.1a8.2 8.2 0 0 1-2.5-1.5 9.2 9.2 0 0 1-1.7-2.1c-.2-.3 0-.5.1-.6l.5-.6c.2-.2.2-.4.3-.6.1-.2 0-.4 0-.6s-.7-1.7-1-2.3c-.2-.6-.5-.5-.7-.5h-.6c-.2 0-.6.1-.9.4s-1.2 1.2-1.2 2.8 1.2 3.2 1.4 3.4c.2.2 2.4 3.7 5.9 5.1.8.3 1.4.5 1.9.6.8.2 1.5.2 2.1.1.6-.1 1.8-.7 2.1-1.4.3-.7.3-1.3.2-1.4-.1-.2-.3-.3-.6-.5z"/></svg></button>
 <section class="feedback-overlay hidden" id="feedbackPanel" role="dialog" aria-modal="true" aria-labelledby="feedbackTitle">
  <div class="feedback-panel">
   <div class="feedback-head"><h2 id="feedbackTitle">ஆசிரியர் கருத்து / Teacher Feedback</h2><button type="button" class="feedback-close" id="feedbackClose" aria-label="Close">×</button></div>
