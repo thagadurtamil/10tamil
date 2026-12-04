@@ -79,10 +79,13 @@ function addClassificationValue(field){
  const isLesson=field==="lessonNo",label=isLesson?"Enter lesson number/name (e.g. Lesson 1)":"Enter new portion/category name",kind=isLesson?"Lesson":"Category";
  let value=prompt(label);if(value===null)return;value=value.trim();
  if(!value){alert(`Please enter a valid ${kind.toLowerCase()} name.`);msg(`Please enter a valid ${kind.toLowerCase()} name.`,"error");return;}
- const values=isLesson?lessonValues():portionValues();
- const duplicate=values.find(v=>v.trim().toLowerCase()===value.toLowerCase());
- if(duplicate){alert(`Duplicate ${kind} entry!\n\n“${duplicate}” already exists.\nPlease choose a different name.`);msg(`Duplicate ${kind.toLowerCase()}: ${duplicate} already exists.`,"error");$(field).value=duplicate;return;}
- const sel=$(field);sel.add(new Option(value,value));sel.value=value;
+ const sel=$(field);
+ // Check both saved question records and options added during this unsaved form session.
+ // This prevents duplicate entries even before the first question is saved.
+ const existing=[...(isLesson?lessonValues():portionValues()),...Array.from(sel.options).map(o=>o.value)];
+ const duplicate=existing.find(v=>String(v).trim().toLocaleLowerCase()===value.toLocaleLowerCase());
+ if(duplicate){alert(`Duplicate ${kind} entry!\n\n“${duplicate}” already exists.\nPlease choose a different name.`);msg(`Duplicate ${kind.toLowerCase()}: ${duplicate} already exists.`,"error");sel.value=duplicate;return;}
+ sel.add(new Option(value,value));sel.value=value;
  msg(`${value} added. Save a question with this selection to make it available next time.`,"info");
 }
 async function manageClassification(field,action){
