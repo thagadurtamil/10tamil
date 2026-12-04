@@ -112,11 +112,27 @@ async function manageClassification(field,action){
   return;
  }
  if(action==="delete"){
-  if(!confirm(`Delete ${label} “${oldValue}”?
+  // Delete ONLY records whose selected classification exactly matches this option.
+  // Do not delete question documents or any other lesson/category value.
+  const normalized=oldValue.trim().toLocaleLowerCase();
+  const matches=all.filter(r=>String(r[field]??"").trim().toLocaleLowerCase()===normalized);
+  const affected=matches.length;
+  if(!confirm(`Delete only ${label} “${oldValue}”?
 
-This will clear this ${label} from all question records that use it. The questions themselves will NOT be deleted.`))return;
-  try{const matches=all.filter(r=>String(r[field]||"").trim()===oldValue);for(const r of matches)await setDoc(doc(col(),r.id),{[field]:null,updatedAt:serverTimestamp()},{merge:true});await load();msg(`${label} deleted. Cleared from ${matches.length} question record(s). Questions were kept.`,"ok");}
-  catch(e){msg(`Could not delete ${label}: ${e.message}`,"error");}
+This will remove this classification from ${affected} matching question record(s).
+Other lessons/categories and all question records will be kept.`))return;
+  try{
+   if(matches.length){
+    await Promise.all(matches.map(r=>setDoc(doc(col(),r.id),{[field]:null,updatedAt:serverTimestamp()},{merge:true})));
+    const ids=new Set(matches.map(r=>r.id));
+    all=all.map(r=>ids.has(r.id)?{...r,[field]:null}:r);
+   }
+   // Rebuild from the remaining in-memory records. This keeps every unrelated
+   // lesson/category in the dropdown and avoids a broad collection reload side effect.
+   refreshClassificationOptions(false);
+   render();
+   msg(`${label} “${oldValue}” deleted. ${affected} matching question record(s) updated; all other lessons/categories and questions were kept.`,"ok");
+  }catch(e){msg(`Could not delete ${label}: ${e.message}`,"error");}
  }
 }
 function fill(){heads.forEach(([c,n])=>{ $("heading").add(new Option(`${c} – ${n}`,c));$("filter").add(new Option(`${c} – ${n}`,c));});refreshClassificationOptions(false);}
