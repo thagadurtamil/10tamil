@@ -82,63 +82,60 @@ async function addClassificationValue(field){
  const isLesson=field==="lessonNo",label=isLesson?"Enter lesson number/name (e.g. Lesson 1)":"Enter new portion/category name",kind=isLesson?"Lesson":"Category";
  let value=prompt(label);if(value===null)return;value=value.trim();
  if(!value){alert(`Please enter a valid ${kind.toLowerCase()} name.`);msg(`Please enter a valid ${kind.toLowerCase()} name.`,"error");return;}
- const sel=$(field);
- // Check both saved question records and options added during this unsaved form session.
- // This prevents duplicate entries even before the first question is saved.
- const existing=[...(isLesson?lessonValues():portionValues()),...Array.from(sel.options).map(o=>o.value)];
- const duplicate=existing.find(v=>String(v).trim().toLocaleLowerCase()===value.toLocaleLowerCase());
- if(duplicate){alert(`Duplicate ${kind} entry!\n\n“${duplicate}” already exists.\nPlease choose a different name.`);msg(`Duplicate ${kind.toLowerCase()}: ${duplicate} already exists.`,"error");sel.value=duplicate;return;}
- sel.add(new Option(value,value));sel.value=value;
- msg(`${value} added. Save a question with this selection to make it available next time.`,"info");
+ const currentValues=isLesson?lessonValues():portionValues();
+ const duplicate=currentValues.find(v=>String(v).trim().toLocaleLowerCase()===value.toLocaleLowerCase());
+ if(duplicate){alert(`Duplicate ${kind} entry!\n\n“${duplicate}” already exists.\nPlease choose a different name.`);msg(`Duplicate ${kind.toLowerCase()}: ${duplicate} already exists.`,"error");return;}
+ try{
+  if(isLesson)savedLessons=[...new Set([...currentValues,value])];
+  else savedPortions=[...new Set([...currentValues,value])];
+  await saveClassificationLists();
+  refreshClassificationOptions(false);
+  $(field).value=value;
+  msg(`${value} added and saved. It is now available for other questions.`,"ok");
+ }catch(e){msg(`Could not save ${kind.toLowerCase()}: ${e.message}`,"error");}
 }
 async function manageClassification(field,action){
  const isLesson=field==="lessonNo",label=isLesson?"lesson":"category",sel=$(field),oldValue=sel.value;
  if(!oldValue){msg(`Select a ${label} first.`,"error");return;}
+ const normalized=oldValue.trim().toLocaleLowerCase();
  if(action==="edit"){
   const next=prompt(`Edit ${label}:`,oldValue);if(next===null)return;const value=next.trim();if(!value){msg(`Enter a valid ${label} name.`,"error");return;}
-  const values=isLesson?lessonValues():portionValues();const duplicate=values.find(v=>v.trim().toLowerCase()===value.toLowerCase()&&v.trim().toLowerCase()!==oldValue.trim().toLowerCase());if(duplicate){alert(`Duplicate ${label} entry!\n\n“${duplicate}” already exists.\nPlease choose a different name.`);msg(`This ${label} already exists.`,"error");return;}
+  const currentValues=isLesson?lessonValues():portionValues();
+  const duplicate=currentValues.find(v=>v.trim().toLocaleLowerCase()===value.toLocaleLowerCase()&&v.trim().toLocaleLowerCase()!==normalized);
+  if(duplicate){alert(`Duplicate ${label} entry!\n\n“${duplicate}” already exists.\nPlease choose a different name.`);msg(`This ${label} already exists.`,"error");return;}
   try{
-   // Match without case/outer-space differences so every record using this
-   // classification is renamed consistently.
-   const matches=all.filter(r=>String(r[field]||"").trim().toLocaleLowerCase()===oldValue.trim().toLocaleLowerCase());
+   // Capture the COMPLETE list before changing anything. This includes saved
+   // options that currently have no question assigned to them.
+   const renamedValues=[...new Set(currentValues.map(v=>String(v).trim().toLocaleLowerCase()===normalized?value:v))];
+   const matches=all.filter(r=>String(r[field]||"").trim().toLocaleLowerCase()===normalized);
    for(const r of matches) await setDoc(doc(col(),r.id),{[field]:value,updatedAt:serverTimestamp()},{merge:true});
-   // Update the in-memory records first, then rebuild the dropdown. This avoids
-   // losing the newly edited option when the old selected value is no longer valid.
-   all=all.map(r=>matches.some(m=>m.id===r.id)?{...r,[field]:value}:r);
-   if(isLesson)savedLessons=[...new Set(savedLessons.map(v=>String(v).trim().toLocaleLowerCase()===oldValue.trim().toLocaleLowerCase()?value:v))];else savedPortions=[...new Set(savedPortions.map(v=>String(v).trim().toLocaleLowerCase()===oldValue.trim().toLocaleLowerCase()?value:v))];
+   const ids=new Set(matches.map(m=>m.id));
+   all=all.map(r=>ids.has(r.id)?{...r,[field]:value}:r);
+   if(isLesson)savedLessons=renamedValues;else savedPortions=renamedValues;
    await saveClassificationLists();
    refreshClassificationOptions(false);
-   const target=$(field);
-   if(!Array.from(target.options).some(o=>o.value===value)) target.add(new Option(value,value));
-   target.value=value;
+   $(field).value=value;
    render();
-   msg(`${label} renamed to ${value}. Updated ${matches.length} question record(s).`,"ok");
+   msg(`${label} renamed to ${value}. Updated ${matches.length} question record(s); all other names were preserved.`,"ok");
   }catch(e){msg(`Could not rename ${label}: ${e.message}`,"error");}
   return;
  }
  if(action==="delete"){
-  // Delete ONLY records whose selected classification exactly matches this option.
-  // Do not delete question documents or any other lesson/category value.
-  const normalized=oldValue.trim().toLocaleLowerCase();
   const matches=all.filter(r=>String(r[field]??"").trim().toLocaleLowerCase()===normalized);
   const affected=matches.length;
-  if(!confirm(`Delete only ${label} “${oldValue}”?
-
-This will remove this classification from ${affected} matching question record(s).
-Other lessons/categories and all question records will be kept.`))return;
+  if(!confirm(`Delete only ${label} “${oldValue}”?\n\nThis removes the name from the classification list and clears it from ${affected} matching question record(s). All other names and questions will be kept.`))return;
   try{
    if(matches.length){
     await Promise.all(matches.map(r=>setDoc(doc(col(),r.id),{[field]:null,updatedAt:serverTimestamp()},{merge:true})));
     const ids=new Set(matches.map(r=>r.id));
     all=all.map(r=>ids.has(r.id)?{...r,[field]:null}:r);
    }
-   if(isLesson)savedLessons=savedLessons.filter(v=>String(v).trim().toLocaleLowerCase()!==normalized);else savedPortions=savedPortions.filter(v=>String(v).trim().toLocaleLowerCase()!==normalized);
+   const remaining=(isLesson?lessonValues():portionValues()).filter(v=>v.trim().toLocaleLowerCase()!==normalized);
+   if(isLesson)savedLessons=remaining;else savedPortions=remaining;
    await saveClassificationLists();
-   // Rebuild from the remaining in-memory records. This keeps every unrelated
-   // lesson/category in the dropdown and avoids a broad collection reload side effect.
    refreshClassificationOptions(false);
    render();
-   msg(`${label} “${oldValue}” deleted. ${affected} matching question record(s) updated; all other lessons/categories and questions were kept.`,"ok");
+   msg(`${label} “${oldValue}” deleted. ${affected} matching question record(s) updated; all other names were preserved.`,"ok");
   }catch(e){msg(`Could not delete ${label}: ${e.message}`,"error");}
  }
 }
