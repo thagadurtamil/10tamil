@@ -59,21 +59,6 @@ body.dark #themeToggle{background:#29384d;color:#f8fafc;border:1px solid #52647c
 <div class="actions"><button id="save" class="primary">Save entry</button><button id="clear" class="secondary">Clear</button><button id="cancel" class="secondary hidden">Cancel edit</button></div>
 <p class="note">Legacy records are read from the original <code>questions</code> collection. New structured entries use that same collection and the same heading-based ID sequence; no existing records are deleted during this upgrade.</p></section>
 
-<section class="card" id="spacingReviewCard">
-<h2>Tamil text spacing correction</h2>
-<p class="hint">Review stored question text and add missing spaces manually. No automatic word splitting is used, because Tamil word boundaries need context. This editor saves only the text fields you change and preserves each record's ID, heading, marks, answer, image and parent-child links.</p>
-<div class="grid">
-  <div class="field"><label>Find record (ID or text)</label><input id="spacingSearch" placeholder="e.g. A-001 or a Tamil word"></div>
-  <div class="field"><label>Select record</label><select id="spacingRecord"><option value="">Search and select a record</option></select></div>
-  <div class="field full"><label>Question / content — edit missing spaces</label><textarea id="spacingContent" placeholder="Select a record to review"></textarea></div>
-  <div class="field full"><label>Choices — one choice per line (if applicable)</label><textarea id="spacingOptions" placeholder="Options will appear here for MCQ records"></textarea></div>
-</div>
-<div class="actions">
-  <button type="button" class="primary" id="spacingSave" disabled>Save text corrections</button>
-  <button type="button" class="secondary" id="spacingReload">Reload record</button>
-</div>
-<p class="note" id="spacingStatus">Choose a record to begin. Check the corrected Tamil carefully before saving.</p>
-</section>
 <section class="card"><h2>Saved Question Bank</h2><div class="stats"><div class="stat"><b id="total">0</b>Records</div><div class="stat"><b id="headCount">0</b>Headings used</div><div class="stat"><b id="legacyCount">0</b>Legacy records</div></div>
 <div class="toolbar"><div class="field" style="min-width:190px;flex:1"><label>Filter heading</label><select id="filter"><option value="">All headings</option></select></div><div class="field" style="min-width:190px;flex:2"><label>Search ID / content</label><input id="search" placeholder="Search…"></div><button id="export" class="secondary">Export JSON backup</button><button id="importBtn" class="secondary">Import JSON backup</button><input id="importFile" type="file" accept=".json,application/json" class="hidden"></div>
 <div class="tablewrap"><table><thead><tr><th>ID</th><th>Heading</th><th>Type</th><th>Lesson</th><th>Portion</th><th>Marks</th><th>Content / linked parent</th><th>Actions</th></tr></thead><tbody id="rows"></tbody></table></div></section>
@@ -210,48 +195,11 @@ async function loadParents(){let h=$("heading").value;let parents=all.filter(x=>
 function addChildRow(value="", options=[], answer="", imageData=""){let d=document.createElement("div");d.className="subbox";let isPoem=$("heading").value==="B"&&$("kind").value==="poem";let opts=Array.isArray(options)?(isPoem?formatChoiceLines(options):options.join("\n")):(options||"");d.innerHTML=isPoem?`<div class="field"><label>Sub-question (Tamil)</label><textarea class="child-content" placeholder="Enter the MCQ question">${safe(value)}</textarea></div><div class="field" style="margin-top:8px"><label>Four choices – one choice per line (அ), ஆ), இ), ஈ))</label><textarea class="child-options" placeholder="அ) Choice 1\nஆ) Choice 2\nஇ) Choice 3\nஈ) Choice 4">${safe(opts)}</textarea></div><div class="field" style="margin-top:8px"><label>Correct answer (optional)</label><input class="child-answer" placeholder="Optional – e.g. அ)" value="${safe(answer)}"></div><div class="field" style="margin-top:8px"><label>Optional image for this sub-question</label><input class="child-image" type="file" accept="image/jpeg,image/png,image/webp"><img class="child-image-preview hidden" alt="Sub-question image" style="max-width:160px;max-height:120px;object-fit:contain"><button type="button" class="child-image-remove secondary hidden">Remove image</button></div><div class="actions"><button type="button" class="dangerlink">Remove this sub-question</button></div>`:`<div class="field"><label>Sub-question (Tamil)</label><textarea class="child-content" placeholder="Sub-question (Tamil)">${safe(value)}</textarea></div><div class="field" style="margin-top:8px"><label>Optional image for this sub-question</label><input class="child-image" type="file" accept="image/jpeg,image/png,image/webp"><img class="child-image-preview hidden" alt="Sub-question image" style="max-width:160px;max-height:120px;object-fit:contain"><button type="button" class="child-image-remove secondary hidden">Remove image</button></div><div class="actions"><button type="button" class="dangerlink">Remove</button></div>`;let fi=d.querySelector(".child-image"),pv=d.querySelector(".child-image-preview"),rm=d.querySelector(".child-image-remove");d.dataset.imageData=imageData||"";if(imageData){pv.src=imageData;pv.classList.remove("hidden");rm.classList.remove("hidden");}fi.onchange=async()=>{try{d.dataset.imageData=await compressImage(fi.files[0]);pv.src=d.dataset.imageData;pv.classList.remove("hidden");rm.classList.remove("hidden");}catch(e){msg(e.message,"error");fi.value="";}};rm.onclick=()=>{d.dataset.imageData="";fi.value="";pv.removeAttribute("src");pv.classList.add("hidden");rm.classList.add("hidden");};d.querySelector(".actions button").onclick=()=>d.remove();$("children").append(d);}
 function clear(){editing=null;childDraft=[];$("save").dataset.mode="add";$("formTitle").textContent="Add bank entry";$("save").textContent="Save entry";$("cancel").classList.add("hidden");["marks","content","options","answer","source","notes","questionImage"].forEach(x=>$(x).value="");$("lessonNo").value="";$("portion").value="";setMainImage("");$("children").innerHTML="";$("kind").value=defaultKind($("heading").value);$("category").value="";updateKind();refreshId();}
 async function refreshId(){if(!user||editing)return;let code=$("heading").value,k=$("kind").value;$("qid").value=k==="child"?"(allocated on save)":await nextId(code);}
-async function load(){let s=await getDocs(col());all=s.docs.map(d=>({id:d.id,...d.data()}));await loadClassificationLists();refreshClassificationOptions();render();loadParents();if($("spacingRecord")){renderSpacingChoices();loadSpacingRecord();}}
+async function load(){let s=await getDocs(col());all=s.docs.map(d=>({id:d.id,...d.data()}));await loadClassificationLists();refreshClassificationOptions();render();loadParents();}
 function render(){let f=$("filter").value,q=$("search").value.toLowerCase();let rows=all.filter(r=>(!f||r.heading===f)&&(!q||(r.id+" "+(r.content||r.question||"")+" "+(r.parentId||"")).toLowerCase().includes(q))).sort((a,b)=>a.heading.localeCompare(b.heading)||a.id.localeCompare(b.id,undefined,{numeric:true}));$("total").textContent=all.length;$("headCount").textContent=new Set(all.map(x=>x.heading)).size;$("legacyCount").textContent=all.filter(isLegacy).length;$("rows").innerHTML=rows.map(r=>`<tr><td><b>${safe(r.id)}</b></td><td>${safe(headingName(r.heading))}</td><td><span class="tag">${safe(r.recordType||"legacy")}</span></td><td>${safe(r.lessonNo||"—")}</td><td>${safe(r.portion||"—")}</td><td>${safe(r.marks??"—")}</td><td class="qtext">${safe((r.content||r.question||"").slice(0,260))}${r.parentId?`<br><small>Parent: ${safe(r.parentId)}</small>`:""}</td><td><button class="secondary" data-edit="${safe(r.id)}">Edit</button> <button class="danger" data-del="${safe(r.id)}">Delete</button></td></tr>`).join("")||'<tr><td colspan="8" class="hint">No matching records.</td></tr>';$("rows").querySelectorAll("[data-edit]").forEach(b=>b.onclick=()=>edit(b.dataset.edit));$("rows").querySelectorAll("[data-del]").forEach(b=>b.onclick=()=>remove(b.dataset.del));}
 function formatChoiceLines(options){const labels=["அ)","ஆ)","இ)","ஈ)"];return (Array.isArray(options)?options:[]).map((v,i)=>{let t=String(v??"").trim();return /^[அஆஇஈ]\s*[\)\.]/.test(t)?t:`${labels[i]||""} ${t}`.trim();}).join("\n");}
 function parseChoiceLines(value){return value.split(/[\r\n]+/).map(x=>x.trim()).filter(Boolean).map(x=>x.replace(/^[அஆஇஈ]\s*[\)\.]\s*/,""));}
 
-let spacingEditingId="";
-function spacingMatches(){
- const q=$("spacingSearch").value.trim().toLowerCase();
- return all.filter(r=>!q||(String(r.id).toLowerCase().includes(q)||String(r.content||r.question||"").toLowerCase().includes(q)||String(r.parentId||"").toLowerCase().includes(q)))
-   .sort((a,b)=>a.heading.localeCompare(b.heading)||a.id.localeCompare(b.id,undefined,{numeric:true}));
-}
-function renderSpacingChoices(){
- const rows=spacingMatches(),sel=$("spacingRecord"),current=sel.value;
- sel.innerHTML='<option value="">Select a record ('+rows.length+' matches)</option>'+rows.map(r=>`<option value="${safe(r.id)}">${safe(r.id)} · ${safe(headingName(r.heading))} · ${safe(String(r.content||r.question||"").slice(0,65))}</option>`).join("");
- if(rows.some(r=>r.id===current))sel.value=current;
-}
-function loadSpacingRecord(){
- const id=$("spacingRecord").value,r=all.find(x=>x.id===id);
- spacingEditingId=id||"";
- $("spacingContent").value=r?(r.content??r.question??""):"";
- $("spacingOptions").value=r?(Array.isArray(r.options)?formatChoiceLines(r.options):(r.options||"")):"";
- $("spacingSave").disabled=!r;
- $("spacingStatus").textContent=r?`Reviewing ${r.id}. Correct spaces manually, then save.`:"Choose a record to begin.";
-}
-async function saveSpacingRecord(){
- const id=spacingEditingId,r=all.find(x=>x.id===id);if(!r)return;
- const content=$("spacingContent").value;
- const rawOptions=$("spacingOptions").value;
- const options=rawOptions.split(/[\r\n]+/).map(x=>x.trim()).filter(Boolean).map(x=>x.replace(/^[அஆஇஈஉஊ]\s*[\)\.]\s*/,""));
- if(!confirm(`Save text corrections to ${id}? Other record fields will remain unchanged.`))return;
- try{
-  await setDoc(doc(col(),id),{content,options,updatedAt:serverTimestamp()},{merge:true});
-  const idx=all.findIndex(x=>x.id===id);if(idx>=0){all[idx]={...all[idx],content,options};}
-  render();renderSpacingChoices();$("spacingRecord").value=id;loadSpacingRecord();
-  $("spacingStatus").textContent=`Saved ${id}. Other fields and links were preserved.`;
-  msg(`Text corrections saved for ${id}.`,"ok");
- }catch(e){msg("Could not save corrections: "+e.message,"error");}
-}
-$("spacingSearch").addEventListener("input",renderSpacingChoices);
-$("spacingRecord").addEventListener("change",loadSpacingRecord);
-$("spacingSave").addEventListener("click",saveSpacingRecord);
-$("spacingReload").addEventListener("click",loadSpacingRecord);
 
 async function edit(id){
  // Refresh from Firestore at the moment Edit is clicked. This avoids using a stale
