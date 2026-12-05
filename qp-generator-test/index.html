@@ -309,6 +309,16 @@ body.dark .feedback-panel input,body.dark .feedback-panel select,body.dark .feed
 #paper.multi-set-mode .swap-control,#paper.multi-set-mode .inside-swap{display:none!important}
 @media(max-width:650px){.shuffle-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.set-builder{padding:10px}}
 @media print{.multi-paper-set:not(:first-child){break-before:page;page-break-before:always}.paper-set-label{break-after:avoid-page}}
+/* Dark theme: keep the multiple-set controls readable on dark cards */
+body.dark .set-builder{background:#111827!important;border-color:#475569!important;color:#f8fafc!important}
+body.dark .set-builder h3,body.dark .set-builder b,body.dark .set-builder label,body.dark .set-builder p{color:#f1f5f9!important}
+body.dark .set-builder .shuffle-check{background:#273449!important;border-color:#64748b!important;color:#f8fafc!important}
+body.dark .set-builder .shuffle-check input{accent-color:#38bdf8}
+body.dark .set-builder .secondary{background:#334155!important;color:#f8fafc!important;border:1px solid #64748b!important}
+body.dark .set-builder .secondary:hover{background:#475569!important}
+body.dark .set-builder .set-controls label{color:#f8fafc!important}
+body.dark .set-builder .muted{color:#cbd5e1!important}
+
 </style></head><body>
 <header><div class="header-inner"><div class="brand"><h1>பத்தாம் வகுப்பு தமிழ் – வினாத்தாள் உருவாக்கி</h1></div><div class="header-tools"><button class="icon-button" id="homeToggle" type="button" title="Home" aria-label="Home">⌂</button><button class="icon-button" id="desktopModeToggle" type="button" title="Desktop mode" aria-label="Desktop mode">▣</button><button class="icon-button" id="themeToggle" type="button" title="Dark theme" aria-label="Dark theme">☾</button><button class="icon-button" id="languageToggle" type="button" title="Switch to English" aria-label="Switch to English">文</button><button class="icon-button" id="teacherToggle" type="button" title="ஆசிரியர் உள்நுழைவு" aria-label="ஆசிரியர் உள்நுழைவு">♙</button><button class="icon-button" id="bankToggle" type="button" title="இணைக்கப்பட்ட வினா வங்கி" aria-label="இணைக்கப்பட்ட வினா வங்கி">▤</button><button class="icon-button" id="backToggle" type="button" title="Back" aria-label="Back">←</button><button class="icon-button help-button" id="helpToggle" type="button" title="Help / உதவி" aria-label="Help / உதவி">?</button></div></div></header>
 <main>
