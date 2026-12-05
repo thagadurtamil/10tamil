@@ -1883,22 +1883,19 @@ document.addEventListener('click',e=>{
   if(!selectedBody||!selectedBlock)return [];
   const line=selectedBody.closest('.question-line');
   if(!line)return [];
-  const owner=line.parentElement;
-  // Child (அ)/(ஆ) questions are wrapped individually. Their own options
-  // live in that wrapper, not in the whole parent .paperq block.
-  if(owner && !owner.classList.contains('paperq')){
-    const local=owner.querySelector(':scope > .mcq-options');
-    if(local)return [...local.querySelectorAll('.mcq-option')];
+  const wrapper=line.parentElement;
+  if(!wrapper)return [];
+  // In this paper format each question's options are a sibling of its question-line
+  // inside the same wrapper (the paperq itself for standalone questions, or a child
+  // wrapper for (அ), (ஆ), etc.).
+  let next=line.nextElementSibling;
+  while(next){
+    if(next.classList.contains('mcq-options'))return [...next.querySelectorAll('.mcq-option')];
+    if(next.classList.contains('question-line'))break;
+    if(next.classList.contains('subquestions')||next.classList.contains('subquestions-grid')||next.classList.contains('grammar-subquestions-grid'))break;
+    next=next.nextElementSibling;
   }
-  // A parent question's options are siblings of its own question-line.
-  let node=line.nextElementSibling;
-  while(node){
-    if(node.classList.contains('mcq-options'))return [...node.querySelectorAll('.mcq-option')];
-    if(node.classList.contains('subquestions')||node.classList.contains('subquestions-grid')||node.classList.contains('grammar-subquestions-grid'))break;
-    if(node.classList.contains('question-line'))break;
-    node=node.nextElementSibling;
-  }
-  return [];
+  return [...wrapper.querySelectorAll(':scope > .mcq-options .mcq-option')];
 }
 function openEdit(){if(!selectedBody){alert(uiLanguage==='en'?'Click the question text first, then choose Edit Question.':'முதலில் வினா உரையைத் தேர்ந்தெடுத்து, பின்னர் வினாவைத் திருத்துக என்பதை அழுத்தவும்.');return;}const clone=selectedBody.cloneNode(true);clone.querySelectorAll('.mcq-options,.mcq-option').forEach(el=>el.remove());const value=clone.innerText||clone.textContent||'';document.getElementById('fqEditText').value=value.replace(/\u00a0/g,' ').replace(/^\s*[அஆஇஈஉஊ]\)\s*/,'').trim();const choiceBox=document.getElementById('fqChoiceFields');choiceBox.innerHTML='';const choices=getSelectedChoiceNodes();choices.forEach((choice,index)=>{const wrap=document.createElement('div');const label=document.createElement('label');label.textContent=(uiLanguage==='en'?'Option ':'விருப்பம் ')+(index+1);const field=document.createElement('textarea');field.dataset.choiceIndex=String(index);field.value=choice.innerText||choice.textContent||'';wrap.append(label,field);choiceBox.appendChild(wrap);});document.getElementById('fqEditTitle').textContent=uiLanguage==='en'?'Edit Question and Choices':'வினா மற்றும் விடைகளைத் திருத்துக';document.getElementById('fqEditNote').textContent=uiLanguage==='en'?'Changes apply only to this generated paper. The Firebase question bank is not modified.':'இந்த மாற்றம் தற்போதைய வினாத்தாளில் மட்டும் சேமிக்கப்படும். Firebase வினா வங்கி மாற்றப்படாது.';editPanel.style.display='block';document.getElementById('fqEditText').focus();}
  // Recalculate displayed question numbers after an Up/Down move. Preserve any
@@ -1943,7 +1940,19 @@ function openEdit(){if(!selectedBody){alert(uiLanguage==='en'?'Click the questio
  paper.addEventListener('click',e=>{
   if(e.target.closest('.inside-swap,.swap-control'))return;
   const block=e.target.closest('.paperq');if(!block)return;
-  if(selectedBlock&&selectedBlock!==block)selectedBlock.classList.remove('fq-selected');selectedBlock=block;selectedBlock.classList.add('fq-selected');selectedBody=e.target.closest('.qbody')||block.querySelector('.qbody');drawToolbar();positionToolbar(block);
+  if(selectedBlock&&selectedBlock!==block)selectedBlock.classList.remove('fq-selected');
+  selectedBlock=block;selectedBlock.classList.add('fq-selected');
+  const clickedLine=e.target.closest('.question-line');
+  const clickedOptions=e.target.closest('.mcq-options');
+  if(clickedLine && block.contains(clickedLine)){
+    selectedBody=clickedLine.querySelector('.qbody');
+  }else if(clickedOptions && block.contains(clickedOptions)){
+    const wrapper=clickedOptions.parentElement;
+    selectedBody=wrapper.querySelector(':scope > .question-line .qbody') || block.querySelector('.question-line .qbody');
+  }else{
+    selectedBody=e.target.closest('.qbody')||block.querySelector('.question-line .qbody');
+  }
+  drawToolbar();positionToolbar(block);
  });
  document.addEventListener('click',e=>{if(toolbar.contains(e.target)||editPanel.contains(e.target)||e.target.closest('#paper .paperq'))return;if(selectedBlock)closeToolbar();});
  document.addEventListener('keydown',e=>{if(e.key==='Escape'){editPanel.style.display='none';closeToolbar();}});
