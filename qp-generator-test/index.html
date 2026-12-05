@@ -374,7 +374,8 @@ body.dark .set-builder .muted{color:#cbd5e1!important}
 .set-optin-label input { width:20px; min-width:20px; height:20px; margin:1px 0 0; }
 /* The set selector is always below #paper and is hidden until opt-in. */
 #previewCard #setControls { display:none !important; }
-#previewCard #setControls:not(.hidden) { display:flex !important; }
+#previewCard #setControls[hidden], #previewCard #setControls.hidden { display:none !important; }
+#previewCard #setControls:not([hidden]):not(.hidden) { display:flex !important; }
 #previewCard #setControls { align-items:center; flex-wrap:wrap; gap:8px; margin:8px auto 14px; padding:10px; max-width:850px; background:#f3f6fa; border-radius:8px; }
 #previewCard #setControls select { width:auto; min-width:110px; }
 @media(max-width:650px) {
@@ -440,13 +441,13 @@ body.dark .set-builder .muted{color:#cbd5e1!important}
   <button type="button" id="shufflePaperSections">தேர்ந்தெடுத்த பகுதிகளை Shuffle செய்க</button>
   <button type="button" class="secondary" id="resetPaperOrder">அசல் வரிசையை மீட்டமைக்க</button>
  </div>
- <div class="set-optin">
-  <label class="set-optin-label"><input type="checkbox" id="enablePaperSets"> Do you want to make more sets with the same questions?</label>
- </div>
  <p class="muted">வினாக்கள் தங்களின் அசல் வினா எண்களுடன் நகர்த்தப்படும். மதிப்பெண்கள், வினா உள்ளடக்கம், படங்கள் மற்றும் தெரிவுகள் மாறாது.</p>
 </div>
 <button type="button" class="manual-master noprint" id="manualMaster" aria-pressed="false">🔒 பூட்டப்பட்டுள்ளது / Locked — திருத்த Edit அழுத்தவும்</button><div id="paper" class="paper"></div>
-<div class="set-controls hidden" id="setControls" hidden>
+<div class="set-optin noprint" id="setOptin">
+  <label class="set-optin-label"><input type="checkbox" id="enablePaperSets"> Do you want to make more sets with the same questions?</label>
+</div>
+<div class="set-controls hidden noprint" id="setControls" hidden>
   <label for="paperSetCount"><b>வினாத்தாள் தொகுப்புகள் / Paper sets</b></label>
   <select id="paperSetCount"><option value="2">2 Sets</option><option value="4">4 Sets</option></select>
   <button type="button" id="createPaperSets">தொகுப்புகளை உருவாக்குக / Create sets</button>
