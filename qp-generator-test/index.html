@@ -24,11 +24,16 @@
     set labels, and dynamic explanatory text. Generated question-paper content remains
     excluded from translation.
     Status: Confirmed working by user.
-  BASE: Confirmed version 2026.12.05.05 plus the confirmed language-toggle update.
+  2026.12.05.07:
+    Added a floating question-level editor toolbar with Swap, Choose, Lock, Up, Down,
+    Edit Question, and Close controls. Edit Question saves changes only in the current
+    generated paper and does not update the Firebase question bank.
+    Status: Confirmed working by user.
+  BASE: Confirmed version 2026.12.05.06 plus the confirmed floating editor update.
   PRESERVED: Home + Hamburger menu, question bank, paper generation, language/theme,
              print/PDF controls, Firebase configuration, and existing functionality.
 -->
-<meta name="generator-version" content="2026.12.05.06">
+<meta name="generator-version" content="2026.12.05.07">
 <html lang="ta"><head>
 <!-- Confirmed update 2026.12.05.05: Lesson and Portion/Category filters auto-fit in one horizontal row. --><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>பத்தாம் வகுப்பு தமிழ் – வினாத்தாள் உருவாக்கி</title>
@@ -498,16 +503,19 @@ body.dark .set-builder .muted{color:#cbd5e1!important}
   outline-offset: 2px;
 }
 
-/* Floating question editor toolbar - local preview only */
-#floatingQuestionToolbar{position:fixed;z-index:10050;display:none;align-items:center;gap:4px;flex-wrap:nowrap;padding:6px;background:#164e3b;color:#fff;border:1px solid #6ee7b7;border-radius:9px;box-shadow:0 5px 20px rgba(0,0,0,.35);max-width:calc(100vw - 16px);overflow-x:auto}
-#floatingQuestionToolbar button{white-space:nowrap;border:0;border-radius:6px;padding:7px 9px;background:#285f4e;color:#fff;font-size:12px;font-weight:700;cursor:pointer}
-#floatingQuestionToolbar button:hover{background:#347a63}
+/* Floating question editor toolbar - blue theme matching the application */
+#floatingQuestionToolbar{position:fixed;z-index:10050;display:none;align-items:center;gap:4px;flex-wrap:nowrap;padding:6px;background:#173f70;color:#fff;border:1px solid #8fc5ff;border-radius:9px;box-shadow:0 5px 20px rgba(0,0,0,.35);max-width:calc(100vw - 16px);overflow-x:auto}
+#floatingQuestionToolbar button{white-space:nowrap;border:1px solid rgba(255,255,255,.22);border-radius:6px;padding:7px 9px;background:#2468a5;color:#fff;font-size:12px;font-weight:700;cursor:pointer}
+#floatingQuestionToolbar button:hover{background:#1d4ed8}
+#floatingQuestionToolbar button:focus-visible{outline:2px solid #8fc5ff;outline-offset:2px}
 #floatingQuestionToolbar button:disabled{opacity:.4;cursor:not-allowed}
 #floatingQuestionEditPanel{position:fixed;z-index:10060;display:none;left:50%;top:50%;transform:translate(-50%,-50%);width:min(620px,calc(100vw - 24px));background:#fff;color:#172033;border:1px solid #94a3b8;border-radius:12px;padding:14px;box-shadow:0 12px 40px rgba(0,0,0,.45)}
 #floatingQuestionEditPanel textarea{width:100%;min-height:150px;resize:vertical;box-sizing:border-box;font:inherit;line-height:1.5;padding:10px;border:1px solid #94a3b8;border-radius:8px;background:#fff;color:#111}
 #floatingQuestionEditPanel .fq-actions{display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap;margin-top:10px}
-#floatingQuestionEditPanel .fq-actions button{padding:8px 13px;border:0;border-radius:7px;background:#1769aa;color:#fff;font-weight:700;cursor:pointer}
-#floatingQuestionEditPanel .fq-actions button[data-fq-cancel]{background:#475569}
+#floatingQuestionEditPanel .fq-actions button{padding:8px 13px;border:0;border-radius:7px;background:#2468a5;color:#fff;font-weight:700;cursor:pointer}
+#floatingQuestionEditPanel .fq-actions button:hover{background:#1d4ed8}
+#floatingQuestionEditPanel .fq-actions button[data-fq-cancel]{background:#e8eef6;color:#173f70;border:1px solid #cbd5e1}
+#floatingQuestionEditPanel .fq-actions button[data-fq-cancel]:hover{background:#dceaf7}
 body.dark #floatingQuestionEditPanel{background:#1f2937;color:#f8fafc;border-color:#64748b}
 body.dark #floatingQuestionEditPanel textarea{background:#111827;color:#f8fafc;border-color:#64748b}
 #paper .paperq.fq-selected{outline:2px solid #38bdf8;outline-offset:3px;border-radius:4px}
@@ -668,7 +676,7 @@ body.dark #floatingQuestionEditPanel textarea{background:#111827;color:#f8fafc;b
 
 </style>
 </head><body>
-<header><div class="header-inner"><div class="brand"><h1>பத்தாம் வகுப்பு தமிழ் – வினாத்தாள் உருவாக்கி</h1><span class="version-label" aria-label="Version 2026.12.05.06">v2026.12.05.06</span></div><div class="header-tools"><button class="icon-button home-button" id="homeToggle" type="button" title="முகப்பு" aria-label="முகப்பு">⌂</button><div class="tools-dropdown"><button class="icon-button menu-button" id="toolsMenuToggle" type="button" title="பிற அமைப்புகள்" aria-label="பிற அமைப்புகள்" aria-expanded="false" aria-controls="toolsMenu">☰</button><div class="tools-menu hidden" id="toolsMenu" role="menu"><button class="tools-menu-item" id="desktopModeToggle" type="button" role="menuitem"><span class="tool-menu-icon" data-tool-icon>▣</span><span>கணினி / கைப்பேசி காட்சி</span></button><button class="tools-menu-item" id="themeToggle" type="button" role="menuitem"><span class="tool-menu-icon" data-tool-icon>☾</span><span>தோற்றத்தை மாற்றுக</span></button><button class="tools-menu-item" id="languageToggle" type="button" role="menuitem"><span class="tool-menu-icon" data-tool-icon>文</span><span>மொழியை மாற்றுக</span></button><button class="tools-menu-item" id="teacherToggle" type="button" role="menuitem"><span class="tool-menu-icon" data-tool-icon>♙</span><span>ஆசிரியர் உள்நுழைவு</span></button><button class="tools-menu-item" id="bankToggle" type="button" role="menuitem"><span class="tool-menu-icon" data-tool-icon>▤</span><span>இணைக்கப்பட்ட வினா வங்கி</span></button><button class="tools-menu-item" id="backToggle" type="button" role="menuitem"><span class="tool-menu-icon" data-tool-icon>←</span><span>பின்னால் செல்ல</span></button><button class="tools-menu-item" id="helpToggle" type="button" role="menuitem"><span class="tool-menu-icon" data-tool-icon>?</span><span>உதவி கையேடு</span></button></div></div></div></div></header>
+<header><div class="header-inner"><div class="brand"><h1>பத்தாம் வகுப்பு தமிழ் – வினாத்தாள் உருவாக்கி</h1><span class="version-label" aria-label="Version 2026.12.05.07">v2026.12.05.07</span></div><div class="header-tools"><button class="icon-button home-button" id="homeToggle" type="button" title="முகப்பு" aria-label="முகப்பு">⌂</button><div class="tools-dropdown"><button class="icon-button menu-button" id="toolsMenuToggle" type="button" title="பிற அமைப்புகள்" aria-label="பிற அமைப்புகள்" aria-expanded="false" aria-controls="toolsMenu">☰</button><div class="tools-menu hidden" id="toolsMenu" role="menu"><button class="tools-menu-item" id="desktopModeToggle" type="button" role="menuitem"><span class="tool-menu-icon" data-tool-icon>▣</span><span>கணினி / கைப்பேசி காட்சி</span></button><button class="tools-menu-item" id="themeToggle" type="button" role="menuitem"><span class="tool-menu-icon" data-tool-icon>☾</span><span>தோற்றத்தை மாற்றுக</span></button><button class="tools-menu-item" id="languageToggle" type="button" role="menuitem"><span class="tool-menu-icon" data-tool-icon>文</span><span>மொழியை மாற்றுக</span></button><button class="tools-menu-item" id="teacherToggle" type="button" role="menuitem"><span class="tool-menu-icon" data-tool-icon>♙</span><span>ஆசிரியர் உள்நுழைவு</span></button><button class="tools-menu-item" id="bankToggle" type="button" role="menuitem"><span class="tool-menu-icon" data-tool-icon>▤</span><span>இணைக்கப்பட்ட வினா வங்கி</span></button><button class="tools-menu-item" id="backToggle" type="button" role="menuitem"><span class="tool-menu-icon" data-tool-icon>←</span><span>பின்னால் செல்ல</span></button><button class="tools-menu-item" id="helpToggle" type="button" role="menuitem"><span class="tool-menu-icon" data-tool-icon>?</span><span>உதவி கையேடு</span></button></div></div></div></div></header>
 <main>
 <section class="card utility-card hidden" id="loginCard">
   <h2>பொது வினாத்தாள் உருவாக்கி</h2>
@@ -1834,7 +1842,7 @@ document.addEventListener('click',e=>{
 });
 
 
-/* VERSION 2026.12.05.06 TEST PATCH: floating question toolbar with paper-local editing. */
+/* VERSION 2026.12.05.07: confirmed floating question toolbar with paper-local editing. */
 (function installFloatingQuestionEditor(){
  const paper=document.getElementById('paper'); if(!paper)return;
  const toolbar=document.createElement('div');toolbar.id='floatingQuestionToolbar';toolbar.setAttribute('role','toolbar');toolbar.setAttribute('aria-label','Question editor');
