@@ -497,6 +497,22 @@ body.dark .set-builder .muted{color:#cbd5e1!important}
   outline: 2px solid #8fc5ff;
   outline-offset: 2px;
 }
+
+/* Floating question editor toolbar - local preview only */
+#floatingQuestionToolbar{position:fixed;z-index:10050;display:none;align-items:center;gap:4px;flex-wrap:nowrap;padding:6px;background:#164e3b;color:#fff;border:1px solid #6ee7b7;border-radius:9px;box-shadow:0 5px 20px rgba(0,0,0,.35);max-width:calc(100vw - 16px);overflow-x:auto}
+#floatingQuestionToolbar button{white-space:nowrap;border:0;border-radius:6px;padding:7px 9px;background:#285f4e;color:#fff;font-size:12px;font-weight:700;cursor:pointer}
+#floatingQuestionToolbar button:hover{background:#347a63}
+#floatingQuestionToolbar button:disabled{opacity:.4;cursor:not-allowed}
+#floatingQuestionEditPanel{position:fixed;z-index:10060;display:none;left:50%;top:50%;transform:translate(-50%,-50%);width:min(620px,calc(100vw - 24px));background:#fff;color:#172033;border:1px solid #94a3b8;border-radius:12px;padding:14px;box-shadow:0 12px 40px rgba(0,0,0,.45)}
+#floatingQuestionEditPanel textarea{width:100%;min-height:150px;resize:vertical;box-sizing:border-box;font:inherit;line-height:1.5;padding:10px;border:1px solid #94a3b8;border-radius:8px;background:#fff;color:#111}
+#floatingQuestionEditPanel .fq-actions{display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap;margin-top:10px}
+#floatingQuestionEditPanel .fq-actions button{padding:8px 13px;border:0;border-radius:7px;background:#1769aa;color:#fff;font-weight:700;cursor:pointer}
+#floatingQuestionEditPanel .fq-actions button[data-fq-cancel]{background:#475569}
+body.dark #floatingQuestionEditPanel{background:#1f2937;color:#f8fafc;border-color:#64748b}
+body.dark #floatingQuestionEditPanel textarea{background:#111827;color:#f8fafc;border-color:#64748b}
+#paper .paperq.fq-selected{outline:2px solid #38bdf8;outline-offset:3px;border-radius:4px}
+@media print{#floatingQuestionToolbar,#floatingQuestionEditPanel{display:none!important}#paper .paperq.fq-selected{outline:none!important}}
+
 </style><style>
 
 /* Adaptive Q24-Q28 layout: two columns only when every child fits on one line. */
@@ -1816,4 +1832,40 @@ document.addEventListener('click',e=>{
  box.querySelectorAll('input[type="checkbox"]').forEach(input=>input.checked=checked);
  updateFilterCounts();
 });
+
+
+/* VERSION 2026.12.05.06 TEST PATCH: floating question toolbar with paper-local editing. */
+(function installFloatingQuestionEditor(){
+ const paper=document.getElementById('paper'); if(!paper)return;
+ const toolbar=document.createElement('div');toolbar.id='floatingQuestionToolbar';toolbar.setAttribute('role','toolbar');toolbar.setAttribute('aria-label','Question editor');
+ const editPanel=document.createElement('div');editPanel.id='floatingQuestionEditPanel';editPanel.innerHTML='<b id="fqEditTitle">Edit Question</b><p id="fqEditNote" style="font-size:12px;margin:6px 0 9px">Changes apply only to this generated paper. The question bank is not modified.</p><textarea id="fqEditText" spellcheck="false"></textarea><div class="fq-actions"><button type="button" data-fq-cancel>Cancel</button><button type="button" data-fq-save>Save to this paper</button></div>';
+ document.body.append(toolbar,editPanel);
+ let selectedBlock=null,selectedBody=null;
+ const labels=()=>uiLanguage==='en'?['↻ Swap','☰ Choose','🔒 Lock','↑ Up','↓ Down','✎ Edit Question','✕ Close']:['↻ மாற்று','☰ தேர்வு','🔒 பூட்டு','↑ மேலே','↓ கீழே','✎ வினாவைத் திருத்து','✕ மூடு'];
+ function drawToolbar(){const names=labels();const actions=['swap','choose','lock','up','down','edit','close'];toolbar.innerHTML=actions.map((a,i)=>`<button type="button" data-fq-action="${a}">${names[i]}</button>`).join('');}
+ function positionToolbar(block){const r=block.getBoundingClientRect();toolbar.style.display='flex';const w=toolbar.offsetWidth,h=toolbar.offsetHeight;let left=Math.max(8,Math.min(window.innerWidth-w-8,r.left));let top=r.top-h-8;if(top<8)top=Math.min(window.innerHeight-h-8,r.bottom+8);toolbar.style.left=left+'px';toolbar.style.top=top+'px';}
+ function closeToolbar(){toolbar.style.display='none';if(selectedBlock)selectedBlock.classList.remove('fq-selected');selectedBlock=null;selectedBody=null;}
+ function getSwapControl(){return selectedBlock?.querySelector('.inside-swap .swap-control, .inside-swap')||selectedBlock?.querySelector('.swap-control');}
+ function openPicker(){const wrap=getSwapControl();if(!wrap)return;const btn=wrap.querySelector('[data-toggle-pick]');const sel=wrap.querySelector('[data-pick]');if(btn){if(!wrap.classList.contains('editing'))btn.click();}if(sel){sel.classList.add('open');sel.focus();}}
+ function openEdit(){if(!selectedBody){alert(uiLanguage==='en'?'Click the question text first, then choose Edit Question.':'முதலில் வினா உரையைத் தேர்ந்தெடுத்து, பின்னர் வினாவைத் திருத்துக என்பதை அழுத்தவும்.');return;}const value=selectedBody.innerText||selectedBody.textContent||'';document.getElementById('fqEditText').value=value.replace(/\u00a0/g,' ');document.getElementById('fqEditTitle').textContent=uiLanguage==='en'?'Edit Question':'வினாவைத் திருத்துக';document.getElementById('fqEditNote').textContent=uiLanguage==='en'?'Changes apply only to this generated paper. The Firebase question bank is not modified.':'இந்த மாற்றம் தற்போதைய வினாத்தாளில் மட்டும் சேமிக்கப்படும். Firebase வினா வங்கி மாற்றப்படாது.';editPanel.style.display='block';document.getElementById('fqEditText').focus();}
+ toolbar.addEventListener('click',e=>{const btn=e.target.closest('[data-fq-action]');if(!btn||!selectedBlock)return;const action=btn.dataset.fqAction;
+  if(action==='close'){closeToolbar();return;}
+  if(action==='edit'){openEdit();return;}
+  if(action==='swap'||action==='choose'){openPicker();return;}
+  if(action==='lock'){const lock=selectedBlock.querySelector('.inside-swap [data-toggle-pick], .swap-control [data-toggle-pick]');if(lock)lock.click();else alert(uiLanguage==='en'?'No replacement control is available for this question.':'இந்த வினாவிற்கு மாற்றுக் கட்டுப்பாடு இல்லை.');return;}
+  if(action==='up'||action==='down'){const sibling=action==='up'?selectedBlock.previousElementSibling:selectedBlock.nextElementSibling;if(sibling&&sibling.classList.contains('paperq')){if(action==='up')paper.insertBefore(selectedBlock,sibling);else paper.insertBefore(sibling,selectedBlock);positionToolbar(selectedBlock);}return;}
+ });
+ editPanel.querySelector('[data-fq-cancel]').onclick=()=>{editPanel.style.display='none';};
+ editPanel.querySelector('[data-fq-save]').onclick=()=>{if(!selectedBody)return;const value=document.getElementById('fqEditText').value;selectedBody.textContent=value;editPanel.style.display='none';fitPaperColumnLayouts();};
+ paper.addEventListener('click',e=>{
+  if(e.target.closest('.inside-swap,.swap-control'))return;
+  const block=e.target.closest('.paperq');if(!block)return;
+  if(selectedBlock&&selectedBlock!==block)selectedBlock.classList.remove('fq-selected');selectedBlock=block;selectedBlock.classList.add('fq-selected');selectedBody=e.target.closest('.qbody')||block.querySelector('.qbody');drawToolbar();positionToolbar(block);
+ });
+ document.addEventListener('click',e=>{if(toolbar.contains(e.target)||editPanel.contains(e.target)||e.target.closest('#paper .paperq'))return;if(selectedBlock)closeToolbar();});
+ document.addEventListener('keydown',e=>{if(e.key==='Escape'){editPanel.style.display='none';closeToolbar();}});
+ window.addEventListener('scroll',()=>{if(selectedBlock&&toolbar.style.display!=='none')positionToolbar(selectedBlock);},{passive:true});
+ window.addEventListener('resize',()=>{if(selectedBlock&&toolbar.style.display!=='none')positionToolbar(selectedBlock);});
+ const observer=new MutationObserver(()=>{if(selectedBlock&&!paper.contains(selectedBlock))closeToolbar();});observer.observe(paper,{childList:true,subtree:true});
+})();
 </script></body></html>
