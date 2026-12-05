@@ -75,7 +75,7 @@
     unchanged when a duplicate is attempted.
     Status: Confirmed working by user.
   2026.12.06.02:
-    Test update: show only தேர்வெண் and seven boxes for a single paper set; show Set - A/B/etc. only when multiple sets are generated.
+    Test update: ensure தேர்வெண் and seven boxes also appear on normal single-paper generation; multiple sets retain Set - A/B/etc.
     Question wording is fully justified in preview and print/PDF output, with
     text indentation removed. Question numbers and existing question layouts are preserved.
     Status: Confirmed working by user.
@@ -1890,6 +1890,14 @@ function renderCurrentPaper(){
 function makeShuffledSlotSet(baseSlots,selected){
  return shuffleSlotsWithinSections(clonePaperSlots(baseSlots),selected);
 }
+function addSingleSetExamNumberHeader(){
+ const paper=$('paper');
+ if(!paper || paper.querySelector(':scope > .paper-set-topline')) return;
+ const header=document.createElement('div');
+ header.className='paper-set-topline';
+ header.innerHTML='<div class="paper-set-name"></div><div class="exam-number-wrap"><span class="exam-number-title">தேர்வெண்</span><div class="exam-number-boxes" aria-label="தேர்வெண் எழுதுவதற்கான ஏழு கட்டங்கள்">'+ '<span class="exam-number-box"></span>'.repeat(7) +'</div></div>';
+ paper.insertBefore(header,paper.firstChild);
+}
 function renderAllPaperSets(){
  const keepManualEnabled=$('paper').classList.contains('manual-selection-enabled');
  const isCustom=$('pattern').value!=='100';
@@ -1930,7 +1938,7 @@ $('createPaperSets').onclick=()=>{
 $('manualMaster').onclick=()=>{const enabled=$('paper').classList.toggle('manual-selection-enabled');$('manualMaster').setAttribute('aria-pressed',String(enabled));$('manualMaster').textContent=enabled?'✎ திருத்தும் நிலை / EDIT MODE — பூட்ட LOCK':'🔒 பூட்டப்பட்டுள்ளது / LOCKED — திருத்த EDIT அழுத்தவும்';};
 if($('shuffleSelectAll'))$('shuffleSelectAll').onclick=()=>document.querySelectorAll('.shuffle-section').forEach(x=>x.checked=true);
 if($('shuffleClearAll'))$('shuffleClearAll').onclick=()=>document.querySelectorAll('.shuffle-section').forEach(x=>x.checked=false);
-$('generate').onclick=()=>{$('genStatus').classList.remove('hidden','error');try{if($('pattern').value!=='100'){generateCustom();$('genStatus').textContent=`வினாத்தாள் உருவாக்கப்பட்டது. ${customSlots.length} வினாக்கள் · ${customTotalMarks()} மதிப்பெண்கள்.`;}else{paperSlots=buildPaper();let err=validate();if(err)throw new Error(err+'\nசில தலைப்புகளில் பதிவுகள் இல்லையோ அல்லது அவை வேறு recordType-இல் உள்ளனவோ இருக்கலாம். வினா வங்கி மாற்றப்படவில்லை.');$('genStatus').textContent='45 வினா எண்களுக்கான தேர்வு உருவாக்கப்பட்டது. பகுதி II மற்றும் III-இல் தேர்வு விதிகள் அச்சிடப்பட்டுள்ளன.';}rememberOriginalPaperOrder();buildPaperSectionChoices();$('paperSetCount').value='2';$('paperEditor').classList.add('hidden');$('openPaperSets').classList.remove('hidden');$('previewCard').classList.remove('hidden');$('paper').classList.remove('multi-set-mode','manual-selection-enabled');$('manualMaster').classList.add('hidden');renderCurrentPaper();$('previewCard').scrollIntoView({behavior:'smooth'});}catch(e){$('genStatus').textContent=e.message;$('genStatus').classList.add('error');}};$('regenerate').onclick=()=>$('generate').click();
+$('generate').onclick=()=>{$('genStatus').classList.remove('hidden','error');try{if($('pattern').value!=='100'){generateCustom();$('genStatus').textContent=`வினாத்தாள் உருவாக்கப்பட்டது. ${customSlots.length} வினாக்கள் · ${customTotalMarks()} மதிப்பெண்கள்.`;}else{paperSlots=buildPaper();let err=validate();if(err)throw new Error(err+'\nசில தலைப்புகளில் பதிவுகள் இல்லையோ அல்லது அவை வேறு recordType-இல் உள்ளனவோ இருக்கலாம். வினா வங்கி மாற்றப்படவில்லை.');$('genStatus').textContent='45 வினா எண்களுக்கான தேர்வு உருவாக்கப்பட்டது. பகுதி II மற்றும் III-இல் தேர்வு விதிகள் அச்சிடப்பட்டுள்ளன.';}rememberOriginalPaperOrder();buildPaperSectionChoices();$('paperSetCount').value='2';$('paperEditor').classList.add('hidden');$('openPaperSets').classList.remove('hidden');$('previewCard').classList.remove('hidden');$('paper').classList.remove('multi-set-mode','manual-selection-enabled');$('manualMaster').classList.add('hidden');renderCurrentPaper();addSingleSetExamNumberHeader();$('previewCard').scrollIntoView({behavior:'smooth'});}catch(e){$('genStatus').textContent=e.message;$('genStatus').classList.add('error');}};$('regenerate').onclick=()=>$('generate').click();
 
 const originalDocumentTitle=document.title;
 $('print').onclick=()=>{fitPaperColumnLayouts();activatePaperPrintMode();const examName=$('exam').value.trim()||'வினாத்தாள்';document.title=`பத்தாம் வகுப்பு - தமிழ் - ${examName}`;window.print();};
