@@ -107,16 +107,12 @@
 }
 
 
-/* Keep Tamil grammar child-question text in a full-width column. */
-#paper .grammar-subquestions-grid { display:grid; grid-template-columns:minmax(0,1fr) !important; width:100%; max-width:100%; margin-left:8mm; }
-#paper .grammar-subquestions-grid > div,
-#paper .grammar-subquestions-grid .question-line,
-#paper .grammar-subquestions-grid .qbody { display:block; width:100% !important; max-width:100% !important; min-width:0 !important; }
-#paper .grammar-subquestions-grid .qbody { white-space:pre-wrap; overflow-wrap:break-word; word-break:normal; }
-@media print {
- #paper .grammar-subquestions-grid { grid-template-columns:minmax(0,1fr) !important; width:100% !important; margin-left:8mm !important; }
- #paper .grammar-subquestions-grid > div, #paper .grammar-subquestions-grid .question-line, #paper .grammar-subquestions-grid .qbody { width:100% !important; max-width:100% !important; min-width:0 !important; }
-}
+/* Q21-Q28 retain two-column MCQ/grammar options where the content fits. */
+#paper .paperq .mcq-options { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); column-gap:22px; }
+#paper .paperq .mcq-option { min-width:0; overflow-wrap:break-word; word-break:normal; }
+#paper .paperq .grammar-subquestions-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); width:calc(100% - 11mm); max-width:calc(100% - 11mm); margin:4px 0 6px 11mm; column-gap:12px; row-gap:4px; }
+#paper .paperq .grammar-subquestions-grid.grammar-single-column { grid-template-columns:minmax(0,1fr) !important; }
+#paper .paperq .grammar-subquestions-grid > div, #paper .paperq .grammar-subquestions-grid .qbody { min-width:0; max-width:100%; overflow-wrap:break-word; word-break:normal; }
 
 /* Dark theme for the application UI; the generated question paper stays white. */
 body.dark{background:#111827;color:#e5e7eb}
@@ -364,7 +360,8 @@ body.dark .set-builder .muted{color:#cbd5e1!important}
 #paper .paperq .qbody { min-width:0; max-width:100%; overflow-wrap:break-word; word-break:normal; }
 #paper .paperq .mcq-options { width:auto; max-width:calc(100% - 11mm); }
 #paper .paperq img { max-width:100%; height:auto; }
-.set-optin { margin:12px 0 6px; }
+.paper-editor { display:block; width:100%; max-width:850px; margin:12px auto 8px; }
+.set-optin { margin:12px auto 6px; width:100%; max-width:850px; }
 .set-optin-label { display:flex; align-items:flex-start; gap:9px; font-weight:700; line-height:1.5; }
 .set-optin-label input { width:20px; min-width:20px; height:20px; margin:1px 0 0; }
 .set-controls { display:flex; align-items:center; flex-wrap:wrap; gap:8px; margin:8px 0; padding:10px; background:#f3f6fa; border-radius:8px; }
@@ -421,6 +418,8 @@ body.dark .set-builder .muted{color:#cbd5e1!important}
 <p class="muted" id="standardHint">நிலையான முறை: 100 மதிப்பெண்கள் · 3 மணி நேரம் · 45 வினாக்கள். தேர்வு வினாக்கள் ஒவ்வொரு தலைப்பிலிருந்தும் சீரற்ற முறையில் எடுக்கப்படும்.</p>
 <button id="generate">வினாத்தாளை உருவாக்குக</button><div class="status hidden" id="genStatus"></div></section>
 <section class="card hidden" id="previewCard"><h2 class="noprint">வினாத்தாள் முன்னோட்டம்</h2>
+<button type="button" class="manual-master noprint" id="manualMaster" aria-pressed="false">🔒 பூட்டப்பட்டுள்ளது / Locked — திருத்த Edit அழுத்தவும்</button><div id="paper" class="paper"></div>
+<div class="set-optin noprint" id="paperSetsOptIn"><label class="set-optin-label"><input type="checkbox" id="enablePaperSets"> Do you want to make more sets with the same questions?</label></div>
 <div class="paper-editor noprint" id="paperEditor">
  <b>வினாத்தாளிலிருந்து பகுதிகளைத் தேர்ந்தெடுத்து வரிசை மாற்றுக / Select sections in the generated paper and shuffle</b>
  <div class="shuffle-grid" id="paperSectionChoices"></div>
@@ -430,8 +429,7 @@ body.dark .set-builder .muted{color:#cbd5e1!important}
  </div>
  <p class="muted">தேர்ந்தெடுத்த பகுதிகளுக்குள் வினாக்கள் மட்டும் வரிசை மாற்றப்படும். வினா உள்ளடக்கம், படங்கள் மற்றும் பூட்டு நிலை அதே வினாவுடன் இருக்கும்; புதிய வரிசைப்படி எண்கள் மீண்டும் அமைக்கப்படும்.</p>
 </div>
-<button type="button" class="manual-master noprint" id="manualMaster" aria-pressed="false">🔒 பூட்டப்பட்டுள்ளது / Locked — திருத்த Edit அழுத்தவும்</button><div id="paper" class="paper"></div>
-<div class="set-optin noprint" id="paperSetsOptIn"><label class="set-optin-label"><input type="checkbox" id="enablePaperSets"> Do you want to make more sets with the same questions?</label></div>
+
 <div class="set-controls hidden" id="setControls">
   <label for="paperSetCount"><b>வினாத்தாள் தொகுப்புகள் / Paper sets</b></label>
   <select id="paperSetCount"><option value="2">2 Sets</option><option value="4">4 Sets</option></select>
@@ -956,7 +954,7 @@ function fitGrammarChildLayouts(){
       const style=getComputedStyle(body);
       const fontSize=parseFloat(style.fontSize)||16;
       const lineHeight=style.lineHeight==='normal'?fontSize*1.4:(parseFloat(style.lineHeight)||fontSize*1.4);
-      return body.scrollHeight>lineHeight*1.6;
+      return body.scrollHeight>lineHeight*3.2;
     });
     if(needsSingleColumn)group.classList.add('grammar-single-column');
   });
@@ -971,7 +969,7 @@ function fitMcqOptionLayouts(){
       const style=getComputedStyle(option);
       const fontSize=parseFloat(style.fontSize)||16;
       const lineHeight=style.lineHeight==='normal'?fontSize*1.4:(parseFloat(style.lineHeight)||fontSize*1.4);
-      return option.scrollHeight>lineHeight*1.6;
+      return option.scrollHeight>lineHeight*3.2;
     });
     if(needsSingleColumn)group.classList.add('mcq-single-column');
   });
