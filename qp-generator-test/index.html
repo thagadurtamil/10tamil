@@ -385,8 +385,20 @@ body.dark .set-builder .muted{color:#cbd5e1!important}
  #paper .paperq img { max-width:100%!important; height:auto!important; }
  .paper-editor,.manual-master,.paper-controls,.noprint { display:none!important; }
 }
+
+/* Compact header menu: keep the homepage uncluttered while retaining every existing action. */
+.header-inner{position:relative;display:flex;flex-direction:row;align-items:center;justify-content:space-between;gap:12px}
+.header-tools{position:relative;align-self:auto;display:flex;justify-content:flex-end}
+.menu-trigger{display:flex;align-items:center;gap:9px;margin:0;padding:9px 14px;border:1px solid rgba(255,255,255,.4);border-radius:10px;background:rgba(255,255,255,.13);color:#fff;font-size:17px;font-weight:700}
+.menu-trigger:hover{background:rgba(255,255,255,.24)}
+.menu-panel{position:absolute;top:calc(100% + 9px);right:0;width:min(310px,calc(100vw - 28px));padding:8px;background:#fff;color:#173f70;border:1px solid #d7e0eb;border-radius:12px;box-shadow:0 12px 32px rgba(0,0,0,.22);z-index:10000}
+.menu-panel.hidden{display:none!important}
+.menu-item{display:flex;align-items:center;gap:12px;width:100%;margin:0;padding:11px 12px;border:0;border-radius:8px;background:transparent;color:#173f70;text-align:left;font-size:14px;font-weight:600}
+.menu-item:hover,.menu-item:focus{background:#edf4fb;outline:none}
+.menu-icon{display:inline-grid;place-items:center;flex:0 0 28px;width:28px;height:28px;border-radius:7px;background:#e8f0f8;color:#173f70;font-size:19px}
+@media(max-width:650px){.header-inner{flex-direction:row;align-items:center}.header-tools{order:initial;align-self:auto}.brand{order:initial;flex:1}.brand h1{white-space:normal;font-size:clamp(12px,4vw,18px);line-height:1.3}.menu-trigger{padding:8px 11px;font-size:15px}}
 </style></head><body>
-<header><div class="header-inner"><div class="brand"><h1>பத்தாம் வகுப்பு தமிழ் – வினாத்தாள் உருவாக்கி</h1></div><div class="header-tools"><button class="icon-button" id="homeToggle" type="button" title="Home" aria-label="Home">⌂</button><button class="icon-button" id="desktopModeToggle" type="button" title="Desktop mode" aria-label="Desktop mode">▣</button><button class="icon-button" id="themeToggle" type="button" title="Dark theme" aria-label="Dark theme">☾</button><button class="icon-button" id="languageToggle" type="button" title="Switch to English" aria-label="Switch to English">文</button><button class="icon-button" id="teacherToggle" type="button" title="ஆசிரியர் உள்நுழைவு" aria-label="ஆசிரியர் உள்நுழைவு">♙</button><button class="icon-button" id="bankToggle" type="button" title="இணைக்கப்பட்ட வினா வங்கி" aria-label="இணைக்கப்பட்ட வினா வங்கி">▤</button><button class="icon-button" id="backToggle" type="button" title="Back" aria-label="Back">←</button><button class="icon-button help-button" id="helpToggle" type="button" title="Help / உதவி" aria-label="Help / உதவி">?</button></div></div></header>
+<header><div class="header-inner"><div class="brand"><h1>பத்தாம் வகுப்பு தமிழ் – வினாத்தாள் உருவாக்கி</h1></div><div class="header-tools"><button class="menu-trigger" id="menuToggle" type="button" aria-label="Open menu" aria-expanded="false" title="Menu">☰ <span>Menu</span></button><div class="menu-panel hidden" id="headerMenu" aria-label="Main menu"><button class="menu-item" id="homeToggle" type="button" title="Home"><span class="menu-icon">⌂</span><span>Home</span></button><button class="menu-item" id="desktopModeToggle" type="button" title="Desktop mode"><span class="menu-icon">▣</span><span>Desktop mode</span></button><button class="menu-item" id="themeToggle" type="button" title="Dark theme"><span class="menu-icon">☾</span><span>Dark theme</span></button><button class="menu-item" id="languageToggle" type="button" title="Switch to English"><span class="menu-icon">文</span><span>Language</span></button><button class="menu-item" id="teacherToggle" type="button" title="ஆசிரியர் உள்நுழைவு"><span class="menu-icon">♙</span><span>Teacher Login / ஆசிரியர் உள்நுழைவு</span></button><button class="menu-item" id="bankToggle" type="button" title="இணைக்கப்பட்ட வினா வங்கி"><span class="menu-icon">▤</span><span>Question Bank / வினா வங்கி</span></button><button class="menu-item" id="backToggle" type="button" title="Back"><span class="menu-icon">←</span><span>Back</span></button><button class="menu-item" id="helpToggle" type="button" title="Help / உதவி"><span class="menu-icon">?</span><span>Help / உதவி</span></button></div></div></div></header>
 <main>
 <section class="card utility-card hidden" id="loginCard">
   <h2>பொது வினாத்தாள் உருவாக்கி</h2>
@@ -574,7 +586,19 @@ body.dark .set-builder .muted{color:#cbd5e1!important}
  </div>
 </section>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js">
+// Compact header menu controls. Existing button IDs and their original actions are preserved.
+(()=>{
+ const trigger=document.getElementById('menuToggle');
+ const panel=document.getElementById('headerMenu');
+ if(!trigger||!panel)return;
+ const closeMenu=()=>{panel.classList.add('hidden');trigger.setAttribute('aria-expanded','false');};
+ trigger.addEventListener('click',()=>{const opening=panel.classList.contains('hidden');panel.classList.toggle('hidden',!opening);trigger.setAttribute('aria-expanded',String(opening));});
+ panel.addEventListener('click',e=>{if(e.target.closest('.menu-item'))closeMenu();});
+ document.addEventListener('click',e=>{if(!e.target.closest('.header-tools'))closeMenu();});
+ document.addEventListener('keydown',e=>{if(e.key==='Escape')closeMenu();});
+})();
+</script>
 <script type="module">
 import {initializeApp} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
 import {getAuth,signInWithEmailAndPassword,onAuthStateChanged,signOut} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
