@@ -68,19 +68,19 @@
     while respecting the question pattern and other filters. MCQs are excluded from
     heading-diversity counts. Exact duplicate-question prevention remains active.
     Status: Confirmed working by user.
-  TEST PATCH (unconfirmed; based on 2026.12.05.13):
-    Manual question replacement now checks the selected question against every other
-    question slot in the same paper using both record ID and normalized question text.
-    Duplicate manual selections are rejected with an explicit browser popup warning.
-    ID matching is case-insensitive and text matching is normalized; paper stays unchanged.
-    Displayed version remains 2026.12.05.13 pending user confirmation.
+  2026.12.06.01:
+    Manual question replacement rejects a question already used in another slot
+    in the same generated paper. Duplicate detection checks record IDs and normalized
+    question text, and displays an explicit browser popup warning. The paper remains
+    unchanged when a duplicate is attempted.
+    Status: Confirmed working by user.
 
-  BASE: Confirmed version 2026.12.05.12.
+  BASE: Confirmed version 2026.12.05.13.
 
   PRESERVED: Home + Hamburger menu, question bank, paper generation, language/theme,
              print/PDF controls, Firebase configuration, and existing functionality.
 -->
-<meta name="generator-version" content="2026.12.05.13">
+<meta name="generator-version" content="2026.12.06.01">
 <html lang="ta"><head>
 <!-- Confirmed update 2026.12.05.05: Lesson and Portion/Category filters auto-fit in one horizontal row. --><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>பத்தாம் வகுப்பு தமிழ் – வினாத்தாள் உருவாக்கி</title>
@@ -567,6 +567,32 @@ body.dark #floatingQuestionEditPanel textarea{background:#111827;color:#f8fafc;b
 #paper .paperq.fq-selected{outline:2px solid #38bdf8;outline-offset:3px;border-radius:4px}
 @media print{#floatingQuestionToolbar,#floatingQuestionEditPanel{display:none!important}#paper .paperq.fq-selected{outline:none!important}}
 
+
+/* TEST PATCH: Justify question wording in both preview and print without adding a left indent. */
+#paper.paper .paperq .qbody,
+#paper.paper .paperq .qbody p,
+#paper.paper .paperq .qbody .paragraph,
+#paper.paper .paperq .subquestions .qbody,
+#paper.paper .paperq .subquestions-grid .qbody,
+#paper.paper .paperq .grammar-subquestions-grid .qbody {
+  text-align: justify !important;
+  text-justify: inter-word !important;
+  text-align-last: left !important;
+  text-indent: 0 !important;
+}
+@media print {
+  #paper.paper .paperq .qbody,
+  #paper.paper .paperq .qbody p,
+  #paper.paper .paperq .qbody .paragraph,
+  #paper.paper .paperq .subquestions .qbody,
+  #paper.paper .paperq .subquestions-grid .qbody,
+  #paper.paper .paperq .grammar-subquestions-grid .qbody {
+    text-align: justify !important;
+    text-justify: inter-word !important;
+    text-align-last: left !important;
+    text-indent: 0 !important;
+  }
+}
 </style><style>
 
 /* Adaptive Q24-Q28 layout: two columns only when every child fits on one line. */
@@ -722,7 +748,7 @@ body.dark #floatingQuestionEditPanel textarea{background:#111827;color:#f8fafc;b
 
 </style>
 </head><body>
-<header><div class="header-inner"><div class="brand"><h1>பத்தாம் வகுப்பு தமிழ் – வினாத்தாள் உருவாக்கி</h1><span class="version-label" aria-label="Version 2026.12.05.13">v2026.12.05.13</span></div><div class="header-tools"><button class="icon-button home-button" id="homeToggle" type="button" title="முகப்பு" aria-label="முகப்பு">⌂</button><div class="tools-dropdown"><button class="icon-button menu-button" id="toolsMenuToggle" type="button" title="பிற அமைப்புகள்" aria-label="பிற அமைப்புகள்" aria-expanded="false" aria-controls="toolsMenu">☰</button><div class="tools-menu hidden" id="toolsMenu" role="menu"><button class="tools-menu-item" id="desktopModeToggle" type="button" role="menuitem"><span class="tool-menu-icon" data-tool-icon>▣</span><span>கணினி / கைப்பேசி காட்சி</span></button><button class="tools-menu-item" id="themeToggle" type="button" role="menuitem"><span class="tool-menu-icon" data-tool-icon>☾</span><span>தோற்றத்தை மாற்றுக</span></button><button class="tools-menu-item" id="languageToggle" type="button" role="menuitem"><span class="tool-menu-icon" data-tool-icon>文</span><span>மொழியை மாற்றுக</span></button><button class="tools-menu-item" id="teacherToggle" type="button" role="menuitem"><span class="tool-menu-icon" data-tool-icon>♙</span><span>ஆசிரியர் உள்நுழைவு</span></button><button class="tools-menu-item" id="bankToggle" type="button" role="menuitem"><span class="tool-menu-icon" data-tool-icon>▤</span><span>இணைக்கப்பட்ட வினா வங்கி</span></button><button class="tools-menu-item" id="backToggle" type="button" role="menuitem"><span class="tool-menu-icon" data-tool-icon>←</span><span>பின்னால் செல்ல</span></button><button class="tools-menu-item" id="helpToggle" type="button" role="menuitem"><span class="tool-menu-icon" data-tool-icon>?</span><span>உதவி கையேடு</span></button></div></div></div></div></header>
+<header><div class="header-inner"><div class="brand"><h1>பத்தாம் வகுப்பு தமிழ் – வினாத்தாள் உருவாக்கி</h1><span class="version-label" aria-label="Version 2026.12.06.01">v2026.12.06.01</span></div><div class="header-tools"><button class="icon-button home-button" id="homeToggle" type="button" title="முகப்பு" aria-label="முகப்பு">⌂</button><div class="tools-dropdown"><button class="icon-button menu-button" id="toolsMenuToggle" type="button" title="பிற அமைப்புகள்" aria-label="பிற அமைப்புகள்" aria-expanded="false" aria-controls="toolsMenu">☰</button><div class="tools-menu hidden" id="toolsMenu" role="menu"><button class="tools-menu-item" id="desktopModeToggle" type="button" role="menuitem"><span class="tool-menu-icon" data-tool-icon>▣</span><span>கணினி / கைப்பேசி காட்சி</span></button><button class="tools-menu-item" id="themeToggle" type="button" role="menuitem"><span class="tool-menu-icon" data-tool-icon>☾</span><span>தோற்றத்தை மாற்றுக</span></button><button class="tools-menu-item" id="languageToggle" type="button" role="menuitem"><span class="tool-menu-icon" data-tool-icon>文</span><span>மொழியை மாற்றுக</span></button><button class="tools-menu-item" id="teacherToggle" type="button" role="menuitem"><span class="tool-menu-icon" data-tool-icon>♙</span><span>ஆசிரியர் உள்நுழைவு</span></button><button class="tools-menu-item" id="bankToggle" type="button" role="menuitem"><span class="tool-menu-icon" data-tool-icon>▤</span><span>இணைக்கப்பட்ட வினா வங்கி</span></button><button class="tools-menu-item" id="backToggle" type="button" role="menuitem"><span class="tool-menu-icon" data-tool-icon>←</span><span>பின்னால் செல்ல</span></button><button class="tools-menu-item" id="helpToggle" type="button" role="menuitem"><span class="tool-menu-icon" data-tool-icon>?</span><span>உதவி கையேடு</span></button></div></div></div></div></header>
 <main>
 <section class="card utility-card hidden" id="loginCard">
   <h2>பொது வினாத்தாள் உருவாக்கி</h2>
@@ -1984,9 +2010,11 @@ document.addEventListener('click',e=>{
    separately from MCQs. MCQs (records
    with answer options) are exempt. No Firebase question-bank data is changed.
    Status: Confirmed working by user. */
-/* TEST PATCH based on 2026.12.05.13: reject duplicate questions during manual replacement.
-   Checks record IDs and normalized question text against all other slots in the same
-   generated paper. This does not prevent valid repeated headings or alter MCQ rules. */
+/* VERSION 2026.12.06.01 — confirmed manual duplicate prevention.
+   Manual replacement checks record IDs and normalized question text against all other
+   slots in the generated paper. Duplicate selections trigger an explicit browser popup;
+   the existing paper question remains unchanged. Valid repeated headings and MCQ rules
+   are unaffected. Status: Confirmed working by user. */
 /* VERSION 2026.12.05.12: Prevent duplicate question selection across the generated paper.
    Selection uses both record IDs and normalized question text; parent/child records
    selected together are reserved together. Confirmed working by user. */
