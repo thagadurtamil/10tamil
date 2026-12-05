@@ -299,6 +299,10 @@ body.dark .feedback-panel input,body.dark .feedback-panel select,body.dark .feed
 /* Multiple shuffled paper sets */
 .set-builder{margin:14px 0;padding:14px;border:1px solid #cbd5e1;border-radius:10px;background:#f8fafc}
 .set-builder h3{margin:0 0 10px;font-size:16px}
+.multi-set-master{display:flex;align-items:center;gap:10px;padding:12px;border:1px solid #64748b;border-radius:9px;background:#e2e8f0;color:#172033;font-weight:800;cursor:pointer}
+.multi-set-master input{width:20px;height:20px;accent-color:#2563eb}
+body.dark .multi-set-master{background:#273449;color:#f8fafc;border-color:#64748b}
+#multiSetDetails{margin-top:14px}
 .set-builder .set-controls{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
 .set-builder .set-controls label{display:flex;align-items:center;gap:7px;font-weight:600}
 .set-builder .set-controls input[type=radio],.set-builder .shuffle-check input{width:auto}
@@ -306,7 +310,12 @@ body.dark .feedback-panel input,body.dark .feedback-panel select,body.dark .feed
 .shuffle-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
 .shuffle-check{display:flex;align-items:center;gap:7px;padding:7px 9px;border:1px solid #d8e1eb;border-radius:7px;background:#fff;font-size:14px}
 .paper-set-label{font-weight:800;text-align:center;font-size:16px;letter-spacing:.5px;border:1px solid #777;padding:5px;margin:0 0 10px}
-#paper.multi-set-mode .swap-control,#paper.multi-set-mode .inside-swap{display:none!important}
+#paper.multi-set-mode .swap-control{display:none!important}
+#paper.multi-set-mode.manual-selection-enabled .swap-control{display:inline-flex!important}
+#paper.multi-set-mode.manual-selection-enabled .swap-select{display:none}
+#paper.multi-set-mode.manual-selection-enabled .swap-select.open{display:inline-block}
+.manual-master{margin:10px 0 12px;width:100%;font-weight:700}
+body.dark .manual-master{background:#2563eb;color:#fff}
 @media(max-width:650px){.shuffle-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.set-builder{padding:10px}}
 @media print{.multi-paper-set:not(:first-child){break-before:page;page-break-before:always}.paper-set-label{break-after:avoid-page}}
 /* Dark theme: keep the multiple-set controls readable on dark cards */
@@ -352,6 +361,8 @@ body.dark .set-builder .muted{color:#cbd5e1!important}
 <p class="muted" id="standardHint">நிலையான முறை: 100 மதிப்பெண்கள் · 3 மணி நேரம் · 45 வினாக்கள். தேர்வு வினாக்கள் ஒவ்வொரு தலைப்பிலிருந்தும் சீரற்ற முறையில் எடுக்கப்படும்.</p>
 <div class="set-builder" id="multiSetOptions">
  <h3>பல வினாத்தாள் தொகுப்புகள் / Multiple Question Paper Sets</h3>
+ <label class="multi-set-master"><input type="checkbox" id="enableMultiSets"> பல தொகுப்புகளை உருவாக்குக / Enable multiple paper sets</label>
+ <div id="multiSetDetails" class="hidden">
  <div class="set-controls"><b>தொகுப்புகளின் எண்ணிக்கை / Number of sets:</b>
   <label><input type="radio" name="setCount" value="2" checked> 2 Sets</label>
   <label><input type="radio" name="setCount" value="4"> 4 Sets</label>
@@ -360,9 +371,10 @@ body.dark .set-builder .muted{color:#cbd5e1!important}
  <div class="shuffle-actions"><button type="button" class="secondary" id="shuffleSelectAll">அனைத்தையும் தேர்வு செய்க / Select all</button><button type="button" class="secondary" id="shuffleClearAll">தேர்வை நீக்குக / Clear all</button></div>
  <div class="shuffle-grid" id="shuffleSectionList"><label class="shuffle-check"><input type="checkbox" class="shuffle-section" value="A" checked> Section A</label><label class="shuffle-check"><input type="checkbox" class="shuffle-section" value="B" checked> Section B</label><label class="shuffle-check"><input type="checkbox" class="shuffle-section" value="C" checked> Section C</label><label class="shuffle-check"><input type="checkbox" class="shuffle-section" value="D" checked> Section D</label><label class="shuffle-check"><input type="checkbox" class="shuffle-section" value="E" checked> Section E</label><label class="shuffle-check"><input type="checkbox" class="shuffle-section" value="F" checked> Section F</label><label class="shuffle-check"><input type="checkbox" class="shuffle-section" value="G" checked> Section G</label><label class="shuffle-check"><input type="checkbox" class="shuffle-section" value="H" checked> Section H</label><label class="shuffle-check"><input type="checkbox" class="shuffle-section" value="I" checked> Section I</label><label class="shuffle-check"><input type="checkbox" class="shuffle-section" value="J" checked> Section J</label><label class="shuffle-check"><input type="checkbox" class="shuffle-section" value="K" checked> Section K</label><label class="shuffle-check"><input type="checkbox" class="shuffle-section" value="L" checked> Section L</label><label class="shuffle-check"><input type="checkbox" class="shuffle-section" value="M" checked> Section M</label><label class="shuffle-check"><input type="checkbox" class="shuffle-section" value="N" checked> Section N</label><label class="shuffle-check"><input type="checkbox" class="shuffle-section" value="O" checked> Section O</label><label class="shuffle-check"><input type="checkbox" class="shuffle-section" value="P" checked> Section P</label><label class="shuffle-check"><input type="checkbox" class="shuffle-section" value="Q" checked> Section Q</label><label class="shuffle-check"><input type="checkbox" class="shuffle-section" value="R" checked> Section R</label><label class="shuffle-check"><input type="checkbox" class="shuffle-section" value="S" checked> Section S</label><label class="shuffle-check"><input type="checkbox" class="shuffle-section" value="T" checked> Section T</label><label class="shuffle-check"><input type="checkbox" class="shuffle-section" value="U" checked> Section U</label><label class="shuffle-check"><input type="checkbox" class="shuffle-section" value="V" checked> Section V</label></div>
  <p class="muted">தேர்ந்தெடுத்த தலைப்புகளுக்குள் மட்டுமே வினாக்களின் வரிசை மாற்றப்படும். தேர்வு செய்யாத தலைப்புகள் அதே வரிசையில் இருக்கும். / Only questions within ticked sections are shuffled. Unticked sections keep their original order.</p>
+ </div>
 </div>
 <button id="generate">வினாத்தாளை உருவாக்குக</button><div class="status hidden" id="genStatus"></div></section>
-<section class="card hidden" id="previewCard"><h2 class="noprint">வினாத்தாள் முன்னோட்டம்</h2><div id="paper" class="paper"></div><div class="paper-controls noprint" id="paperActions"><div class="paper-action-buttons"><button id="regenerate">மீண்டும் சீரமைக்க</button><button class="secondary" id="print">அச்சிடு / Print</button><button class="secondary" id="downloadPdf">PDF ஆகப் பதிவிறக்குக / Download as PDF</button></div><div class="muted paper-action-note">ஒவ்வொரு வினாவையும் அதே மதிப்பெண் வகையிலிருந்து மாற்றலாம்.</div></div></section>
+<section class="card hidden" id="previewCard"><h2 class="noprint">வினாத்தாள் முன்னோட்டம்</h2><button type="button" class="manual-master noprint" id="manualMaster" aria-pressed="false">✎ தனிப்பட்ட வினா தேர்வை இயக்கு / Enable manual question selection</button><div id="paper" class="paper"></div><div class="paper-controls noprint" id="paperActions"><div class="paper-action-buttons"><button id="regenerate">மீண்டும் சீரமைக்க</button><button class="secondary" id="print">அச்சிடு / Print</button><button class="secondary" id="downloadPdf">PDF ஆகப் பதிவிறக்குக / Download as PDF</button></div><div class="muted paper-action-note">ஒவ்வொரு வினாவையும் அதே மதிப்பெண் வகையிலிருந்து மாற்றலாம்.</div></div></section>
 </main>
 
 
@@ -861,7 +873,7 @@ function bindPaperSelectors(isCustom=false){
   if(opening)target.focus();
  });
  $('paper').querySelectorAll('[data-pick]').forEach(sel=>sel.onchange=()=>{
-  if(sel.value)applySelection(Number(sel.dataset.pick),Number(sel.dataset.index),sel.value,sel.dataset.custom==='1');
+  if(sel.value){applySelection(Number(sel.dataset.pick),Number(sel.dataset.index),sel.value,sel.dataset.custom==='1');if($('paper').classList.contains('multi-set-mode'))renderAllPaperSets();}
  });
 }
 
@@ -1144,6 +1156,7 @@ function makeShuffledSlotSet(baseSlots,selected){
  return slots;
 }
 function renderAllPaperSets(){
+ const keepManualEnabled=$('paper').classList.contains('manual-selection-enabled');
  const isCustom=$('pattern').value!=='100',basePaper=clonePaperSlots(paperSlots),baseCustom=clonePaperSlots(customSlots),selected=selectedShuffleSections();
  const count=Number(document.querySelector('input[name="setCount"]:checked')?.value||2),setNames=['A','B','C','D'],rendered=[];
  for(let i=0;i<count;i++){
@@ -1151,11 +1164,13 @@ function renderAllPaperSets(){
   if(isCustom){customSlots=current;paperSlots=[];}else{paperSlots=current;customSlots=[];}
   renderPaper();rendered.push(`<div class="multi-paper-set"><div class="paper-set-label">SET ${setNames[i]}</div>${$('paper').innerHTML}</div>`);
  }
- paperSlots=basePaper;customSlots=baseCustom;$('paper').classList.add('multi-set-mode');$('paper').innerHTML=rendered.join('');fitPaperColumnLayouts();
+ paperSlots=basePaper;customSlots=baseCustom;$('paper').classList.add('multi-set-mode');$('paper').classList.toggle('manual-selection-enabled',keepManualEnabled);$('paper').innerHTML=rendered.join('');fitPaperColumnLayouts();bindPaperSelectors(false);bindPaperSelectors(true);$('manualMaster').textContent=keepManualEnabled?'✓ தனிப்பட்ட வினா தேர்வை முடக்கு / Disable manual question selection':'✎ தனிப்பட்ட வினா தேர்வை இயக்கு / Enable manual question selection';$('manualMaster').setAttribute('aria-pressed',String(keepManualEnabled));
 }
+$('enableMultiSets').onchange=()=>{$('multiSetDetails').classList.toggle('hidden',!$('enableMultiSets').checked);};
+$('manualMaster').onclick=()=>{const enabled=$('paper').classList.toggle('manual-selection-enabled');$('manualMaster').setAttribute('aria-pressed',String(enabled));$('manualMaster').textContent=enabled?'✓ தனிப்பட்ட வினா தேர்வை முடக்கு / Disable manual question selection':'✎ தனிப்பட்ட வினா தேர்வை இயக்கு / Enable manual question selection';};
 $('shuffleSelectAll').onclick=()=>document.querySelectorAll('.shuffle-section').forEach(x=>x.checked=true);
 $('shuffleClearAll').onclick=()=>document.querySelectorAll('.shuffle-section').forEach(x=>x.checked=false);
-$('generate').onclick=()=>{$('genStatus').classList.remove('hidden','error');try{if($('pattern').value!=='100'){generateCustom();$('genStatus').textContent=`வினாத்தாள் உருவாக்கப்பட்டது. ${customSlots.length} வினாக்கள் · ${customTotalMarks()} மதிப்பெண்கள்.`;}else{paperSlots=buildPaper();let err=validate();if(err)throw new Error(err+'\\nசில தலைப்புகளில் பதிவுகள் இல்லையோ அல்லது அவை வேறு recordType-இல் உள்ளனவோ இருக்கலாம். வினா வங்கி மாற்றப்படவில்லை.');$('genStatus').textContent='45 வினா எண்களுக்கான தேர்வு உருவாக்கப்பட்டது. பகுதி II மற்றும் III-இல் தேர்வு விதிகள் அச்சிடப்பட்டுள்ளன.';}$('previewCard').classList.remove('hidden');renderAllPaperSets();$('previewCard').scrollIntoView({behavior:'smooth'});}catch(e){$('genStatus').textContent=e.message;$('genStatus').classList.add('error');}};$('regenerate').onclick=()=>$('generate').click();
+$('generate').onclick=()=>{$('genStatus').classList.remove('hidden','error');try{if($('pattern').value!=='100'){generateCustom();$('genStatus').textContent=`வினாத்தாள் உருவாக்கப்பட்டது. ${customSlots.length} வினாக்கள் · ${customTotalMarks()} மதிப்பெண்கள்.`;}else{paperSlots=buildPaper();let err=validate();if(err)throw new Error(err+'\nசில தலைப்புகளில் பதிவுகள் இல்லையோ அல்லது அவை வேறு recordType-இல் உள்ளனவோ இருக்கலாம். வினா வங்கி மாற்றப்படவில்லை.');$('genStatus').textContent='45 வினா எண்களுக்கான தேர்வு உருவாக்கப்பட்டது. பகுதி II மற்றும் III-இல் தேர்வு விதிகள் அச்சிடப்பட்டுள்ளன.';}$('previewCard').classList.remove('hidden');if($('enableMultiSets').checked){renderAllPaperSets();$('manualMaster').classList.remove('hidden');}else{$('paper').classList.remove('multi-set-mode','manual-selection-enabled');renderPaper();$('manualMaster').classList.add('hidden');}$('previewCard').scrollIntoView({behavior:'smooth'});}catch(e){$('genStatus').textContent=e.message;$('genStatus').classList.add('error');}}$('regenerate').onclick=()=>$('generate').click();
 
 const originalDocumentTitle=document.title;
 $('print').onclick=()=>{fitPaperColumnLayouts();const examName=$('exam').value.trim()||'வினாத்தாள்';document.title=`பத்தாம் வகுப்பு - தமிழ் - ${examName}`;window.print();};
