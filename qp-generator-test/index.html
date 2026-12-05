@@ -46,12 +46,25 @@
     the question's new position. Numbered child prompts move with their parent question.
     Question text, answer choices, and Firebase question-bank records are unchanged.
     Status: Confirmed working by user.
-  BASE: Confirmed version 2026.12.05.10.
+  2026.12.05.10:
+    Added editable main question text and individual MCQ choices in the floating editor.
+    Edits apply only to the generated paper; Firebase question-bank records are unchanged.
+    Corrected the title bar and version label.
+    Status: Confirmed working by user.
+  2026.12.05.11:
+    Parent and child questions are treated as one question for selection and editing.
+    The editor provides separate fields for the parent question and each child sub-question,
+    preserving child labels and swap controls. Genuine MCQ choices remain separately editable.
+    Changes apply only to the generated paper; Firebase question-bank records are unchanged.
+    Status: Confirmed working by user.
+  TEST PATCH (unconfirmed, based on 2026.12.05.11): Prevent duplicate question text
+  from being selected in multiple slots of the same generated paper.
+  BASE: Confirmed version 2026.12.05.11.
 
   PRESERVED: Home + Hamburger menu, question bank, paper generation, language/theme,
              print/PDF controls, Firebase configuration, and existing functionality.
 -->
-<meta name="generator-version" content="2026.12.05.10">
+<meta name="generator-version" content="2026.12.05.11">
 <html lang="ta"><head>
 <!-- Confirmed update 2026.12.05.05: Lesson and Portion/Category filters auto-fit in one horizontal row. --><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>பத்தாம் வகுப்பு தமிழ் – வினாத்தாள் உருவாக்கி</title>
@@ -693,7 +706,7 @@ body.dark #floatingQuestionEditPanel textarea{background:#111827;color:#f8fafc;b
 
 </style>
 </head><body>
-<header><div class="header-inner"><div class="brand"><h1>பத்தாம் வகுப்பு தமிழ் – வினாத்தாள் உருவாக்கி</h1><span class="version-label" aria-label="Version 2026.12.05.10">v2026.12.05.10</span></div><div class="header-tools"><button class="icon-button home-button" id="homeToggle" type="button" title="முகப்பு" aria-label="முகப்பு">⌂</button><div class="tools-dropdown"><button class="icon-button menu-button" id="toolsMenuToggle" type="button" title="பிற அமைப்புகள்" aria-label="பிற அமைப்புகள்" aria-expanded="false" aria-controls="toolsMenu">☰</button><div class="tools-menu hidden" id="toolsMenu" role="menu"><button class="tools-menu-item" id="desktopModeToggle" type="button" role="menuitem"><span class="tool-menu-icon" data-tool-icon>▣</span><span>கணினி / கைப்பேசி காட்சி</span></button><button class="tools-menu-item" id="themeToggle" type="button" role="menuitem"><span class="tool-menu-icon" data-tool-icon>☾</span><span>தோற்றத்தை மாற்றுக</span></button><button class="tools-menu-item" id="languageToggle" type="button" role="menuitem"><span class="tool-menu-icon" data-tool-icon>文</span><span>மொழியை மாற்றுக</span></button><button class="tools-menu-item" id="teacherToggle" type="button" role="menuitem"><span class="tool-menu-icon" data-tool-icon>♙</span><span>ஆசிரியர் உள்நுழைவு</span></button><button class="tools-menu-item" id="bankToggle" type="button" role="menuitem"><span class="tool-menu-icon" data-tool-icon>▤</span><span>இணைக்கப்பட்ட வினா வங்கி</span></button><button class="tools-menu-item" id="backToggle" type="button" role="menuitem"><span class="tool-menu-icon" data-tool-icon>←</span><span>பின்னால் செல்ல</span></button><button class="tools-menu-item" id="helpToggle" type="button" role="menuitem"><span class="tool-menu-icon" data-tool-icon>?</span><span>உதவி கையேடு</span></button></div></div></div></div></header>
+<header><div class="header-inner"><div class="brand"><h1>பத்தாம் வகுப்பு தமிழ் – வினாத்தாள் உருவாக்கி</h1><span class="version-label" aria-label="Version 2026.12.05.11">v2026.12.05.11</span></div><div class="header-tools"><button class="icon-button home-button" id="homeToggle" type="button" title="முகப்பு" aria-label="முகப்பு">⌂</button><div class="tools-dropdown"><button class="icon-button menu-button" id="toolsMenuToggle" type="button" title="பிற அமைப்புகள்" aria-label="பிற அமைப்புகள்" aria-expanded="false" aria-controls="toolsMenu">☰</button><div class="tools-menu hidden" id="toolsMenu" role="menu"><button class="tools-menu-item" id="desktopModeToggle" type="button" role="menuitem"><span class="tool-menu-icon" data-tool-icon>▣</span><span>கணினி / கைப்பேசி காட்சி</span></button><button class="tools-menu-item" id="themeToggle" type="button" role="menuitem"><span class="tool-menu-icon" data-tool-icon>☾</span><span>தோற்றத்தை மாற்றுக</span></button><button class="tools-menu-item" id="languageToggle" type="button" role="menuitem"><span class="tool-menu-icon" data-tool-icon>文</span><span>மொழியை மாற்றுக</span></button><button class="tools-menu-item" id="teacherToggle" type="button" role="menuitem"><span class="tool-menu-icon" data-tool-icon>♙</span><span>ஆசிரியர் உள்நுழைவு</span></button><button class="tools-menu-item" id="bankToggle" type="button" role="menuitem"><span class="tool-menu-icon" data-tool-icon>▤</span><span>இணைக்கப்பட்ட வினா வங்கி</span></button><button class="tools-menu-item" id="backToggle" type="button" role="menuitem"><span class="tool-menu-icon" data-tool-icon>←</span><span>பின்னால் செல்ல</span></button><button class="tools-menu-item" id="helpToggle" type="button" role="menuitem"><span class="tool-menu-icon" data-tool-icon>?</span><span>உதவி கையேடு</span></button></div></div></div></div></header>
 <main>
 <section class="card utility-card hidden" id="loginCard">
   <h2>பொது வினாத்தாள் உருவாக்கி</h2>
@@ -963,7 +976,11 @@ function childrenOf(parent){
 function pool(h){return records.filter(r=>heading(r)===h)}
 function singles(h){return pool(h).filter(r=>type(r)==='single'||(type(r)==='parent'&&!childrenOf(r).length))}
 function parents(h){return pool(h).filter(r=>type(r)==='parent'&&childrenOf(r).length)}
-function pickOne(arr,used=new Set()){let a=shuffle(arr.filter(x=>!used.has(x.id)));return a[0]||null}
+function questionFingerprint(r){return String(text(r)||'').replace(/<[^>]*>/g,' ').replace(/&nbsp;/gi,' ').replace(/[\s\u200b]+/g,' ').replace(/[.,;:!?\u0964\u0965]/g,'').trim().toLocaleLowerCase();}
+function availableRecords(arr,used){return arr.filter(r=>!used.ids.has(String(r.id))&&!used.texts.has(questionFingerprint(r)));}
+function reserveRecord(r,used){if(!r)return;used.ids.add(String(r.id));const fp=questionFingerprint(r);if(fp)used.texts.add(fp);}
+function pickOne(arr,used={ids:new Set(),texts:new Set()}){const a=shuffle(availableRecords(arr,used));const r=a[0]||null;if(r)reserveRecord(r,used);return r}
+function reserveItemTree(record,children,used){reserveRecord(record,used);for(const child of children||[])reserveRecord(child,used);}
 function makeSlot(n,h,mark,label,mode='single',opts={}){return {n,h,mark,label,mode,opts,items:[],used:[]}}
 function item(r,extra={}){return {record:r,content:text(r),...extra}}
 function optionsOf(r){const v=r?.options??r?.choices??r?.answers??[];if(Array.isArray(v))return v.map(x=>typeof x==='object'?(x.text??x.content??x.value??''):String(x)).filter(x=>String(x).trim());if(v&&typeof v==='object')return Object.values(v).map(x=>typeof x==='object'?(x.text??x.content??x.value??''):String(x)).filter(x=>String(x).trim());if(typeof v==='string'&&v.trim())return v.split(/\n|\r/).map(x=>x.trim()).filter(Boolean);return []}
@@ -979,14 +996,14 @@ function promptHtml(it,num='',prefix='',flow=false){
    ? `<div class="record-image-wrap"><img src="${esc(attachedImage)}" alt="வினா படம்"></div>` : '';
  return `<div class="question-line">${num?`<span class="qnum">${num}</span>`:''}<span class="qbody${flow?' justify-flow':''}">${prefix}${body}</span></div>${optionHtml(r)}${imageHtml}`;
 }
-function fillSingle(slot){let r=pickOne(singles(slot.h));if(!r)return false;slot.items=[item(r)];slot.used=[r.id];return true}
-function fillPair(slot){let a=shuffle(singles(slot.h));if(a.length<2)return fillSingle(slot);slot.items=[item(a[0]),item(a[1])];slot.used=a.slice(0,2).map(x=>x.id);return true}
-function fillParentChildren(slot,requiredChildren=2){let p=pickOne(parents(slot.h));if(!p){let a=shuffle(singles(slot.h));if(!a.length)return false;slot.items=[item(a[0])];slot.used=[a[0].id];return true}let ch=shuffle(childrenOf(p));slot.items=[item(p,{children:ch.slice(0,requiredChildren).map(item)})];slot.used=[p.id,...ch.slice(0,requiredChildren).map(x=>x.id)];return true}
-function fillShared(slot,count){let p=pickOne(parents(slot.h));if(p){let ch=shuffle(childrenOf(p));slot.items=[item(p,{children:ch.slice(0,count).map(item)})];slot.used=[p.id,...ch.slice(0,count).map(x=>x.id)];return true}let a=shuffle(singles(slot.h)).slice(0,count);if(!a.length)return false;slot.items=a.map(item);slot.used=a.map(x=>x.id);return true}
-function fillVisual(slot){
-  const p=pickOne(parents(slot.h));
-  if(p){const ch=pickOne(childrenOf(p));if(!ch)return false;slot.items=[item(p,{visual:item(ch)})];slot.used=[p.id,ch.id];return true;}
-  const old=pickOne(singles(slot.h));if(!old)return false;slot.items=[item(old)];slot.used=[old.id];return true;
+function fillSingle(slot,used){let r=pickOne(singles(slot.h),used);if(!r)return false;slot.items=[item(r)];slot.used=[r.id];return true}
+function fillPair(slot,used){let a=shuffle(availableRecords(singles(slot.h),used));if(a.length<2)return fillSingle(slot,used);a=a.slice(0,2);a.forEach(r=>reserveRecord(r,used));slot.items=a.map(item);slot.used=a.map(x=>x.id);return true}
+function fillParentChildren(slot,requiredChildren=2,used){let p=pickOne(parents(slot.h),used);if(!p){let a=pickOne(singles(slot.h),used);if(!a)return false;slot.items=[item(a)];slot.used=[a.id];return true}let ch=shuffle(availableRecords(childrenOf(p),used)).slice(0,requiredChildren);reserveItemTree(p,ch,used);slot.items=[item(p,{children:ch.map(item)})];slot.used=[p.id,...ch.map(x=>x.id)];return true}
+function fillShared(slot,count,used){let p=pickOne(parents(slot.h),used);if(p){let ch=shuffle(availableRecords(childrenOf(p),used)).slice(0,count);reserveItemTree(p,ch,used);slot.items=[item(p,{children:ch.map(item)})];slot.used=[p.id,...ch.map(x=>x.id)];return true}let a=shuffle(availableRecords(singles(slot.h),used)).slice(0,count);if(!a.length)return false;a.forEach(r=>reserveRecord(r,used));slot.items=a.map(item);slot.used=a.map(x=>x.id);return true}
+function fillVisual(slot,used){
+  const p=pickOne(parents(slot.h),used);
+  if(p){const ch=pickOne(childrenOf(p),used);if(!ch)return false;slot.items=[item(p,{visual:item(ch)})];slot.used=[p.id,ch.id];return true;}
+  const old=pickOne(singles(slot.h),used);if(!old)return false;slot.items=[item(old)];slot.used=[old.id];return true;
 }
 function mediaUrl(r){
   // Q40 images imported from Word are stored as base64 data URLs in imageData.
@@ -1130,25 +1147,25 @@ function numberedParentLine(slot,content,index=0){
  return `<div class="question-line"><span class="qnum qnum-with-swap"><span class="question-number">${slot.n}.</span>${inlineSwapHtml(slot,index)}</span><span class="qbody">${content}</span></div>`;
 }
 
-function grammarSlots(){let candidates=shuffle(parents('G')).filter(p=>childrenOf(p).length>=2);let out=[];for(let i=0;i<4;i++){let s=makeSlot(24+i,'G',2,'இலக்கணம்','grammar');let p=candidates[i];if(p){let ch=shuffle(childrenOf(p));s.items=[item(p,{children:ch.slice(0,2).map(item)})];s.used=[p.id,...ch.slice(0,2).map(x=>x.id)];}else{let a=shuffle(singles('G'));if(a.length){s.items=[item(a[i%a.length])];s.used=[a[i%a.length].id]}}out.push(s)}return out}
-function buildPaper(){let out=[];
+function grammarSlots(used){let out=[];for(let i=0;i<4;i++){let s=makeSlot(24+i,'G',2,'இலக்கணம்','grammar');let p=pickOne(parents('G').filter(x=>childrenOf(x).length>=2),used);if(p){let ch=shuffle(availableRecords(childrenOf(p),used)).slice(0,2);reserveItemTree(p,ch,used);s.items=[item(p,{children:ch.map(item)})];s.used=[p.id,...ch.map(x=>x.id)];}else{let a=pickOne(singles('G'),used);if(a){s.items=[item(a)];s.used=[a.id]}}out.push(s)}return out}
+function buildPaper(){let out=[];const used={ids:new Set(),texts:new Set()};
 // Part I: Q1-11 from A; poem-based questions are numbered dynamically from the B slot.
-for(let n=1;n<=11;n++){let s=makeSlot(n,'A',1,n,'single');fillSingle(s);out.push(s)}
-let b=makeSlot(12,'B',1,'பாடல் அடிப்படையிலான வினாக்கள்','shared',{count:4});fillShared(b,4);out.push(b);
+for(let n=1;n<=11;n++){let s=makeSlot(n,'A',1,n,'single');fillSingle(s,used);out.push(s)}
+let b=makeSlot(12,'B',1,'பாடல் அடிப்படையிலான வினாக்கள்','shared',{count:4});fillShared(b,4,used);out.push(b);
 // Part II division 1: Q16 C, Q17-20 D, Q21 E compulsory. 3 of Q16-20 + Q21 answered.
-let c=makeSlot(16,'C',2,'விடைக்கேற்ற வினாக்கள்','parent',{});fillParentChildren(c,2);out.push(c);
-for(let n=17;n<=20;n++){let s=makeSlot(n,'D',2,n);fillSingle(s);out.push(s)}
+let c=makeSlot(16,'C',2,'விடைக்கேற்ற வினாக்கள்','parent',{});fillParentChildren(c,2,used);out.push(c);
+for(let n=17;n<=20;n++){let s=makeSlot(n,'D',2,n);fillSingle(s,used);out.push(s)}
 let e=makeSlot(21,'E',2,'திருக்குறள் – கட்டாயம்');fillSingle(e);out.push(e);
 // Part II division 2: Q22-28, choose any five.
-for(let n=22;n<=23;n++){let s=makeSlot(n,'F',2,n);fillSingle(s);out.push(s)}
-const grammarSet=grammarSlots();for(let n=24;n<=27;n++){let s=makeSlot(n,'G',2,n,'grammar');let g=grammarSet[n-24];s.items=g.items;s.used=g.used;out.push(s)}
-let h=makeSlot(28,'H',2,'கலைச்சொற்கள்');fillParentChildren(h,2);out.push(h);
+for(let n=22;n<=23;n++){let s=makeSlot(n,'F',2,n);fillSingle(s,used);out.push(s)}
+const grammarSet=grammarSlots(used);for(let n=24;n<=27;n++){let s=makeSlot(n,'G',2,n,'grammar');let g=grammarSet[n-24];s.items=g.items;s.used=g.used;out.push(s)}
+let h=makeSlot(28,'H',2,'கலைச்சொற்கள்');fillParentChildren(h,2,used);out.push(h);
 // Part III: 2/3 in each division; Q34 compulsory.
-let i=makeSlot(29,'I',3,'உரைப்பத்தி','shared');fillShared(i,3);out.push(i);
-for(let n=30;n<=31;n++){let s=makeSlot(n,'J',3,n);fillSingle(s);out.push(s)}
-for(let n=32;n<=33;n++){let s=makeSlot(n,'K',3,n);fillSingle(s);out.push(s)}
+let i=makeSlot(29,'I',3,'உரைப்பத்தி','shared');fillShared(i,3,used);out.push(i);
+for(let n=30;n<=31;n++){let s=makeSlot(n,'J',3,n);fillSingle(s,used);out.push(s)}
+for(let n=32;n<=33;n++){let s=makeSlot(n,'K',3,n);fillSingle(s,used);out.push(s)}
 let l=makeSlot(34,'L',3,'மனப்பாடப் பாடல் – கட்டாயம்');fillSingle(l);out.push(l);
-for(let n=35;n<=36;n++){let s=makeSlot(n,'M',3,n);fillSingle(s);out.push(s)}
+for(let n=35;n<=36;n++){let s=makeSlot(n,'M',3,n);fillSingle(s,used);out.push(s)}
 let nn=makeSlot(37,'N',3,'அலகிடுதல்');fillSingle(nn);out.push(nn);
 // Parts IV and V: internal choice; two alternatives from each heading.
 for(let n=38;n<=42;n++){
@@ -1156,10 +1173,10 @@ for(let n=38;n<=42;n++){
  let mode=(n===40||n===41)?'single':'choice';
  if(n===42)mode='splitChoice';
  let s=makeSlot(n,hcode,5,n,mode);
- if(n===40){s.mode='visual';fillVisual(s);}else if(n===42){const a=pickOne(s42Pool(0));const b=pickOne(s42Pool(1));if(a&&b){s.items=[item(a),item(b)];s.used=[a.id,b.id];}}else if(mode==='choice')fillPair(s);else fillSingle(s);
+ if(n===40){s.mode='visual';fillVisual(s,used);}else if(n===42){const a=pickOne(s42Pool(0),used);const b=pickOne(s42Pool(1),used);if(a&&b){s.items=[item(a),item(b)];s.used=[a.id,b.id];}}else if(mode==='choice')fillPair(s,used);else fillSingle(s,used);
  out.push(s);
 }
-for(let n=43;n<=45;n++){let hcode={43:'T',44:'U',45:'V'}[n];let s=makeSlot(n,hcode,8,n,'choice');fillPair(s);out.push(s)}
+for(let n=43;n<=45;n++){let hcode={43:'T',44:'U',45:'V'}[n];let s=makeSlot(n,hcode,8,n,'choice');fillPair(s,used);out.push(s)}
 return out}
 
 function markValue(r){const raw=r?.marks??r?.mark??r?.markValue??r?.mark_value??'';const m=String(raw).match(/\d+/);return m?Number(m[0]):0}
@@ -1859,9 +1876,10 @@ document.addEventListener('click',e=>{
 });
 
 
-/* UNCONFIRMED TEST PATCH based on confirmed version 2026.12.05.10: Parent and child question editing.
-   Parent-child questions are edited together in one panel; child labels and swap controls are preserved.
-   Genuine MCQ choices remain independently editable. Do not increment version until user confirms. */
+/* VERSION 2026.12.05.11: Parent-child question editing confirmed by user.
+   Parent and child questions are selected and edited together, with separate editable fields
+   for the parent prompt and each child sub-question. Child labels and swap controls are preserved.
+   Genuine MCQ choices remain independently editable. Changes are paper-local; Firebase is unchanged. */
 /* VERSION 2026.12.05.10: Added separate editable fields for each MCQ option in the
    floating Edit Question panel. Saving updates question text and choices in the
    current generated paper only; the Firebase question bank remains unchanged.
