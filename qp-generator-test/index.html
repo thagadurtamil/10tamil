@@ -10,16 +10,17 @@
     is active. Print/PDF temporarily switch the paper to white background and black text,
     then restore dark preview. Android WebView PDF flow restores preview after 12 seconds.
     Status: Confirmed working by user.
-  2026.12.05.04 (TEST):
+  2026.12.05.04:
     Made the top title bar sticky so it remains visible at the top while scrolling.
     Added the current version label beside the application heading.
-    Status: Awaiting user testing.
+    Status: Confirmed working by user on desktop and mobile.
   BASE: Confirmed version 2026.12.05.02 plus the tested dark-preview update.
   PRESERVED: Home + Hamburger menu, question bank, paper generation, language/theme,
              print/PDF controls, Firebase configuration, and existing functionality.
 -->
 <meta name="generator-version" content="2026.12.05.04">
-<html lang="ta"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="ta"><head>
+<!-- TEST UPDATE based on confirmed 2026.12.05.04: lesson and portion/category filters auto-fit in one horizontal row; pending user confirmation. --><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>பத்தாம் வகுப்பு தமிழ் – வினாத்தாள் உருவாக்கி</title>
 <style>
 @font-face{font-family:'TAU Marutham';src:url('./fonts/TAU-Marutham.ttf') format('truetype');font-weight:400;font-style:normal;font-display:swap}
@@ -146,10 +147,11 @@ body.dark .muted{color:#bdc7d5}
 body.dark #customQuestionFilters{background:#1f2937!important;border-color:#4b5563!important;color:#e5e7eb!important}
 body.dark #customQuestionFilters label{color:#e5e7eb!important}
 body.dark #customQuestionFilters .muted{color:#bdc7d5!important}
-.multi-filter-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:7px;max-height:190px;overflow:auto;padding:9px;border:1px solid #cbd5e1;border-radius:9px;background:#fff}
-.multi-filter-list .multi-filter-option{display:flex;align-items:center;gap:8px;min-width:0;margin:0;padding:9px 10px;border-radius:7px;background:#f1f5f9;color:#1f2937;font-weight:500;cursor:pointer}
-.multi-filter-list .multi-filter-option input[type="checkbox"]{appearance:auto!important;-webkit-appearance:checkbox!important;display:inline-block!important;visibility:visible!important;opacity:1!important;position:static!important;width:20px!important;min-width:20px!important;height:20px!important;flex:0 0 20px!important;margin:0!important;padding:0!important;accent-color:#2563eb}
-.multi-filter-list .multi-filter-option span{display:block;min-width:0;overflow-wrap:anywhere}
+/* Keep every lesson/category filter on a single responsive row. JS sets the exact column count from the current option count, including newly added options. */
+.multi-filter-list{display:grid;grid-template-columns:repeat(1,minmax(0,1fr));grid-auto-flow:row;gap:7px;max-height:none;overflow:visible;padding:9px;border:1px solid #cbd5e1;border-radius:9px;background:#fff;min-width:0}
+.multi-filter-list .multi-filter-option{display:flex;align-items:center;gap:5px;min-width:0;margin:0;padding:7px 6px;border-radius:7px;background:#f1f5f9;color:#1f2937;font-weight:500;cursor:pointer;white-space:normal;overflow:hidden}
+.multi-filter-list .multi-filter-option input[type="checkbox"]{appearance:auto!important;-webkit-appearance:checkbox!important;display:inline-block!important;visibility:visible!important;opacity:1!important;position:static!important;width:16px!important;min-width:16px!important;height:16px!important;flex:0 0 16px!important;margin:0!important;padding:0!important;accent-color:#2563eb}
+.multi-filter-list .multi-filter-option span{display:block;min-width:0;overflow-wrap:anywhere;word-break:normal;font-size:clamp(9px,1.1vw,13px);line-height:1.15}
 .filter-empty{grid-column:1/-1;padding:10px 12px;border-radius:7px;background:#fff7ed;color:#9a3412;font-size:.92em;line-height:1.5}
 .filter-actions{display:flex;gap:8px;flex-wrap:wrap;margin:5px 0 8px}.filter-action{padding:7px 10px;font-size:.9em}.filter-count{margin-top:5px}
 body.dark .multi-filter-list{background:#111827;border-color:#4b5563}
@@ -469,7 +471,7 @@ body.dark .set-builder .muted{color:#cbd5e1!important}
 
 /* VERSION 2026.12.05.02: match Print/PDF buttons to the primary Regenerate button. */
 /* VERSION 2026.12.05.03: dark screen preview; white paper mode for print/PDF. */
-/* VERSION 2026.12.05.04 (TEST): keep the title bar fixed at the top while scrolling. */
+/* VERSION 2026.12.05.04: sticky title bar and visible version label; confirmed working. */
 #paperActions #print,
 #paperActions #downloadPdf {
   background: #2468a5 !important;
@@ -1116,10 +1118,13 @@ function renderMultiFilterList(containerId,values,selectedValues){
  const box=$(containerId);if(!box)return;
  if(!values.length){
   const isLesson=containerId==='filterLessonList';
+  box.style.gridTemplateColumns='minmax(0,1fr)';
   box.innerHTML=`<div class="filter-empty" role="status">${isLesson?'பாட விவரங்கள் பொது வினா வங்கியில் இல்லை. ஆசிரியர் வினா வங்கி மேலாளரில் பாடங்களைச் சேமித்து, “பொது வினா வங்கியைப் புதுப்பிக்க” என்பதை அழுத்தவும்.':'பகுதி / வகை விவரங்கள் பொது வினா வங்கியில் இல்லை. ஆசிரியர் வினா வங்கி மேலாளரில் வகைகளைச் சேமித்து, “பொது வினா வங்கியைப் புதுப்பிக்க” என்பதை அழுத்தவும்.'}</div>`;
   return;
  }
  box.innerHTML=values.map(v=>`<label class="multi-filter-option"><input type="checkbox" value="${esc(v)}" ${selectedValues.includes(v)?'checked':''}><span>${esc(v)}</span></label>`).join('');
+ // One grid track per option keeps all current and future lesson/category filters on one row.
+ box.style.gridTemplateColumns=`repeat(${values.length},minmax(0,1fr))`;
 }
 function updateFilterCounts(){
  const lessons=selectedLessonFilter(),portions=selectedPortionFilter();
