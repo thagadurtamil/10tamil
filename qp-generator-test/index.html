@@ -707,7 +707,20 @@ function recordContentHtml(r){
  else {const table=tableDataHtml(r.tableData||r.table||r.rows||r.tableRows);if(table)content+=table;}
  return content;
 }
-function childrenOf(parent){return records.filter(r=>r.parentId===parent.id&&type(r)==='child')}
+function childrenOf(parent){
+ // Support both bank formats: legacy linked child documents and the newer
+ // single parent document that embeds its sub-questions in parent.children.
+ const linked=records.filter(r=>String(r.parentId||'')===String(parent.id)&&type(r)==='child');
+ if(linked.length)return linked;
+ if(Array.isArray(parent.children))return parent.children.map((c,i)=>({
+   id:String(c.id||`${parent.id}${c.suffix||String.fromCharCode(65+i)}`),
+   heading:parent.heading,recordType:'child',parentId:parent.id,
+   content:c.content??c.question??c.text??'',options:c.options??c.choices??[],
+   answer:c.answer??'',imageData:c.imageData??c.imageUrl??null,
+   marks:c.marks??null,lessonNo:parent.lessonNo??null,portion:parent.portion??null
+ })).filter(c=>String(c.content||'').trim());
+ return [];
+}
 function pool(h){return records.filter(r=>heading(r)===h)}
 function singles(h){return pool(h).filter(r=>type(r)==='single'||(type(r)==='parent'&&!childrenOf(r).length))}
 function parents(h){return pool(h).filter(r=>type(r)==='parent'&&childrenOf(r).length)}
@@ -1084,7 +1097,7 @@ if(s.mode==='visual'){let p=pickOne(parents(s.h),old);if(p){let ch=pickOne(child
 function showBank(){ refreshCustomQuestionFilters();$('total').textContent=records.length;$('headings').textContent=new Set(records.map(heading).filter(Boolean)).size;$('setupCard').classList.remove('hidden');let c={};records.forEach(r=>{let h=heading(r)||'?';c[h]=(c[h]||0)+1});$('counts').innerHTML='<p class="muted">'+Object.entries(c).sort((a,b)=>a[0].localeCompare(b[0])).map(([h,n])=>`${h}: ${n}`).join(' · ')+'</p>';}
 async function loadBank(uid){try{const snap=await getDocs(collection(db,'users',uid,'questions'));records=snap.docs.map(d=>({id:d.id,...d.data()}));showBank();$('publish').classList.toggle('hidden',uid!==TEACHER_UID);status('ஆசிரியர் வினா வங்கி ஏற்றப்பட்டது. '+records.length+' பதிவுகள்.');}catch(e){status('ஆசிரியர் வினா வங்கியை வாசிக்க முடியவில்லை: '+e.message,true)}}
 async function loadPublicBank(){try{const snap=await getDocs(collection(db,'publicQuestions'));records=snap.docs.map(d=>({id:d.id,...d.data()}));showBank();$('publish').classList.add('hidden');status(records.length?'பொது வினா வங்கி ஏற்றப்பட்டது. '+records.length+' பதிவுகள்.':'பொது வினா வங்கி இன்னும் வெளியிடப்படவில்லை. ஆசிரியர் உள்நுழைந்து வெளியிட வேண்டும்.',!records.length);}catch(e){status('பொது வினா வங்கியை வாசிக்க முடியவில்லை. Firebase விதிகளில் publicQuestions வாசிப்பு அனுமதி உள்ளதா எனச் சரிபார்க்கவும். '+e.message,true)}}
-function publicProjection(r){const out={};for(const k of ['content','question','text','heading','marks','lessonNo','portion','options','choices','recordType','parentId','imageData','imageUrl','imageURL','mediaUrl','downloadURL','image','url','src','tableHtml','tableHTML','htmlTable','tableData','table','rows','tableRows'])if(r[k]!==undefined)out[k]=r[k];return out;}
+function publicProjection(r){const out={};for(const k of ['content','question','text','heading','marks','lessonNo','portion','options','choices','recordType','parentId','children','imageData','imageUrl','imageURL','mediaUrl','downloadURL','image','url','src','tableHtml','tableHTML','htmlTable','tableData','table','rows','tableRows'])if(r[k]!==undefined)out[k]=r[k];return out;}
 async function publishPublicBank(){if(!currentUser||currentUser.uid!==TEACHER_UID){status('இந்த ஆசிரியர் கணக்கிற்கு வெளியிட அனுமதி இல்லை.',true);return;}try{$('publish').disabled=true;status('பொது வினா வங்கியைப் பாதுகாப்பாக வெளியிடுகிறது…');for(let i=0;i<records.length;i+=400){const batch=writeBatch(db);for(const r of records.slice(i,i+400))batch.set(doc(db,'publicQuestions',r.id),publicProjection(r));await batch.commit();}status('வெற்றிகரமாக வெளியிடப்பட்டது. '+records.length+' பதிவுகள். answer, notes, importedAt போன்ற புலங்கள் வெளியிடப்படவில்லை.');}catch(e){status('வெளியிட முடியவில்லை: '+e.message,true)}finally{$('publish').disabled=false;}}
 
 // Theme and interface language controls. Paper content/question bank text is not translated.
