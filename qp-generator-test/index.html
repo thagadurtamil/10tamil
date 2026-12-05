@@ -1879,8 +1879,28 @@ document.addEventListener('click',e=>{
  function closeToolbar(){toolbar.style.display='none';if(selectedBlock)selectedBlock.classList.remove('fq-selected');selectedBlock=null;selectedBody=null;}
  function getSwapControl(){return selectedBlock?.querySelector('.inside-swap .swap-control, .inside-swap')||selectedBlock?.querySelector('.swap-control');}
  function openPicker(){const wrap=getSwapControl();if(!wrap)return;const btn=wrap.querySelector('[data-toggle-pick]');const sel=wrap.querySelector('[data-pick]');if(btn){if(!wrap.classList.contains('editing'))btn.click();}if(sel){sel.classList.add('open');sel.focus();}}
- function getSelectedChoiceNodes(){if(!selectedBody)return [];const line=selectedBody.closest('.question-line');if(!line)return [...selectedBlock.querySelectorAll('.mcq-option')];let node=line.nextElementSibling;while(node&& !node.classList.contains('question-line')){if(node.classList.contains('mcq-options'))return [...node.querySelectorAll('.mcq-option')];node=node.nextElementSibling;}return [];}
- function openEdit(){if(!selectedBody){alert(uiLanguage==='en'?'Click the question text first, then choose Edit Question.':'முதலில் வினா உரையைத் தேர்ந்தெடுத்து, பின்னர் வினாவைத் திருத்துக என்பதை அழுத்தவும்.');return;}const clone=selectedBody.cloneNode(true);clone.querySelectorAll('.mcq-options,.mcq-option').forEach(el=>el.remove());const value=clone.innerText||clone.textContent||'';document.getElementById('fqEditText').value=value.replace(/\u00a0/g,' ').trim();const choiceBox=document.getElementById('fqChoiceFields');choiceBox.innerHTML='';const choices=getSelectedChoiceNodes();choices.forEach((choice,index)=>{const wrap=document.createElement('div');const label=document.createElement('label');label.textContent=(uiLanguage==='en'?'Option ':'விருப்பம் ')+(index+1);const field=document.createElement('textarea');field.dataset.choiceIndex=String(index);field.value=choice.innerText||choice.textContent||'';wrap.append(label,field);choiceBox.appendChild(wrap);});document.getElementById('fqEditTitle').textContent=uiLanguage==='en'?'Edit Question and Choices':'வினா மற்றும் விடைகளைத் திருத்துக';document.getElementById('fqEditNote').textContent=uiLanguage==='en'?'Changes apply only to this generated paper. The Firebase question bank is not modified.':'இந்த மாற்றம் தற்போதைய வினாத்தாளில் மட்டும் சேமிக்கப்படும். Firebase வினா வங்கி மாற்றப்படாது.';editPanel.style.display='block';document.getElementById('fqEditText').focus();}
+ function getSelectedChoiceNodes(){
+  if(!selectedBody||!selectedBlock)return [];
+  const line=selectedBody.closest('.question-line');
+  if(!line)return [];
+  const owner=line.parentElement;
+  // Child (அ)/(ஆ) questions are wrapped individually. Their own options
+  // live in that wrapper, not in the whole parent .paperq block.
+  if(owner && !owner.classList.contains('paperq')){
+    const local=owner.querySelector(':scope > .mcq-options');
+    if(local)return [...local.querySelectorAll('.mcq-option')];
+  }
+  // A parent question's options are siblings of its own question-line.
+  let node=line.nextElementSibling;
+  while(node){
+    if(node.classList.contains('mcq-options'))return [...node.querySelectorAll('.mcq-option')];
+    if(node.classList.contains('subquestions')||node.classList.contains('subquestions-grid')||node.classList.contains('grammar-subquestions-grid'))break;
+    if(node.classList.contains('question-line'))break;
+    node=node.nextElementSibling;
+  }
+  return [];
+}
+function openEdit(){if(!selectedBody){alert(uiLanguage==='en'?'Click the question text first, then choose Edit Question.':'முதலில் வினா உரையைத் தேர்ந்தெடுத்து, பின்னர் வினாவைத் திருத்துக என்பதை அழுத்தவும்.');return;}const clone=selectedBody.cloneNode(true);clone.querySelectorAll('.mcq-options,.mcq-option').forEach(el=>el.remove());const value=clone.innerText||clone.textContent||'';document.getElementById('fqEditText').value=value.replace(/\u00a0/g,' ').replace(/^\s*[அஆஇஈஉஊ]\)\s*/,'').trim();const choiceBox=document.getElementById('fqChoiceFields');choiceBox.innerHTML='';const choices=getSelectedChoiceNodes();choices.forEach((choice,index)=>{const wrap=document.createElement('div');const label=document.createElement('label');label.textContent=(uiLanguage==='en'?'Option ':'விருப்பம் ')+(index+1);const field=document.createElement('textarea');field.dataset.choiceIndex=String(index);field.value=choice.innerText||choice.textContent||'';wrap.append(label,field);choiceBox.appendChild(wrap);});document.getElementById('fqEditTitle').textContent=uiLanguage==='en'?'Edit Question and Choices':'வினா மற்றும் விடைகளைத் திருத்துக';document.getElementById('fqEditNote').textContent=uiLanguage==='en'?'Changes apply only to this generated paper. The Firebase question bank is not modified.':'இந்த மாற்றம் தற்போதைய வினாத்தாளில் மட்டும் சேமிக்கப்படும். Firebase வினா வங்கி மாற்றப்படாது.';editPanel.style.display='block';document.getElementById('fqEditText').focus();}
  // Recalculate displayed question numbers after an Up/Down move. Preserve any
  // numbered child prompts inside a parent/shared question by applying the same offset.
  function renumberMovedQuestions(){
@@ -1907,7 +1927,19 @@ document.addEventListener('click',e=>{
   if(action==='up'||action==='down'){const sibling=action==='up'?selectedBlock.previousElementSibling:selectedBlock.nextElementSibling;if(sibling&&sibling.classList.contains('paperq')){if(action==='up')paper.insertBefore(selectedBlock,sibling);else paper.insertBefore(sibling,selectedBlock);renumberMovedQuestions();positionToolbar(selectedBlock);}return;}
  });
  editPanel.querySelector('[data-fq-cancel]').onclick=()=>{editPanel.style.display='none';};
- editPanel.querySelector('[data-fq-save]').onclick=()=>{if(!selectedBody)return;const value=document.getElementById('fqEditText').value;const choices=getSelectedChoiceNodes();const fields=[...document.querySelectorAll('#fqChoiceFields textarea')];const clone=selectedBody.cloneNode(true);clone.querySelectorAll('.mcq-options,.mcq-option').forEach(el=>el.remove());const textNodes=[];const walker=document.createTreeWalker(selectedBody,NodeFilter.SHOW_TEXT);while(walker.nextNode())textNodes.push(walker.currentNode);const optionNodes=new Set(choices.flatMap(el=>{const a=[];const w=document.createTreeWalker(el,NodeFilter.SHOW_TEXT);while(w.nextNode())a.push(w.currentNode);return a;}));const editableNodes=textNodes.filter(n=>!([...optionNodes].some(o=>o===n)));if(editableNodes.length){editableNodes[0].nodeValue=value;editableNodes.slice(1).forEach(n=>n.nodeValue='');}else selectedBody.textContent=value;fields.forEach((field,index)=>{if(choices[index])choices[index].textContent=field.value;});editPanel.style.display='none';fitPaperColumnLayouts();};
+ editPanel.querySelector('[data-fq-save]').onclick=()=>{
+  if(!selectedBody)return;
+  const value=document.getElementById('fqEditText').value;
+  const choices=getSelectedChoiceNodes();
+  const fields=[...document.querySelectorAll('#fqChoiceFields textarea')];
+  const currentText=selectedBody.textContent||'';
+  const prefixMatch=currentText.match(/^\s*([அஆஇஈஉஊ]\)\s*)/);
+  const prefix=prefixMatch?prefixMatch[1]:'';
+  selectedBody.textContent=prefix+value;
+  fields.forEach((field,index)=>{if(choices[index])choices[index].textContent=field.value;});
+  editPanel.style.display='none';
+  fitPaperColumnLayouts();
+ };
  paper.addEventListener('click',e=>{
   if(e.target.closest('.inside-swap,.swap-control'))return;
   const block=e.target.closest('.paperq');if(!block)return;
