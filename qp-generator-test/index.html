@@ -75,6 +75,7 @@
     unchanged when a duplicate is attempted.
     Status: Confirmed working by user.
   2026.12.06.02:
+    Test update: show only தேர்வெண் and seven boxes for a single paper set; show Set - A/B/etc. only when multiple sets are generated.
     Question wording is fully justified in preview and print/PDF output, with
     text indentation removed. Question numbers and existing question layouts are preserved.
     Status: Confirmed working by user.
@@ -1900,7 +1901,7 @@ function renderAllPaperSets(){
   const current=i===0?clonePaperSlots(source):makeShuffledSlotSet(source,selected);
   if(isCustom){customSlots=current;paperSlots=[];}else{paperSlots=current;customSlots=[];}
   renderCurrentPaper();
-  const setTitle=`Set - ${setNames[i]}`;
+  const setTitle=count>1?`Set - ${setNames[i]}`:'';
   const setHeader=`<div class="paper-set-topline"><div class="paper-set-name">${setTitle}</div><div class="exam-number-wrap"><span class="exam-number-title">தேர்வெண்</span><div class="exam-number-boxes" aria-label="தேர்வெண் எழுதுவதற்கான ஏழு கட்டங்கள்">${'<span class="exam-number-box"></span>'.repeat(7)}</div></div></div>`;
   rendered.push(`<div class="multi-paper-set">${setHeader}${$('paper').innerHTML}</div>`);
  }
