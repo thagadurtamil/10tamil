@@ -385,36 +385,49 @@ body.dark .set-builder .muted{color:#cbd5e1!important}
  #paper .paperq img { max-width:100%!important; height:auto!important; }
  .paper-editor,.manual-master,.paper-controls,.noprint { display:none!important; }
 }
+</style><style>
 
-/* Compact homepage header menu: retain the original control IDs and handlers. */
-.header-inner{display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:space-between!important;gap:14px!important;position:relative!important}
-.header-inner .brand{width:auto!important;flex:1 1 auto;min-width:0}
-.header-inner .brand h1{white-space:normal!important;line-height:1.3}
-.menu-wrap{position:relative;flex:0 0 auto;z-index:10000}
-.menu-trigger{width:44px!important;height:44px!important;font-size:25px!important;border-radius:10px!important}
-.header-tools#headerMenu{position:absolute;right:0;top:calc(100% + 10px);width:min(300px,88vw);display:flex;flex-direction:column;align-items:stretch;gap:3px;padding:9px;background:#fff;color:#172538;border:1px solid #cbd5e1;border-radius:12px;box-shadow:0 12px 32px rgba(0,0,0,.28);}
-.header-tools#headerMenu[hidden]{display:none!important}
-.header-tools#headerMenu .menu-item{display:flex;align-items:center;gap:11px;padding:5px 7px;border-radius:8px;min-height:48px}
-.header-tools#headerMenu .menu-item:hover{background:#edf4fb}
-.header-tools#headerMenu .menu-item .icon-button{flex:0 0 38px;background:#e8eef6;color:#173f70;border-color:#cbd5e1}
-.header-tools#headerMenu .menu-item span{font-size:14px;font-weight:600;line-height:1.35}
-body.dark .header-tools#headerMenu{background:#1f2937;color:#f8fafc;border-color:#475569}
-body.dark .header-tools#headerMenu .menu-item:hover{background:#334155}
-body.dark .header-tools#headerMenu .menu-item .icon-button{background:#334155;color:#fff;border-color:#64748b}
-@media(max-width:650px){.header-inner{flex-direction:row!important;align-items:center!important}.header-tools#headerMenu{top:calc(100% + 8px)}.header-inner .brand h1{font-size:clamp(12px,4vw,18px)!important;white-space:normal!important}.mobile-back-item{display:flex!important}}
-@media(min-width:651px){.mobile-back-item{display:none!important}}
-
-</style></head><body>
-<header><div class="header-inner"><div class="brand"><h1>பத்தாம் வகுப்பு தமிழ் – வினாத்தாள் உருவாக்கி</h1></div><div class="menu-wrap"><button class="icon-button menu-trigger" id="menuToggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="headerMenu" title="Menu">☰</button><nav class="header-tools" id="headerMenu" aria-label="Main menu" hidden>
-<div class="menu-item"><button class="icon-button" id="homeToggle" type="button" title="Home" aria-label="Home">⌂</button><span>Home / முகப்பு</span></div>
-<div class="menu-item"><button class="icon-button" id="desktopModeToggle" type="button" title="Desktop mode" aria-label="Desktop mode">▣</button><span>Desktop mode / கணினி தோற்றம்</span></div>
-<div class="menu-item"><button class="icon-button" id="themeToggle" type="button" title="Dark theme" aria-label="Dark theme">☾</button><span>Dark / Light theme / தோற்றம்</span></div>
-<div class="menu-item"><button class="icon-button" id="languageToggle" type="button" title="Switch to English" aria-label="Switch to English">文</button><span>Language / மொழி</span></div>
-<div class="menu-item"><button class="icon-button" id="teacherToggle" type="button" title="ஆசிரியர் உள்நுழைவு" aria-label="ஆசிரியர் உள்நுழைவு">♙</button><span>Teacher Login / ஆசிரியர் உள்நுழைவு</span></div>
-<div class="menu-item"><button class="icon-button" id="bankToggle" type="button" title="இணைக்கப்பட்ட வினா வங்கி" aria-label="இணைக்கப்பட்ட வினா வங்கி">▤</button><span>Question Bank / வினா வங்கி</span></div>
-<div class="menu-item mobile-back-item"><button class="icon-button" id="backToggle" type="button" title="Back" aria-label="Back">←</button><span>Back / பின்செல்</span></div>
-<div class="menu-item"><button class="icon-button help-button" id="helpToggle" type="button" title="Help / உதவி" aria-label="Help / உதவி">?</button><span>Help / உதவி</span></div>
-</nav></div></div></header>
+/* Adaptive Q24-Q28 layout: two columns only when every child fits on one line. */
+#paper .paperq .grammar-subquestions-grid,
+#paper .paperq .subquestions-grid {
+  display:grid !important;
+  grid-template-columns:repeat(2,minmax(0,1fr)) !important;
+  grid-auto-flow:row !important;
+  width:calc(100% - 11mm) !important;
+  max-width:calc(100% - 11mm) !important;
+  min-width:0 !important;
+  box-sizing:border-box !important;
+  margin:4px 0 6px 11mm !important;
+  column-gap:12px !important;
+  row-gap:4px !important;
+}
+#paper .paperq .grammar-subquestions-grid.adaptive-single-column,
+#paper .paperq .subquestions-grid.adaptive-single-column {
+  grid-template-columns:minmax(0,1fr) !important;
+  column-gap:0 !important;
+}
+#paper .paperq .grammar-subquestions-grid > div,
+#paper .paperq .subquestions-grid > div,
+#paper .paperq .grammar-subquestions-grid .qbody,
+#paper .paperq .subquestions-grid .qbody {
+  display:block !important;
+  width:100% !important;
+  max-width:100% !important;
+  min-width:0 !important;
+  box-sizing:border-box !important;
+  white-space:pre-wrap !important;
+  overflow-wrap:normal !important;
+  word-break:normal !important;
+}
+@media print {
+  #paper .paperq .grammar-subquestions-grid,
+  #paper .paperq .subquestions-grid { grid-template-columns:repeat(2,minmax(0,1fr)) !important; }
+  #paper .paperq .grammar-subquestions-grid.adaptive-single-column,
+  #paper .paperq .subquestions-grid.adaptive-single-column { grid-template-columns:minmax(0,1fr) !important; }
+}
+</style>
+</head><body>
+<header><div class="header-inner"><div class="brand"><h1>பத்தாம் வகுப்பு தமிழ் – வினாத்தாள் உருவாக்கி</h1></div><div class="header-tools"><button class="icon-button" id="homeToggle" type="button" title="Home" aria-label="Home">⌂</button><button class="icon-button" id="desktopModeToggle" type="button" title="Desktop mode" aria-label="Desktop mode">▣</button><button class="icon-button" id="themeToggle" type="button" title="Dark theme" aria-label="Dark theme">☾</button><button class="icon-button" id="languageToggle" type="button" title="Switch to English" aria-label="Switch to English">文</button><button class="icon-button" id="teacherToggle" type="button" title="ஆசிரியர் உள்நுழைவு" aria-label="ஆசிரியர் உள்நுழைவு">♙</button><button class="icon-button" id="bankToggle" type="button" title="இணைக்கப்பட்ட வினா வங்கி" aria-label="இணைக்கப்பட்ட வினா வங்கி">▤</button><button class="icon-button" id="backToggle" type="button" title="Back" aria-label="Back">←</button><button class="icon-button help-button" id="helpToggle" type="button" title="Help / உதவி" aria-label="Help / உதவி">?</button></div></div></header>
 <main>
 <section class="card utility-card hidden" id="loginCard">
   <h2>பொது வினாத்தாள் உருவாக்கி</h2>
@@ -979,17 +992,27 @@ function bindPaperSelectors(isCustom=false){
 function sectionFor(n){if(n<=15)return 'I';if(n<=28)return 'II';if(n<=37)return 'III';if(n<=42)return 'IV';return 'V'}
 function validate(){let s42=paperSlots.find(s=>s.n===42);if(s42&&s42.items.length!==2)return 'Q42-க்கு S-A (மொழிபெயர்க்க) மற்றும் S-B (நிற்க அதற்குத் தக) ஆகிய இரு வகைகளிலும் வினாக்கள் இருக்க வேண்டும். வினா வங்கி ID-களைச் சரிபார்க்கவும்.';let missing=paperSlots.filter(s=>!s.items.length);if(missing.length)return 'வினா வங்கியில் தேவையான பதிவுகள் இல்லை: '+missing.map(s=>s.n+' ('+s.h+')').join(', ');return ''}
 function fitGrammarChildLayouts(){
-  document.querySelectorAll('#paper .grammar-subquestions-grid').forEach(group=>{
-    group.classList.remove('grammar-single-column');
+  // Q24-Q28: use two columns only when EVERY (அ), (ஆ), etc. child fits on one line.
+  // Measure at the real half-column width, then switch the whole group to full width
+  // if even one child wraps. This is recalculated after render, resize and before print.
+  document.querySelectorAll('#paper .grammar-subquestions-grid, #paper .subquestions-grid').forEach(group=>{
+    group.classList.remove('adaptive-single-column','grammar-single-column');
+    const oldValue=group.style.getPropertyValue('grid-template-columns');
+    const oldPriority=group.style.getPropertyPriority('grid-template-columns');
+    group.style.setProperty('grid-template-columns','repeat(2,minmax(0,1fr))','important');
     const children=[...group.children];
     const needsSingleColumn=children.some(child=>{
       const body=child.querySelector('.qbody')||child;
       const style=getComputedStyle(body);
       const fontSize=parseFloat(style.fontSize)||16;
       const lineHeight=style.lineHeight==='normal'?fontSize*1.4:(parseFloat(style.lineHeight)||fontSize*1.4);
-      return body.scrollHeight>lineHeight*3.2;
+      const height=body.getBoundingClientRect().height;
+      // A small tolerance avoids treating fractional-pixel rounding as a second line.
+      return height>lineHeight*1.35;
     });
-    if(needsSingleColumn)group.classList.add('grammar-single-column');
+    if(oldValue)group.style.setProperty('grid-template-columns',oldValue,oldPriority);
+    else group.style.removeProperty('grid-template-columns');
+    if(needsSingleColumn)group.classList.add('adaptive-single-column');
   });
 }
 function fitPaperColumnLayouts(){fitMcqOptionLayouts();fitGrammarChildLayouts();}
@@ -1191,32 +1214,6 @@ $('themeToggle').onclick=()=>{
  $('themeToggle').setAttribute('aria-label',$('themeToggle').title);
 };
 $('languageToggle').onclick=()=>setInterfaceLanguage(uiLanguage==='ta'?'en':'ta');
-
-// Functional compact menu. Existing menu item IDs and their original click handlers are preserved.
-const menuToggleButton = $('menuToggle');
-const headerMenuPanel = $('headerMenu');
-function closeHeaderMenu(){
-  if(!menuToggleButton || !headerMenuPanel) return;
-  headerMenuPanel.hidden = true;
-  menuToggleButton.setAttribute('aria-expanded','false');
-}
-menuToggleButton.addEventListener('click', e=>{
-  e.stopPropagation();
-  const willOpen = headerMenuPanel.hidden;
-  headerMenuPanel.hidden = !willOpen;
-  menuToggleButton.setAttribute('aria-expanded',String(willOpen));
-});
-headerMenuPanel.addEventListener('click', e=>{
-  const itemButton = e.target.closest('button');
-  if(itemButton) closeHeaderMenu();
-});
-document.addEventListener('click', e=>{
-  if(!e.target.closest('.menu-wrap')) closeHeaderMenu();
-});
-document.addEventListener('keydown', e=>{
-  if(e.key==='Escape') closeHeaderMenu();
-});
-
 
 try{if(!firebaseConfig||!firebaseConfig.apiKey||String(firebaseConfig.apiKey).includes('PASTE_'))throw new Error('firebase-config.js அமைப்பைச் சரிபார்க்கவும்.');const app=initializeApp(firebaseConfig);auth=getAuth(app);db=getFirestore(app);
 onAuthStateChanged(auth, async u => {
