@@ -137,8 +137,31 @@ body.dark .multi-filter-list .multi-filter-option{background:#273449;color:#e5e7
 body.dark .filter-empty{background:#3b2d1e;color:#fed7aa}
 body.dark .secondary{background:#37465b;color:#f3f4f6}
 body.dark .question{background:#1f2937;border-color:#374151}
-body.dark .paper{background:#fff!important;color:#111!important}
-body.dark .paper input,body.dark .paper select{background:#fff;color:#111}
+/* The generated paper follows the selected screen theme. Print mode is temporary. */
+body.dark:not(.paper-print-mode) #paper.paper{background:#000!important;color:#fff!important;border-color:#333!important;color-scheme:dark}
+body.dark:not(.paper-print-mode) #paper.paper *{color:#fff!important}
+body.dark:not(.paper-print-mode) #paper.paper .question-table,
+body.dark:not(.paper-print-mode) #paper.paper .question-table td,
+body.dark:not(.paper-print-mode) #paper.paper .question-table th{border-color:#d1d5db!important}
+body.dark:not(.paper-print-mode) #paper.paper input,
+body.dark:not(.paper-print-mode) #paper.paper select,
+body.dark:not(.paper-print-mode) #paper.paper textarea{background:#111827!important;color:#f9fafb!important;border-color:#64748b!important}
+/* During printing/export, force a clean white sheet with black text. */
+body.paper-print-mode #paper.paper{background:#fff!important;color:#111!important;border-color:#fff!important;color-scheme:light}
+body.paper-print-mode #paper.paper *{color:#111!important}
+body.paper-print-mode #paper.paper .question-table,
+body.paper-print-mode #paper.paper .question-table td,
+body.paper-print-mode #paper.paper .question-table th{border-color:#333!important}
+body.paper-print-mode #paper.paper input,
+body.paper-print-mode #paper.paper select,
+body.paper-print-mode #paper.paper textarea{background:#fff!important;color:#111!important;border-color:#777!important}
+@media print{
+  body.dark #paper.paper{background:#fff!important;color:#111!important;border-color:#fff!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  body.dark #paper.paper *{color:#111!important}
+  body.dark #paper.paper .question-table,
+  body.dark #paper.paper .question-table td,
+  body.dark #paper.paper .question-table th{border-color:#333!important}
+}
 .header-tools{align-items:center}
 
 .mark-edit{border:0;background:transparent;color:#2563eb;padding:2px 5px;font-size:14px;cursor:pointer}.mark-value{width:58px!important;display:inline-block!important;padding:4px!important}
@@ -1195,7 +1218,10 @@ function fitMcqOptionLayouts(){
   });
 }
 let mcqResizeTimer;window.addEventListener('resize',()=>{clearTimeout(mcqResizeTimer);mcqResizeTimer=setTimeout(fitPaperColumnLayouts,120)});
-window.addEventListener('beforeprint',()=>{fitPaperColumnLayouts()});
+function activatePaperPrintMode(){document.body.classList.add('paper-print-mode');}
+function restorePaperPreviewMode(){document.body.classList.remove('paper-print-mode');}
+window.addEventListener('beforeprint',()=>{activatePaperPrintMode();fitPaperColumnLayouts()});
+window.addEventListener('afterprint',restorePaperPreviewMode);
 function renderSlotHtml(s){let html='';
 html+=`<div class="paperq">`;
 const childContainerClass=[28].includes(s.n)?'subquestions-grid':[24,25,26,27].includes(s.n)?'grammar-subquestions-grid':'subquestions';
@@ -1633,8 +1659,8 @@ if($('shuffleClearAll'))$('shuffleClearAll').onclick=()=>document.querySelectorA
 $('generate').onclick=()=>{$('genStatus').classList.remove('hidden','error');try{if($('pattern').value!=='100'){generateCustom();$('genStatus').textContent=`வினாத்தாள் உருவாக்கப்பட்டது. ${customSlots.length} வினாக்கள் · ${customTotalMarks()} மதிப்பெண்கள்.`;}else{paperSlots=buildPaper();let err=validate();if(err)throw new Error(err+'\nசில தலைப்புகளில் பதிவுகள் இல்லையோ அல்லது அவை வேறு recordType-இல் உள்ளனவோ இருக்கலாம். வினா வங்கி மாற்றப்படவில்லை.');$('genStatus').textContent='45 வினா எண்களுக்கான தேர்வு உருவாக்கப்பட்டது. பகுதி II மற்றும் III-இல் தேர்வு விதிகள் அச்சிடப்பட்டுள்ளன.';}rememberOriginalPaperOrder();buildPaperSectionChoices();$('paperSetCount').value='2';$('paperEditor').classList.add('hidden');$('openPaperSets').classList.remove('hidden');$('previewCard').classList.remove('hidden');$('paper').classList.remove('multi-set-mode','manual-selection-enabled');$('manualMaster').classList.add('hidden');renderCurrentPaper();$('previewCard').scrollIntoView({behavior:'smooth'});}catch(e){$('genStatus').textContent=e.message;$('genStatus').classList.add('error');}};$('regenerate').onclick=()=>$('generate').click();
 
 const originalDocumentTitle=document.title;
-$('print').onclick=()=>{fitPaperColumnLayouts();const examName=$('exam').value.trim()||'வினாத்தாள்';document.title=`பத்தாம் வகுப்பு - தமிழ் - ${examName}`;window.print();};
-window.addEventListener('afterprint',()=>{document.title=originalDocumentTitle});
+$('print').onclick=()=>{fitPaperColumnLayouts();activatePaperPrintMode();const examName=$('exam').value.trim()||'வினாத்தாள்';document.title=`பத்தாம் வகுப்பு - தமிழ் - ${examName}`;window.print();};
+window.addEventListener('afterprint',()=>{restorePaperPreviewMode();document.title=originalDocumentTitle});
 $('downloadPdf').onclick=()=>{
   if (!$('paper').children.length) {
     alert('முதலில் வினாத்தாளை உருவாக்கவும்.');
@@ -1647,8 +1673,12 @@ $('downloadPdf').onclick=()=>{
     return;
   }
 
+  // Switch the WebView paper to white/black before the Android print bridge captures it.
+  activatePaperPrintMode();
   window.AppInventor.setWebViewString('PRINT_PDF');
-
+  // The native bridge does not expose an after-print callback; restore the preview safely
+  // after the native print flow has had time to capture the page.
+  setTimeout(restorePaperPreviewMode, 12000);
   alert('Print command sent to Android app.');
 };
 
