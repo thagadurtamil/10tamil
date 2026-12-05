@@ -1248,8 +1248,8 @@ $('resetPaperOrder').onclick=()=>{
 };
 $('createPaperSets').onclick=()=>renderAllPaperSets();
 $('manualMaster').onclick=()=>{const enabled=$('paper').classList.toggle('manual-selection-enabled');$('manualMaster').setAttribute('aria-pressed',String(enabled));$('manualMaster').textContent=enabled?'✎ திருத்தும் நிலை / EDIT MODE — பூட்ட LOCK':'🔒 பூட்டப்பட்டுள்ளது / LOCKED — திருத்த EDIT அழுத்தவும்';};
-$('shuffleSelectAll').onclick=()=>document.querySelectorAll('.shuffle-section').forEach(x=>x.checked=true);
-$('shuffleClearAll').onclick=()=>document.querySelectorAll('.shuffle-section').forEach(x=>x.checked=false);
+if($('shuffleSelectAll'))$('shuffleSelectAll').onclick=()=>document.querySelectorAll('.shuffle-section').forEach(x=>x.checked=true);
+if($('shuffleClearAll'))$('shuffleClearAll').onclick=()=>document.querySelectorAll('.shuffle-section').forEach(x=>x.checked=false);
 $('generate').onclick=()=>{$('genStatus').classList.remove('hidden','error');try{if($('pattern').value!=='100'){generateCustom();$('genStatus').textContent=`வினாத்தாள் உருவாக்கப்பட்டது. ${customSlots.length} வினாக்கள் · ${customTotalMarks()} மதிப்பெண்கள்.`;}else{paperSlots=buildPaper();let err=validate();if(err)throw new Error(err+'\nசில தலைப்புகளில் பதிவுகள் இல்லையோ அல்லது அவை வேறு recordType-இல் உள்ளனவோ இருக்கலாம். வினா வங்கி மாற்றப்படவில்லை.');$('genStatus').textContent='45 வினா எண்களுக்கான தேர்வு உருவாக்கப்பட்டது. பகுதி II மற்றும் III-இல் தேர்வு விதிகள் அச்சிடப்பட்டுள்ளன.';}rememberOriginalPaperOrder();buildPaperSectionChoices();$('paperSetCount').value='1';$('previewCard').classList.remove('hidden');$('paper').classList.remove('multi-set-mode','manual-selection-enabled');$('manualMaster').classList.add('hidden');renderCurrentPaper();$('previewCard').scrollIntoView({behavior:'smooth'});}catch(e){$('genStatus').textContent=e.message;$('genStatus').classList.add('error');}};$('regenerate').onclick=()=>$('generate').click();
 
 const originalDocumentTitle=document.title;
