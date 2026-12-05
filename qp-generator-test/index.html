@@ -2,11 +2,9 @@
 <html lang="ta"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>பத்தாம் வகுப்பு தமிழ் – வினாத்தாள் உருவாக்கி</title>
 <style>
-@font-face{font-family:'TAU Marutham';src:url('./fonts/TAU-Marutham.ttf') format('truetype');font-weight:400;font-style:normal;font-display:block}
-@font-face{font-family:'TAU Marutham';src:url('./fonts/TAU-Marutham%20Bold.ttf') format('truetype');font-weight:700;font-style:normal;font-display:block}
-@font-face{font-family:'TAU Marutham';src:url('./fonts/TAU-Marutham%20Italic.ttf') format('truetype');font-weight:400;font-style:italic;font-display:block}
-/* Use the same embedded TAU Marutham font in the on-screen question-paper preview and in print. */
-#paper, #paper *, #paper .paperhead, #paper .paperhead *, #paper .part, #paper .instruction, #paper .instruction *, #paper .general-instructions, #paper .division-heading, #paper .paperq, #paper .paperq *, #paper .smallnote { font-family:'TAU Marutham','Latha','Noto Sans Tamil',sans-serif !important; }
+@font-face{font-family:'TAU Marutham';src:url('./fonts/TAU-Marutham.ttf') format('truetype');font-weight:400;font-style:normal;font-display:swap}
+@font-face{font-family:'TAU Marutham';src:url('./fonts/TAU-Marutham%20Bold.ttf') format('truetype');font-weight:700;font-style:normal;font-display:swap}
+@font-face{font-family:'TAU Marutham';src:url('./fonts/TAU-Marutham%20Italic.ttf') format('truetype');font-weight:400;font-style:italic;font-display:swap}
 *{box-sizing:border-box}.header-inner{display:flex;flex-direction:column;align-items:stretch;gap:10px}.header-tools{align-self:flex-end;justify-content:flex-end}.brand{width:100%}.brand h1{white-space:nowrap;margin:0}.brand{min-width:0}.header-tools{display:flex;gap:7px;flex-shrink:0}.icon-button{width:38px;height:38px;padding:0;margin:0;border:1px solid rgba(255,255,255,.35);border-radius:9px;background:rgba(255,255,255,.13);color:#fff;font-size:21px;display:grid;place-items:center}.icon-button:hover{background:rgba(255,255,255,.25)}.help-button{text-decoration:none;font-weight:700;font-size:20px;line-height:1}.utility-card{max-width:600px;margin:10px 0 14px auto;box-shadow:0 8px 24px rgba(15,35,60,.10)}.utility-card h2{margin-top:0;font-size:18px}body{margin:0;background:#f3f6fa;color:#182538;font-family:'TAU Marutham','Latha','Noto Sans Tamil',sans-serif;font-size:15px}header{background:#173f70;color:#fff;padding:16px}header h1{font-size:22px;margin:0 0 5px}main{max-width:1100px;margin:18px auto;padding:0 12px}.card{background:#fff;border:1px solid #dce4ed;border-radius:12px;padding:16px;margin:14px 0}.custom-table{width:100%;border-collapse:collapse;margin:12px 0}.custom-table th,.custom-table td{border:1px solid #d5dee8;padding:8px;text-align:center}.custom-table input{max-width:110px;margin:auto}.custom-mode-fields{margin-top:12px}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.field{display:flex;flex-direction:column;gap:5px}label{font-weight:700;font-size:14px}input,select,textarea,button{font:inherit;padding:9px;border-radius:7px}input,select,textarea{width:100%;border:1px solid #cbd5e1;background:#fff}button{border:0;background:#2468a5;color:white;cursor:pointer;margin:4px 4px 4px 0}.secondary{background:#e8eef6;color:#173f70}.danger{background:#fff0ef;color:#a32119}.status{padding:10px;background:#edf4fb;border-radius:7px;margin:10px 0;white-space:pre-wrap}.error{background:#fff0ef;color:#a32119}
 .status.error,.error{background:#b42318!important;color:#fff!important;border:1px solid #8f1d16!important;font-weight:700!important;padding:12px 14px!important;border-radius:9px!important;box-shadow:0 8px 24px rgba(0,0,0,.24)!important}
 .top-notice{position:fixed!important;top:calc(env(safe-area-inset-top, 0px) + 12px)!important;left:50%!important;transform:translateX(-50%)!important;width:min(92vw,620px)!important;max-height:40vh!important;overflow:auto!important;z-index:2147483647!important;display:none;padding:14px 16px!important;border-radius:12px!important;background:#b42318!important;color:#fff!important;border:2px solid #7f1d1d!important;box-shadow:0 12px 35px rgba(0,0,0,.4)!important;font-weight:700!important;font-size:16px!important;line-height:1.45!important;white-space:pre-wrap!important}
@@ -306,16 +304,6 @@ body.dark .feedback-panel input,body.dark .feedback-panel select,body.dark .feed
 @media (min-width:651px){#backToggle{display:none!important}}
 @media (max-width:650px){#backToggle{display:grid!important}}
 
-/* Multiple-set generation is an optional dark panel shown only on demand */
-.more-sets-trigger{display:block;width:100%;max-width:850px;margin:12px auto;padding:13px 16px;background:#1e293b!important;color:#f8fafc!important;border:1px solid #64748b!important;border-radius:9px;font-weight:800}
-#multiSetOptions.paper-editor{background:#111827!important;color:#f8fafc!important;border:1px solid #475569!important;border-radius:12px}
-#multiSetOptions b,#multiSetOptions label{color:#f8fafc!important}
-#multiSetOptions .muted{color:#cbd5e1!important}
-#multiSetOptions .shuffle-check{background:#273449!important;color:#f8fafc!important;border-color:#64748b!important}
-#multiSetOptions .shuffle-check input{accent-color:#38bdf8}
-#multiSetOptions select{background:#1f2937;color:#f8fafc;border:1px solid #64748b;border-radius:7px;padding:9px}
-#multiSetOptions button{background:#2563eb;color:#fff;border:1px solid #60a5fa}
-#multiSetOptions .set-controls{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:12px}
 /* Multiple shuffled paper sets */
 .set-builder{margin:14px 0;padding:14px;border:1px solid #cbd5e1;border-radius:10px;background:#f8fafc}
 .set-builder h3{margin:0 0 10px;font-size:16px}
@@ -397,83 +385,6 @@ body.dark .set-builder .muted{color:#cbd5e1!important}
  #paper .paperq img { max-width:100%!important; height:auto!important; }
  .paper-editor,.manual-master,.paper-controls,.noprint { display:none!important; }
 }
-
-/* Q24-Q27 divider layout: equal, usable columns with normal Tamil word wrapping. */
-#paper .paperq .grammar-subquestions-grid {
-  display:grid!important;
-  grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;
-  width:calc(100% - 11mm)!important;
-  max-width:calc(100% - 11mm)!important;
-  margin:4px 0 6px 11mm!important;
-  column-gap:8mm!important;
-  row-gap:3px!important;
-  align-items:start;
-}
-#paper .paperq .grammar-subquestions-grid.grammar-single-column { grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important; }
-#paper .paperq .grammar-subquestions-grid > div { min-width:0!important; width:auto!important; max-width:none!important; }
-#paper .paperq .grammar-subquestions-grid .question-line { display:block!important; width:100%!important; min-width:0!important; }
-#paper .paperq .grammar-subquestions-grid .qbody { display:block!important; width:100%!important; min-width:0!important; max-width:none!important; white-space:pre-wrap!important; overflow-wrap:normal!important; word-break:normal!important; }
-@media print {
-  #paper .paperq .grammar-subquestions-grid { display:grid!important; grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important; column-gap:8mm!important; }
-  #paper .paperq .grammar-subquestions-grid.grammar-single-column { grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important; }
-  #paper .paperq .grammar-subquestions-grid .qbody { overflow-wrap:normal!important; word-break:normal!important; }
-}
-
-/* Dark preview canvas; print mode switches back to a white page with black text. */
-@media screen {
-  #paper.paper {
-    background:#000!important;
-    color:#fff!important;
-    border:1px solid #475569!important;
-    color-scheme:dark;
-  }
-  #paper.paper, #paper.paper * { color:#fff!important; }
-  #paper.paper .question-table,
-  #paper.paper .question-table td,
-  #paper.paper .question-table th { border-color:#cbd5e1!important; }
-  #paper.paper .paperq .swap-icon,
-  #paper.paper .paperq .swap-select,
-  #paper.paper .question-picker { background:#1f2937!important; color:#fff!important; border-color:#64748b!important; }
-  #paper.paper .paperq .inside-swap { background:#1f2937!important; }
-  #paper.paper .paperq img { background:transparent!important; }
-}
-@media print {
-  #paper.paper, #paper.paper * {
-    background-color:transparent!important;
-    color:#000!important;
-    -webkit-print-color-adjust:exact!important;
-    print-color-adjust:exact!important;
-  }
-  #paper.paper { background:#fff!important; color:#000!important; border:0!important; }
-  #paper.paper .question-table,
-  #paper.paper .question-table td,
-  #paper.paper .question-table th { border-color:#000!important; }
-}
-
-/* Keep the complete additional-set options panel dark, including its bottom control strip. */
-#multiSetOptions,
-#multiSetOptions.paper-editor,
-#multiSetOptions #setControls,
-#multiSetOptions .set-controls {
-  background:#111827 !important;
-  color:#f8fafc !important;
-  border-color:#475569 !important;
-  box-shadow:none !important;
-}
-#multiSetOptions #setControls label,
-#multiSetOptions #setControls b { color:#f8fafc !important; }
-#multiSetOptions #paperSetCount,
-#multiSetOptions #paperSetCount option {
-  background:#1f2937 !important;
-  color:#f8fafc !important;
-  border-color:#64748b !important;
-}
-#multiSetOptions #createPaperSets {
-  background:#2563eb !important;
-  color:#fff !important;
-  border-color:#60a5fa !important;
-}
-
 </style></head><body>
 <header><div class="header-inner"><div class="brand"><h1>பத்தாம் வகுப்பு தமிழ் – வினாத்தாள் உருவாக்கி</h1></div><div class="header-tools"><button class="icon-button" id="homeToggle" type="button" title="Home" aria-label="Home">⌂</button><button class="icon-button" id="desktopModeToggle" type="button" title="Desktop mode" aria-label="Desktop mode">▣</button><button class="icon-button" id="themeToggle" type="button" title="Dark theme" aria-label="Dark theme">☾</button><button class="icon-button" id="languageToggle" type="button" title="Switch to English" aria-label="Switch to English">文</button><button class="icon-button" id="teacherToggle" type="button" title="ஆசிரியர் உள்நுழைவு" aria-label="ஆசிரியர் உள்நுழைவு">♙</button><button class="icon-button" id="bankToggle" type="button" title="இணைக்கப்பட்ட வினா வங்கி" aria-label="இணைக்கப்பட்ட வினா வங்கி">▤</button><button class="icon-button" id="backToggle" type="button" title="Back" aria-label="Back">←</button><button class="icon-button help-button" id="helpToggle" type="button" title="Help / உதவி" aria-label="Help / உதவி">?</button></div></div></header>
 <main>
@@ -508,19 +419,22 @@ body.dark .set-builder .muted{color:#cbd5e1!important}
 <button id="generate">வினாத்தாளை உருவாக்குக</button><div class="status hidden" id="genStatus"></div></section>
 <section class="card hidden" id="previewCard"><h2 class="noprint">வினாத்தாள் முன்னோட்டம்</h2>
 <button type="button" class="manual-master noprint" id="manualMaster" aria-pressed="false">🔒 பூட்டப்பட்டுள்ளது / Locked — திருத்த Edit அழுத்தவும்</button><div id="paper" class="paper"></div>
-<div class="set-optin noprint" id="paperSetsOptIn">
- <button type="button" id="revealSetOptions" class="more-sets-trigger">Click to Generate More Sets / கூடுதல் வினாத்தாள் தொகுப்புகளை உருவாக்க</button>
-</div>
-<div class="paper-editor noprint hidden" id="multiSetOptions">
- <b>Choose sections to shuffle / வரிசை மாற்ற வேண்டிய பகுதிகளைத் தேர்ந்தெடுக்கவும்</b>
+<div class="set-optin noprint" id="paperSetsOptIn"><label class="set-optin-label"><input type="checkbox" id="enablePaperSets"> Do you want to make more sets with the same questions?</label></div>
+<div class="paper-editor noprint" id="paperEditor">
+ <b>வினாத்தாளிலிருந்து பகுதிகளைத் தேர்ந்தெடுத்து வரிசை மாற்றுக / Select sections in the generated paper and shuffle</b>
  <div class="shuffle-grid" id="paperSectionChoices"></div>
- <p class="muted">When you create additional sets, the selected sections will be shuffled automatically. The first set keeps the original question order.</p>
- <div class="set-controls" id="setControls">
-  <label for="paperSetCount"><b>Number of sets / வினாத்தாள் தொகுப்புகள்</b></label>
-  <select id="paperSetCount"><option value="2">2 Sets</option><option value="4">4 Sets</option></select>
-  <button type="button" id="createPaperSets">Generate Sets / தொகுப்புகளை உருவாக்குக</button>
+ <div class="paper-editor-actions">
+  <button type="button" id="shufflePaperSections">தேர்ந்தெடுத்த பகுதிகளை Shuffle செய்க</button>
+  <button type="button" class="secondary" id="resetPaperOrder">அசல் வரிசையை மீட்டமைக்க</button>
  </div>
-</div><div class="paper-controls noprint" id="paperActions"><div class="paper-action-buttons"><button id="regenerate">மீண்டும் சீரமைக்க</button><button class="secondary" id="print">அச்சிடு / Print</button><button class="secondary" id="downloadPdf">PDF ஆகப் பதிவிறக்குக / Download as PDF</button></div><div class="muted paper-action-note">ஒவ்வொரு வினாவையும் அதே மதிப்பெண் வகையிலிருந்து மாற்றலாம்.</div></div></section>
+ <p class="muted">தேர்ந்தெடுத்த பகுதிகளுக்குள் வினாக்கள் மட்டும் வரிசை மாற்றப்படும். வினா உள்ளடக்கம், படங்கள் மற்றும் பூட்டு நிலை அதே வினாவுடன் இருக்கும்; புதிய வரிசைப்படி எண்கள் மீண்டும் அமைக்கப்படும்.</p>
+</div>
+
+<div class="set-controls hidden" id="setControls">
+  <label for="paperSetCount"><b>வினாத்தாள் தொகுப்புகள் / Paper sets</b></label>
+  <select id="paperSetCount"><option value="2">2 Sets</option><option value="4">4 Sets</option></select>
+  <button type="button" id="createPaperSets">தொகுப்புகளை உருவாக்குக / Create sets</button>
+ </div><div class="paper-controls noprint" id="paperActions"><div class="paper-action-buttons"><button id="regenerate">மீண்டும் சீரமைக்க</button><button class="secondary" id="print">அச்சிடு / Print</button><button class="secondary" id="downloadPdf">PDF ஆகப் பதிவிறக்குக / Download as PDF</button></div><div class="muted paper-action-note">ஒவ்வொரு வினாவையும் அதே மதிப்பெண் வகையிலிருந்து மாற்றலாம்.</div></div></section>
 </main>
 
 
@@ -1037,10 +951,17 @@ function bindPaperSelectors(isCustom=false){
 function sectionFor(n){if(n<=15)return 'I';if(n<=28)return 'II';if(n<=37)return 'III';if(n<=42)return 'IV';return 'V'}
 function validate(){let s42=paperSlots.find(s=>s.n===42);if(s42&&s42.items.length!==2)return 'Q42-க்கு S-A (மொழிபெயர்க்க) மற்றும் S-B (நிற்க அதற்குத் தக) ஆகிய இரு வகைகளிலும் வினாக்கள் இருக்க வேண்டும். வினா வங்கி ID-களைச் சரிபார்க்கவும்.';let missing=paperSlots.filter(s=>!s.items.length);if(missing.length)return 'வினா வங்கியில் தேவையான பதிவுகள் இல்லை: '+missing.map(s=>s.n+' ('+s.h+')').join(', ');return ''}
 function fitGrammarChildLayouts(){
-  // Q24-Q27 are paired/divider-style grammar items: keep both columns.
-  // Long entries wrap within their own half instead of collapsing the whole group.
   document.querySelectorAll('#paper .grammar-subquestions-grid').forEach(group=>{
     group.classList.remove('grammar-single-column');
+    const children=[...group.children];
+    const needsSingleColumn=children.some(child=>{
+      const body=child.querySelector('.qbody')||child;
+      const style=getComputedStyle(body);
+      const fontSize=parseFloat(style.fontSize)||16;
+      const lineHeight=style.lineHeight==='normal'?fontSize*1.4:(parseFloat(style.lineHeight)||fontSize*1.4);
+      return body.scrollHeight>lineHeight*3.2;
+    });
+    if(needsSingleColumn)group.classList.add('grammar-single-column');
   });
 }
 function fitPaperColumnLayouts(){fitMcqOptionLayouts();fitGrammarChildLayouts();}
@@ -1363,52 +1284,31 @@ function renderAllPaperSets(){
  $('manualMaster').textContent=keepManualEnabled?'✎ திருத்தும் நிலை / EDIT MODE — பூட்ட LOCK':'🔒 பூட்டப்பட்டுள்ளது / LOCKED — திருத்த EDIT அழுத்தவும்';
  $('manualMaster').setAttribute('aria-pressed',String(keepManualEnabled));
 }
-$('revealSetOptions').onclick=()=>{
- $('multiSetOptions').classList.remove('hidden');
- // Default to shuffling every available section for the additional sets.
- document.querySelectorAll('.paper-section-choice').forEach(x=>x.checked=true);
- $('revealSetOptions').classList.add('hidden');
- $('multiSetOptions').scrollIntoView({behavior:'smooth',block:'nearest'});
-};
-$('createPaperSets').onclick=()=>{
+$('shufflePaperSections').onclick=()=>{
  const selected=selectedPaperSections();
- if(!selected.size){alert('கூடுதல் தொகுப்புகளுக்காக குறைந்தது ஒரு பகுதியையாவது தேர்ந்தெடுக்கவும்.');return;}
- renderAllPaperSets();
+ if(!selected.size){alert('வரிசை மாற்ற வேண்டிய பகுதியைத் தேர்ந்தெடுக்கவும்.');return;}
+ if($('pattern').value==='100')paperSlots=shuffleSlotsWithinSections(paperSlots,selected);
+ else customSlots=shuffleSlotsWithinSections(customSlots,selected);
+ renderCurrentPaper();
+ $('paper').classList.remove('multi-set-mode');
+ $('paper').classList.toggle('manual-selection-enabled', $('manualMaster').getAttribute('aria-pressed')==='true');
 };
+$('resetPaperOrder').onclick=()=>{
+ paperSlots=clonePaperSlots(originalPaperOrder.paper);
+ customSlots=clonePaperSlots(originalPaperOrder.custom);
+ renderCurrentPaper();
+ $('paper').classList.remove('multi-set-mode');
+ $('paper').classList.toggle('manual-selection-enabled', $('manualMaster').getAttribute('aria-pressed')==='true');
+};
+$('createPaperSets').onclick=()=>renderAllPaperSets();
+$('enablePaperSets').onchange=()=>{$('setControls').classList.toggle('hidden',!$('enablePaperSets').checked);if(!$('enablePaperSets').checked){$('paperSetCount').value='2';$('paper').classList.remove('multi-set-mode');renderCurrentPaper();}};
 $('manualMaster').onclick=()=>{const enabled=$('paper').classList.toggle('manual-selection-enabled');$('manualMaster').setAttribute('aria-pressed',String(enabled));$('manualMaster').textContent=enabled?'✎ திருத்தும் நிலை / EDIT MODE — பூட்ட LOCK':'🔒 பூட்டப்பட்டுள்ளது / LOCKED — திருத்த EDIT அழுத்தவும்';};
 if($('shuffleSelectAll'))$('shuffleSelectAll').onclick=()=>document.querySelectorAll('.shuffle-section').forEach(x=>x.checked=true);
 if($('shuffleClearAll'))$('shuffleClearAll').onclick=()=>document.querySelectorAll('.shuffle-section').forEach(x=>x.checked=false);
-$('generate').onclick=()=>{$('genStatus').classList.remove('hidden','error');try{if($('pattern').value!=='100'){generateCustom();$('genStatus').textContent=`வினாத்தாள் உருவாக்கப்பட்டது. ${customSlots.length} வினாக்கள் · ${customTotalMarks()} மதிப்பெண்கள்.`;}else{paperSlots=buildPaper();let err=validate();if(err)throw new Error(err+'\nசில தலைப்புகளில் பதிவுகள் இல்லையோ அல்லது அவை வேறு recordType-இல் உள்ளனவோ இருக்கலாம். வினா வங்கி மாற்றப்படவில்லை.');$('genStatus').textContent='45 வினா எண்களுக்கான தேர்வு உருவாக்கப்பட்டது. பகுதி II மற்றும் III-இல் தேர்வு விதிகள் அச்சிடப்பட்டுள்ளன.';}rememberOriginalPaperOrder();buildPaperSectionChoices();$('paperSetCount').value='2';$('multiSetOptions').classList.add('hidden');$('revealSetOptions').classList.remove('hidden');$('previewCard').classList.remove('hidden');$('paper').classList.remove('multi-set-mode','manual-selection-enabled');$('manualMaster').classList.add('hidden');renderCurrentPaper();$('previewCard').scrollIntoView({behavior:'smooth'});}catch(e){$('genStatus').textContent=e.message;$('genStatus').classList.add('error');}};$('regenerate').onclick=()=>$('generate').click();
+$('generate').onclick=()=>{$('genStatus').classList.remove('hidden','error');try{if($('pattern').value!=='100'){generateCustom();$('genStatus').textContent=`வினாத்தாள் உருவாக்கப்பட்டது. ${customSlots.length} வினாக்கள் · ${customTotalMarks()} மதிப்பெண்கள்.`;}else{paperSlots=buildPaper();let err=validate();if(err)throw new Error(err+'\nசில தலைப்புகளில் பதிவுகள் இல்லையோ அல்லது அவை வேறு recordType-இல் உள்ளனவோ இருக்கலாம். வினா வங்கி மாற்றப்படவில்லை.');$('genStatus').textContent='45 வினா எண்களுக்கான தேர்வு உருவாக்கப்பட்டது. பகுதி II மற்றும் III-இல் தேர்வு விதிகள் அச்சிடப்பட்டுள்ளன.';}rememberOriginalPaperOrder();buildPaperSectionChoices();$('paperSetCount').value='2';$('enablePaperSets').checked=false;$('setControls').classList.add('hidden');$('previewCard').classList.remove('hidden');$('paper').classList.remove('multi-set-mode','manual-selection-enabled');$('manualMaster').classList.add('hidden');renderCurrentPaper();$('previewCard').scrollIntoView({behavior:'smooth'});}catch(e){$('genStatus').textContent=e.message;$('genStatus').classList.add('error');}};$('regenerate').onclick=()=>$('generate').click();
 
 const originalDocumentTitle=document.title;
-// Preload TAU Marutham for the preview so the user sees the same font that will print.
-(async()=>{
-  try {
-    if (document.fonts && document.fonts.load) {
-      await document.fonts.load('12pt "TAU Marutham"');
-      await document.fonts.ready;
-      document.documentElement.classList.add('tau-marutham-ready');
-    }
-  } catch (e) {
-    console.warn('TAU Marutham could not be loaded for preview. Check the ./fonts/ file paths.', e);
-  }
-})();
-$('print').onclick=async()=>{
-  fitPaperColumnLayouts();
-  const examName=$('exam').value.trim()||'வினாத்தாள்';
-  document.title=`பத்தாம் வகுப்பு - தமிழ் - ${examName}`;
-  try {
-    // Wait for TAU Marutham before opening Android/Chrome print.
-    if (document.fonts && document.fonts.load) {
-      await document.fonts.load('12pt "TAU Marutham"');
-      await document.fonts.ready;
-      void $('paper').offsetHeight;
-    }
-  } catch (fontError) {
-    console.warn('TAU Marutham font could not be confirmed before printing:', fontError);
-  }
-  window.print();
-};
+$('print').onclick=()=>{fitPaperColumnLayouts();const examName=$('exam').value.trim()||'வினாத்தாள்';document.title=`பத்தாம் வகுப்பு - தமிழ் - ${examName}`;window.print();};
 window.addEventListener('afterprint',()=>{document.title=originalDocumentTitle});
 $('downloadPdf').onclick=()=>{
   if (!$('paper').children.length) {
@@ -1430,14 +1330,16 @@ $('downloadPdf').onclick=()=>{
 // Teacher feedback: open a private WhatsApp chat with the configured recipient.
 (()=>{
  const panel=$('feedbackPanel'), form=$('teacherFeedbackForm');
- const close=()=>panel.classList.add('hidden');
  const attachment=$('fbAttachment'), attachmentNote=$('fbAttachmentNote');
- attachment.addEventListener('change',()=>{
-   const file=attachment.files&&attachment.files[0];
-   attachmentNote.textContent=file
-     ? 'Selected: '+file.name+'. WhatsApp cannot attach a file automatically from a feedback link. After WhatsApp opens, use its attachment button and choose this file.'
-     : 'Optional: attach a screenshot or document. WhatsApp will open the feedback chat; attach the selected file manually using WhatsApp's attachment button.';
- });
+ const close=()=>panel.classList.add('hidden');
+ if(attachment && attachmentNote){
+   attachment.addEventListener('change',()=>{
+     const file=attachment.files && attachment.files[0];
+     attachmentNote.textContent=file
+       ? 'Selected: '+file.name+'. WhatsApp cannot attach a file automatically from a feedback link. After WhatsApp opens, use its attachment button and choose this file.'
+       : 'Optional: attach a screenshot or document. WhatsApp will open the feedback chat; attach the selected file manually using WhatsApp's attachment button.';
+   });
+ }
  $('feedbackOpen').addEventListener('click',()=>panel.classList.remove('hidden'));
  $('feedbackClose').addEventListener('click',close);
  panel.addEventListener('click',e=>{if(e.target===panel)close();});
@@ -1460,7 +1362,7 @@ $('downloadPdf').onclick=()=>{
     'நகரம் / City: '+$('fbCity').value.trim(),
     'மாவட்டம் / District: '+$('fbDistrict').value,
     'கருத்து / Feedback: '+$('fbMessage').value.trim(),
-    ...((attachment.files&&attachment.files[0]) ? ['Screenshot/File selected: '+attachment.files[0].name+' (Please attach manually in WhatsApp)'] : [])
+    ...((attachment && attachment.files && attachment.files[0]) ? ['Screenshot/File selected: '+attachment.files[0].name+' (Please attach manually in WhatsApp)'] : [])
    ].join('\n');
    const url='https://wa.me/919150161668?text='+encodeURIComponent(message);
    const link=document.createElement('a');
