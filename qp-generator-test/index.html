@@ -338,6 +338,17 @@ body.dark .paper-editor{background:#111827;color:#f8fafc;border-color:#475569}
 body.dark .paper-editor .shuffle-check{background:#273449;color:#f8fafc;border-color:#64748b}
 body.dark .paper-editor p{color:#cbd5e1}
 
+
+/* Post-generation multiple-set workflow */
+#paperSetsOptIn{display:flex;justify-content:center;margin:14px auto 8px;}
+#openPaperSets{min-width:min(100%,360px);font-weight:800;}
+#previewCard .paper-editor.set-builder{width:100%;max-width:850px;margin:12px auto;padding:14px;background:#111827;color:#f8fafc;border:1px solid #475569;border-radius:12px;}
+#previewCard .paper-editor.set-builder h3{color:#f8fafc;margin:0 0 12px;}
+#previewCard .paper-editor.set-builder .shuffle-check{background:#273449;color:#f8fafc;border-color:#64748b;}
+#previewCard .paper-editor.set-builder .set-controls{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:14px 0 8px;padding:0;background:transparent;color:#f8fafc;}
+#previewCard .paper-editor.set-builder .set-controls label{color:#f8fafc;}
+#previewCard .paper-editor.set-builder .muted{color:#cbd5e1;}
+#previewCard .paper-editor.set-builder.hidden{display:none!important;}
 body.dark .manual-master{background:#2563eb;color:#fff}
 body:not(.dark) .manual-master{background:#1d4ed8;color:#fff}
 @media(max-width:650px){.shuffle-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.set-builder{padding:10px}}
@@ -485,22 +496,19 @@ body.dark .set-builder .muted{color:#cbd5e1!important}
 <button id="generate">வினாத்தாளை உருவாக்குக</button><div class="status hidden" id="genStatus"></div></section>
 <section class="card hidden" id="previewCard"><h2 class="noprint">வினாத்தாள் முன்னோட்டம்</h2>
 <button type="button" class="manual-master noprint" id="manualMaster" aria-pressed="false">🔒 பூட்டப்பட்டுள்ளது / Locked — திருத்த Edit அழுத்தவும்</button><div id="paper" class="paper"></div>
-<div class="set-optin noprint" id="paperSetsOptIn"><label class="set-optin-label"><input type="checkbox" id="enablePaperSets"> Do you want to make more sets with the same questions?</label></div>
-<div class="paper-editor noprint" id="paperEditor">
- <b>வினாத்தாளிலிருந்து பகுதிகளைத் தேர்ந்தெடுத்து வரிசை மாற்றுக / Select sections in the generated paper and shuffle</b>
- <div class="shuffle-grid" id="paperSectionChoices"></div>
- <div class="paper-editor-actions">
-  <button type="button" id="shufflePaperSections">தேர்ந்தெடுத்த பகுதிகளை Shuffle செய்க</button>
-  <button type="button" class="secondary" id="resetPaperOrder">அசல் வரிசையை மீட்டமைக்க</button>
- </div>
- <p class="muted">தேர்ந்தெடுத்த பகுதிகளுக்குள் வினாக்கள் மட்டும் வரிசை மாற்றப்படும். வினா உள்ளடக்கம், படங்கள் மற்றும் பூட்டு நிலை அதே வினாவுடன் இருக்கும்; புதிய வரிசைப்படி எண்கள் மீண்டும் அமைக்கப்படும்.</p>
+<div class="set-optin noprint" id="paperSetsOptIn">
+ <button type="button" id="openPaperSets">கூடுதல் வினாத்தாள் தொகுப்புகளை உருவாக்குக / Click to Generate More Sets</button>
 </div>
-
-<div class="set-controls hidden" id="setControls">
-  <label for="paperSetCount"><b>வினாத்தாள் தொகுப்புகள் / Paper sets</b></label>
+<div class="paper-editor set-builder noprint hidden" id="paperEditor">
+ <h3>வரிசை மாற்ற வேண்டிய பகுதிகளைத் தேர்ந்தெடுக்கவும் / Select sections to shuffle</h3>
+ <div class="shuffle-grid" id="paperSectionChoices"></div>
+ <div class="set-controls" id="setControls">
+  <label for="paperSetCount"><b>வினாத்தாள் தொகுப்புகளின் எண்ணிக்கை / Number of sets</b></label>
   <select id="paperSetCount"><option value="2">2 Sets</option><option value="4">4 Sets</option></select>
-  <button type="button" id="createPaperSets">தொகுப்புகளை உருவாக்குக / Create sets</button>
- </div><div class="paper-controls noprint" id="paperActions"><div class="paper-action-buttons"><button id="regenerate">மீண்டும் சீரமைக்க</button><button class="secondary" id="print">அச்சிடு / Print</button><button class="secondary" id="downloadPdf">PDF ஆகப் பதிவிறக்குக / Download as PDF</button></div><div class="muted paper-action-note">ஒவ்வொரு வினாவையும் அதே மதிப்பெண் வகையிலிருந்து மாற்றலாம்.</div></div></section>
+  <button type="button" id="createPaperSets">தொகுப்புகளை உருவாக்குக / Generate Sets</button>
+ </div>
+ <p class="muted">Set A அசல் வினா வரிசையைப் பாதுகாக்கும். மற்ற தொகுப்புகளில் தேர்ந்தெடுத்த பகுதிகள் மட்டுமே வரிசை மாற்றப்படும். / Set A keeps the original question order. Only selected sections are shuffled in the additional sets.</p>
+</div><div class="paper-controls noprint" id="paperActions"><div class="paper-action-buttons"><button id="regenerate">மீண்டும் சீரமைக்க</button><button class="secondary" id="print">அச்சிடு / Print</button><button class="secondary" id="downloadPdf">PDF ஆகப் பதிவிறக்குக / Download as PDF</button></div><div class="muted paper-action-note">ஒவ்வொரு வினாவையும் அதே மதிப்பெண் வகையிலிருந்து மாற்றலாம்.</div></div></section>
 </main>
 
 
@@ -1179,6 +1187,12 @@ const uiExtraTamilToEnglish={
  'உள்நுழைவு தோல்வி:':'Sign-in failed:','வினாத்தாளை உருவாக்குக':'Generate Question Paper',
  'பாடம் / Lesson Filter':'Lesson Filter','பகுதி / Portion / Category Filter':'Portion / Category Filter',
  'மதிப்பெண்ணை மாற்றுக':'Change Marks','வினாத்தாளில் வரிசை மாற்ற வேண்டிய பகுதிகளைத் தேர்ந்தெடுக்கவும்':'Select sections to shuffle in the paper',
+ 'கூடுதல் வினாத்தாள் தொகுப்புகளை உருவாக்குக':'Click to Generate More Sets',
+ 'வரிசை மாற்ற வேண்டிய பகுதிகளைத் தேர்ந்தெடுக்கவும்':'Select sections to shuffle',
+ 'வினாத்தாள் தொகுப்புகளின் எண்ணிக்கை':'Number of sets',
+ 'தொகுப்புகளை உருவாக்குக':'Generate Sets',
+ 'Set A அசல் வினா வரிசையைப் பாதுகாக்கும். மற்ற தொகுப்புகளில் தேர்ந்தெடுத்த பகுதிகள் மட்டுமே வரிசை மாற்றப்படும்.':'Set A keeps the original question order. Only selected sections are shuffled in the additional sets.',
+ 'வரிசை மாற்ற குறைந்தது ஒரு பகுதியையாவது தேர்ந்தெடுக்கவும்.':'Select at least one section to shuffle.',
  'வினாத்தாளிலிருந்து பகுதிகளைத் தேர்ந்தெடுத்து வரிசை மாற்றுக':'Select sections in the paper to shuffle',
  'இதே வினாக்களுடன் கூடுதல் தொகுப்புகளை உருவாக்க வேண்டுமா?':'Do you want to create additional sets with the same questions?',
  'பூட்டப்பட்டுள்ளது — திருத்துக':'Locked — click Edit to modify',
@@ -1412,8 +1426,12 @@ function sectionKeyForSlot(slot){
  return $('pattern').value==='100' ? sectionFor(slot.n) : `M:${slot.key}`;
 }
 function sectionLabelForKey(key){
- if(key.startsWith('M:'))return `${key.slice(2)} மதிப்பெண் வினாக்கள் / ${key.slice(2)}-mark questions`;
- return `Section ${key}`;
+ const english = (typeof uiLanguage !== 'undefined' && uiLanguage === 'en');
+ if(key.startsWith('M:')){
+  const mark = key.slice(2);
+  return english ? `${mark}-mark questions` : `${mark} மதிப்பெண் வினாக்கள்`;
+ }
+ return english ? `Part ${key}` : `பகுதி ${key}`;
 }
 let originalPaperOrder={paper:[],custom:[]};
 function rememberOriginalPaperOrder(){
@@ -1421,7 +1439,7 @@ function rememberOriginalPaperOrder(){
 }
 function buildPaperSectionChoices(){
  const slots=currentSlots(),keys=[...new Set(slots.map(sectionKeyForSlot))];
- $('paperSectionChoices').innerHTML=keys.map(key=>`<label class="shuffle-check"><input type="checkbox" class="paper-section-choice" value="${esc(key)}"> ${esc(sectionLabelForKey(key))}</label>`).join('');
+ $('paperSectionChoices').innerHTML=keys.map(key=>`<label class="shuffle-check"><input type="checkbox" class="paper-section-choice" value="${esc(key)}" checked> ${esc(sectionLabelForKey(key))}</label>`).join('');
 }
 function selectedPaperSections(){
  return new Set([...document.querySelectorAll('.paper-section-choice:checked')].map(x=>x.value));
@@ -1467,7 +1485,8 @@ function renderAllPaperSets(){
   const current=i===0?clonePaperSlots(source):makeShuffledSlotSet(source,selected);
   if(isCustom){customSlots=current;paperSlots=[];}else{paperSlots=current;customSlots=[];}
   renderCurrentPaper();
-  rendered.push(`<div class="multi-paper-set"><div class="paper-set-label">SET ${setNames[i]}</div>${$('paper').innerHTML}</div>`);
+  const setTitle=uiLanguage==='en'?`SET ${setNames[i]}`:`தொகுப்பு ${setNames[i]}`;
+  rendered.push(`<div class="multi-paper-set"><div class="paper-set-label">${setTitle}</div>${$('paper').innerHTML}</div>`);
  }
  paperSlots=basePaper;customSlots=baseCustom;
  $('paper').classList.toggle('multi-set-mode',count>1);
@@ -1478,28 +1497,23 @@ function renderAllPaperSets(){
  $('manualMaster').textContent=keepManualEnabled?'✎ திருத்தும் நிலை / EDIT MODE — பூட்ட LOCK':'🔒 பூட்டப்பட்டுள்ளது / LOCKED — திருத்த EDIT அழுத்தவும்';
  $('manualMaster').setAttribute('aria-pressed',String(keepManualEnabled));
 }
-$('shufflePaperSections').onclick=()=>{
+$('openPaperSets').onclick=()=>{
+ buildPaperSectionChoices();
+ $('paperEditor').classList.remove('hidden');
+ $('openPaperSets').classList.add('hidden');
+ $('paperEditor').scrollIntoView({behavior:'smooth',block:'nearest'});
+};
+$('createPaperSets').onclick=()=>{
  const selected=selectedPaperSections();
- if(!selected.size){alert('வரிசை மாற்ற வேண்டிய பகுதியைத் தேர்ந்தெடுக்கவும்.');return;}
- if($('pattern').value==='100')paperSlots=shuffleSlotsWithinSections(paperSlots,selected);
- else customSlots=shuffleSlotsWithinSections(customSlots,selected);
- renderCurrentPaper();
- $('paper').classList.remove('multi-set-mode');
- $('paper').classList.toggle('manual-selection-enabled', $('manualMaster').getAttribute('aria-pressed')==='true');
+ if(!selected.size){alert(uiLanguage==='en'?'Select at least one section to shuffle.':'வரிசை மாற்ற குறைந்தது ஒரு பகுதியையாவது தேர்ந்தெடுக்கவும்.');return;}
+ renderAllPaperSets();
+ $('paperEditor').classList.add('hidden');
+ $('openPaperSets').classList.remove('hidden');
 };
-$('resetPaperOrder').onclick=()=>{
- paperSlots=clonePaperSlots(originalPaperOrder.paper);
- customSlots=clonePaperSlots(originalPaperOrder.custom);
- renderCurrentPaper();
- $('paper').classList.remove('multi-set-mode');
- $('paper').classList.toggle('manual-selection-enabled', $('manualMaster').getAttribute('aria-pressed')==='true');
-};
-$('createPaperSets').onclick=()=>renderAllPaperSets();
-$('enablePaperSets').onchange=()=>{$('setControls').classList.toggle('hidden',!$('enablePaperSets').checked);if(!$('enablePaperSets').checked){$('paperSetCount').value='2';$('paper').classList.remove('multi-set-mode');renderCurrentPaper();}};
 $('manualMaster').onclick=()=>{const enabled=$('paper').classList.toggle('manual-selection-enabled');$('manualMaster').setAttribute('aria-pressed',String(enabled));$('manualMaster').textContent=enabled?'✎ திருத்தும் நிலை / EDIT MODE — பூட்ட LOCK':'🔒 பூட்டப்பட்டுள்ளது / LOCKED — திருத்த EDIT அழுத்தவும்';};
 if($('shuffleSelectAll'))$('shuffleSelectAll').onclick=()=>document.querySelectorAll('.shuffle-section').forEach(x=>x.checked=true);
 if($('shuffleClearAll'))$('shuffleClearAll').onclick=()=>document.querySelectorAll('.shuffle-section').forEach(x=>x.checked=false);
-$('generate').onclick=()=>{$('genStatus').classList.remove('hidden','error');try{if($('pattern').value!=='100'){generateCustom();$('genStatus').textContent=`வினாத்தாள் உருவாக்கப்பட்டது. ${customSlots.length} வினாக்கள் · ${customTotalMarks()} மதிப்பெண்கள்.`;}else{paperSlots=buildPaper();let err=validate();if(err)throw new Error(err+'\nசில தலைப்புகளில் பதிவுகள் இல்லையோ அல்லது அவை வேறு recordType-இல் உள்ளனவோ இருக்கலாம். வினா வங்கி மாற்றப்படவில்லை.');$('genStatus').textContent='45 வினா எண்களுக்கான தேர்வு உருவாக்கப்பட்டது. பகுதி II மற்றும் III-இல் தேர்வு விதிகள் அச்சிடப்பட்டுள்ளன.';}rememberOriginalPaperOrder();buildPaperSectionChoices();$('paperSetCount').value='2';$('enablePaperSets').checked=false;$('setControls').classList.add('hidden');$('previewCard').classList.remove('hidden');$('paper').classList.remove('multi-set-mode','manual-selection-enabled');$('manualMaster').classList.add('hidden');renderCurrentPaper();$('previewCard').scrollIntoView({behavior:'smooth'});}catch(e){$('genStatus').textContent=e.message;$('genStatus').classList.add('error');}};$('regenerate').onclick=()=>$('generate').click();
+$('generate').onclick=()=>{$('genStatus').classList.remove('hidden','error');try{if($('pattern').value!=='100'){generateCustom();$('genStatus').textContent=`வினாத்தாள் உருவாக்கப்பட்டது. ${customSlots.length} வினாக்கள் · ${customTotalMarks()} மதிப்பெண்கள்.`;}else{paperSlots=buildPaper();let err=validate();if(err)throw new Error(err+'\nசில தலைப்புகளில் பதிவுகள் இல்லையோ அல்லது அவை வேறு recordType-இல் உள்ளனவோ இருக்கலாம். வினா வங்கி மாற்றப்படவில்லை.');$('genStatus').textContent='45 வினா எண்களுக்கான தேர்வு உருவாக்கப்பட்டது. பகுதி II மற்றும் III-இல் தேர்வு விதிகள் அச்சிடப்பட்டுள்ளன.';}rememberOriginalPaperOrder();buildPaperSectionChoices();$('paperSetCount').value='2';$('paperEditor').classList.add('hidden');$('openPaperSets').classList.remove('hidden');$('previewCard').classList.remove('hidden');$('paper').classList.remove('multi-set-mode','manual-selection-enabled');$('manualMaster').classList.add('hidden');renderCurrentPaper();$('previewCard').scrollIntoView({behavior:'smooth'});}catch(e){$('genStatus').textContent=e.message;$('genStatus').classList.add('error');}};$('regenerate').onclick=()=>$('generate').click();
 
 const originalDocumentTitle=document.title;
 $('print').onclick=()=>{fitPaperColumnLayouts();const examName=$('exam').value.trim()||'வினாத்தாள்';document.title=`பத்தாம் வகுப்பு - தமிழ் - ${examName}`;window.print();};
