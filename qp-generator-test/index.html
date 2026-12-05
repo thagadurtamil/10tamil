@@ -501,6 +501,82 @@ body.dark .set-builder .muted{color:#cbd5e1!important}
     grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
   }
 }
+
+/* Parent/child layout restoration:
+   Ordinary linked questions use the plain block layout.
+   Only Q24-Q27 use the grammar wrapper and Q28 its dedicated wrapper.
+   All child items occupy the full available line in Preview and Print. */
+#paper .paperq .subquestions,
+#paper .paperq .subquestions-grid,
+#paper .paperq .grammar-subquestions-grid {
+  display: block !important;
+  width: auto !important;
+  max-width: 100% !important;
+  min-width: 0 !important;
+  grid-template-columns: none !important;
+  grid-auto-flow: initial !important;
+  margin: 4px 0 6px 11mm !important;
+}
+#paper .paperq .subquestions > div,
+#paper .paperq .subquestions-grid > div,
+#paper .paperq .grammar-subquestions-grid > div {
+  display: block !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  min-width: 0 !important;
+  grid-column: auto !important;
+  break-inside: avoid !important;
+}
+#paper .paperq .subquestions .question-line,
+#paper .paperq .subquestions-grid .question-line,
+#paper .paperq .grammar-subquestions-grid .question-line {
+  display: block !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  min-width: 0 !important;
+  white-space: pre-wrap !important;
+}
+#paper .paperq .subquestions .qbody,
+#paper .paperq .subquestions-grid .qbody,
+#paper .paperq .grammar-subquestions-grid .qbody {
+  display: block !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  min-width: 0 !important;
+  grid-column: auto !important;
+  white-space: pre-wrap !important;
+  overflow-wrap: break-word !important;
+  word-break: normal !important;
+}
+@media print {
+  #paper .paperq .subquestions,
+  #paper .paperq .subquestions-grid,
+  #paper .paperq .grammar-subquestions-grid {
+    display: block !important;
+    width: auto !important;
+    max-width: 100% !important;
+    grid-template-columns: none !important;
+    margin: 4px 0 6px 11mm !important;
+  }
+  #paper .paperq .subquestions > div,
+  #paper .paperq .subquestions-grid > div,
+  #paper .paperq .grammar-subquestions-grid > div,
+  #paper .paperq .subquestions .question-line,
+  #paper .paperq .subquestions-grid .question-line,
+  #paper .paperq .grammar-subquestions-grid .question-line,
+  #paper .paperq .subquestions .qbody,
+  #paper .paperq .subquestions-grid .qbody,
+  #paper .paperq .grammar-subquestions-grid .qbody {
+    display: block !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    grid-column: auto !important;
+    break-inside: avoid !important;
+    page-break-inside: avoid !important;
+  }
+}
+
 </style>
 </head><body>
 <header><div class="header-inner"><div class="brand"><h1>பத்தாம் வகுப்பு தமிழ் – வினாத்தாள் உருவாக்கி</h1></div><div class="header-tools"><button class="icon-button home-button" id="homeToggle" type="button" title="முகப்பு" aria-label="முகப்பு">⌂</button><div class="tools-dropdown"><button class="icon-button menu-button" id="toolsMenuToggle" type="button" title="பிற அமைப்புகள்" aria-label="பிற அமைப்புகள்" aria-expanded="false" aria-controls="toolsMenu">☰</button><div class="tools-menu hidden" id="toolsMenu" role="menu"><button class="tools-menu-item" id="desktopModeToggle" type="button" role="menuitem"><span class="tool-menu-icon" data-tool-icon>▣</span><span>கணினி / கைப்பேசி காட்சி</span></button><button class="tools-menu-item" id="themeToggle" type="button" role="menuitem"><span class="tool-menu-icon" data-tool-icon>☾</span><span>தோற்றத்தை மாற்றுக</span></button><button class="tools-menu-item" id="languageToggle" type="button" role="menuitem"><span class="tool-menu-icon" data-tool-icon>文</span><span>மொழியை மாற்றுக</span></button><button class="tools-menu-item" id="teacherToggle" type="button" role="menuitem"><span class="tool-menu-icon" data-tool-icon>♙</span><span>ஆசிரியர் உள்நுழைவு</span></button><button class="tools-menu-item" id="bankToggle" type="button" role="menuitem"><span class="tool-menu-icon" data-tool-icon>▤</span><span>இணைக்கப்பட்ட வினா வங்கி</span></button><button class="tools-menu-item" id="backToggle" type="button" role="menuitem"><span class="tool-menu-icon" data-tool-icon>←</span><span>பின்னால் செல்ல</span></button><button class="tools-menu-item" id="helpToggle" type="button" role="menuitem"><span class="tool-menu-icon" data-tool-icon>?</span><span>உதவி கையேடு</span></button></div></div></div></div></header>
@@ -1122,6 +1198,7 @@ let mcqResizeTimer;window.addEventListener('resize',()=>{clearTimeout(mcqResizeT
 window.addEventListener('beforeprint',()=>{fitPaperColumnLayouts()});
 function renderSlotHtml(s){let html='';
 html+=`<div class="paperq">`;
+const childContainerClass=[28].includes(s.n)?'subquestions-grid':[24,25,26,27].includes(s.n)?'grammar-subquestions-grid':'subquestions';
 if(s.mode==='choice'||s.mode==='splitChoice'){let a=s.items[0],b=s.items[1];let flow=s.n===44||s.n===45;/* Put each replacement icon directly beneath its alternative's question-number position. */html+=promptWithSwapIcon(a,`${s.n}.`,'அ) ',flow,s,0)+`<div class="paperchoice">(அல்லது)</div>`+promptWithSwapIcon(b,'','ஆ) ',flow,s,1)}
 else if(s.mode==='visual'){
  let v=s.items[0],ch=v?.visual,src=mediaUrl(ch?.record);
@@ -1129,7 +1206,7 @@ else if(s.mode==='visual'){
  if(src)html+=`<div class="q40-image-wrap"><img src="${esc(src)}" alt="வினா 40 காட்சி"></div>`;
  else html+=`<div class="sub">${esc(ch?.content||'காட்சி படம் இணைக்கப்படவில்லை. வினா வங்கியில் child பதிவின் பட URL அல்லது image field சரிபார்க்கவும்.')}</div>`;
 }
-else{for(let ix=0;ix<s.items.length;ix++){let it=s.items[ix];if(s.mode==='shared'&&ix===0&&it.children){if(s.h==='B'){const poemNums=it.children.map((_,j)=>s.n+j);const poemNumText=poemNums.join(', ');html+=instructionHtml(`பாடலைப் படித்து வினவரும் வினாக்களுக்கு (${poemNumText}) விடை தருக.`).replace('class="instruction"','class="instruction poem-instruction"');html+=`<div class="parentcontent poem-content">${recordContentHtml(it.record)||richContent(it.content)}</div>`;it.children.forEach((ch,j)=>html+=j===0?promptWithSwapIcon(ch,`${s.n+j}.`,'',false,s,0):promptHtml(ch,`${s.n+j}.`))}else{html+=numberedParentLine(s,recordContentHtml(it.record)||richContent(it.content));html+=`<div class="${'grammar-subquestions-grid'}">`;it.children.forEach((ch,j)=>html+=`<div>${s.mode==='parent'&&!s.custom?promptWithSubSwap(ch,`${String.fromCharCode(0x0b85+j)}) `,s,j):promptHtml(ch,'',`${String.fromCharCode(0x0b85+j)}) `)}</div>`);html+='</div>'}}else if(it.children){html+=numberedParentLine(s,recordContentHtml(it.record)||richContent(it.content));html+=`<div class="${'grammar-subquestions-grid'}">`;it.children.forEach((ch,j)=>html+=`<div>${s.mode==='parent'&&!s.custom?promptWithSubSwap(ch,`${String.fromCharCode(0x0b85+j)}) `,s,j):promptHtml(ch,'',`${String.fromCharCode(0x0b85+j)}) `)}</div>`);html+='</div>'}else html+=promptWithSwapIcon(it,`${s.n}.`,s.items.length>1?`${String.fromCharCode(0x0b85+ix)}) `:'',false,s,ix)}}
+else{for(let ix=0;ix<s.items.length;ix++){let it=s.items[ix];if(s.mode==='shared'&&ix===0&&it.children){if(s.h==='B'){const poemNums=it.children.map((_,j)=>s.n+j);const poemNumText=poemNums.join(', ');html+=instructionHtml(`பாடலைப் படித்து வினவரும் வினாக்களுக்கு (${poemNumText}) விடை தருக.`).replace('class="instruction"','class="instruction poem-instruction"');html+=`<div class="parentcontent poem-content">${recordContentHtml(it.record)||richContent(it.content)}</div>`;it.children.forEach((ch,j)=>html+=j===0?promptWithSwapIcon(ch,`${s.n+j}.`,'',false,s,0):promptHtml(ch,`${s.n+j}.`))}else{html+=numberedParentLine(s,recordContentHtml(it.record)||richContent(it.content));html+=`<div class="${childContainerClass}">`;it.children.forEach((ch,j)=>html+=`<div>${s.mode==='parent'&&!s.custom?promptWithSubSwap(ch,`${String.fromCharCode(0x0b85+j)}) `,s,j):promptHtml(ch,'',`${String.fromCharCode(0x0b85+j)}) `)}</div>`);html+='</div>'}}else if(it.children){html+=numberedParentLine(s,recordContentHtml(it.record)||richContent(it.content));html+=`<div class="${childContainerClass}">`;it.children.forEach((ch,j)=>html+=`<div>${s.mode==='parent'&&!s.custom?promptWithSubSwap(ch,`${String.fromCharCode(0x0b85+j)}) `,s,j):promptHtml(ch,'',`${String.fromCharCode(0x0b85+j)}) `)}</div>`);html+='</div>'}else html+=promptWithSwapIcon(it,`${s.n}.`,s.items.length>1?`${String.fromCharCode(0x0b85+ix)}) `:'',false,s,ix)}}
 html+='</div>';
 return html;}
 
