@@ -5,6 +5,8 @@
 @font-face{font-family:'TAU Marutham';src:url('./fonts/TAU-Marutham.ttf') format('truetype');font-weight:400;font-style:normal;font-display:block}
 @font-face{font-family:'TAU Marutham';src:url('./fonts/TAU-Marutham%20Bold.ttf') format('truetype');font-weight:700;font-style:normal;font-display:block}
 @font-face{font-family:'TAU Marutham';src:url('./fonts/TAU-Marutham%20Italic.ttf') format('truetype');font-weight:400;font-style:italic;font-display:block}
+/* Use the same embedded TAU Marutham font in the on-screen question-paper preview and in print. */
+#paper, #paper *, #paper .paperhead, #paper .paperhead *, #paper .part, #paper .instruction, #paper .instruction *, #paper .general-instructions, #paper .division-heading, #paper .paperq, #paper .paperq *, #paper .smallnote { font-family:'TAU Marutham','Latha','Noto Sans Tamil',sans-serif !important; }
 *{box-sizing:border-box}.header-inner{display:flex;flex-direction:column;align-items:stretch;gap:10px}.header-tools{align-self:flex-end;justify-content:flex-end}.brand{width:100%}.brand h1{white-space:nowrap;margin:0}.brand{min-width:0}.header-tools{display:flex;gap:7px;flex-shrink:0}.icon-button{width:38px;height:38px;padding:0;margin:0;border:1px solid rgba(255,255,255,.35);border-radius:9px;background:rgba(255,255,255,.13);color:#fff;font-size:21px;display:grid;place-items:center}.icon-button:hover{background:rgba(255,255,255,.25)}.help-button{text-decoration:none;font-weight:700;font-size:20px;line-height:1}.utility-card{max-width:600px;margin:10px 0 14px auto;box-shadow:0 8px 24px rgba(15,35,60,.10)}.utility-card h2{margin-top:0;font-size:18px}body{margin:0;background:#f3f6fa;color:#182538;font-family:'TAU Marutham','Latha','Noto Sans Tamil',sans-serif;font-size:15px}header{background:#173f70;color:#fff;padding:16px}header h1{font-size:22px;margin:0 0 5px}main{max-width:1100px;margin:18px auto;padding:0 12px}.card{background:#fff;border:1px solid #dce4ed;border-radius:12px;padding:16px;margin:14px 0}.custom-table{width:100%;border-collapse:collapse;margin:12px 0}.custom-table th,.custom-table td{border:1px solid #d5dee8;padding:8px;text-align:center}.custom-table input{max-width:110px;margin:auto}.custom-mode-fields{margin-top:12px}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.field{display:flex;flex-direction:column;gap:5px}label{font-weight:700;font-size:14px}input,select,textarea,button{font:inherit;padding:9px;border-radius:7px}input,select,textarea{width:100%;border:1px solid #cbd5e1;background:#fff}button{border:0;background:#2468a5;color:white;cursor:pointer;margin:4px 4px 4px 0}.secondary{background:#e8eef6;color:#173f70}.danger{background:#fff0ef;color:#a32119}.status{padding:10px;background:#edf4fb;border-radius:7px;margin:10px 0;white-space:pre-wrap}.error{background:#fff0ef;color:#a32119}
 .status.error,.error{background:#b42318!important;color:#fff!important;border:1px solid #8f1d16!important;font-weight:700!important;padding:12px 14px!important;border-radius:9px!important;box-shadow:0 8px 24px rgba(0,0,0,.24)!important}
 .top-notice{position:fixed!important;top:calc(env(safe-area-inset-top, 0px) + 12px)!important;left:50%!important;transform:translateX(-50%)!important;width:min(92vw,620px)!important;max-height:40vh!important;overflow:auto!important;z-index:2147483647!important;display:none;padding:14px 16px!important;border-radius:12px!important;background:#b42318!important;color:#fff!important;border:2px solid #7f1d1d!important;box-shadow:0 12px 35px rgba(0,0,0,.4)!important;font-weight:700!important;font-size:16px!important;line-height:1.45!important;white-space:pre-wrap!important}
@@ -574,6 +576,11 @@ body.dark .set-builder .muted{color:#cbd5e1!important}
 <option value="விருதுநகர்">விருதுநகர்</option></select></div>
    </div>
    <div class="field"><label for="fbMessage">கருத்து / Feedback or Suggestion *</label><textarea id="fbMessage" required maxlength="2000" placeholder="உங்கள் கருத்தை இங்கே எழுதவும்..."></textarea></div>
+   <div class="field" id="fbAttachmentWrap">
+    <label for="fbAttachment">Screenshot / Add File (Optional)</label>
+    <input id="fbAttachment" type="file" accept="image/*,.pdf,.doc,.docx" />
+    <p class="feedback-note" id="fbAttachmentNote">Optional: attach a screenshot or document. WhatsApp will open the feedback chat; attach the selected file manually using WhatsApp's attachment button.</p>
+   </div>
    <button type="submit" class="feedback-submit">WhatsApp மூலம் அனுப்புக / Send Feedback</button>
    <p class="feedback-note">WhatsApp திறந்ததும் செய்தியைச் சரிபார்த்து Send அழுத்தவும். / WhatsApp will open with a prepared message; review it and tap Send.</p>
   </form>
@@ -1374,6 +1381,18 @@ if($('shuffleClearAll'))$('shuffleClearAll').onclick=()=>document.querySelectorA
 $('generate').onclick=()=>{$('genStatus').classList.remove('hidden','error');try{if($('pattern').value!=='100'){generateCustom();$('genStatus').textContent=`வினாத்தாள் உருவாக்கப்பட்டது. ${customSlots.length} வினாக்கள் · ${customTotalMarks()} மதிப்பெண்கள்.`;}else{paperSlots=buildPaper();let err=validate();if(err)throw new Error(err+'\nசில தலைப்புகளில் பதிவுகள் இல்லையோ அல்லது அவை வேறு recordType-இல் உள்ளனவோ இருக்கலாம். வினா வங்கி மாற்றப்படவில்லை.');$('genStatus').textContent='45 வினா எண்களுக்கான தேர்வு உருவாக்கப்பட்டது. பகுதி II மற்றும் III-இல் தேர்வு விதிகள் அச்சிடப்பட்டுள்ளன.';}rememberOriginalPaperOrder();buildPaperSectionChoices();$('paperSetCount').value='2';$('multiSetOptions').classList.add('hidden');$('revealSetOptions').classList.remove('hidden');$('previewCard').classList.remove('hidden');$('paper').classList.remove('multi-set-mode','manual-selection-enabled');$('manualMaster').classList.add('hidden');renderCurrentPaper();$('previewCard').scrollIntoView({behavior:'smooth'});}catch(e){$('genStatus').textContent=e.message;$('genStatus').classList.add('error');}};$('regenerate').onclick=()=>$('generate').click();
 
 const originalDocumentTitle=document.title;
+// Preload TAU Marutham for the preview so the user sees the same font that will print.
+(async()=>{
+  try {
+    if (document.fonts && document.fonts.load) {
+      await document.fonts.load('12pt "TAU Marutham"');
+      await document.fonts.ready;
+      document.documentElement.classList.add('tau-marutham-ready');
+    }
+  } catch (e) {
+    console.warn('TAU Marutham could not be loaded for preview. Check the ./fonts/ file paths.', e);
+  }
+})();
 $('print').onclick=async()=>{
   fitPaperColumnLayouts();
   const examName=$('exam').value.trim()||'வினாத்தாள்';
@@ -1412,6 +1431,13 @@ $('downloadPdf').onclick=()=>{
 (()=>{
  const panel=$('feedbackPanel'), form=$('teacherFeedbackForm');
  const close=()=>panel.classList.add('hidden');
+ const attachment=$('fbAttachment'), attachmentNote=$('fbAttachmentNote');
+ attachment.addEventListener('change',()=>{
+   const file=attachment.files&&attachment.files[0];
+   attachmentNote.textContent=file
+     ? 'Selected: '+file.name+'. WhatsApp cannot attach a file automatically from a feedback link. After WhatsApp opens, use its attachment button and choose this file.'
+     : 'Optional: attach a screenshot or document. WhatsApp will open the feedback chat; attach the selected file manually using WhatsApp's attachment button.';
+ });
  $('feedbackOpen').addEventListener('click',()=>panel.classList.remove('hidden'));
  $('feedbackClose').addEventListener('click',close);
  panel.addEventListener('click',e=>{if(e.target===panel)close();});
@@ -1433,7 +1459,8 @@ $('downloadPdf').onclick=()=>{
     'பள்ளி / School: '+$('fbSchool').value.trim(),
     'நகரம் / City: '+$('fbCity').value.trim(),
     'மாவட்டம் / District: '+$('fbDistrict').value,
-    'கருத்து / Feedback: '+$('fbMessage').value.trim()
+    'கருத்து / Feedback: '+$('fbMessage').value.trim(),
+    ...((attachment.files&&attachment.files[0]) ? ['Screenshot/File selected: '+attachment.files[0].name+' (Please attach manually in WhatsApp)'] : [])
    ].join('\n');
    const url='https://wa.me/919150161668?text='+encodeURIComponent(message);
    const link=document.createElement('a');
