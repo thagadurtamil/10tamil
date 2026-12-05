@@ -329,6 +329,7 @@ function consoleGenerate(){
 $("consoleGenerate").onclick=()=>{try{consoleGenerate();msg("Questions generated. Review the preview before importing.","ok");}catch(e){msg(e.message,"error");}};
 $("refreshLegacyParents").onclick=()=>{consoleFillLegacyParents();msg("Existing parent questions refreshed.","ok");};
 $("fetchLegacyParent").onclick=async()=>{try{await consoleFetchLegacyParent();}catch(e){msg(e.message,"error");}};
+$("legacyParentSelect").onchange=()=>{const id=$("legacyParentSelect").value;const parent=all.find(r=>String(r.id)===String(id));if(parent){$("consoleParent").value=String(parent.content||parent.question||"");consoleResetReplacement();} };
 $("consoleClear").onclick=()=>{consoleResetReplacement();$("consoleParent").value="";$("consoleChildren").value="";$("childrenPerQuestion").value="1";$("consoleMarks").value="";$("consoleSource").value="";$("consoleRemainder").innerHTML="";$("consoleRemainder").classList.add("hidden");consoleGenerated=[];consoleRenderPreview();};
 $("consoleImport").onclick=async()=>{
  try{
