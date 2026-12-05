@@ -493,7 +493,7 @@ body.dark .set-builder .muted{color:#cbd5e1!important}
    <div class="field" id="fbAttachmentWrap">
     <label for="fbAttachment">Screenshot / Add File (Optional)</label>
     <input id="fbAttachment" type="file" accept="image/*,.pdf,.doc,.docx" />
-    <p class="feedback-note" id="fbAttachmentNote">Optional: attach a screenshot or document. WhatsApp will open the feedback chat; attach the selected file manually using WhatsApp's attachment button.</p>
+    <p class="feedback-note" id="fbAttachmentNote">Optional: attach a screenshot or document. WhatsApp will open the feedback chat; attach the selected file manually using WhatsApp’s attachment button.</p>
    </div>
    <button type="submit" class="feedback-submit">WhatsApp மூலம் அனுப்புக / Send Feedback</button>
    <p class="feedback-note">WhatsApp திறந்ததும் செய்தியைச் சரிபார்த்து Send அழுத்தவும். / WhatsApp will open with a prepared message; review it and tap Send.</p>
@@ -1337,7 +1337,7 @@ $('downloadPdf').onclick=()=>{
      const file=attachment.files && attachment.files[0];
      attachmentNote.textContent=file
        ? 'Selected: '+file.name+'. WhatsApp cannot attach a file automatically from a feedback link. After WhatsApp opens, use its attachment button and choose this file.'
-       : 'Optional: attach a screenshot or document. WhatsApp will open the feedback chat; attach the selected file manually using WhatsApp's attachment button.';
+       : 'Optional: attach a screenshot or document. WhatsApp will open the feedback chat; attach the selected file manually using WhatsApp’s attachment button.';
    });
  }
  $('feedbackOpen').addEventListener('click',()=>panel.classList.remove('hidden'));
