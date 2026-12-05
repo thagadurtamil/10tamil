@@ -385,6 +385,28 @@ body.dark .set-builder .muted{color:#cbd5e1!important}
  #paper .paperq img { max-width:100%!important; height:auto!important; }
  .paper-editor,.manual-master,.paper-controls,.noprint { display:none!important; }
 }
+
+/* Q24-Q27 divider layout: equal, usable columns with normal Tamil word wrapping. */
+#paper .paperq .grammar-subquestions-grid {
+  display:grid!important;
+  grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;
+  width:calc(100% - 11mm)!important;
+  max-width:calc(100% - 11mm)!important;
+  margin:4px 0 6px 11mm!important;
+  column-gap:8mm!important;
+  row-gap:3px!important;
+  align-items:start;
+}
+#paper .paperq .grammar-subquestions-grid.grammar-single-column { grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important; }
+#paper .paperq .grammar-subquestions-grid > div { min-width:0!important; width:auto!important; max-width:none!important; }
+#paper .paperq .grammar-subquestions-grid .question-line { display:block!important; width:100%!important; min-width:0!important; }
+#paper .paperq .grammar-subquestions-grid .qbody { display:block!important; width:100%!important; min-width:0!important; max-width:none!important; white-space:pre-wrap!important; overflow-wrap:normal!important; word-break:normal!important; }
+@media print {
+  #paper .paperq .grammar-subquestions-grid { display:grid!important; grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important; column-gap:8mm!important; }
+  #paper .paperq .grammar-subquestions-grid.grammar-single-column { grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important; }
+  #paper .paperq .grammar-subquestions-grid .qbody { overflow-wrap:normal!important; word-break:normal!important; }
+}
+
 </style></head><body>
 <header><div class="header-inner"><div class="brand"><h1>பத்தாம் வகுப்பு தமிழ் – வினாத்தாள் உருவாக்கி</h1></div><div class="header-tools"><button class="icon-button" id="homeToggle" type="button" title="Home" aria-label="Home">⌂</button><button class="icon-button" id="desktopModeToggle" type="button" title="Desktop mode" aria-label="Desktop mode">▣</button><button class="icon-button" id="themeToggle" type="button" title="Dark theme" aria-label="Dark theme">☾</button><button class="icon-button" id="languageToggle" type="button" title="Switch to English" aria-label="Switch to English">文</button><button class="icon-button" id="teacherToggle" type="button" title="ஆசிரியர் உள்நுழைவு" aria-label="ஆசிரியர் உள்நுழைவு">♙</button><button class="icon-button" id="bankToggle" type="button" title="இணைக்கப்பட்ட வினா வங்கி" aria-label="இணைக்கப்பட்ட வினா வங்கி">▤</button><button class="icon-button" id="backToggle" type="button" title="Back" aria-label="Back">←</button><button class="icon-button help-button" id="helpToggle" type="button" title="Help / உதவி" aria-label="Help / உதவி">?</button></div></div></header>
 <main>
@@ -946,17 +968,10 @@ function bindPaperSelectors(isCustom=false){
 function sectionFor(n){if(n<=15)return 'I';if(n<=28)return 'II';if(n<=37)return 'III';if(n<=42)return 'IV';return 'V'}
 function validate(){let s42=paperSlots.find(s=>s.n===42);if(s42&&s42.items.length!==2)return 'Q42-க்கு S-A (மொழிபெயர்க்க) மற்றும் S-B (நிற்க அதற்குத் தக) ஆகிய இரு வகைகளிலும் வினாக்கள் இருக்க வேண்டும். வினா வங்கி ID-களைச் சரிபார்க்கவும்.';let missing=paperSlots.filter(s=>!s.items.length);if(missing.length)return 'வினா வங்கியில் தேவையான பதிவுகள் இல்லை: '+missing.map(s=>s.n+' ('+s.h+')').join(', ');return ''}
 function fitGrammarChildLayouts(){
+  // Q24-Q27 are paired/divider-style grammar items: keep both columns.
+  // Long entries wrap within their own half instead of collapsing the whole group.
   document.querySelectorAll('#paper .grammar-subquestions-grid').forEach(group=>{
     group.classList.remove('grammar-single-column');
-    const children=[...group.children];
-    const needsSingleColumn=children.some(child=>{
-      const body=child.querySelector('.qbody')||child;
-      const style=getComputedStyle(body);
-      const fontSize=parseFloat(style.fontSize)||16;
-      const lineHeight=style.lineHeight==='normal'?fontSize*1.4:(parseFloat(style.lineHeight)||fontSize*1.4);
-      return body.scrollHeight>lineHeight*3.2;
-    });
-    if(needsSingleColumn)group.classList.add('grammar-single-column');
   });
 }
 function fitPaperColumnLayouts(){fitMcqOptionLayouts();fitGrammarChildLayouts();}
