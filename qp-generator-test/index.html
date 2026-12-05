@@ -74,13 +74,17 @@
     question text, and displays an explicit browser popup warning. The paper remains
     unchanged when a duplicate is attempted.
     Status: Confirmed working by user.
+  2026.12.06.02:
+    Question wording is fully justified in preview and print/PDF output, with
+    text indentation removed. Question numbers and existing question layouts are preserved.
+    Status: Confirmed working by user.
 
-  BASE: Confirmed version 2026.12.05.13.
+  BASE: Confirmed version 2026.12.06.01.
 
   PRESERVED: Home + Hamburger menu, question bank, paper generation, language/theme,
              print/PDF controls, Firebase configuration, and existing functionality.
 -->
-<meta name="generator-version" content="2026.12.06.01">
+<meta name="generator-version" content="2026.12.06.02">
 <html lang="ta"><head>
 <!-- Confirmed update 2026.12.05.05: Lesson and Portion/Category filters auto-fit in one horizontal row. --><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>பத்தாம் வகுப்பு தமிழ் – வினாத்தாள் உருவாக்கி</title>
@@ -429,7 +433,16 @@ body.dark .multi-set-master{background:#273449;color:#f8fafc;border-color:#64748
 .shuffle-grid .shuffle-check input{flex:0 0 auto;margin:0}
 @media(max-width:650px){.shuffle-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .shuffle-check{display:flex;align-items:center;gap:7px;padding:7px 9px;border:1px solid #d8e1eb;border-radius:7px;background:#fff;font-size:14px}
-.paper-set-label{font-weight:800;text-align:center;font-size:16px;letter-spacing:.5px;border:1px solid #777;padding:5px;margin:0 0 10px}
+/* Test layout: set name at upper-left and seven-digit exam-number boxes at upper-right. */
+.paper-set-topline{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin:0 0 8px;width:100%;font-family:'TAU Marutham','Latha','Noto Sans Tamil',sans-serif;color:#111}
+.paper-set-name{font-weight:800;font-size:12pt;white-space:nowrap;padding-top:2px}
+.exam-number-wrap{display:flex;align-items:center;justify-content:flex-end;gap:0;white-space:nowrap}
+.exam-number-title{font-weight:700;font-size:10pt}
+.exam-number-boxes{display:grid;grid-template-columns:repeat(7,7mm);grid-template-rows:8mm;border:1px solid #111}
+.exam-number-box{border-left:1px solid #111;min-width:0}
+.exam-number-box:first-child{border-left:0}
+@media(max-width:650px){.paper-set-topline{gap:6px}.paper-set-name{font-size:10pt}.exam-number-wrap{gap:3px}.exam-number-title{font-size:9pt}.exam-number-boxes{grid-template-columns:repeat(7,6mm);grid-template-rows:7mm}}
+@media print{.paper-set-topline{margin-bottom:6mm;break-after:avoid-page}.paper-set-name,.exam-number-title{color:#111!important}.exam-number-boxes,.exam-number-box{border-color:#111!important}}
 #paper .swap-control{display:inline-flex!important}
 #paper .swap-select{display:none}
 #paper .swap-select.open{display:inline-block}
@@ -568,7 +581,7 @@ body.dark #floatingQuestionEditPanel textarea{background:#111827;color:#f8fafc;b
 @media print{#floatingQuestionToolbar,#floatingQuestionEditPanel{display:none!important}#paper .paperq.fq-selected{outline:none!important}}
 
 
-/* TEST PATCH: Justify question wording in both preview and print without adding a left indent. */
+/* VERSION 2026.12.06.02 — confirmed: justify question wording in preview and print/PDF; remove text indentation. */
 #paper.paper .paperq .qbody,
 #paper.paper .paperq .qbody p,
 #paper.paper .paperq .qbody .paragraph,
@@ -748,7 +761,7 @@ body.dark #floatingQuestionEditPanel textarea{background:#111827;color:#f8fafc;b
 
 </style>
 </head><body>
-<header><div class="header-inner"><div class="brand"><h1>பத்தாம் வகுப்பு தமிழ் – வினாத்தாள் உருவாக்கி</h1><span class="version-label" aria-label="Version 2026.12.06.01">v2026.12.06.01</span></div><div class="header-tools"><button class="icon-button home-button" id="homeToggle" type="button" title="முகப்பு" aria-label="முகப்பு">⌂</button><div class="tools-dropdown"><button class="icon-button menu-button" id="toolsMenuToggle" type="button" title="பிற அமைப்புகள்" aria-label="பிற அமைப்புகள்" aria-expanded="false" aria-controls="toolsMenu">☰</button><div class="tools-menu hidden" id="toolsMenu" role="menu"><button class="tools-menu-item" id="desktopModeToggle" type="button" role="menuitem"><span class="tool-menu-icon" data-tool-icon>▣</span><span>கணினி / கைப்பேசி காட்சி</span></button><button class="tools-menu-item" id="themeToggle" type="button" role="menuitem"><span class="tool-menu-icon" data-tool-icon>☾</span><span>தோற்றத்தை மாற்றுக</span></button><button class="tools-menu-item" id="languageToggle" type="button" role="menuitem"><span class="tool-menu-icon" data-tool-icon>文</span><span>மொழியை மாற்றுக</span></button><button class="tools-menu-item" id="teacherToggle" type="button" role="menuitem"><span class="tool-menu-icon" data-tool-icon>♙</span><span>ஆசிரியர் உள்நுழைவு</span></button><button class="tools-menu-item" id="bankToggle" type="button" role="menuitem"><span class="tool-menu-icon" data-tool-icon>▤</span><span>இணைக்கப்பட்ட வினா வங்கி</span></button><button class="tools-menu-item" id="backToggle" type="button" role="menuitem"><span class="tool-menu-icon" data-tool-icon>←</span><span>பின்னால் செல்ல</span></button><button class="tools-menu-item" id="helpToggle" type="button" role="menuitem"><span class="tool-menu-icon" data-tool-icon>?</span><span>உதவி கையேடு</span></button></div></div></div></div></header>
+<header><div class="header-inner"><div class="brand"><h1>பத்தாம் வகுப்பு தமிழ் – வினாத்தாள் உருவாக்கி</h1><span class="version-label" aria-label="Version 2026.12.06.02">v2026.12.06.02</span></div><div class="header-tools"><button class="icon-button home-button" id="homeToggle" type="button" title="முகப்பு" aria-label="முகப்பு">⌂</button><div class="tools-dropdown"><button class="icon-button menu-button" id="toolsMenuToggle" type="button" title="பிற அமைப்புகள்" aria-label="பிற அமைப்புகள்" aria-expanded="false" aria-controls="toolsMenu">☰</button><div class="tools-menu hidden" id="toolsMenu" role="menu"><button class="tools-menu-item" id="desktopModeToggle" type="button" role="menuitem"><span class="tool-menu-icon" data-tool-icon>▣</span><span>கணினி / கைப்பேசி காட்சி</span></button><button class="tools-menu-item" id="themeToggle" type="button" role="menuitem"><span class="tool-menu-icon" data-tool-icon>☾</span><span>தோற்றத்தை மாற்றுக</span></button><button class="tools-menu-item" id="languageToggle" type="button" role="menuitem"><span class="tool-menu-icon" data-tool-icon>文</span><span>மொழியை மாற்றுக</span></button><button class="tools-menu-item" id="teacherToggle" type="button" role="menuitem"><span class="tool-menu-icon" data-tool-icon>♙</span><span>ஆசிரியர் உள்நுழைவு</span></button><button class="tools-menu-item" id="bankToggle" type="button" role="menuitem"><span class="tool-menu-icon" data-tool-icon>▤</span><span>இணைக்கப்பட்ட வினா வங்கி</span></button><button class="tools-menu-item" id="backToggle" type="button" role="menuitem"><span class="tool-menu-icon" data-tool-icon>←</span><span>பின்னால் செல்ல</span></button><button class="tools-menu-item" id="helpToggle" type="button" role="menuitem"><span class="tool-menu-icon" data-tool-icon>?</span><span>உதவி கையேடு</span></button></div></div></div></div></header>
 <main>
 <section class="card utility-card hidden" id="loginCard">
   <h2>பொது வினாத்தாள் உருவாக்கி</h2>
@@ -1887,8 +1900,9 @@ function renderAllPaperSets(){
   const current=i===0?clonePaperSlots(source):makeShuffledSlotSet(source,selected);
   if(isCustom){customSlots=current;paperSlots=[];}else{paperSlots=current;customSlots=[];}
   renderCurrentPaper();
-  const setTitle=uiLanguage==='en'?`SET ${setNames[i]}`:`தொகுப்பு ${setNames[i]}`;
-  rendered.push(`<div class="multi-paper-set"><div class="paper-set-label">${setTitle}</div>${$('paper').innerHTML}</div>`);
+  const setTitle=`Set - ${setNames[i]}`;
+  const setHeader=`<div class="paper-set-topline"><div class="paper-set-name">${setTitle}</div><div class="exam-number-wrap"><span class="exam-number-title">தேர்வெண்</span><div class="exam-number-boxes" aria-label="தேர்வெண் எழுதுவதற்கான ஏழு கட்டங்கள்">${'<span class="exam-number-box"></span>'.repeat(7)}</div></div></div>`;
+  rendered.push(`<div class="multi-paper-set">${setHeader}${$('paper').innerHTML}</div>`);
  }
  paperSlots=basePaper;customSlots=baseCustom;
  $('paper').classList.toggle('multi-set-mode',count>1);
