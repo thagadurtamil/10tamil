@@ -35,8 +35,16 @@ body.dark #themeToggle{background:#29384d;color:#f8fafc;border:1px solid #52647c
 <div class="field"><label>Email</label><input id="email" type="email" autocomplete="username"></div><div class="field"><label>Password</label><input id="password" type="password" autocomplete="current-password"></div>
 <div class="actions"><button id="login" class="primary">Sign In</button><button id="signup" class="secondary">Create Account</button><button id="reset" class="secondary">Forgot Password</button></div></section>
 <div id="app" class="hidden">
+<section class="card" id="entryModeChooser">
+<h2>Choose an entry method</h2>
+<p class="hint">Select how you want to add questions. Only the selected form will be displayed.</p>
+<div class="grid">
+ <button type="button" class="primary" id="chooseNewEntry" style="padding:18px;text-align:left"><span style="font-size:16px">＋ New Entry</span><br><span style="font-size:12px;font-weight:normal">Add one question or a standard structured entry</span></button>
+ <button type="button" class="secondary" id="chooseParentChild" style="padding:18px;text-align:left"><span style="font-size:16px">▤ Parent–Child Form</span><br><span style="font-size:12px;font-weight:normal">Create multiple independent questions from grouped child items</span></button>
+</div>
+</section>
 <section class="card"><div class="topline"><div><b id="userLabel"></b><div class="hint">Private question bank · records are stored under your existing account</div></div><button id="logout" class="secondary">Sign Out</button></div></section>
-<section class="card"><h2 id="formTitle">Add bank entry</h2><p class="hint" id="formHint">Choose a heading. Only the fields required for that question type will be shown.</p><div class="grid">
+<section class="card" id="entryConsole"><div class="topline"><h2 id="formTitle">Add bank entry</h2><button type="button" class="secondary" id="entryBack">← Back to entry options</button></div><p class="hint" id="formHint">Choose a heading. Only the fields required for that question type will be shown.</p><div class="grid">
 <div class="field"><label>Heading</label><select id="heading"></select></div>
 <div class="field"><label>Entry structure</label><select id="kind"><option value="single">Individual question</option><option value="parent" hidden>Legacy parent record</option><option value="child" hidden>Legacy child record</option><option value="poem">Poem + linked MCQs (Heading B)</option><option value="passage">Passage + linked questions (Heading I)</option><option value="image">Image prompt (Heading Q)</option></select></div>
 <div class="field full"><label>Record ID</label><input id="qid" readonly></div>
@@ -61,7 +69,7 @@ body.dark #themeToggle{background:#29384d;color:#f8fafc;border:1px solid #52647c
 
 
 <section class="card" id="creationConsole">
-<h2>Parent–Child Question Creation Console</h2>
+<div class="topline"><h2>Parent–Child Question Creation Console</h2><button type="button" class="secondary" id="parentChildBack">← Back to entry options</button></div>
 <p class="hint">Create multiple independent questions from one common instruction and a list of child items. Parent–child links are used only in this console; imported records are saved as ordinary independent questions.</p>
 <div class="grid">
  <div class="field"><label>Import into existing heading</label><select id="consoleHeading"></select></div>
@@ -182,6 +190,21 @@ async function manageClassification(field,action){
  }
 }
 function fill(){heads.forEach(([c,n])=>{ $("heading").add(new Option(`${c} – ${n}`,c));$("filter").add(new Option(`${c} – ${n}`,c));});refreshClassificationOptions(false);}
+
+// Entry mode chooser: show only the selected question-entry console.
+function showEntryMode(mode){
+ $("entryModeChooser").classList.toggle("hidden",!!mode);
+ $("entryConsole").classList.toggle("hidden",mode!=="new");
+ $("creationConsole").classList.toggle("hidden",mode!=="parentChild");
+ if(!mode){$("entryModeChooser").scrollIntoView({behavior:"smooth",block:"start"});}
+ else if(mode==="new"){$("entryConsole").scrollIntoView({behavior:"smooth",block:"start"});}
+ else{$("creationConsole").scrollIntoView({behavior:"smooth",block:"start"});}
+}
+$("chooseNewEntry").onclick=()=>showEntryMode("new");
+$("chooseParentChild").onclick=()=>showEntryMode("parentChild");
+$("entryBack").onclick=()=>showEntryMode(null);
+$("parentChildBack").onclick=()=>showEntryMode(null);
+showEntryMode(null);
 
 // Parent–Child Creation Console: generated entries are stored as independent single questions.
 let consoleGenerated=[];
