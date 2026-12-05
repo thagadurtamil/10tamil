@@ -71,7 +71,8 @@
   TEST PATCH (unconfirmed; based on 2026.12.05.13):
     Manual question replacement now checks the selected question against every other
     question slot in the same paper using both record ID and normalized question text.
-    Duplicate manual selections are rejected; the current paper is re-rendered unchanged.
+    Duplicate manual selections are rejected with an explicit browser popup warning.
+    ID matching is case-insensitive and text matching is normalized; paper stays unchanged.
     Displayed version remains 2026.12.05.13 pending user confirmation.
 
   BASE: Confirmed version 2026.12.05.12.
@@ -1074,9 +1075,9 @@ function selectedRecord(slot,index){
 function manualSelectionConflicts(chosen,currentSlot,source){
   if(!chosen)return false;
   const fingerprint=questionFingerprint(chosen);
+  const chosenId=String(chosen.id??'').trim().toLocaleLowerCase();
   const slots=source||paperSlots;
   for(const other of slots){
-    if(other===currentSlot)continue;
     const stack=[];
     for(const it of other.items||[]){
       if(it?.record)stack.push(it.record);
@@ -1084,12 +1085,25 @@ function manualSelectionConflicts(chosen,currentSlot,source){
       for(const child of it?.children||[])if(child?.record)stack.push(child.record);
     }
     for(const id of other.used||[]){
-      const rec=records.find(r=>String(r.id)===String(id));
+      const rec=records.find(r=>String(r.id).trim().toLocaleLowerCase()===String(id).trim().toLocaleLowerCase());
       if(rec)stack.push(rec);
     }
-    if(stack.some(r=>String(r.id)===String(chosen.id)||(
-      fingerprint && questionFingerprint(r)===fingerprint
-    )))return true;
+    // The slot currently being edited may already contain the selected record;
+    // ignore that slot's current selection only when it is the exact target item.
+    if(other===currentSlot){
+      const targetIndex=Number(currentSlot.__manualTargetIndex);
+      const target=currentSlot.mode==='visual'
+        ? currentSlot.items?.[0]?.visual?.record
+        : currentSlot.mode==='parent'
+          ? currentSlot.items?.[0]?.children?.[targetIndex]?.record
+          : currentSlot.items?.[targetIndex]?.record;
+      const targetId=String(target?.id??'').trim().toLocaleLowerCase();
+      const targetFp=target?questionFingerprint(target):'';
+      const alreadyAtTarget=target && (targetId===chosenId || (fingerprint && targetFp===fingerprint));
+      if(alreadyAtTarget) continue;
+    }
+    if(stack.some(r=>String(r.id??'').trim().toLocaleLowerCase()===chosenId ||
+      (fingerprint && questionFingerprint(r)===fingerprint)))return true;
   }
   return false;
 }
@@ -1098,12 +1112,15 @@ function applySelection(n,index,id,isCustom=false){
   // originating paper, not whichever slot happens to share the same number.
   const source=isCustom?customSlots:paperSlots;
   const slot=source.find(x=>x.n===n); if(!slot)return;
-  const chosen=records.find(r=>r.id===id); if(!chosen)return;
+  const chosen=records.find(r=>String(r.id)===String(id)); if(!chosen)return;
+  slot.__manualTargetIndex=index;
   if(manualSelectionConflicts(chosen,slot,source)){
-    alert(uiLanguage==='en'?'This question is already used elsewhere in this paper. Please choose a different question.':'இந்த வினா ஏற்கனவே இவ்வினாத்தாளின் மற்றொரு இடத்தில் பயன்படுத்தப்பட்டுள்ளது. வேறு வினாவைத் தேர்ந்தெடுக்கவும்.');
+    window.alert(uiLanguage==='en'?'Duplicate question! This question is already used in another place in this paper. Please choose a different question.':'ஒரே வினாவை இந்த வினாத்தாளில் இரண்டு இடங்களில் பயன்படுத்த முடியாது. இந்த வினா ஏற்கனவே வேறொரு இடத்தில் உள்ளது. வேறு வினாவைத் தேர்ந்தெடுக்கவும்.');
+    delete slot.__manualTargetIndex;
     if(isCustom)renderCustomPaper();else renderPaper();
     return;
   }
+  delete slot.__manualTargetIndex;
   if(slot.mode==='visual'){
     // The parent prompt remains unchanged; only its linked image-child changes.
     const parent=slot.items[0]?.record;
