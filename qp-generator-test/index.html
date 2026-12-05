@@ -417,6 +417,36 @@ body.dark .set-builder .muted{color:#cbd5e1!important}
   #paper .paperq .grammar-subquestions-grid .qbody { overflow-wrap:normal!important; word-break:normal!important; }
 }
 
+/* Dark preview canvas; print mode switches back to a white page with black text. */
+@media screen {
+  #paper.paper {
+    background:#000!important;
+    color:#fff!important;
+    border:1px solid #475569!important;
+    color-scheme:dark;
+  }
+  #paper.paper, #paper.paper * { color:#fff!important; }
+  #paper.paper .question-table,
+  #paper.paper .question-table td,
+  #paper.paper .question-table th { border-color:#cbd5e1!important; }
+  #paper.paper .paperq .swap-icon,
+  #paper.paper .paperq .swap-select,
+  #paper.paper .question-picker { background:#1f2937!important; color:#fff!important; border-color:#64748b!important; }
+  #paper.paper .paperq .inside-swap { background:#1f2937!important; }
+  #paper.paper .paperq img { background:transparent!important; }
+}
+@media print {
+  #paper.paper, #paper.paper * {
+    background-color:transparent!important;
+    color:#000!important;
+    -webkit-print-color-adjust:exact!important;
+    print-color-adjust:exact!important;
+  }
+  #paper.paper { background:#fff!important; color:#000!important; border:0!important; }
+  #paper.paper .question-table,
+  #paper.paper .question-table td,
+  #paper.paper .question-table th { border-color:#000!important; }
+}
 </style></head><body>
 <header><div class="header-inner"><div class="brand"><h1>பத்தாம் வகுப்பு தமிழ் – வினாத்தாள் உருவாக்கி</h1></div><div class="header-tools"><button class="icon-button" id="homeToggle" type="button" title="Home" aria-label="Home">⌂</button><button class="icon-button" id="desktopModeToggle" type="button" title="Desktop mode" aria-label="Desktop mode">▣</button><button class="icon-button" id="themeToggle" type="button" title="Dark theme" aria-label="Dark theme">☾</button><button class="icon-button" id="languageToggle" type="button" title="Switch to English" aria-label="Switch to English">文</button><button class="icon-button" id="teacherToggle" type="button" title="ஆசிரியர் உள்நுழைவு" aria-label="ஆசிரியர் உள்நுழைவு">♙</button><button class="icon-button" id="bankToggle" type="button" title="இணைக்கப்பட்ட வினா வங்கி" aria-label="இணைக்கப்பட்ட வினா வங்கி">▤</button><button class="icon-button" id="backToggle" type="button" title="Back" aria-label="Back">←</button><button class="icon-button help-button" id="helpToggle" type="button" title="Help / உதவி" aria-label="Help / உதவி">?</button></div></div></header>
 <main>
