@@ -5,7 +5,11 @@
 @font-face{font-family:'TAU Marutham';src:url('./fonts/TAU-Marutham.ttf') format('truetype');font-weight:400;font-style:normal;font-display:swap}
 @font-face{font-family:'TAU Marutham';src:url('./fonts/TAU-Marutham%20Bold.ttf') format('truetype');font-weight:700;font-style:normal;font-display:swap}
 @font-face{font-family:'TAU Marutham';src:url('./fonts/TAU-Marutham%20Italic.ttf') format('truetype');font-weight:400;font-style:italic;font-display:swap}
-*{box-sizing:border-box}.header-inner{display:flex;flex-direction:column;align-items:stretch;gap:10px}.header-tools{align-self:flex-end;justify-content:flex-end}.brand{width:100%}.brand h1{white-space:nowrap;margin:0}.brand{min-width:0}.header-tools{display:flex;gap:7px;flex-shrink:0}.icon-button{width:38px;height:38px;padding:0;margin:0;border:1px solid rgba(255,255,255,.35);border-radius:9px;background:rgba(255,255,255,.13);color:#fff;font-size:21px;display:grid;place-items:center}.icon-button:hover{background:rgba(255,255,255,.25)}.help-button{text-decoration:none;font-weight:700;font-size:20px;line-height:1}.utility-card{max-width:600px;margin:10px 0 14px auto;box-shadow:0 8px 24px rgba(15,35,60,.10)}.utility-card h2{margin-top:0;font-size:18px}body{margin:0;background:#f3f6fa;color:#182538;font-family:'TAU Marutham','Latha','Noto Sans Tamil',sans-serif;font-size:15px}header{background:#173f70;color:#fff;padding:16px}header h1{font-size:22px;margin:0 0 5px}main{max-width:1100px;margin:18px auto;padding:0 12px}.card{background:#fff;border:1px solid #dce4ed;border-radius:12px;padding:16px;margin:14px 0}.custom-table{width:100%;border-collapse:collapse;margin:12px 0}.custom-table th,.custom-table td{border:1px solid #d5dee8;padding:8px;text-align:center}.custom-table input{max-width:110px;margin:auto}.custom-mode-fields{margin-top:12px}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.field{display:flex;flex-direction:column;gap:5px}label{font-weight:700;font-size:14px}input,select,textarea,button{font:inherit;padding:9px;border-radius:7px}input,select,textarea{width:100%;border:1px solid #cbd5e1;background:#fff}button{border:0;background:#2468a5;color:white;cursor:pointer;margin:4px 4px 4px 0}.secondary{background:#e8eef6;color:#173f70}.danger{background:#fff0ef;color:#a32119}.status{padding:10px;background:#edf4fb;border-radius:7px;margin:10px 0;white-space:pre-wrap}.error{background:#fff0ef;color:#a32119}.muted{color:#64748b;font-size:13px}.hidden{display:none!important}.statrow{display:flex;gap:10px;flex-wrap:wrap}.stat{background:#f5f8fc;padding:9px 12px;border-radius:8px}.question{border:1px solid #dce4ed;border-radius:8px;padding:10px;margin:9px 0;background:#fff}.question .meta{font-size:12px;color:#64748b;margin-bottom:5px}.question .qtext{white-space:pre-wrap;line-height:1.45}.choice{margin:7px 0;padding:7px 9px;border-left:3px solid #9bb7d3;background:#f7f9fc;white-space:pre-wrap}.actions{display:flex;gap:6px;flex-wrap:wrap}.paper{background:#fff;color:#111;padding:20px;max-width:850px;margin:12px auto;border:1px solid #ddd}.paperhead{text-align:center;line-height:1.4}.paperhead,.part,.instruction,.general-instructions,.division-heading,.paper .smallnote{font-weight:700}.part,.instruction,.general-instructions,.division-heading,.paperq .poem-instruction{font-size:calc(1em + 1pt)}.paperhead h2{font-size:18px;margin:2px}.paperhead .examline{display:flex;justify-content:space-between;margin-top:10px}.part{text-align:center;font-weight:700;margin:14px 0 7px}.instruction{text-align:left;text-align-last:left;margin:4px 0 8px;line-height:1.4}.general-instructions{text-align:left;margin:10px 0 12px;line-height:1.4}.instruction b{font-weight:700}.paperq{margin:7px 0;break-inside:avoid;page-break-inside:avoid;line-height:1.42}.paperq .qnum{font-weight:700}.paperq .sub{margin-left:22px;white-space:pre-wrap}.paperq .question-line{display:grid;grid-template-columns:9mm minmax(0,1fr);column-gap:2mm;align-items:start;margin:2px 0;white-space:pre-wrap}.paperq .qnum{grid-column:1;display:block;text-align:right;padding-right:1mm;font-weight:700;white-space:nowrap}.paperq .qbody{grid-column:2;display:block;white-space:pre-wrap;min-width:0;text-align:justify;text-justify:inter-word;text-align-last:auto}.paperq .qbody.justify-flow{white-space:normal;text-align:justify;text-justify:inter-word;text-align-last:auto}.paperq .qbody p,.paperq .qbody .paragraph{ text-align:justify;text-justify:inter-word;text-align-last:auto }
+*{box-sizing:border-box}.header-inner{display:flex;flex-direction:column;align-items:stretch;gap:10px}.header-tools{align-self:flex-end;justify-content:flex-end}.brand{width:100%}.brand h1{white-space:nowrap;margin:0}.brand{min-width:0}.header-tools{display:flex;gap:7px;flex-shrink:0}.icon-button{width:38px;height:38px;padding:0;margin:0;border:1px solid rgba(255,255,255,.35);border-radius:9px;background:rgba(255,255,255,.13);color:#fff;font-size:21px;display:grid;place-items:center}.icon-button:hover{background:rgba(255,255,255,.25)}.help-button{text-decoration:none;font-weight:700;font-size:20px;line-height:1}.tools-dropdown{position:relative}.menu-button{font-size:20px}.tools-menu{position:absolute;right:0;top:calc(100% + 8px);width:min(280px,88vw);padding:7px;background:#fff;color:#172033;border:1px solid #cbd5e1;border-radius:11px;box-shadow:0 12px 30px rgba(0,0,0,.28);z-index:10000;display:flex;flex-direction:column;gap:3px}.tools-menu.hidden{display:none!important}.tools-menu-item{width:100%;display:flex;align-items:center;gap:12px;text-align:left;margin:0;padding:10px 12px;background:transparent;color:#172033;border-radius:7px;font-size:14px;line-height:1.35}.tools-menu-item:hover,.tools-menu-item:focus-visible{background:#e8eef6;outline:none}.tool-menu-icon{width:26px;flex:0 0 26px;text-align:center;font-size:19px;color:#174a7e}.home-button{font-size:23px}.header-tools{display:flex;align-self:flex-end;align-items:center;justify-content:flex-end;gap:7px;flex-shrink:0}.header-inner{display:flex;flex-direction:row;align-items:center;justify-content:space-between;gap:12px}.brand{width:auto;min-width:0}.brand h1{white-space:nowrap;margin:0}.utility-card{max-width:600px;margin:10px 0 14px auto;box-shadow:0 8px 24px rgba(15,35,60,.10)}.utility-card h2{margin-top:0;font-size:18px}body{margin:0;background:#f3f6fa;color:#182538;font-family:'TAU Marutham','Latha','Noto Sans Tamil',sans-serif;font-size:15px}header{background:#173f70;color:#fff;padding:16px}header h1{font-size:22px;margin:0 0 5px}main{max-width:1100px;margin:18px auto;padding:0 12px}.card{background:#fff;border:1px solid #dce4ed;border-radius:12px;padding:16px;margin:14px 0}.custom-table{width:100%;border-collapse:collapse;margin:12px 0}.custom-table th,.custom-table td{border:1px solid #d5dee8;padding:8px;text-align:center}.custom-table input{max-width:110px;margin:auto}.custom-mode-fields{margin-top:12px}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.field{display:flex;flex-direction:column;gap:5px}label{font-weight:700;font-size:14px}input,select,textarea,button{font:inherit;padding:9px;border-radius:7px}input,select,textarea{width:100%;border:1px solid #cbd5e1;background:#fff}button{border:0;background:#2468a5;color:white;cursor:pointer;margin:4px 4px 4px 0}.secondary{background:#e8eef6;color:#173f70}.danger{background:#fff0ef;color:#a32119}.status{padding:10px;background:#edf4fb;border-radius:7px;margin:10px 0;white-space:pre-wrap}.error{background:#fff0ef;color:#a32119}
+.status.error,.error{background:#b42318!important;color:#fff!important;border:1px solid #8f1d16!important;font-weight:700!important;padding:12px 14px!important;border-radius:9px!important;box-shadow:0 8px 24px rgba(0,0,0,.24)!important}
+.top-notice{position:fixed!important;top:calc(env(safe-area-inset-top, 0px) + 12px)!important;left:50%!important;transform:translateX(-50%)!important;width:min(92vw,620px)!important;max-height:40vh!important;overflow:auto!important;z-index:2147483647!important;display:none;padding:14px 16px!important;border-radius:12px!important;background:#b42318!important;color:#fff!important;border:2px solid #7f1d1d!important;box-shadow:0 12px 35px rgba(0,0,0,.4)!important;font-weight:700!important;font-size:16px!important;line-height:1.45!important;white-space:pre-wrap!important}
+.top-notice.show{display:block!important}
+.muted{color:#64748b;font-size:13px}.hidden{display:none!important}.statrow{display:flex;gap:10px;flex-wrap:wrap}.stat{background:#f5f8fc;padding:9px 12px;border-radius:8px}.question{border:1px solid #dce4ed;border-radius:8px;padding:10px;margin:9px 0;background:#fff}.question .meta{font-size:12px;color:#64748b;margin-bottom:5px}.question .qtext{white-space:pre-wrap;line-height:1.45}.choice{margin:7px 0;padding:7px 9px;border-left:3px solid #9bb7d3;background:#f7f9fc;white-space:pre-wrap}.actions{display:flex;gap:6px;flex-wrap:wrap}.paper{background:#fff;color:#111;padding:20px;max-width:850px;margin:12px auto;border:1px solid #ddd}.paperhead{text-align:center;line-height:1.4}.paperhead,.part,.instruction,.general-instructions,.division-heading,.paper .smallnote{font-weight:700}.part,.instruction,.general-instructions,.division-heading,.paperq .poem-instruction{font-size:calc(1em + 1pt)}.paperhead h2{font-size:18px;margin:2px}.paperhead .examline{display:flex;justify-content:space-between;margin-top:10px}.part{text-align:center;font-weight:700;margin:14px 0 7px}.instruction{text-align:left;text-align-last:left;margin:4px 0 8px;line-height:1.4}.general-instructions{text-align:left;margin:10px 0 12px;line-height:1.4}.instruction b{font-weight:700}.paperq{margin:7px 0;break-inside:avoid;page-break-inside:avoid;line-height:1.42}.paperq .qnum{font-weight:700}.paperq .sub{margin-left:22px;white-space:pre-wrap}.paperq .question-line{display:grid;grid-template-columns:9mm minmax(0,1fr);column-gap:2mm;align-items:start;margin:2px 0;white-space:pre-wrap}.paperq .qnum{grid-column:1;display:block;text-align:right;padding-right:1mm;font-weight:700;white-space:nowrap}.paperq .qbody{grid-column:2;display:block;white-space:pre-wrap;min-width:0;text-align:justify;text-justify:inter-word;text-align-last:auto}.paperq .qbody.justify-flow{white-space:normal;text-align:justify;text-justify:inter-word;text-align-last:auto}.paperq .qbody p,.paperq .qbody .paragraph{ text-align:justify;text-justify:inter-word;text-align-last:auto }
 .paperq .qbody.justify-flow,
 .paperq .qbody.justify-flow p,
 .paperq .qbody.justify-flow .paragraph,
@@ -21,7 +25,7 @@
 .grammar-subquestions-grid .qbody{display:block;white-space:pre-wrap}
 .grammar-subquestions-grid .qnum{display:none}
 .grammar-subquestions-grid .qbody{grid-column:1}
-.grammar-subquestions-grid.grammar-single-column{grid-template-columns:1fr}.question-table{border-collapse:collapse;width:100%;margin:5px 0;table-layout:auto}.question-table td,.question-table th{border:1px solid #333;padding:4px 6px;vertical-align:top}.question-table th{font-weight:700;text-align:center}.question-table{break-inside:avoid}.paperq .qbody table{max-width:100%}.paperq .parentcontent{white-space:pre-wrap;margin:5px 0 7px}.paperq .poem-instruction,.paperq .poem-content{margin-left:11mm}.paperq .poem-instruction{font-weight:700}.paperq .options{margin-left:20px;white-space:pre-wrap}.paper .smallnote{font-size:11px;text-align:center;margin-top:10px}.paper-controls{max-width:850px;margin:8px auto}.pill{background:#e8eef6;border-radius:20px;padding:3px 8px;font-size:12px}.picker-wrap{display:flex;flex-direction:column;gap:5px;margin:5px 0 8px 11mm}.picker-wrap.inline-picker{display:block;margin:3px 0 7px 11mm}.swap-label{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:12px;color:#35516d}.question-picker{max-width:100%;min-width:min(100%,320px);font-size:12px;padding:6px;background:#f8fafc}.swap-control{display:flex;align-items:center;gap:7px;margin:3px 0 7px 11mm}.swap-icon{width:30px;height:30px;display:inline-grid;place-items:center;padding:0;margin:0;border:1px solid #cbd5e1;border-radius:7px;background:#eef4fa;color:#173f70;font-size:17px;cursor:pointer}.swap-icon:hover{background:#dceaf7}.qnum-with-swap{position:relative;display:flex!important;flex-direction:column;align-items:flex-end;gap:3px;overflow:visible}.qnum-with-swap .swap-control{position:relative;display:flex;flex-direction:column;align-items:flex-end;gap:4px;margin:0 0 0 auto;width:30px}.qnum-with-swap .swap-icon{width:25px;height:25px;font-size:15px}.qnum-with-swap .swap-select{position:absolute;z-index:20;top:0;left:32px;width:min(320px,70vw);min-width:230px;box-shadow:0 3px 12px rgba(0,0,0,.16)}.paperq .question-line{position:relative}.paperq .qnum-with-swap{position:relative!important;display:block!important;flex:none!important;overflow:visible!important;text-align:right}.paperq .qnum-with-swap .question-number{display:block;text-align:right;white-space:nowrap}.paperq .qnum-with-swap .inside-swap{position:absolute!important;left:-27px!important;right:auto!important;top:50%!important;transform:translateY(-50%);display:inline-flex!important;align-items:center;margin:0!important;padding:0!important;width:auto!important;z-index:5}.paperq .qbody .inside-swap{display:inline-flex!important;vertical-align:middle;margin:0 5px!important;position:relative!important;left:auto!important;top:auto!important;transform:none!important}.paperq .qnum-with-swap .inside-swap .swap-icon{width:22px;height:22px;font-size:14px}.paperq .qnum-with-swap .inside-swap .swap-select{position:absolute;top:25px;left:0;width:min(320px,70vw);min-width:230px;z-index:30;box-shadow:0 3px 12px rgba(0,0,0,.16)}.swap-select{display:none;flex:1;min-width:0}.swap-select.open{display:block}.swap-icon:focus-visible{outline:2px solid #2468a5;outline-offset:2px}.paperq img{display:block;margin:1px auto;max-width:100%;height:auto;object-fit:contain}.paperq .record-image-wrap{display:block;text-align:center;margin:3px 0 5px;break-inside:avoid}.paperq .record-image-wrap img{display:block;margin:0 auto;max-width:100%;max-height:75mm;height:auto;object-fit:contain}
+.grammar-subquestions-grid.grammar-single-column{grid-template-columns:1fr}.question-table{border-collapse:collapse;width:100%;margin:5px 0;table-layout:auto}.question-table td,.question-table th{border:1px solid #333;padding:4px 6px;vertical-align:top}.question-table th{font-weight:700;text-align:center}.question-table{break-inside:avoid}.paperq .qbody table{max-width:100%}.paperq .parentcontent{white-space:pre-wrap;margin:5px 0 7px}.paperq .poem-instruction,.paperq .poem-content{margin-left:11mm}.paperq .poem-instruction{font-weight:700}.paperq .options{margin-left:20px;white-space:pre-wrap}.paper .smallnote{font-size:11px;text-align:center;margin-top:10px}.paper-controls{max-width:850px;margin:18px auto 8px;text-align:center}.paper-action-buttons{display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:8px}.paper-action-buttons button{margin:0}.paper-action-note{text-align:center;margin-top:9px}.pill{background:#e8eef6;border-radius:20px;padding:3px 8px;font-size:12px}.picker-wrap{display:flex;flex-direction:column;gap:5px;margin:5px 0 8px 11mm}.picker-wrap.inline-picker{display:block;margin:3px 0 7px 11mm}.swap-label{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:12px;color:#35516d}.question-picker{max-width:100%;min-width:min(100%,320px);font-size:12px;padding:6px;background:#f8fafc}.swap-control{display:flex;align-items:center;gap:7px;margin:3px 0 7px 11mm}.swap-icon{width:30px;height:30px;display:inline-grid;place-items:center;padding:0;margin:0;border:1px solid #cbd5e1;border-radius:7px;background:#eef4fa;color:#173f70;font-size:17px;cursor:pointer}.swap-icon:hover{background:#dceaf7}.qnum-with-swap{position:relative;display:flex!important;flex-direction:column;align-items:flex-end;gap:3px;overflow:visible}.qnum-with-swap .swap-control{position:relative;display:flex;flex-direction:column;align-items:flex-end;gap:4px;margin:0 0 0 auto;width:30px}.qnum-with-swap .swap-icon{width:25px;height:25px;font-size:15px}.qnum-with-swap .swap-select{position:absolute;z-index:20;top:0;left:32px;width:min(320px,70vw);min-width:230px;box-shadow:0 3px 12px rgba(0,0,0,.16)}.paperq .question-line{position:relative}.paperq .qnum-with-swap{position:relative!important;display:block!important;flex:none!important;overflow:visible!important;text-align:right}.paperq .qnum-with-swap .question-number{display:block;text-align:right;white-space:nowrap}.paperq .qnum-with-swap .inside-swap{position:absolute!important;left:-27px!important;right:auto!important;top:50%!important;transform:translateY(-50%);display:inline-flex!important;align-items:center;margin:0!important;padding:0!important;width:auto!important;z-index:5}.paperq .qbody .inside-swap{display:inline-flex!important;vertical-align:middle;margin:0 5px!important;position:relative!important;left:auto!important;top:auto!important;transform:none!important}.paperq .qnum-with-swap .inside-swap .swap-icon{width:22px;height:22px;font-size:14px}.paperq .qnum-with-swap .inside-swap .swap-select{position:absolute;top:25px;left:0;width:min(320px,70vw);min-width:230px;z-index:30;box-shadow:0 3px 12px rgba(0,0,0,.16)}.swap-select{display:none;flex:1;min-width:0}.swap-select.open{display:block}.swap-icon:focus-visible{outline:2px solid #2468a5;outline-offset:2px}.paperq img{display:block;margin:1px auto;max-width:100%;height:auto;object-fit:contain}.paperq .record-image-wrap{display:block;text-align:center;margin:3px 0 5px;break-inside:avoid}.paperq .record-image-wrap img{display:block;margin:0 auto;max-width:100%;max-height:75mm;height:auto;object-fit:contain}
 .paperq .q40-image-wrap{display:block;text-align:center;line-height:0;margin:1px 0!important;padding:0!important}
 .paperq .q40-image-wrap img{display:block;margin:0 auto;max-height:75mm;max-width:100%;height:auto;object-fit:contain}
 /* Keep the Q40 picture close to its question and the following question. */
@@ -39,7 +43,8 @@
 .paperq:has(.q40-image-wrap) .q40-image-wrap{margin:0!important;padding:0!important;height:auto!important}
 .paperq:has(.q40-image-wrap)+.paperq .question-line{margin-top:0!important}
 
-@page{size:A4;margin:12mm 13mm}@media print{.paperq .inside-swap,.paperq .inside-swap *{display:none!important}body{background:#fff;font-size:10pt}header,.noprint,#loginCard,#bankCard,#setupCard,.paper-controls{display:none!important}main{max-width:none;margin:0;padding:0}.card#previewCard{border:0;padding:0;margin:0}.paper{max-width:none;border:0;margin:0;padding:0}.paperhead h2{font-size:13pt}.paperq{font-size:9.5pt;margin:5px 0;break-inside:avoid;page-break-inside:avoid}.part{break-after:avoid-page}.question{display:none}}
+@page{size:A4;margin:12mm 13mm}@media(max-width:650px){.header-inner{flex-direction:row;align-items:center}.brand{width:auto;flex:1;min-width:0}.brand h1{font-size:clamp(11px,4.8vw,18px);white-space:nowrap}.header-tools{order:initial;align-self:center;flex:0 0 auto}.icon-button{width:36px;height:36px;flex:0 0 36px}.tools-menu{right:0}}
+@media print{.paperq .inside-swap,.paperq .inside-swap *{display:none!important}body{background:#fff;font-size:10pt}header,.noprint,#loginCard,#bankCard,#setupCard,.paper-controls{display:none!important}main{max-width:none;margin:0;padding:0}.card#previewCard{border:0;padding:0;margin:0}.paper{max-width:none;border:0;margin:0;padding:0}.paperhead h2{font-size:13pt}.paperq{font-size:9.5pt;margin:5px 0;break-inside:avoid;page-break-inside:avoid}.part{break-after:avoid-page}.question{display:none}}
 @media(max-width:650px){header{padding:12px}.header-inner{display:flex;flex-direction:column;align-items:stretch;gap:10px}.header-tools{order:0;align-self:flex-end;justify-content:flex-end;gap:5px;flex-wrap:nowrap}.brand{order:1;width:100%;min-width:0}.brand h1{font-size:clamp(11px,4.8vw,18px);line-height:1.35;white-space:nowrap;margin:0;display:block;max-width:100%;}.icon-button{width:34px;height:34px;flex:0 0 34px}.grid{grid-template-columns:1fr}.paper{padding:10px}.paperhead .examline{gap:10px}.subquestions-grid{grid-template-columns:1fr;margin-left:8mm}}@media print{
  .paperhead,.paperhead h2,.paperhead b,.part,.general-instructions,.instruction,.instruction b,.division-heading,.paperq .poem-instruction,.paper .smallnote{font-weight:700!important}
  .paperq .qbody.justify-flow,.paperq .qbody.justify-flow *{white-space:normal!important;text-align:justify!important;text-justify:inter-word!important;text-align-last:auto!important}
@@ -102,6 +107,14 @@
   }
 }
 
+
+/* Q21-Q28 retain two-column MCQ/grammar options where the content fits. */
+#paper .paperq .mcq-options { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); column-gap:22px; }
+#paper .paperq .mcq-option { min-width:0; overflow-wrap:break-word; word-break:normal; }
+#paper .paperq .grammar-subquestions-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); width:calc(100% - 11mm); max-width:calc(100% - 11mm); margin:4px 0 6px 11mm; column-gap:12px; row-gap:4px; }
+#paper .paperq .grammar-subquestions-grid.grammar-single-column { grid-template-columns:minmax(0,1fr) !important; }
+#paper .paperq .grammar-subquestions-grid > div, #paper .paperq .grammar-subquestions-grid .qbody { min-width:0; max-width:100%; overflow-wrap:break-word; word-break:normal; }
+
 /* Dark theme for the application UI; the generated question paper stays white. */
 body.dark{background:#111827;color:#e5e7eb}
 body.dark main .card:not(.paper){background:#1f2937;border-color:#374151;color:#e5e7eb}
@@ -109,6 +122,19 @@ body.dark input,body.dark select,body.dark textarea{background:#111827;color:#f9
 body.dark .stat,body.dark .choice{background:#273449;color:#e5e7eb}
 body.dark .status{background:#26364b;color:#e5e7eb}
 body.dark .muted{color:#bdc7d5}
+/* Keep the custom lesson/portion filter panel consistent with dark mode. */
+body.dark #customQuestionFilters{background:#1f2937!important;border-color:#4b5563!important;color:#e5e7eb!important}
+body.dark #customQuestionFilters label{color:#e5e7eb!important}
+body.dark #customQuestionFilters .muted{color:#bdc7d5!important}
+.multi-filter-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:7px;max-height:190px;overflow:auto;padding:9px;border:1px solid #cbd5e1;border-radius:9px;background:#fff}
+.multi-filter-list .multi-filter-option{display:flex;align-items:center;gap:8px;min-width:0;margin:0;padding:9px 10px;border-radius:7px;background:#f1f5f9;color:#1f2937;font-weight:500;cursor:pointer}
+.multi-filter-list .multi-filter-option input[type="checkbox"]{appearance:auto!important;-webkit-appearance:checkbox!important;display:inline-block!important;visibility:visible!important;opacity:1!important;position:static!important;width:20px!important;min-width:20px!important;height:20px!important;flex:0 0 20px!important;margin:0!important;padding:0!important;accent-color:#2563eb}
+.multi-filter-list .multi-filter-option span{display:block;min-width:0;overflow-wrap:anywhere}
+.filter-empty{grid-column:1/-1;padding:10px 12px;border-radius:7px;background:#fff7ed;color:#9a3412;font-size:.92em;line-height:1.5}
+.filter-actions{display:flex;gap:8px;flex-wrap:wrap;margin:5px 0 8px}.filter-action{padding:7px 10px;font-size:.9em}.filter-count{margin-top:5px}
+body.dark .multi-filter-list{background:#111827;border-color:#4b5563}
+body.dark .multi-filter-list .multi-filter-option{background:#273449;color:#e5e7eb}
+body.dark .filter-empty{background:#3b2d1e;color:#fed7aa}
 body.dark .secondary{background:#37465b;color:#f3f4f6}
 body.dark .question{background:#1f2937;border-color:#374151}
 body.dark .paper{background:#fff!important;color:#111!important}
@@ -123,7 +149,7 @@ body.dark .paper input,body.dark .paper select{background:#fff;color:#111}
 @media(max-width:520px){.custom-instruction{gap:6px}.custom-instruction .instruction-marks{font-size:.92em}}
 
 
-.help-overlay{position:fixed;inset:0;z-index:99999;background:rgba(8,18,32,.78);padding:12px;overflow:auto}
+.help-overlay{position:fixed;inset:0;z-index:2147483001;background:rgba(8,18,32,.78);padding:12px;overflow:auto}
 .help-sheet{max-width:900px;margin:0 auto;background:#fff;color:#17263a;border-radius:12px;padding:18px 20px 26px;box-shadow:0 12px 40px rgba(0,0,0,.3);font-family:'TAU Marutham','Latha','Noto Sans Tamil',sans-serif;line-height:1.6}
 .help-top{display:flex;align-items:center;justify-content:space-between;gap:12px;border-bottom:2px solid #1d4777;padding-bottom:8px}
 .help-top h2{margin:0;color:#1d4777;font-size:21px}.help-close{background:#173f70;color:#fff;border:0;border-radius:8px;padding:8px 13px;font-size:18px}
@@ -145,8 +171,302 @@ body.dark .paper input,body.dark .paper select{background:#fff;color:#111}
  @page{size:A4;margin:12mm}
 }
 
-</style></head><body>
-<header><div class="header-inner"><div class="brand"><h1>பத்தாம் வகுப்பு தமிழ் – வினாத்தாள் உருவாக்கி</h1></div><div class="header-tools"><button class="icon-button" id="homeToggle" type="button" title="Home" aria-label="Home">⌂</button><button class="icon-button" id="desktopModeToggle" type="button" title="Desktop mode" aria-label="Desktop mode">▣</button><button class="icon-button" id="themeToggle" type="button" title="Dark theme" aria-label="Dark theme">☾</button><button class="icon-button" id="languageToggle" type="button" title="Switch to English" aria-label="Switch to English">文</button><button class="icon-button" id="teacherToggle" type="button" title="ஆசிரியர் உள்நுழைவு" aria-label="ஆசிரியர் உள்நுழைவு">♙</button><button class="icon-button" id="bankToggle" type="button" title="இணைக்கப்பட்ட வினா வங்கி" aria-label="இணைக்கப்பட்ட வினா வங்கி">▤</button><button class="icon-button" id="backToggle" type="button" title="Back" aria-label="Back">←</button><button class="icon-button help-button" id="helpToggle" type="button" title="Help / உதவி" aria-label="Help / உதவி">?</button></div></div></header>
+
+/* Word-template print layout: A4, TAU Marutham 12 pt, exact template margins. */
+@page { size: A4 portrait; margin: 10mm 12.5mm 10mm 15mm; }
+@media print {
+  html, body { width: auto !important; margin: 0 !important; padding: 0 !important; background: #fff !important; color: #111 !important; }
+  body { font-family: 'TAU Marutham','Latha','Noto Sans Tamil',sans-serif !important; font-size: 12pt !important; }
+  header, .noprint, #loginCard, #bankCard, #setupCard, .paper-controls { display: none !important; }
+  main { width: auto !important; max-width: none !important; margin: 0 !important; padding: 0 !important; }
+  #previewCard.card { display: block !important; width: auto !important; max-width: none !important; margin: 0 !important; padding: 0 !important; border: 0 !important; box-shadow: none !important; }
+  #paper.paper { display: block !important; width: auto !important; max-width: none !important; margin: 0 !important; padding: 0 !important; border: 0 !important; box-shadow: none !important; background: #fff !important; color: #111 !important; font-family: 'TAU Marutham','Latha','Noto Sans Tamil',sans-serif !important; font-size: 12pt !important; }
+  #paper .paperhead, #paper .paperhead *, #paper .part, #paper .instruction, #paper .instruction *, #paper .general-instructions, #paper .division-heading, #paper .paperq, #paper .paperq *, #paper .smallnote { font-family: 'TAU Marutham','Latha','Noto Sans Tamil',sans-serif !important; font-size: 12pt !important; }
+  #paper .paperhead h2 { font-size: 12pt !important; line-height: 1.35 !important; margin: 0 0 2mm !important; }
+  #paper .paperq { margin: 2mm 0 !important; line-height: 1.35 !important; break-inside: auto !important; page-break-inside: auto !important; }
+  #paper .paperq .question-line, #paper .paperq .mcq-option, #paper .paperq .subquestions-grid > div { break-inside: avoid !important; page-break-inside: avoid !important; }
+  #paper .part, #paper .division-heading { text-align: center !important; break-after: avoid !important; page-break-after: avoid !important; margin: 4mm 0 2mm !important; }
+  #paper .instruction { display: flex !important; align-items: flex-start !important; justify-content: space-between !important; gap: 4mm !important; width: 100% !important; }
+  #paper .instruction .instruction-text { flex: 1 1 auto !important; min-width: 0 !important; }
+  #paper .instruction .instruction-marks { flex: 0 0 auto !important; white-space: nowrap !important; text-align: right !important; margin-left: 3mm !important; }
+  #paper .paperq .inside-swap, #paper .paperq .inside-swap * { display: none !important; }
+  #paper .paperq img { max-width: 100% !important; height: auto !important; }
+  #paper .question { display: none !important; }
+}
+
+/* Hide the browser print action only inside the Android WebView app. */
+body.android-webview-app #print{display:none!important}
+
+/* PRINT FIX: preserve the older working print flow while protecting the current paper layout. */
+@page { size: A4 portrait; margin: 12mm 13mm; }
+@media print {
+  html, body {
+    width: auto !important;
+    min-width: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    background: #fff !important;
+    color: #111 !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  body { font-size: 11pt !important; }
+  header, .noprint, #loginCard, #bankCard, #setupCard, .paper-controls,
+  #homeToggle, #toolsMenuToggle, #toolsMenu, #backToggle, #helpToggle { display: none !important; }
+  main { width: auto !important; max-width: none !important; margin: 0 !important; padding: 0 !important; }
+  #previewCard.card {
+    display: block !important; width: auto !important; max-width: none !important;
+    margin: 0 !important; padding: 0 !important; border: 0 !important;
+    box-shadow: none !important; overflow: visible !important;
+  }
+  #paper.paper {
+    display: block !important; width: auto !important; max-width: none !important;
+    margin: 0 !important; padding: 0 !important; border: 0 !important;
+    box-shadow: none !important; background: #fff !important; color: #111 !important;
+    font-family: 'TAU Marutham','Latha','Noto Sans Tamil',sans-serif !important;
+    font-size: 11pt !important; line-height: 1.35 !important;
+  }
+  #paper, #paper * {
+    box-sizing: border-box !important;
+    font-family: 'TAU Marutham','Latha','Noto Sans Tamil',sans-serif !important;
+  }
+  #paper .paperhead, #paper .paperhead *, #paper .part,
+  #paper .instruction, #paper .instruction *, #paper .general-instructions,
+  #paper .division-heading, #paper .paperq, #paper .paperq *,
+  #paper .smallnote { font-size: 11pt !important; }
+  #paper .paperhead h2 { font-size: 12pt !important; line-height: 1.3 !important; }
+  #paper .instruction, #paper .custom-instruction {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) max-content !important;
+    align-items: start !important;
+    column-gap: 4mm !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    overflow: visible !important;
+    text-align: left !important;
+  }
+  #paper .instruction .instruction-text,
+  #paper .custom-instruction .instruction-text {
+    display: block !important; min-width: 0 !important; width: auto !important;
+    overflow-wrap: anywhere !important;
+  }
+  #paper .instruction .instruction-marks,
+  #paper .custom-instruction .instruction-marks {
+    display: block !important; position: static !important;
+    width: max-content !important; max-width: none !important;
+    white-space: nowrap !important; text-align: right !important;
+    margin: 0 !important; padding: 0 !important; justify-self: end !important;
+  }
+  #paper .paperq {
+    margin: 2mm 0 !important;
+    line-height: 1.35 !important;
+    break-inside: auto !important;
+    page-break-inside: auto !important;
+    overflow: visible !important;
+  }
+  #paper .paperq .question-line,
+  #paper .paperq .mcq-option,
+  #paper .paperq .subquestions-grid > div,
+  #paper .paperq .grammar-subquestions-grid > div {
+    break-inside: avoid !important;
+    page-break-inside: avoid !important;
+  }
+  #paper .part, #paper .division-heading {
+    text-align: center !important; break-after: avoid !important;
+    page-break-after: avoid !important;
+  }
+  #paper .paperq .inside-swap, #paper .paperq .inside-swap *,
+  #paper .picker-wrap, #paper [data-pick], #paper button { display: none !important; }
+  #paper .paperq img { max-width: 100% !important; height: auto !important; }
+  #paper .question { display: none !important; }
+}
+
+
+/* WhatsApp teacher feedback */
+.feedback-fab{position:fixed;right:18px;bottom:18px;z-index:9000;width:58px;height:58px;border-radius:50%;background:#16a34a;color:#fff;box-shadow:0 5px 18px rgba(0,0,0,.28);font-size:27px;display:grid;place-items:center;margin:0;border:3px solid #fff}
+.feedback-fab:hover{background:#12833d}
+.feedback-overlay{position:fixed;inset:0;z-index:2147483000;background:rgba(5,15,28,.72);display:flex;align-items:center;justify-content:center;padding:12px;overflow:auto}
+.feedback-panel{width:min(100%,560px);max-height:92vh;overflow:auto;background:#fff;color:#182538;border-radius:14px;padding:18px;box-shadow:0 12px 40px rgba(0,0,0,.3);font-family:'TAU Marutham','Latha','Noto Sans Tamil',sans-serif}
+.feedback-head{display:flex;align-items:center;justify-content:space-between;gap:10px;border-bottom:1px solid #dce4ed;padding-bottom:10px;margin-bottom:12px}
+.feedback-head h2{font-size:19px;margin:0;color:#173f70}
+.feedback-close{margin:0;background:#e8eef6;color:#173f70;font-size:20px;padding:4px 11px}
+.feedback-panel .field{margin:9px 0}
+.feedback-panel textarea{min-height:105px;resize:vertical}
+.feedback-submit{background:#16a34a;width:100%;padding:12px;font-weight:700;margin:10px 0 0}
+.feedback-note{font-size:12px;color:#64748b;margin-top:8px}
+body.dark .feedback-panel{background:#1f2937;color:#e5e7eb}
+body.dark .feedback-head{border-color:#374151}
+body.dark .feedback-head h2{color:#bfdbfe}
+body.dark .feedback-close{background:#37465b;color:#fff}
+body.dark .feedback-panel input,body.dark .feedback-panel select,body.dark .feedback-panel textarea{background:#111827;color:#f9fafb;border-color:#4b5563}
+@media print{.feedback-fab,.feedback-overlay{display:none!important}}
+
+/* Back navigation is shown on mobile only; desktop browser navigation remains available. */
+@media (min-width:651px){#backToggle{display:none!important}}
+@media (max-width:650px){#backToggle{display:grid!important}}
+
+/* Multiple shuffled paper sets */
+.set-builder{margin:14px 0;padding:14px;border:1px solid #cbd5e1;border-radius:10px;background:#f8fafc}
+.set-builder h3{margin:0 0 10px;font-size:16px}
+.multi-set-master{display:flex;align-items:center;gap:10px;padding:12px;border:1px solid #64748b;border-radius:9px;background:#e2e8f0;color:#172033;font-weight:800;cursor:pointer}
+.multi-set-master input{width:20px;height:20px;accent-color:#2563eb}
+body.dark .multi-set-master{background:#273449;color:#f8fafc;border-color:#64748b}
+#multiSetDetails{margin-top:14px}
+.set-builder .set-controls{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
+.set-builder .set-controls label{display:flex;align-items:center;gap:7px;font-weight:600}
+.set-builder .set-controls input[type=radio],.set-builder .shuffle-check input{width:auto}
+.shuffle-actions{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 10px}
+.shuffle-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;width:100%;}
+.shuffle-grid .shuffle-check{min-width:0;justify-content:flex-start;padding:7px 8px;font-size:13px;line-height:1.25;overflow-wrap:anywhere}
+.shuffle-grid .shuffle-check input{flex:0 0 auto;margin:0}
+@media(max-width:650px){.shuffle-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.shuffle-check{display:flex;align-items:center;gap:7px;padding:7px 9px;border:1px solid #d8e1eb;border-radius:7px;background:#fff;font-size:14px}
+.paper-set-label{font-weight:800;text-align:center;font-size:16px;letter-spacing:.5px;border:1px solid #777;padding:5px;margin:0 0 10px}
+#paper .swap-control{display:inline-flex!important}
+#paper .swap-select{display:none}
+#paper .swap-select.open{display:inline-block}
+#paper .swap-icon{background:#334155;color:#fff;border-color:#64748b}
+#paper .swap-control.editing .swap-icon{background:#15803d;color:#fff;border-color:#16a34a}
+#paper.multi-set-mode .swap-control{display:none!important}
+#paper.multi-set-mode.manual-selection-enabled .swap-control{display:inline-flex!important}
+#paper.multi-set-mode.manual-selection-enabled .swap-select{display:none}
+#paper.multi-set-mode.manual-selection-enabled .swap-select.open{display:inline-block}
+.manual-master{margin:10px 0 12px;width:100%;font-weight:700;position:sticky;top:6px;z-index:50;box-shadow:0 3px 12px rgba(0,0,0,.28);border:2px solid #60a5fa;min-height:48px}
+.paper-editor{border:1px solid #64748b;border-radius:12px;padding:12px;margin:10px 0;background:#f1f5f9;color:#172033}
+.paper-editor b{display:block;margin-bottom:8px}
+.paper-editor-actions{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.paper-editor .set-controls{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:12px}
+.paper-editor .set-controls select{min-width:95px;padding:9px;border-radius:8px}
+body.dark .paper-editor{background:#111827;color:#f8fafc;border-color:#475569}
+body.dark .paper-editor .shuffle-check{background:#273449;color:#f8fafc;border-color:#64748b}
+body.dark .paper-editor p{color:#cbd5e1}
+
+
+/* Post-generation multiple-set workflow */
+#paperSetsOptIn{display:flex;justify-content:center;margin:14px auto 8px;}
+#openPaperSets{min-width:min(100%,360px);font-weight:800;}
+#previewCard .paper-editor.set-builder{width:100%;max-width:850px;margin:12px auto;padding:14px;background:#111827;color:#f8fafc;border:1px solid #475569;border-radius:12px;}
+#previewCard .paper-editor.set-builder h3{color:#f8fafc;margin:0 0 12px;}
+#previewCard .paper-editor.set-builder .shuffle-check{background:#273449;color:#f8fafc;border-color:#64748b;}
+#previewCard .paper-editor.set-builder .set-controls{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:14px 0 8px;padding:0;background:transparent;color:#f8fafc;}
+#previewCard .paper-editor.set-builder .set-controls label{color:#f8fafc;}
+#previewCard .paper-editor.set-builder .muted{color:#cbd5e1;}
+#previewCard .paper-editor.set-builder.hidden{display:none!important;}
+body.dark .manual-master{background:#2563eb;color:#fff}
+body:not(.dark) .manual-master{background:#1d4ed8;color:#fff}
+@media(max-width:650px){.set-builder{padding:10px}}
+@media print{.multi-paper-set:not(:first-child){break-before:page;page-break-before:always}.paper-set-label{break-after:avoid-page}}
+/* Dark theme: keep the multiple-set controls readable on dark cards */
+body.dark .set-builder{background:#111827!important;border-color:#475569!important;color:#f8fafc!important}
+body.dark .set-builder h3,body.dark .set-builder b,body.dark .set-builder label,body.dark .set-builder p{color:#f1f5f9!important}
+body.dark .set-builder .shuffle-check{background:#273449!important;border-color:#64748b!important;color:#f8fafc!important}
+body.dark .set-builder .shuffle-check input{accent-color:#38bdf8}
+body.dark .set-builder .secondary{background:#334155!important;color:#f8fafc!important;border:1px solid #64748b!important}
+body.dark .set-builder .secondary:hover{background:#475569!important}
+body.dark .set-builder .set-controls label{color:#f8fafc!important}
+body.dark .set-builder .muted{color:#cbd5e1!important}
+
+
+/* Stable preview and A4 print layout: prevent narrow/overflowing question columns. */
+#previewCard { min-width:0; overflow:visible; }
+#paper.paper { display:block; width:100%; max-width:850px; min-width:0; margin:12px auto; padding:20px; overflow:visible; }
+#paper .paperq { width:100%; max-width:100%; min-width:0; }
+#paper .paperq .question-line { display:grid; grid-template-columns:9mm minmax(0,1fr); width:100%; max-width:100%; min-width:0; }
+#paper .paperq .qbody { min-width:0; max-width:100%; overflow-wrap:break-word; word-break:normal; }
+#paper .paperq .mcq-options { width:auto; max-width:calc(100% - 11mm); }
+#paper .paperq img { max-width:100%; height:auto; }
+.paper-editor { display:block; width:100%; max-width:850px; margin:12px auto 8px; }
+.set-optin { margin:12px auto 6px; width:100%; max-width:850px; }
+.set-optin-label { display:flex; align-items:flex-start; gap:9px; font-weight:700; line-height:1.5; }
+.set-optin-label input { width:20px; min-width:20px; height:20px; margin:1px 0 0; }
+.set-controls { display:flex; align-items:center; flex-wrap:wrap; gap:8px; margin:8px 0; padding:10px; background:#f3f6fa; border-radius:8px; }
+#previewCard .set-controls.hidden { display:none !important; }
+#previewCard .set-controls:not(.hidden) { display:flex; }
+.set-controls select { width:auto; min-width:110px; }
+@media(max-width:650px) {
+ #paper.paper { width:100%; max-width:100%; padding:12px; margin:10px auto; }
+ #paper .paperq .question-line { grid-template-columns:8mm minmax(0,1fr); column-gap:1.5mm; }
+ #paper .paperq .qbody { overflow-wrap:break-word; word-break:normal; }
+}
+@page { size:A4 portrait; margin:12mm 13mm; }
+@media print {
+ html,body,main,#previewCard { width:auto!important; min-width:0!important; max-width:none!important; margin:0!important; padding:0!important; }
+ #previewCard { display:block!important; overflow:visible!important; }
+ #paper.paper { display:block!important; width:100%!important; min-width:0!important; max-width:none!important; margin:0!important; padding:0!important; border:0!important; overflow:visible!important; }
+ #paper .paperq, #paper .paperq .question-line { width:100%!important; max-width:100%!important; min-width:0!important; }
+ #paper .paperq .question-line { display:grid!important; grid-template-columns:9mm minmax(0,1fr)!important; column-gap:2mm!important; }
+ #paper .paperq .qbody { display:block!important; min-width:0!important; max-width:100%!important; overflow-wrap:anywhere!important; }
+ #paper .paperq .mcq-options { max-width:calc(100% - 11mm)!important; }
+ #paper .paperq img { max-width:100%!important; height:auto!important; }
+ .paper-editor,.manual-master,.paper-controls,.noprint { display:none!important; }
+}
+
+/* Q24-Q28: keep every sub-question on its own full-width row in preview and print */
+#paper .paperq .grammar-subquestions-grid,
+#paper .paperq .subquestions-grid {
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr) !important;
+  column-gap: 0 !important;
+  row-gap: 4px !important;
+  width: calc(100% - 11mm) !important;
+  max-width: calc(100% - 11mm) !important;
+}
+#paper .paperq .grammar-subquestions-grid > div,
+#paper .paperq .subquestions-grid > div {
+  grid-column: 1 / -1 !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  break-inside: avoid !important;
+}
+@media print {
+  #paper .paperq .grammar-subquestions-grid,
+  #paper .paperq .subquestions-grid {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+}
+</style><style>
+
+/* Adaptive Q24-Q28 layout: two columns only when every child fits on one line. */
+#paper .paperq .grammar-subquestions-grid,
+#paper .paperq .subquestions-grid {
+  display:grid !important;
+  grid-template-columns:repeat(2,minmax(0,1fr)) !important;
+  grid-auto-flow:row !important;
+  width:calc(100% - 11mm) !important;
+  max-width:calc(100% - 11mm) !important;
+  min-width:0 !important;
+  box-sizing:border-box !important;
+  margin:4px 0 6px 11mm !important;
+  column-gap:12px !important;
+  row-gap:4px !important;
+}
+#paper .paperq .grammar-subquestions-grid.adaptive-single-column,
+#paper .paperq .subquestions-grid.adaptive-single-column {
+  grid-template-columns:minmax(0,1fr) !important;
+  column-gap:0 !important;
+}
+#paper .paperq .grammar-subquestions-grid > div,
+#paper .paperq .subquestions-grid > div,
+#paper .paperq .grammar-subquestions-grid .qbody,
+#paper .paperq .subquestions-grid .qbody {
+  display:block !important;
+  width:100% !important;
+  max-width:100% !important;
+  min-width:0 !important;
+  box-sizing:border-box !important;
+  white-space:pre-wrap !important;
+  overflow-wrap:normal !important;
+  word-break:normal !important;
+}
+@media print {
+  #paper .paperq .grammar-subquestions-grid,
+  #paper .paperq .subquestions-grid { grid-template-columns:repeat(2,minmax(0,1fr)) !important; }
+  #paper .paperq .grammar-subquestions-grid.adaptive-single-column,
+  #paper .paperq .subquestions-grid.adaptive-single-column { grid-template-columns:minmax(0,1fr) !important; }
+}
+</style>
+</head><body>
+<header><div class="header-inner"><div class="brand"><h1>பத்தாம் வகுப்பு தமிழ் – வினாத்தாள் உருவாக்கி</h1></div><div class="header-tools"><button class="icon-button home-button" id="homeToggle" type="button" title="முகப்பு" aria-label="முகப்பு">⌂</button><div class="tools-dropdown"><button class="icon-button menu-button" id="toolsMenuToggle" type="button" title="பிற அமைப்புகள்" aria-label="பிற அமைப்புகள்" aria-expanded="false" aria-controls="toolsMenu">☰</button><div class="tools-menu hidden" id="toolsMenu" role="menu"><button class="tools-menu-item" id="desktopModeToggle" type="button" role="menuitem"><span class="tool-menu-icon" data-tool-icon>▣</span><span>கணினி / கைப்பேசி காட்சி</span></button><button class="tools-menu-item" id="themeToggle" type="button" role="menuitem"><span class="tool-menu-icon" data-tool-icon>☾</span><span>தோற்றத்தை மாற்றுக</span></button><button class="tools-menu-item" id="languageToggle" type="button" role="menuitem"><span class="tool-menu-icon" data-tool-icon>文</span><span>மொழியை மாற்றுக</span></button><button class="tools-menu-item" id="teacherToggle" type="button" role="menuitem"><span class="tool-menu-icon" data-tool-icon>♙</span><span>ஆசிரியர் உள்நுழைவு</span></button><button class="tools-menu-item" id="bankToggle" type="button" role="menuitem"><span class="tool-menu-icon" data-tool-icon>▤</span><span>இணைக்கப்பட்ட வினா வங்கி</span></button><button class="tools-menu-item" id="backToggle" type="button" role="menuitem"><span class="tool-menu-icon" data-tool-icon>←</span><span>பின்னால் செல்ல</span></button><button class="tools-menu-item" id="helpToggle" type="button" role="menuitem"><span class="tool-menu-icon" data-tool-icon>?</span><span>உதவி கையேடு</span></button></div></div></div></div></header>
 <main>
 <section class="card utility-card hidden" id="loginCard">
   <h2>பொது வினாத்தாள் உருவாக்கி</h2>
@@ -167,12 +487,96 @@ body.dark .paper input,body.dark .paper select{background:#fff;color:#111}
 <div id="customModeFields" class="custom-mode-fields hidden">
 <div class="field hidden" id="customTotalWrap"><label>விருப்ப மொத்த மதிப்பெண்கள்</label><input id="customTotal" type="number" min="1" step="1" value="75"></div>
 <div class="field hidden" id="customDurationWrap"><label>Custom கால அளவு – மணி</label><input id="customHours" type="number" min="0" max="12" value="1"><label>நிமிடம்</label><input id="customMinutes" type="number" min="0" max="59" value="30"></div>
+<div class="filter-grid" id="customQuestionFilters" style="display:grid;grid-template-columns:1fr;gap:12px;margin:14px 0;padding:14px;border:1px solid #d7e0ea;border-radius:12px;background:#f7f9fc">
+<div class="field"><label>பாடம் / Lesson Filter <span class="muted">(ஒன்றுக்கு மேற்பட்டவற்றைத் தேர்வு செய்யலாம்)</span></label><div class="filter-actions"><button type="button" class="secondary filter-action" data-filter-action="lesson-all">அனைத்தையும் தேர்வு செய்க</button><button type="button" class="secondary filter-action" data-filter-action="lesson-clear">தேர்வை நீக்குக</button></div><div id="filterLessonList" class="multi-filter-list" aria-label="Lesson filters"></div><div class="muted filter-count" id="filterLessonCount">அனைத்து பாடங்களும்</div></div>
+<div class="field"><label>பகுதி / Portion / Category Filter <span class="muted">(ஒன்றுக்கு மேற்பட்டவற்றைத் தேர்வு செய்யலாம்)</span></label><div class="filter-actions"><button type="button" class="secondary filter-action" data-filter-action="portion-all">அனைத்தையும் தேர்வு செய்க</button><button type="button" class="secondary filter-action" data-filter-action="portion-clear">தேர்வை நீக்குக</button></div><div id="filterPortionList" class="multi-filter-list" aria-label="Portion and category filters"></div><div class="muted filter-count" id="filterPortionCount">அனைத்து பகுதிகளும்</div></div>
+<p class="muted" style="margin:0">தேர்ந்தெடுத்த பாடங்களில் ஏதேனும் ஒன்று மற்றும் தேர்ந்தெடுத்த பகுதிகளில் ஏதேனும் ஒன்று பொருந்தும் வினாக்கள் மட்டுமே தனிப்பயன் வினாத்தாளில் பயன்படுத்தப்படும்.</p>
+</div>
 <p><b>வினா தேர்வு அட்டவணை</b></p><table class="custom-table"><thead><tr><th>மதிப்பெண்</th><th>மொத்த வினாக்கள்</th><th>விடையளிக்க வேண்டிய வினாக்கள்</th></tr></thead><tbody><tr><th><span id="markLabel1">1</span></th><td><input type="number" min="0" step="1" id="customGenerate1" value="8"></td><td><input type="number" min="0" step="1" id="customAnswer1" value="8"></td></tr><tr><th><span id="markLabel2">2</span> <button type="button" class="mark-edit noprint" data-edit-mark="2" title="மதிப்பெண்ணை மாற்றுக">✎</button><input class="mark-value hidden" type="number" min="1" step="1" id="customMark2" value="2" aria-label="மதிப்பெண்"></th><td><input type="number" min="0" step="1" id="customGenerate2" value="7"></td><td><input type="number" min="0" step="1" id="customAnswer2" value="5"></td></tr><tr><th><span id="markLabel3">3</span> <button type="button" class="mark-edit noprint" data-edit-mark="3" title="மதிப்பெண்ணை மாற்றுக">✎</button><input class="mark-value hidden" type="number" min="1" step="1" id="customMark3" value="3" aria-label="மதிப்பெண்"></th><td><input type="number" min="0" step="1" id="customGenerate3" value="5"></td><td><input type="number" min="0" step="1" id="customAnswer3" value="3"></td></tr><tr><th><span id="markLabel5">5</span> <button type="button" class="mark-edit noprint" data-edit-mark="5" title="மதிப்பெண்ணை மாற்றுக">✎</button><input class="mark-value hidden" type="number" min="1" step="1" id="customMark5" value="5" aria-label="மதிப்பெண்"></th><td><input type="number" min="0" step="1" id="customGenerate5" value="4"></td><td><input type="number" min="0" step="1" id="customAnswer5" value="3"></td></tr><tr><th><span id="markLabel8">8</span> <button type="button" class="mark-edit noprint" data-edit-mark="8" title="மதிப்பெண்ணை மாற்றுக">✎</button><input class="mark-value hidden" type="number" min="1" step="1" id="customMark8" value="8" aria-label="மதிப்பெண்"></th><td><input type="number" min="0" step="1" id="customGenerate8" value="2"></td><td><input type="number" min="0" step="1" id="customAnswer8" value="1"></td></tr></tbody></table>
 <div class="statrow"><div class="stat">கணக்கிடப்பட்ட மதிப்பெண்கள்: <b id="customCalculated">0</b></div><div class="stat">மொத்த வினாக்கள்: <b id="customQuestionCount">0</b></div></div>
 <p class="muted">உருவாக்கப்படும் அனைத்து வினாக்களும் காட்டப்படும்; குறிப்பிட்ட எண்ணிக்கையிலான வினாக்களுக்கு மட்டும் விடையளிக்க வேண்டும்.</p></div>
-<p class="muted" id="standardHint">நிலையான முறை: 100 மதிப்பெண்கள் · 3 மணி நேரம் · 45 வினாக்கள். தேர்வு வினாக்கள் ஒவ்வொரு தலைப்பிலிருந்தும் சீரற்ற முறையில் எடுக்கப்படும்.</p><button id="generate">வினாத்தாளை உருவாக்குக</button><div class="status hidden" id="genStatus"></div></section>
-<section class="card hidden" id="previewCard"><h2 class="noprint">வினாத்தாள் முன்னோட்டம்</h2><div class="paper-controls noprint"><button id="regenerate">மீண்டும் சீரமைக்க</button><button class="secondary" id="print">PDF / அச்சிடு</button><button class="secondary" id="word">Word கோப்பாகச் சேமி</button><span class="muted">ஒவ்வொரு வினாவையும் அதே மதிப்பெண் வகையிலிருந்து மாற்றலாம்.</span></div><div id="paper" class="paper"></div></section>
+<p class="muted" id="standardHint">நிலையான முறை: 100 மதிப்பெண்கள் · 3 மணி நேரம் · 45 வினாக்கள். தேர்வு வினாக்கள் ஒவ்வொரு தலைப்பிலிருந்தும் சீரற்ற முறையில் எடுக்கப்படும்.</p>
+<button id="generate">வினாத்தாளை உருவாக்குக</button><div class="status hidden" id="genStatus"></div></section>
+<section class="card hidden" id="previewCard"><h2 class="noprint">வினாத்தாள் முன்னோட்டம்</h2>
+<button type="button" class="manual-master noprint" id="manualMaster" aria-pressed="false">🔒 பூட்டப்பட்டுள்ளது / Locked — திருத்த Edit அழுத்தவும்</button><div id="paper" class="paper"></div>
+<div class="set-optin noprint" id="paperSetsOptIn">
+ <button type="button" id="openPaperSets">கூடுதல் வினாத்தாள் தொகுப்புகளை உருவாக்குக / Click to Generate More Sets</button>
+</div>
+<div class="paper-editor set-builder noprint hidden" id="paperEditor">
+ <h3>வரிசை மாற்ற வேண்டிய பகுதிகளைத் தேர்ந்தெடுக்கவும் / Select sections to shuffle</h3>
+ <div class="shuffle-grid" id="paperSectionChoices"></div>
+ <div class="set-controls" id="setControls">
+  <label for="paperSetCount"><b>வினாத்தாள் தொகுப்புகளின் எண்ணிக்கை / Number of sets</b></label>
+  <select id="paperSetCount"><option value="2">2 Sets</option><option value="4">4 Sets</option></select>
+  <button type="button" id="createPaperSets">தொகுப்புகளை உருவாக்குக / Generate Sets</button>
+ </div>
+ <p class="muted">Set A அசல் வினா வரிசையைப் பாதுகாக்கும். மற்ற தொகுப்புகளில் தேர்ந்தெடுத்த பகுதிகள் மட்டுமே வரிசை மாற்றப்படும். / Set A keeps the original question order. Only selected sections are shuffled in the additional sets.</p>
+</div><div class="paper-controls noprint" id="paperActions"><div class="paper-action-buttons"><button id="regenerate">மீண்டும் சீரமைக்க</button><button class="secondary" id="print">அச்சிடு / Print</button><button class="secondary" id="downloadPdf">PDF ஆகப் பதிவிறக்குக / Download as PDF</button></div><div class="muted paper-action-note">ஒவ்வொரு வினாவையும் அதே மதிப்பெண் வகையிலிருந்து மாற்றலாம்.</div></div></section>
 </main>
+
+
+<button type="button" class="feedback-fab" id="feedbackOpen" aria-label="Teacher feedback via WhatsApp" title="ஆசிரியர் கருத்து / Teacher Feedback"><svg viewBox="0 0 32 32" width="34" height="34" aria-hidden="true" focusable="false"><path fill="currentColor" d="M16 3.2C9.1 3.2 3.5 8.7 3.5 15.5c0 2.2.6 4.3 1.7 6.1L3.4 28.8l7.4-1.9c1.6.9 3.4 1.3 5.2 1.3 6.9 0 12.5-5.5 12.5-12.3S22.9 3.2 16 3.2zm0 22.8c-1.7 0-3.3-.4-4.7-1.3l-.4-.2-4.4 1.1 1.2-4.2-.3-.4a9.9 9.9 0 0 1-1.5-5.3C5.9 10.2 10.4 5.8 16 5.8s10.1 4.4 10.1 9.9S21.6 26 16 26zm5.5-7.4c-.3-.2-1.8-.9-2.1-1s-.5-.2-.7.2-.8 1-1 1.2-.4.2-.7.1a8.2 8.2 0 0 1-2.5-1.5 9.2 9.2 0 0 1-1.7-2.1c-.2-.3 0-.5.1-.6l.5-.6c.2-.2.2-.4.3-.6.1-.2 0-.4 0-.6s-.7-1.7-1-2.3c-.2-.6-.5-.5-.7-.5h-.6c-.2 0-.6.1-.9.4s-1.2 1.2-1.2 2.8 1.2 3.2 1.4 3.4c.2.2 2.4 3.7 5.9 5.1.8.3 1.4.5 1.9.6.8.2 1.5.2 2.1.1.6-.1 1.8-.7 2.1-1.4.3-.7.3-1.3.2-1.4-.1-.2-.3-.3-.6-.5z"/></svg></button>
+<section class="feedback-overlay hidden" id="feedbackPanel" role="dialog" aria-modal="true" aria-labelledby="feedbackTitle">
+ <div class="feedback-panel">
+  <div class="feedback-head"><h2 id="feedbackTitle">ஆசிரியர் கருத்து / Teacher Feedback</h2><button type="button" class="feedback-close" id="feedbackClose" aria-label="Close">×</button></div>
+  <form id="teacherFeedbackForm">
+   <div class="grid">
+    <div class="field"><label for="fbName">பெயர் / Name *</label><input id="fbName" required maxlength="80" autocomplete="name"></div>
+    <div class="field"><label for="fbPhone">தொடர்பு எண் / Contact No. *</label><input id="fbPhone" type="tel" required maxlength="20" placeholder="Mobile number"></div>
+    <div class="field"><label for="fbDesignation">பதவி / Designation *</label><select id="fbDesignation" required><option value="">தேர்வு செய்க / Select</option><option>Graduate Teacher</option><option>PG Teacher</option><option>Other</option></select></div>
+    <div class="field hidden" id="fbOtherWrap"><label for="fbOther">பிற பதவி / Other designation *</label><input id="fbOther" maxlength="80"></div>
+    <div class="field"><label for="fbSchool">பள்ளி / School *</label><input id="fbSchool" required maxlength="120"></div>
+    <div class="field"><label for="fbCity">நகரம் / City *</label><input id="fbCity" required maxlength="80"></div>
+    <div class="field"><label for="fbDistrict">மாவட்டம் / District *</label><select id="fbDistrict" required><option value="">மாவட்டத்தைத் தேர்வு செய்க / Select district</option><option value="அரியலூர்">அரியலூர்</option>
+<option value="செங்கல்பட்டு">செங்கல்பட்டு</option>
+<option value="சென்னை">சென்னை</option>
+<option value="கோயம்புத்தூர்">கோயம்புத்தூர்</option>
+<option value="கடலூர்">கடலூர்</option>
+<option value="தருமபுரி">தருமபுரி</option>
+<option value="திண்டுக்கல்">திண்டுக்கல்</option>
+<option value="ஈரோடு">ஈரோடு</option>
+<option value="கள்ளக்குறிச்சி">கள்ளக்குறிச்சி</option>
+<option value="காஞ்சிபுரம்">காஞ்சிபுரம்</option>
+<option value="கன்னியாகுமரி">கன்னியாகுமரி</option>
+<option value="கரூர்">கரூர்</option>
+<option value="கிருஷ்ணகிரி">கிருஷ்ணகிரி</option>
+<option value="மதுரை">மதுரை</option>
+<option value="மயிலாடுதுறை">மயிலாடுதுறை</option>
+<option value="நாகப்பட்டினம்">நாகப்பட்டினம்</option>
+<option value="நாமக்கல்">நாமக்கல்</option>
+<option value="நீலகிரி">நீலகிரி</option>
+<option value="பெரம்பலூர்">பெரம்பலூர்</option>
+<option value="புதுக்கோட்டை">புதுக்கோட்டை</option>
+<option value="இராமநாதபுரம்">இராமநாதபுரம்</option>
+<option value="இராணிப்பேட்டை">இராணிப்பேட்டை</option>
+<option value="சேலம்">சேலம்</option>
+<option value="சிவகங்கை">சிவகங்கை</option>
+<option value="தென்காசி">தென்காசி</option>
+<option value="தஞ்சாவூர்">தஞ்சாவூர்</option>
+<option value="தேனி">தேனி</option>
+<option value="தூத்துக்குடி">தூத்துக்குடி</option>
+<option value="திருச்சிராப்பள்ளி">திருச்சிராப்பள்ளி</option>
+<option value="திருநெல்வேலி">திருநெல்வேலி</option>
+<option value="திருப்பத்தூர்">திருப்பத்தூர்</option>
+<option value="திருப்பூர்">திருப்பூர்</option>
+<option value="திருவள்ளூர்">திருவள்ளூர்</option>
+<option value="திருவண்ணாமலை">திருவண்ணாமலை</option>
+<option value="திருவாரூர்">திருவாரூர்</option>
+<option value="வேலூர்">வேலூர்</option>
+<option value="விழுப்புரம்">விழுப்புரம்</option>
+<option value="விருதுநகர்">விருதுநகர்</option></select></div>
+   </div>
+   <div class="field"><label for="fbMessage">கருத்து / Feedback or Suggestion *</label><textarea id="fbMessage" required maxlength="2000" placeholder="உங்கள் கருத்தை இங்கே எழுதவும்..."></textarea></div>
+   <div class="field" id="fbAttachmentWrap">
+    <label for="fbAttachment">Screenshot / Add File (Optional)</label>
+    <input id="fbAttachment" type="file" accept="image/*,.pdf,.doc,.docx" />
+    <p class="feedback-note" id="fbAttachmentNote">Optional: attach a screenshot or document. WhatsApp will open the feedback chat; attach the selected file manually using WhatsApp’s attachment button.</p>
+   </div>
+   <button type="submit" class="feedback-submit">WhatsApp மூலம் அனுப்புக / Send Feedback</button>
+   <p class="feedback-note">WhatsApp திறந்ததும் செய்தியைச் சரிபார்த்து Send அழுத்தவும். / WhatsApp will open with a prepared message; review it and tap Send.</p>
+  </form>
+ </div>
+</section>
 
 <section id="helpPanel" class="help-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
  <div class="help-sheet">
@@ -216,8 +620,8 @@ body.dark .paper input,body.dark .paper select{background:#fff;color:#111}
   <h3>6. முன்னோட்டம், மாற்று வினா, PDF மற்றும் Word / Preview, Replacement, PDF and Word</h3>
   <ul>
    <li><b>மீண்டும் சீரமைக்க / Regenerate:</b> அதே அமைப்பில் புதிய சீரற்ற வினாக்களை உருவாக்கும். / Creates a new random set using the same settings.</li>
-   <li><b>PDF / அச்சிடு / Print:</b> அச்சு உரையாடலைத் திறக்கும். Printer பட்டியலில் Save as PDF தேர்ந்தெடுத்து சேமிக்கவும். / Opens the print dialog; choose Save as PDF.</li>
-   <li><b>Word கோப்பாகச் சேமி / Save as Word:</b> திருத்தக்கூடிய Word கோப்பை உருவாக்கும். / Creates an editable Word document.</li>
+   <li><b>PDF ஆகப் பதிவிறக்குக / Download as PDF:</b> வினாத்தாளை PDF கோப்பாகப் பதிவிறக்கும். / Downloads the question paper as a PDF file.</li>
+   <li><b>அச்சிடு / Print:</b> அச்சு உரையாடலைத் திறக்கும். / Opens the print dialog.</li>
    <li><b>மாற்று வினா / Replace Question:</b> வினாவின் அருகிலுள்ள ✎ அழுத்தவும். 2 மற்றும் 3 மதிப்பெண் பெற்றோர்/துணை வினாக்களுக்கு முதலில் தலைப்பையும் பின்னர் வினாவையும் தேர்ந்தெடுக்கவும். / For 2- and 3-mark parent/child questions, first choose a heading, then choose a question.</li>
    <li>Q வகை காட்சிப் பட வினாக்களில், முன்னோட்டத்திலும் PDF-லும்கூட படம் சரியாகத் தோன்றுகிறதா எனச் சரிபார்க்கவும். / For image-based Q-category questions, confirm the image appears in Preview and PDF.</li>
   </ul>
@@ -241,17 +645,22 @@ body.dark .paper input,body.dark .paper select{background:#fff;color:#111}
    <li>☐ மொத்த மதிப்பெண் சரியாக உள்ளதா? / Is the calculated total correct?</li>
    <li>☐ அனைத்து வினாக்களும் தலைப்புகளும் சரியா? / Are all questions and headings correct?</li>
    <li>☐ பட வினாக்கள் தெரிகிறதா? / Are image-based questions visible?</li>
-   <li>☐ PDF / Word கோப்பு சரியாகச் சேமிக்கப்பட்டதா? / Did the PDF / Word file save correctly?</li>
+   <li>☐ PDF கோப்பு சரியாகச் சேமிக்கப்பட்டதா? / Did the PDF file save correctly?</li>
   </ul>
   <p class="help-foot">Class 10 Tamil Question Paper Generator – User Manual</p>
  </div>
 </section>
 
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
 <script type="module">
 import {initializeApp} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
 import {getAuth,signInWithEmailAndPassword,onAuthStateChanged,signOut} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
 import {getFirestore,collection,getDocs,doc,writeBatch} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
 import {firebaseConfig} from './firebase-config.js';
+// Show validation warnings and errors in a visible red popup at the top of the screen.
+const topNotice=document.createElement('div');topNotice.className='top-notice';topNotice.setAttribute('role','alert');topNotice.setAttribute('aria-live','assertive');document.body.appendChild(topNotice);let topNoticeTimer;window.alert=(message)=>{topNotice.textContent=String(message??'');topNotice.classList.add('show');clearTimeout(topNoticeTimer);topNoticeTimer=setTimeout(()=>topNotice.classList.remove('show'),6500);};
+const isAndroidWebViewApp=/Android/i.test(navigator.userAgent||'') && (/\bwv\b/i.test(navigator.userAgent||'') || /Version\/4\.0/i.test(navigator.userAgent||''));
+document.body.classList.toggle('android-webview-app',isAndroidWebViewApp);
 const $=id=>document.getElementById(id);let auth,db,records=[],paperSlots=[],currentUser=null,customSlots=[],customDurationMinutes=180;const TEACHER_UID='jUORQgLBMrhUYTO3tF04LCb2xYI2';
 const names={A:'சரியான விடையைத் தேர்ந்தெடுத்து எழுதுக',B:'பாடல் அடிப்படையிலான வினாக்கள்',C:'விடைகளுக்கேற்ற வினாக்கள் அமைக்க',D:'குறுவினாக்கள் – செய்யுள், உரைநடை',E:'திருக்குறள்',F:'குறுவினாக்கள் – இலக்கணம்',G:'மொழியை ஆள்வோம், மொழியோடு விளையாடு',H:'கலைச்சொல் அறிவோம்',I:'உரைப்பத்தியைப் படித்து வினாக்களுக்கு விடையளிக்க',J:'சிறுவினாக்கள் – உரைநடை',K:'சிறுவினாக்கள் – செய்யுள்',L:'மனப்பாடப் பாடல்',M:'சிறுவினாக்கள் – இலக்கணம்',N:'அலகிடுதல்',O:'நெடுவினா – செய்யுள்',P:'கடிதம்',Q:'காட்சியைக் கண்டு கவினுற எழுதுக',R:'படிவம்',S:'மொழிபெயர்க்க / நிற்க அதற்குத் தக',T:'நெடுவினாக்கள் – உரைநடை',U:'நெடுவினா – விரிவானம்',V:'நெடுவினா – பொதுக்கட்டுரை'};
 function status(s,e=false){$('status').textContent=s;$('status').className='status'+(e?' error':'');const ps=$('publicStatus');if(ps){ps.textContent=s;ps.className='muted'+(e?' error':'')}}
@@ -310,7 +719,20 @@ function recordContentHtml(r){
  else {const table=tableDataHtml(r.tableData||r.table||r.rows||r.tableRows);if(table)content+=table;}
  return content;
 }
-function childrenOf(parent){return records.filter(r=>r.parentId===parent.id&&type(r)==='child')}
+function childrenOf(parent){
+ // Support both bank formats: legacy linked child documents and the newer
+ // single parent document that embeds its sub-questions in parent.children.
+ const linked=records.filter(r=>String(r.parentId||'')===String(parent.id)&&type(r)==='child');
+ if(linked.length)return linked;
+ if(Array.isArray(parent.children))return parent.children.map((c,i)=>({
+   id:String(c.id||`${parent.id}${c.suffix||String.fromCharCode(65+i)}`),
+   heading:parent.heading,recordType:'child',parentId:parent.id,
+   content:c.content??c.question??c.text??'',options:c.options??c.choices??[],
+   answer:c.answer??'',imageData:c.imageData??c.imageUrl??null,
+   marks:c.marks??null,lessonNo:parent.lessonNo??null,portion:parent.portion??null
+ })).filter(c=>String(c.content||'').trim());
+ return [];
+}
 function pool(h){return records.filter(r=>heading(r)===h)}
 function singles(h){return pool(h).filter(r=>type(r)==='single'||(type(r)==='parent'&&!childrenOf(r).length))}
 function parents(h){return pool(h).filter(r=>type(r)==='parent'&&childrenOf(r).length)}
@@ -449,12 +871,12 @@ function selectorHtml(slot,index){
     const candidates=customCandidates(slot.mark);
     if(!candidates.length)return '<span class="muted">இந்த மதிப்பெண் வகையில் மாற்று வினாக்கள் இல்லை</span>';
     const opts=candidates.map(r=>`<option value="${esc(r.id)}" ${r.id===current?.id?'selected':''}>${esc(candidateLabel(r))}</option>`).join('');
-    return `<div class="swap-control"><button type="button" class="swap-icon" data-toggle-pick="${slot.n}" data-index="${index}" title="${label}" aria-label="${label}" aria-expanded="false">✎</button><select class="question-picker swap-select" data-pick="${slot.n}" data-index="${index}" data-custom="1" aria-label="${label}">${opts}</select></div>`;
+    return `<div class="swap-control"><button type="button" class="swap-icon" data-toggle-pick="${slot.n}" data-index="${index}" title="${label}" aria-label="${label}" aria-expanded="false">🔒</button><select class="question-picker swap-select" data-pick="${slot.n}" data-index="${index}" data-custom="1" aria-label="${label}">${opts}</select></div>`;
   }
   const candidates=candidateRecords(slot,index);
   if(!candidates.length)return '<span class="muted">மாற்று வினாக்கள் இல்லை</span>';
   const opts=candidates.map(r=>`<option value="${esc(r.id)}" ${r.id===current?.id?'selected':''}>${esc(candidateLabel(r))}</option>`).join('');
-  return `<div class="swap-control"><button type="button" class="swap-icon" data-toggle-pick="${slot.n}" data-index="${index}" title="${label}" aria-label="${label}" aria-expanded="false">✎</button><select class="question-picker swap-select" data-pick="${slot.n}" data-index="${index}" data-custom="0" aria-label="${label}">${opts}</select></div>`;
+  return `<div class="swap-control"><button type="button" class="swap-icon" data-toggle-pick="${slot.n}" data-index="${index}" title="${label}" aria-label="${label}" aria-expanded="false">🔒</button><select class="question-picker swap-select" data-pick="${slot.n}" data-index="${index}" data-custom="0" aria-label="${label}">${opts}</select></div>`;
 }
 function inlineSwapHtml(slot,index){
  return selectorHtml(slot,index)
@@ -514,12 +936,41 @@ for(let n=43;n<=45;n++){let hcode={43:'T',44:'U',45:'V'}[n];let s=makeSlot(n,hco
 return out}
 
 function markValue(r){const raw=r?.marks??r?.mark??r?.markValue??r?.mark_value??'';const m=String(raw).match(/\d+/);return m?Number(m[0]):0}
+function selectedFilterValues(containerId){const all=[...document.querySelectorAll(`#${containerId} input[type="checkbox"]`)];const chosen=all.filter(el=>el.checked).map(el=>el.value);return chosen.length===all.length?[]:chosen}
+function selectedLessonFilter(){return selectedFilterValues('filterLessonList')}
+function selectedPortionFilter(){return selectedFilterValues('filterPortionList')}
+function renderMultiFilterList(containerId,values,selectedValues){
+ const box=$(containerId);if(!box)return;
+ if(!values.length){
+  const isLesson=containerId==='filterLessonList';
+  box.innerHTML=`<div class="filter-empty" role="status">${isLesson?'பாட விவரங்கள் பொது வினா வங்கியில் இல்லை. ஆசிரியர் வினா வங்கி மேலாளரில் பாடங்களைச் சேமித்து, “பொது வினா வங்கியைப் புதுப்பிக்க” என்பதை அழுத்தவும்.':'பகுதி / வகை விவரங்கள் பொது வினா வங்கியில் இல்லை. ஆசிரியர் வினா வங்கி மேலாளரில் வகைகளைச் சேமித்து, “பொது வினா வங்கியைப் புதுப்பிக்க” என்பதை அழுத்தவும்.'}</div>`;
+  return;
+ }
+ box.innerHTML=values.map(v=>`<label class="multi-filter-option"><input type="checkbox" value="${esc(v)}" ${selectedValues.includes(v)?'checked':''}><span>${esc(v)}</span></label>`).join('');
+}
+function updateFilterCounts(){
+ const lessons=selectedLessonFilter(),portions=selectedPortionFilter();
+ $('filterLessonCount').textContent=lessons.length?`${lessons.length} பாடங்கள் தேர்வு செய்யப்பட்டுள்ளன`:'அனைத்து பாடங்களும்';
+ $('filterPortionCount').textContent=portions.length?`${portions.length} பகுதிகள் தேர்வு செய்யப்பட்டுள்ளன`:'அனைத்து பகுதிகளும்';
+}
+function refreshCustomQuestionFilters(){
+ const lessonBox=$('filterLessonList'),portionBox=$('filterPortionList');if(!lessonBox||!portionBox)return;
+ const oldLessons=selectedLessonFilter(),oldPortions=selectedPortionFilter();
+ const lessons=[...new Set(records.map(r=>String(r.lessonNo??'').trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b,undefined,{numeric:true}));
+ const portions=[...new Set(records.map(r=>String(r.portion??'').trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b));
+ renderMultiFilterList('filterLessonList',lessons,oldLessons.filter(v=>lessons.includes(v)));
+ renderMultiFilterList('filterPortionList',portions,oldPortions.filter(v=>portions.includes(v)));
+ updateFilterCounts();
+}
 function customCandidates(mark){
-  // Custom generation is mapped ONLY by the question-bank marks value.
-  // Top-level single questions and parent questions are eligible; child
-  // records stay attached to their parent and are never selected separately.
+  // Any selected lesson may match; any selected portion may match.
+  // Lesson and portion filters combine with AND; empty selection means all.
+  const chosenLessons=selectedLessonFilter(),chosenPortions=selectedPortionFilter();
   return records.filter(r=>{
     if(markValue(r)!==Number(mark) || r.parentId || type(r)==='child') return false;
+    const lesson=String(r.lessonNo??'').trim(),portion=String(r.portion??'').trim();
+    if(chosenLessons.length && !chosenLessons.includes(lesson)) return false;
+    if(chosenPortions.length && !chosenPortions.includes(portion)) return false;
     return type(r)==='single'||(type(r)==='parent'&&childrenOf(r).length>0);
   });
 }
@@ -552,6 +1003,7 @@ function generateCustom(){
  renderCustomPaper();
 }
 function renderCustomPaper(){
+ $('paper').classList.remove('multi-set-mode');
  const school=esc($('school').value),exam=esc($('exam').value),target=customTotalMarks(),mins=customDurationMinutes,h=Math.floor(mins/60),m=mins%60,duration=(h?`${h} மணி `:'')+(m?`${m} நிமிடம்`:'')||'0 நிமிடம்';
  let html=`<div class="paperhead"><h2>${school}</h2><h2>பத்தாம் வகுப்பு – தமிழ்</h2><div><b>${exam}</b></div><div class="examline"><span>மதிப்பெண்கள்: ${target}</span><span>கால அளவு: ${duration}</span></div></div><div class="general-instructions"><b>அறிவுரைகள்:</b> ஒவ்வொரு மதிப்பெண் வகையிலும் குறிப்பிடப்பட்டுள்ள வினாக்களுக்கு மட்டும் விடையளிக்கவும்.</div>`;
  for(const row of customConfig()){
@@ -567,33 +1019,51 @@ function renderCustomPaper(){
 function bindPaperSelectors(isCustom=false){
  $('paper').querySelectorAll('[data-toggle-pick]').forEach(btn=>btn.onclick=()=>{
   const wrap=btn.closest('.swap-control');
-  const questionSelect=wrap?.querySelector('[data-pick]');
-  const target=questionSelect;
+  const target=wrap?.querySelector('[data-pick]');
   if(!target)return;
-  const opening=!target.classList.contains('open');
-  target.classList.toggle('open',opening);
-  btn.setAttribute('aria-expanded',String(opening));
-  if(opening)target.focus();
+  const editing=!wrap.classList.contains('editing');
+  wrap.classList.toggle('editing',editing);
+  target.classList.toggle('open',editing);
+  btn.textContent=editing?'🔓':'🔒';
+  btn.title=editing?'Edit unlocked — choose a replacement':'Locked — tap to edit this question';
+  btn.setAttribute('aria-expanded',String(editing));
+  if(editing)target.focus();
  });
  $('paper').querySelectorAll('[data-pick]').forEach(sel=>sel.onchange=()=>{
-  if(sel.value)applySelection(Number(sel.dataset.pick),Number(sel.dataset.index),sel.value,sel.dataset.custom==='1');
+  if(sel.value){
+   const wasMulti=$('paper').classList.contains('multi-set-mode');
+   applySelection(Number(sel.dataset.pick),Number(sel.dataset.index),sel.value,sel.dataset.custom==='1');
+   if(wasMulti)renderAllPaperSets();
+  }
  });
 }
 
 function sectionFor(n){if(n<=15)return 'I';if(n<=28)return 'II';if(n<=37)return 'III';if(n<=42)return 'IV';return 'V'}
 function validate(){let s42=paperSlots.find(s=>s.n===42);if(s42&&s42.items.length!==2)return 'Q42-க்கு S-A (மொழிபெயர்க்க) மற்றும் S-B (நிற்க அதற்குத் தக) ஆகிய இரு வகைகளிலும் வினாக்கள் இருக்க வேண்டும். வினா வங்கி ID-களைச் சரிபார்க்கவும்.';let missing=paperSlots.filter(s=>!s.items.length);if(missing.length)return 'வினா வங்கியில் தேவையான பதிவுகள் இல்லை: '+missing.map(s=>s.n+' ('+s.h+')').join(', ');return ''}
 function fitGrammarChildLayouts(){
-  document.querySelectorAll('#paper .grammar-subquestions-grid').forEach(group=>{
-    group.classList.remove('grammar-single-column');
+  // Q24-Q28: use two columns only when EVERY (அ), (ஆ), etc. child fits on one line.
+  // Measure at the real half-column width, then switch the whole group to full width
+  // if even one child wraps. This is recalculated after render, resize and before print.
+  document.querySelectorAll('#paper .grammar-subquestions-grid, #paper .subquestions-grid').forEach(group=>{
+    group.classList.remove('adaptive-single-column','grammar-single-column');
+    const oldValue=group.style.getPropertyValue('grid-template-columns');
+    const oldPriority=group.style.getPropertyPriority('grid-template-columns');
+    group.style.setProperty('grid-template-columns','repeat(2,minmax(0,1fr))','important');
     const children=[...group.children];
     const needsSingleColumn=children.some(child=>{
       const body=child.querySelector('.qbody')||child;
       const style=getComputedStyle(body);
       const fontSize=parseFloat(style.fontSize)||16;
       const lineHeight=style.lineHeight==='normal'?fontSize*1.4:(parseFloat(style.lineHeight)||fontSize*1.4);
-      return body.scrollHeight>lineHeight*1.6;
+      const rectHeight=body.getBoundingClientRect().height;
+      const measuredHeight=Math.max(rectHeight,body.scrollHeight||0);
+      // Any genuine second line switches the entire Q24-Q28 group to one column.
+      // The tolerance only absorbs fractional-pixel rounding.
+      return measuredHeight>lineHeight*1.35;
     });
-    if(needsSingleColumn)group.classList.add('grammar-single-column');
+    if(oldValue)group.style.setProperty('grid-template-columns',oldValue,oldPriority);
+    else group.style.removeProperty('grid-template-columns');
+    if(needsSingleColumn)group.classList.add('adaptive-single-column');
   });
 }
 function fitPaperColumnLayouts(){fitMcqOptionLayouts();fitGrammarChildLayouts();}
@@ -606,7 +1076,7 @@ function fitMcqOptionLayouts(){
       const style=getComputedStyle(option);
       const fontSize=parseFloat(style.fontSize)||16;
       const lineHeight=style.lineHeight==='normal'?fontSize*1.4:(parseFloat(style.lineHeight)||fontSize*1.4);
-      return option.scrollHeight>lineHeight*1.6;
+      return option.scrollHeight>lineHeight*3.2;
     });
     if(needsSingleColumn)group.classList.add('mcq-single-column');
   });
@@ -622,11 +1092,11 @@ else if(s.mode==='visual'){
  if(src)html+=`<div class="q40-image-wrap"><img src="${esc(src)}" alt="வினா 40 காட்சி"></div>`;
  else html+=`<div class="sub">${esc(ch?.content||'காட்சி படம் இணைக்கப்படவில்லை. வினா வங்கியில் child பதிவின் பட URL அல்லது image field சரிபார்க்கவும்.')}</div>`;
 }
-else{for(let ix=0;ix<s.items.length;ix++){let it=s.items[ix];if(s.mode==='shared'&&ix===0&&it.children){if(s.h==='B'){const poemNums=it.children.map((_,j)=>s.n+j);const poemNumText=poemNums.join(', ');html+=instructionHtml(`பாடலைப் படித்து வினவரும் வினாக்களுக்கு (${poemNumText}) விடை தருக.`).replace('class="instruction"','class="instruction poem-instruction"');html+=`<div class="parentcontent poem-content">${recordContentHtml(it.record)||richContent(it.content)}</div>`;it.children.forEach((ch,j)=>html+=j===0?promptWithSwapIcon(ch,`${s.n+j}.`,'',false,s,0):promptHtml(ch,`${s.n+j}.`))}else{html+=numberedParentLine(s,recordContentHtml(it.record)||richContent(it.content));html+=`<div class="${[28].includes(s.n)?'subquestions-grid':[24,25,26,27].includes(s.n)?'grammar-subquestions-grid':'subquestions'}">`;it.children.forEach((ch,j)=>html+=`<div>${s.mode==='parent'&&!s.custom?promptWithSubSwap(ch,`${String.fromCharCode(0x0b85+j)}) `,s,j):promptHtml(ch,'',`${String.fromCharCode(0x0b85+j)}) `)}</div>`);html+='</div>'}}else if(it.children){html+=numberedParentLine(s,recordContentHtml(it.record)||richContent(it.content));html+=`<div class="${[28].includes(s.n)?'subquestions-grid':[24,25,26,27].includes(s.n)?'grammar-subquestions-grid':'subquestions'}">`;it.children.forEach((ch,j)=>html+=`<div>${s.mode==='parent'&&!s.custom?promptWithSubSwap(ch,`${String.fromCharCode(0x0b85+j)}) `,s,j):promptHtml(ch,'',`${String.fromCharCode(0x0b85+j)}) `)}</div>`);html+='</div>'}else html+=promptWithSwapIcon(it,`${s.n}.`,s.items.length>1?`${String.fromCharCode(0x0b85+ix)}) `:'',false,s,ix)}}
+else{for(let ix=0;ix<s.items.length;ix++){let it=s.items[ix];if(s.mode==='shared'&&ix===0&&it.children){if(s.h==='B'){const poemNums=it.children.map((_,j)=>s.n+j);const poemNumText=poemNums.join(', ');html+=instructionHtml(`பாடலைப் படித்து வினவரும் வினாக்களுக்கு (${poemNumText}) விடை தருக.`).replace('class="instruction"','class="instruction poem-instruction"');html+=`<div class="parentcontent poem-content">${recordContentHtml(it.record)||richContent(it.content)}</div>`;it.children.forEach((ch,j)=>html+=j===0?promptWithSwapIcon(ch,`${s.n+j}.`,'',false,s,0):promptHtml(ch,`${s.n+j}.`))}else{html+=numberedParentLine(s,recordContentHtml(it.record)||richContent(it.content));html+=`<div class="${'grammar-subquestions-grid'}">`;it.children.forEach((ch,j)=>html+=`<div>${s.mode==='parent'&&!s.custom?promptWithSubSwap(ch,`${String.fromCharCode(0x0b85+j)}) `,s,j):promptHtml(ch,'',`${String.fromCharCode(0x0b85+j)}) `)}</div>`);html+='</div>'}}else if(it.children){html+=numberedParentLine(s,recordContentHtml(it.record)||richContent(it.content));html+=`<div class="${'grammar-subquestions-grid'}">`;it.children.forEach((ch,j)=>html+=`<div>${s.mode==='parent'&&!s.custom?promptWithSubSwap(ch,`${String.fromCharCode(0x0b85+j)}) `,s,j):promptHtml(ch,'',`${String.fromCharCode(0x0b85+j)}) `)}</div>`);html+='</div>'}else html+=promptWithSwapIcon(it,`${s.n}.`,s.items.length>1?`${String.fromCharCode(0x0b85+ix)}) `:'',false,s,ix)}}
 html+='</div>';
 return html;}
 
-function renderPaper(){if($('pattern').value!=='100'){renderCustomPaper();return;}let school=esc($('school').value),exam=esc($('exam').value),duration=180;let html=`<div class="paperhead"><h2>${school}</h2><h2>பத்தாம் வகுப்பு – தமிழ்</h2><div><b>${exam}</b></div><div class="examline"><span>மதிப்பெண்கள்: 100</span><span>கால அளவு: ${duration>=60?`${Math.floor(duration/60)} மணி ${duration%60?duration%60+' நிமிடம்':''}`:`${duration} நிமிடம்`}</span></div></div><div class="general-instructions"><b>அறிவுரைகள்:</b><br>(1) அனைத்து வினாக்களையும் சரியாகப் படித்து, பொருத்தமான விடைகளைத் தேர்ந்தெடுத்து எழுதுக.<br>(2) விடைகளைத் தெளிவாகவும், குறித்த அளவினதாகவும் எழுதுக.</div>`;let current='';
+function renderPaper(){if($('pattern').value!=='100'){renderCustomPaper();return;}$('paper').classList.remove('multi-set-mode');let school=esc($('school').value),exam=esc($('exam').value),duration=180;let html=`<div class="paperhead"><h2>${school}</h2><h2>பத்தாம் வகுப்பு – தமிழ்</h2><div><b>${exam}</b></div><div class="examline"><span>மதிப்பெண்கள்: 100</span><span>கால அளவு: ${duration>=60?`${Math.floor(duration/60)} மணி ${duration%60?duration%60+' நிமிடம்':''}`:`${duration} நிமிடம்`}</span></div></div><div class="general-instructions"><b>அறிவுரைகள்:</b><br>(1) அனைத்து வினாக்களையும் சரியாகப் படித்து, பொருத்தமான விடைகளைத் தேர்ந்தெடுத்து எழுதுக.<br>(2) விடைகளைத் தெளிவாகவும், குறித்த அளவினதாகவும் எழுதுக.</div>`;let current='';
 const titles={I:'பகுதி – I (மதிப்பெண்கள் – 15)',II:'பகுதி – II (மதிப்பெண்கள் – 18)',III:'பகுதி – III (மதிப்பெண்கள் – 18)',IV:'பகுதி – IV (மதிப்பெண்கள் – 25)',V:'பகுதி – V (மதிப்பெண்கள் – 24)'};
 for(const s of paperSlots){let sec=sectionFor(s.n);if(sec==='II'&&s.n===22)html+=instructionHtml('<b>பிரிவு – 2:</b> எவையேனும் ஐந்து வினாக்களுக்கு மட்டும் விடையளிக்கவும். (5 × 2 = 10)');if(sec==='III'&&s.n===32)html+=instructionHtml('<b>பிரிவு – 2:</b> எவையேனும் இரண்டு வினாக்களுக்கு மட்டும் விடையளிக்கவும். 34-ஆவது வினாவிற்குக் கட்டாயமாக விடையளிக்கவும். (2 × 3 = 6)');if(sec==='III'&&s.n===35)html+=instructionHtml('<b>பிரிவு – 3:</b> எவையேனும் இரண்டு வினாக்களுக்கு மட்டும் விடையளிக்கவும். (2 × 3 = 6)');if(sec!==current){current=sec;html+=`<div class="part">${titles[sec]}</div>`;if(sec==='I')html+=instructionHtml('சரியான விடையைத் தேர்ந்தெடுத்து எழுதுக. (15 × 1 = 15)');if(sec==='II')html+=instructionHtml('<b>பிரிவு – 1:</b> எவையேனும் நான்கு வினாக்களுக்கு மட்டும் விடையளிக்கவும். 21-ஆவது வினாவிற்குக் கட்டாயமாக விடையளிக்கவும். (4 × 2 = 8)');if(sec==='III')html+=instructionHtml('<b>பிரிவு – 1:</b> எவையேனும் இரண்டு வினாக்களுக்கு மட்டும் விடையளிக்கவும். (2 × 3 = 6)'); if(sec==='IV')html+=instructionHtml('அனைத்து வினாக்களுக்கும் விடையளிக்கவும். (5 × 5 = 25)');if(sec==='V')html+=instructionHtml('அனைத்து வினாக்களுக்கும் விடையளிக்கவும். (3 × 8 = 24)')}
 html+=renderSlotHtml(s);
@@ -636,10 +1106,10 @@ fitPaperColumnLayouts();
 bindPaperSelectors(false)}
 function swap(n){let s=paperSlots.find(x=>x.n===n);if(!s)return;let old=new Set(paperSlots.filter(x=>x!==s).flatMap(x=>x.used));let replacements=s.mode==='splitChoice'?[pickOne(s42Pool(0).filter(x=>!old.has(x.id))),pickOne(s42Pool(1).filter(x=>!old.has(x.id)))].filter(Boolean):s.mode==='choice'?shuffle(singles(s.h).filter(x=>!old.has(x.id))).slice(0,2):s.mode==='parent'?[]:shuffle(singles(s.h).filter(x=>!old.has(x.id))).slice(0,1);
 if(s.mode==='visual'){let p=pickOne(parents(s.h),old);if(p){let ch=pickOne(childrenOf(p));if(ch){s.items=[item(p,{visual:item(ch)})];s.used=[p.id,ch.id]}else alert('இந்தக் காட்சிக்கான child பதிவு இல்லை.')}else alert('Category Q-இல் parent பதிவு இல்லை.')}else if(s.mode==='splitChoice'&&replacements.length===2){s.items=replacements.map(item);s.used=replacements.map(x=>x.id)}else if(s.mode==='choice'&&replacements.length>=2){s.items=replacements.map(item);s.used=replacements.map(x=>x.id)}else if(s.mode==='parent'){let p=s.items[0]?.record||pickOne(parents(s.h));if(p){let ch=shuffle(childrenOf(p)).slice(0,2);s.items=[item(p,{children:ch.map(item)})];s.used=[p.id,...ch.map(x=>x.id)]}}else if(s.mode==='shared'){let p=pickOne(parents(s.h));if(p){let ch=shuffle(childrenOf(p)).slice(0,s.h==='B'?4:3);s.items=[item(p,{children:ch.map(item)})];s.used=[p.id,...ch.map(x=>x.id)]}}else if(replacements.length){s.items=[item(replacements[0])];s.used=[replacements[0].id]}else alert('இந்தத் தலைப்பில் மாற்று வினா இல்லை.');renderPaper()}
-function showBank(){ $('total').textContent=records.length;$('headings').textContent=new Set(records.map(heading).filter(Boolean)).size;$('setupCard').classList.remove('hidden');let c={};records.forEach(r=>{let h=heading(r)||'?';c[h]=(c[h]||0)+1});$('counts').innerHTML='<p class="muted">'+Object.entries(c).sort((a,b)=>a[0].localeCompare(b[0])).map(([h,n])=>`${h}: ${n}`).join(' · ')+'</p>';}
+function showBank(){ refreshCustomQuestionFilters();$('total').textContent=records.length;$('headings').textContent=new Set(records.map(heading).filter(Boolean)).size;$('setupCard').classList.remove('hidden');let c={};records.forEach(r=>{let h=heading(r)||'?';c[h]=(c[h]||0)+1});$('counts').innerHTML='<p class="muted">'+Object.entries(c).sort((a,b)=>a[0].localeCompare(b[0])).map(([h,n])=>`${h}: ${n}`).join(' · ')+'</p>';}
 async function loadBank(uid){try{const snap=await getDocs(collection(db,'users',uid,'questions'));records=snap.docs.map(d=>({id:d.id,...d.data()}));showBank();$('publish').classList.toggle('hidden',uid!==TEACHER_UID);status('ஆசிரியர் வினா வங்கி ஏற்றப்பட்டது. '+records.length+' பதிவுகள்.');}catch(e){status('ஆசிரியர் வினா வங்கியை வாசிக்க முடியவில்லை: '+e.message,true)}}
 async function loadPublicBank(){try{const snap=await getDocs(collection(db,'publicQuestions'));records=snap.docs.map(d=>({id:d.id,...d.data()}));showBank();$('publish').classList.add('hidden');status(records.length?'பொது வினா வங்கி ஏற்றப்பட்டது. '+records.length+' பதிவுகள்.':'பொது வினா வங்கி இன்னும் வெளியிடப்படவில்லை. ஆசிரியர் உள்நுழைந்து வெளியிட வேண்டும்.',!records.length);}catch(e){status('பொது வினா வங்கியை வாசிக்க முடியவில்லை. Firebase விதிகளில் publicQuestions வாசிப்பு அனுமதி உள்ளதா எனச் சரிபார்க்கவும். '+e.message,true)}}
-function publicProjection(r){const out={};for(const k of ['content','question','text','heading','marks','options','choices','recordType','parentId','imageData','imageUrl','imageURL','mediaUrl','downloadURL','image','url','src','tableHtml','tableHTML','htmlTable','tableData','table','rows','tableRows'])if(r[k]!==undefined)out[k]=r[k];return out;}
+function publicProjection(r){const out={};for(const k of ['content','question','text','heading','marks','lessonNo','portion','options','choices','recordType','parentId','children','imageData','imageUrl','imageURL','mediaUrl','downloadURL','image','url','src','tableHtml','tableHTML','htmlTable','tableData','table','rows','tableRows'])if(r[k]!==undefined)out[k]=r[k];return out;}
 async function publishPublicBank(){if(!currentUser||currentUser.uid!==TEACHER_UID){status('இந்த ஆசிரியர் கணக்கிற்கு வெளியிட அனுமதி இல்லை.',true);return;}try{$('publish').disabled=true;status('பொது வினா வங்கியைப் பாதுகாப்பாக வெளியிடுகிறது…');for(let i=0;i<records.length;i+=400){const batch=writeBatch(db);for(const r of records.slice(i,i+400))batch.set(doc(db,'publicQuestions',r.id),publicProjection(r));await batch.commit();}status('வெற்றிகரமாக வெளியிடப்பட்டது. '+records.length+' பதிவுகள். answer, notes, importedAt போன்ற புலங்கள் வெளியிடப்படவில்லை.');}catch(e){status('வெளியிட முடியவில்லை: '+e.message,true)}finally{$('publish').disabled=false;}}
 
 // Theme and interface language controls. Paper content/question bank text is not translated.
@@ -665,30 +1135,144 @@ const uiTamilToEnglish={
 'உருவாக்கப்படும் அனைத்து வினாக்களும் காட்டப்படும்; குறிப்பிட்ட எண்ணிக்கையிலான வினாக்களுக்கு மட்டும் விடையளிக்க வேண்டும்.':'All generated questions will be displayed; answer only the specified number of questions.',
 'நிலையான முறை: 100 மதிப்பெண்கள் · 3 மணி நேரம் · 45 வினாக்கள். தேர்வு வினாக்கள் ஒவ்வொரு தலைப்பிலிருந்தும் சீரற்ற முறையில் எடுக்கப்படும்.':'Standard pattern: 100 marks · 3 hours · 45 questions. Questions are selected randomly from each category.',
 'வினாத்தாளை உருவாக்குக':'Generate Question Paper','வினாத்தாள் முன்னோட்டம்':'Question Paper Preview',
-'மீண்டும் சீரமைக்க':'Regenerate','PDF / அச்சிடு':'PDF / Print','Word கோப்பாகச் சேமி':'Save as Word',
+'மீண்டும் சீரமைக்க':'Regenerate','அச்சிடு / Print':'Print','PDF ஆகப் பதிவிறக்குக / Download as PDF':'Download as PDF','பல வினாத்தாள் தொகுப்புகள் / Multiple Question Paper Sets':'Multiple Question Paper Sets','தொகுப்புகளின் எண்ணிக்கை / Number of sets:':'Number of sets:','எந்தப் பகுதிகளை வரிசை மாற்றம் செய்ய வேண்டும்? / Select sections to shuffle:':'Select sections to shuffle:','அனைத்தையும் தேர்வு செய்க / Select all':'Select all','தேர்வை நீக்குக / Clear all':'Clear all','தேர்ந்தெடுத்த தலைப்புகளுக்குள் மட்டுமே வினாக்களின் வரிசை மாற்றப்படும். தேர்வு செய்யாத தலைப்புகள் அதே வரிசையில் இருக்கும். / Only questions within ticked sections are shuffled. Unticked sections keep their original order.':'Only questions within ticked sections are shuffled. Unticked sections keep their original order.',
 'ஒவ்வொரு வினாவையும் அதே மதிப்பெண் வகையிலிருந்து மாற்றலாம்.':'Each question can be replaced from the same marks group.',
-'ஆசிரியர் உள்நுழைவு':'Teacher Login','மார்ச் 2026 · Firebase Question Bank · TAU Marutham':'March 2026 · Firebase Question Bank · TAU Marutham'
+'ஆசிரியர் உள்நுழைவு':'Teacher Login','மார்ச் 2026 · Firebase Question Bank · TAU Marutham':'March 2026 · Firebase Question Bank · TAU Marutham',
+'கணினி / கைப்பேசி காட்சி':'Desktop / Mobile View','தோற்றத்தை மாற்றுக':'Change Appearance','மொழியை மாற்றுக':'Change Language','பின்னால் செல்ல':'Go Back','உதவி கையேடு':'User Manual','முகப்பு':'Home','பிற அமைப்புகள்':'More Options',
+'பாடம் / Lesson Filter':'Lesson Filter','பகுதி / Portion / Category Filter':'Portion / Category Filter','அனைத்தையும் தேர்வு செய்க':'Select All','தேர்வை நீக்குக':'Clear Selection','அனைத்து பாடங்களும்':'All Lessons','அனைத்து பகுதிகளும்':'All Portions',
+'விருப்ப மொத்த மதிப்பெண்கள்':'Custom Total Marks','Custom கால அளவு – மணி':'Custom Duration – Hours','நிமிடம்':'Minutes','மணி':'Hours','(ஒன்றுக்கு மேற்பட்டவற்றைத் தேர்வு செய்யலாம்)':'(You can select more than one)',
+'தேர்ந்தெடுத்த பாடங்களில் ஏதேனும் ஒன்று மற்றும் தேர்ந்தெடுத்த பகுதிகளில் ஏதேனும் ஒன்று பொருந்தும் வினாக்கள் மட்டுமே தனிப்பயன் வினாத்தாளில் பயன்படுத்தப்படும்.':'Only questions matching at least one selected lesson and one selected portion will be used in the custom paper.',
+'பொது வினா வங்கி தயார்.':'Public question bank is ready.','பொது வினா வங்கி ஏற்றப்பட்டது.':'Public question bank loaded.','ஆசிரியர் நிர்வாகம்':'Teacher Administration','ஆசிரியர் வினா வங்கியை ஏற்றுகிறது…':'Loading teacher question bank…',
+'பதிவுகள்':'records','தலைப்புகள்':'Categories','வினா வங்கி':'Question Bank','வெற்றிகரமாக வெளியிடப்பட்டது.':'Published successfully.','வெளியிட முடியவில்லை:':'Could not publish:',
+'அச்சிடு':'Print','மீண்டும் சீரமைக்க':'Regenerate','அசல் வரிசையை மீட்டமைக்க':'Restore Original Order','தேர்ந்தெடுத்த பகுதிகளை Shuffle செய்க':'Shuffle Selected Sections','தொகுப்புகளை உருவாக்குக':'Create Sets',
+'ஆசிரியர் கருத்து':'Teacher Feedback','பெயர்':'Name','தொடர்பு எண்':'Contact Number','பதவி':'Designation','பிற பதவி':'Other Designation','பள்ளி':'School','நகரம்':'City','மாவட்டம்':'District','கருத்து':'Feedback','பரிந்துரை':'Suggestion','பிற':'Other','தேர்வு செய்க':'Select','மாவட்டத்தைத் தேர்வு செய்க':'Select District',
+'பட்டதாரி ஆசிரியர்':'Graduate Teacher','முதுகலை ஆசிரியர்':'Post Graduate Teacher','மற்றவை':'Other','WhatsApp மூலம் அனுப்புக':'Send via WhatsApp','WhatsApp திறந்ததும் செய்தியைச் சரிபார்த்து Send அழுத்தவும்.':'After WhatsApp opens, review the message and tap Send.',
+'பயனர் கையேடு':'User Manual','PDF பதிவிறக்கம்':'Download PDF','தொடங்குவதற்கு முன்':'Before You Start','பொதுவான அமைப்புகள்':'Common Setup','நிலையான 100 மதிப்பெண் வினாத்தாள்':'Standard 100-Mark Paper','தனிப்பயன் 50 மதிப்பெண் வினாத்தாள்':'Customised 50-Mark Paper','தனிப்பயன் 25 மதிப்பெண் வினாத்தாள்':'Customised 25-Mark Paper','முன்னோட்டம், மாற்று வினா, PDF மற்றும் Word':'Preview, Replacement, PDF and Word','பொதுவான பிழைகள் மற்றும் தீர்வுகள்':'Common Issues and Fixes','இறுதி சரிபார்ப்பு பட்டியல்':'Final Checklist',
+'வினா தேர்வு அட்டவணை':'Question Selection Table','மதிப்பெண்':'Marks','மொத்த வினாக்கள்':'Total Questions','விடையளிக்க வேண்டிய வினாக்கள்':'Questions to Answer','கணக்கிடப்பட்ட மதிப்பெண்கள்:':'Calculated Marks:','மொத்த வினாக்கள்:':'Total Questions:',
+'வினாத்தாளை உருவாக்குக':'Generate Question Paper','வினாத்தாள் முன்னோட்டம்':'Question Paper Preview','வினாத்தாள் அமைப்புகள்':'Question Paper Settings','பள்ளியின் பெயர்':'School Name','தேர்வின் பெயர்':'Exam Name','வினாத்தாள் முறை':'Question Paper Mode','தேர்வு நேரம்':'Exam Duration'
 };
 const uiEnglishToTamil=Object.fromEntries(Object.entries(uiTamilToEnglish).map(([ta,en])=>[en,ta]));
+Object.assign(uiEnglishToTamil,{
+ 'Custom':'தனிப்பயன்','Graduate Teacher':'பட்டதாரி ஆசிரியர்','PG Teacher':'முதுகலை ஆசிரியர்','Other':'மற்றவை','2 Sets':'2 தொகுப்புகள்','4 Sets':'4 தொகுப்புகள்','Do you want to make more sets with the same questions?':'இதே வினாக்களுடன் கூடுதல் தொகுப்புகளை உருவாக்க வேண்டுமா?','Select sections in the generated paper and shuffle':'வினாத்தாளில் வரிசை மாற்ற வேண்டிய பகுதிகளைத் தேர்ந்தெடுக்கவும்','Create sets':'தொகுப்புகளை உருவாக்குக','Locked — Edit':'பூட்டப்பட்டுள்ளது — திருத்துக','Total records:':'மொத்தப் பதிவுகள்:','Categories:':'தலைப்புகள்:','Email':'மின்னஞ்சல்','Password':'கடவுச்சொல்','Sign in':'உள்நுழைக','Sign out':'வெளியேறு','Teacher Login':'ஆசிரியர் உள்நுழைவு','Question Paper Settings':'வினாத்தாள் அமைப்புகள்','Question Paper Preview':'வினாத்தாள் முன்னோட்டம்','School Name':'பள்ளியின் பெயர்','Exam Name':'தேர்வின் பெயர்','Question Paper Mode':'வினாத்தாள் முறை','Exam Duration':'தேர்வு நேரம்','Generate Question Paper':'வினாத்தாளை உருவாக்குக','Connected Question Bank':'இணைக்கப்பட்ட வினா வங்கி','Change Language':'மொழியை மாற்றுக','Change Appearance':'தோற்றத்தை மாற்றுக','Desktop / Mobile View':'கணினி / கைப்பேசி காட்சி','Go Back':'பின்னால் செல்ல','User Manual':'பயனர் கையேடு','Teacher Feedback':'ஆசிரியர் கருத்து','Name':'பெயர்','Contact Number':'தொடர்பு எண்','Designation':'பதவி','School':'பள்ளி','City':'நகரம்','District':'மாவட்டம்','Feedback':'கருத்து','Suggestion':'பரிந்துரை','Send via WhatsApp':'WhatsApp மூலம் அனுப்புக','Select':'தேர்வு செய்க','Select District':'மாவட்டத்தைத் தேர்வு செய்க','Download PDF':'PDF பதிவிறக்கம்','Before You Start':'தொடங்குவதற்கு முன்','Common Setup':'பொதுவான அமைப்புகள்','Common Issues and Fixes':'பொதுவான பிழைகள் மற்றும் தீர்வுகள்','Final Checklist':'இறுதி சரிபார்ப்பு பட்டியல்'
+});
 let uiLanguage='ta';
-function setInterfaceLanguage(lang){
- uiLanguage=lang;
+const uiOriginalText=new WeakMap();
+const uiOriginalAttrs=new WeakMap();
+function chooseBilingualText(value,lang){
+ const parts=value.split(/\s\/\s/);
+ if(parts.length<2)return null;
+ const tamil=parts.find(x=>/[\u0B80-\u0BFF]/.test(x));
+ const english=parts.find(x=>/[A-Za-z]/.test(x) && !/[\u0B80-\u0BFF]/.test(x));
+ if(tamil && english)return lang==='ta'?tamil.trim():english.trim();
+ return null;
+}
+// Translate the complete application interface, including hidden panels and
+// dynamically-created filters/status messages. Generated question-paper content
+// inside #paper is deliberately excluded.
+const uiExtraTamilToEnglish={
+ 'ஒன்றுக்கு மேற்பட்டவற்றைத் தேர்வு செய்யலாம்':'Select more than one',
+ 'அனைத்து பாடங்களும்':'All Lessons','அனைத்து பகுதிகளும்':'All Portions',
+ 'அனைத்தையும் தேர்வு செய்க':'Select All','தேர்வை நீக்குக':'Clear Selection',
+ 'பாடங்கள் தேர்வு செய்யப்பட்டுள்ளன':'lessons selected','பகுதிகள் தேர்வு செய்யப்பட்டுள்ளன':'portions selected',
+ 'பாட விவரங்கள் பொது வினா வங்கியில் இல்லை. ஆசிரியர் வினா வங்கி மேலாளரில் பாடங்களைச் சேமித்து, “பொது வினா வங்கியைப் புதுப்பிக்க” என்பதை அழுத்தவும்.':'No lesson details are available in the public question bank. Save lessons in the Teacher Question Bank Manager and click “Publish Public Question Bank”.',
+ 'பகுதி / வகை விவரங்கள் பொது வினா வங்கியில் இல்லை. ஆசிரியர் வினா வங்கி மேலாளரில் வகைகளைச் சேமித்து, “பொது வினா வங்கியைப் புதுப்பிக்க” என்பதை அழுத்தவும்.':'No portion/category details are available in the public question bank. Save categories in the Teacher Question Bank Manager and click “Publish Public Question Bank”.',
+ 'Custom கால அளவு – மணி':'Custom Duration – Hours','விருப்ப மொத்த மதிப்பெண்கள்':'Custom Total Marks',
+ 'வினா தேர்வு அட்டவணை':'Question Selection Table','கணக்கிடப்பட்ட மதிப்பெண்கள்:':'Calculated Marks:',
+ 'மொத்த வினாக்கள்:':'Total Questions:','தேர்ந்தெடுத்த பாடங்களில் ஏதேனும் ஒன்று மற்றும் தேர்ந்தெடுத்த பகுதிகளில் ஏதேனும் ஒன்று பொருந்தும் வினாக்கள் மட்டுமே தனிப்பயன் வினாத்தாளில் பயன்படுத்தப்படும்.':'Only questions matching at least one selected lesson and at least one selected portion will be used in the custom paper.',
+ 'ஆசிரியர் வினா வங்கியை ஏற்றுகிறது…':'Loading teacher question bank…','ஆசிரியர் வினா வங்கி ஏற்றப்பட்டது.':'Teacher question bank loaded.',
+ 'பொது வினா வங்கி ஏற்றப்பட்டது.':'Public question bank loaded.','பொது வினா வங்கி இன்னும் வெளியிடப்படவில்லை. ஆசிரியர் உள்நுழைந்து வெளியிட வேண்டும்.':'The public question bank has not been published yet. A teacher must sign in and publish it.',
+ 'Firebase அமைப்பைச் சரிபார்க்கிறது…':'Checking Firebase configuration…','Firebase அமைப்புப் பிழை:':'Firebase configuration error:',
+ 'ஆசிரியர் வினா வங்கியை வாசிக்க முடியவில்லை:':'Unable to read teacher question bank:',
+ 'பொது வினா வங்கியை வாசிக்க முடியவில்லை. Firebase விதிகளில் publicQuestions வாசிப்பு அனுமதி உள்ளதா எனச் சரிபார்க்கவும்.':'Unable to read the public question bank. Check whether Firebase rules allow reading publicQuestions.',
+ 'வெற்றிகரமாக வெளியிடப்பட்டது.':'Published successfully.','வெளியிட முடியவில்லை:':'Could not publish:',
+ 'பொது வினா வங்கியைப் பாதுகாப்பாக வெளியிடுகிறது…':'Publishing the public question bank securely…',
+ 'இந்த ஆசிரியர் கணக்கிற்கு வெளியிட அனுமதி இல்லை.':'This teacher account is not authorised to publish.',
+ 'உள்நுழைவு தோல்வி:':'Sign-in failed:','வினாத்தாளை உருவாக்குக':'Generate Question Paper',
+ 'பாடம் / Lesson Filter':'Lesson Filter','பகுதி / Portion / Category Filter':'Portion / Category Filter',
+ 'மதிப்பெண்ணை மாற்றுக':'Change Marks','வினாத்தாளில் வரிசை மாற்ற வேண்டிய பகுதிகளைத் தேர்ந்தெடுக்கவும்':'Select sections to shuffle in the paper',
+ 'கூடுதல் வினாத்தாள் தொகுப்புகளை உருவாக்குக':'Click to Generate More Sets',
+ 'வரிசை மாற்ற வேண்டிய பகுதிகளைத் தேர்ந்தெடுக்கவும்':'Select sections to shuffle',
+ 'வினாத்தாள் தொகுப்புகளின் எண்ணிக்கை':'Number of sets',
+ 'தொகுப்புகளை உருவாக்குக':'Generate Sets',
+ 'Set A அசல் வினா வரிசையைப் பாதுகாக்கும். மற்ற தொகுப்புகளில் தேர்ந்தெடுத்த பகுதிகள் மட்டுமே வரிசை மாற்றப்படும்.':'Set A keeps the original question order. Only selected sections are shuffled in the additional sets.',
+ 'வரிசை மாற்ற குறைந்தது ஒரு பகுதியையாவது தேர்ந்தெடுக்கவும்.':'Select at least one section to shuffle.',
+ 'வினாத்தாளிலிருந்து பகுதிகளைத் தேர்ந்தெடுத்து வரிசை மாற்றுக':'Select sections in the paper to shuffle',
+ 'இதே வினாக்களுடன் கூடுதல் தொகுப்புகளை உருவாக்க வேண்டுமா?':'Do you want to create additional sets with the same questions?',
+ 'பூட்டப்பட்டுள்ளது — திருத்துக':'Locked — click Edit to modify',
+ 'இந்தக் காட்சிக்கான child பதிவைத் தேர்ந்தெடுக்கவும்.':'Select a child record for this visual question.',
+ 'தேர்ந்தெடுத்த child பதிவில் படம் இல்லை. வினா வங்கியில் படத்தைச் சரிபார்க்கவும்.':'The selected child record has no image. Check the image in the question bank.',
+ 'ஒரே வினாவை இருமுறை தேர்ந்தெடுக்க முடியாது.':'The same question cannot be selected twice.',
+ 'வரிசை மாற்ற வேண்டிய பகுதியைத் தேர்ந்தெடுக்கவும்.':'Select a section to shuffle.',
+ 'முதலில் வினாத்தாளை உருவாக்கவும்.':'Generate the question paper first.',
+ 'அச்சிடு':'Print','மீண்டும் சீரமைக்க':'Regenerate','அசல் வரிசையை மீட்டமைக்க':'Restore Original Order',
+ 'தேர்ந்தெடுத்த பகுதிகளை Shuffle செய்க':'Shuffle Selected Sections','தொகுப்புகளை உருவாக்குக':'Create Sets',
+ 'ஆசிரியர் கருத்து / Teacher Feedback':'Teacher Feedback','பெயர் / Name *':'Name *','தொடர்பு எண் / Contact No. *':'Contact Number *',
+ 'பதவி / Designation *':'Designation *','பள்ளி / School *':'School *','நகரம் / City *':'City *','மாவட்டம் / District *':'District *',
+ 'கருத்து / Feedback or Suggestion *':'Feedback or Suggestion *','Screenshot / Add File (Optional)':'Screenshot / Add File (Optional)',
+ 'பயனர் கையேடு / User Manual':'User Manual','PDF பதிவிறக்கம் / Download PDF':'Download PDF',
+ 'கணினி / கைப்பேசி காட்சி':'Desktop / Mobile View','தோற்றத்தை மாற்றுக':'Change Appearance','மொழியை மாற்றுக':'Change Language',
+ 'ஆசிரியர் உள்நுழைவு':'Teacher Login','இணைக்கப்பட்ட வினா வங்கி':'Connected Question Bank','பின்னால் செல்ல':'Go Back','உதவி கையேடு':'User Manual'
+}
+Object.assign(uiTamilToEnglish,uiExtraTamilToEnglish);
+Object.assign(uiEnglishToTamil,Object.fromEntries(Object.entries(uiExtraTamilToEnglish).map(([ta,en])=>[en,ta])));
+function translateUiValue(value,lang){
+ const raw=String(value??''); const key=raw.trim(); if(!key)return null;
  const map=lang==='en'?uiTamilToEnglish:uiEnglishToTamil;
- const roots=[$('loginCard'),$('bankCard'),$('setupCard'),$('previewCard'),document.querySelector('header')];
- roots.forEach(root=>{
-  if(!root)return;
-  const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);
-  const nodes=[];while(walker.nextNode())nodes.push(walker.currentNode);
-  nodes.forEach(node=>{const key=node.nodeValue.trim();if(map[key])node.nodeValue=node.nodeValue.replace(key,map[key]);});
-  root.querySelectorAll('label,button,h1,h2,p,th,option,span,div').forEach(el=>{
-   if(el.children.length===0){const key=el.textContent.trim();if(map[key])el.textContent=map[key];}
+ if(map[key]!==undefined)return map[key];
+ const bilingual=chooseBilingualText(key,lang); if(bilingual!==null)return bilingual;
+ let countMatch=key.match(/^(\d+)\s+பாடங்கள் தேர்வு செய்யப்பட்டுள்ளன$/); if(countMatch&&lang==='en')return `${countMatch[1]} lessons selected`;
+ countMatch=key.match(/^(\d+)\s+பகுதிகள் தேர்வு செய்யப்பட்டுள்ளன$/); if(countMatch&&lang==='en')return `${countMatch[1]} portions selected`;
+ countMatch=key.match(/^(\d+)\s+lessons selected$/i); if(countMatch&&lang==='ta')return `${countMatch[1]} பாடங்கள் தேர்வு செய்யப்பட்டுள்ளன`;
+ countMatch=key.match(/^(\d+)\s+portions selected$/i); if(countMatch&&lang==='ta')return `${countMatch[1]} பகுதிகள் தேர்வு செய்யப்பட்டுள்ளன`;
+ let m=key.match(/^Lesson\s+(\d+)$/i); if(m)return lang==='ta'?`பாடம் ${m[1]}`:key;
+ m=key.match(/^பாடம்\s+(\d+)$/); if(m)return lang==='en'?`Lesson ${m[1]}`:key;
+ const categories={'General':'பொது','Grammar':'இலக்கணம்','Language Exercise':'மொழிப்பயிற்சி','Letter Writing':'கடிதம் எழுதுதல்','Poem':'செய்யுள்','Prose':'உரைநடை','Supplementary':'துணைப்பாடம்'};
+ if(lang==='ta'&&categories[key])return categories[key];
+ const reverse=Object.fromEntries(Object.entries(categories).map(([a,b])=>[b,a]));
+ if(lang==='en'&&reverse[key])return reverse[key];
+ return null;
+}
+function translateUiRoot(root){
+ if(!root)return;
+ const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT); const nodes=[];
+ while(walker.nextNode())nodes.push(walker.currentNode);
+ nodes.forEach(node=>{
+  if(node.parentElement?.closest('#paper,.paper,script,style'))return;
+  const original=node.nodeValue, translated=translateUiValue(original,uiLanguage);
+  if(translated!==null){const lead=original.match(/^\s*/)?.[0]||'',tail=original.match(/\s*$/)?.[0]||'';node.nodeValue=lead+translated+tail;}
+ });
+ root.querySelectorAll?.('input,textarea,button,select,[title],[aria-label]').forEach(el=>{
+  ['placeholder','title','aria-label'].forEach(attr=>{
+   if(!el.hasAttribute(attr))return;const original=el.getAttribute(attr),translated=translateUiValue(original,uiLanguage);
+   if(translated!==null)el.setAttribute(attr,translated);
   });
  });
- $('languageToggle').textContent=lang==='ta'?'文':'அ';
- $('languageToggle').title=lang==='ta'?'Switch to English':'தமிழுக்கு மாற்று';
- $('languageToggle').setAttribute('aria-label',$('languageToggle').title);
- document.documentElement.lang=lang;
 }
+function setInterfaceLanguage(lang){
+ uiLanguage=lang;
+ // The whole interface is covered, including currently hidden cards/popups.
+ // The generated examination paper itself is intentionally left untouched.
+ translateUiRoot(document.body);
+ setToolIcon('languageToggle',lang==='ta'?'文':'அ',lang==='ta'?'மொழியை ஆங்கிலத்திற்கு மாற்றுக':'தமிழுக்கு மாற்றுக');
+ document.documentElement.lang=lang;
+ try{localStorage.setItem('qpGeneratorLanguage',lang)}catch(e){}
+}
+// Translate elements inserted later by Firebase, filters, popups and status updates.
+const uiTranslationObserver=new MutationObserver(mutations=>{
+ if(!uiLanguage)return;
+ for(const mutation of mutations){
+  mutation.addedNodes?.forEach(node=>{if(node.nodeType===Node.ELEMENT_NODE)translateUiRoot(node);else if(node.nodeType===Node.TEXT_NODE&&!node.parentElement?.closest('#paper,.paper,script,style')){const t=translateUiValue(node.nodeValue,uiLanguage);if(t!==null)node.nodeValue=t;}});
+ }
+});
+uiTranslationObserver.observe(document.body,{childList:true,subtree:true});
+// Header tools dropdown. Existing control IDs and their original actions are preserved.
+const toolsMenu=$('toolsMenu'),toolsMenuToggle=$('toolsMenuToggle');
+function closeToolsMenu(){toolsMenu.classList.add('hidden');toolsMenuToggle.setAttribute('aria-expanded','false');}
+toolsMenuToggle.onclick=()=>{const opening=toolsMenu.classList.contains('hidden');toolsMenu.classList.toggle('hidden',!opening);toolsMenuToggle.setAttribute('aria-expanded',String(opening));};
+document.addEventListener('click',e=>{if(!e.target.closest('.tools-dropdown'))closeToolsMenu();});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeToolsMenu();});
+toolsMenu.querySelectorAll('.tools-menu-item').forEach(item=>item.addEventListener('click',()=>closeToolsMenu()));
+function setToolIcon(id,glyph,title){const button=$(id);const icon=button&&button.querySelector('[data-tool-icon]');if(icon)icon.textContent=glyph;if(button){button.title=title;button.setAttribute('aria-label',title);}}
 // Header navigation: Home returns to the generator settings; Back closes the preview first.
 $('homeToggle').onclick=()=>{
  if($('helpPanel') && !$('helpPanel').classList.contains('hidden')){$('closeHelp').click();}
@@ -748,9 +1332,7 @@ function applyDesktopMode(enabled){
       ?'width=1100, initial-scale=0.36, maximum-scale=5, user-scalable=yes'
       :'width=device-width, initial-scale=1, maximum-scale=5, user-scalable=yes');
   }
-  desktopModeButton.textContent='▣';
-  desktopModeButton.title=enabled?'Switch to mobile mode':'Switch to desktop mode';
-  desktopModeButton.setAttribute('aria-label',desktopModeButton.title);
+  setToolIcon('desktopModeToggle','▣',enabled?'கைப்பேசி காட்சிக்கு மாற்றுக':'கணினி காட்சிக்கு மாற்றுக');
   desktopModeButton.setAttribute('aria-pressed',String(enabled));
 }
 function fitHeaderTitle(){
@@ -784,17 +1366,14 @@ desktopModeButton.onclick=()=>{
 
 // Restore dark mode as the default appearance on every fresh page load.
 document.body.classList.add('dark');
-$('themeToggle').textContent='☀';
-$('themeToggle').title='Light theme';
-$('themeToggle').setAttribute('aria-label','Light theme');
+setToolIcon('themeToggle','☀','ஒளி தோற்றம்');
 
 $('themeToggle').onclick=()=>{
  const dark=document.body.classList.toggle('dark');
- $('themeToggle').textContent=dark?'☀':'☾';
- $('themeToggle').title=dark?'Light theme':'Dark theme';
- $('themeToggle').setAttribute('aria-label',$('themeToggle').title);
+ setToolIcon('themeToggle',dark?'☀':'☾',dark?'ஒளி தோற்றம்':'இருள் தோற்றம்');
 };
 $('languageToggle').onclick=()=>setInterfaceLanguage(uiLanguage==='ta'?'en':'ta');
+setInterfaceLanguage((()=>{try{return localStorage.getItem('qpGeneratorLanguage')||'ta'}catch(e){return 'ta'}})());
 
 try{if(!firebaseConfig||!firebaseConfig.apiKey||String(firebaseConfig.apiKey).includes('PASTE_'))throw new Error('firebase-config.js அமைப்பைச் சரிபார்க்கவும்.');const app=initializeApp(firebaseConfig);auth=getAuth(app);db=getFirestore(app);
 onAuthStateChanged(auth, async u => {
@@ -812,6 +1391,7 @@ function clearGeneratedPaper(){
  paperSlots=[];customSlots=[];
  $('previewCard').classList.add('hidden');
  $('paper').innerHTML='';
+ $('paper').classList.remove('multi-set-mode');
  $('genStatus').textContent='';
  $('genStatus').classList.add('hidden');
  $('genStatus').classList.remove('error');
@@ -843,67 +1423,180 @@ document.querySelectorAll('[data-edit-mark]:not([data-edit-mark="1"])').forEach(
  if(!field.classList.contains('hidden')){field.focus();field.select();}
 });
 [2,3,5,8].forEach(key=>$('customMark'+key).addEventListener('input',()=>{$('markLabel'+key).textContent=$('customMark'+key).value||key;updateCustomSummary();}));
-$('generate').onclick=()=>{$('genStatus').classList.remove('hidden','error');try{if($('pattern').value!=='100'){generateCustom();$('genStatus').textContent=`வினாத்தாள் உருவாக்கப்பட்டது. ${customSlots.length} வினாக்கள் · ${customTotalMarks()} மதிப்பெண்கள்.`;}else{paperSlots=buildPaper();let err=validate();if(err)throw new Error(err+'\\nசில தலைப்புகளில் பதிவுகள் இல்லையோ அல்லது அவை வேறு recordType-இல் உள்ளனவோ இருக்கலாம். வினா வங்கி மாற்றப்படவில்லை.');$('genStatus').textContent='45 வினா எண்களுக்கான தேர்வு உருவாக்கப்பட்டது. பகுதி II மற்றும் III-இல் தேர்வு விதிகள் அச்சிடப்பட்டுள்ளன.';}$('previewCard').classList.remove('hidden');renderPaper();$('previewCard').scrollIntoView({behavior:'smooth'});}catch(e){$('genStatus').textContent=e.message;$('genStatus').classList.add('error');}};$('regenerate').onclick=()=>$('generate').click();
-const originalDocumentTitle=document.title;
-$('print').onclick=()=>{const examName=$('exam').value.trim()||'வினாத்தாள்';document.title=`பத்தாம் வகுப்பு - தமிழ் - ${examName}`;window.print();};
-window.addEventListener('afterprint',()=>{document.title=originalDocumentTitle});
-$('word').onclick=()=>{
- const paperCopy=$('paper').cloneNode(true);
- // Never export on-screen question replacement controls or other UI-only elements.
- paperCopy.querySelectorAll('.noprint,.picker-wrap,[data-pick],select,button').forEach(el=>el.remove());
- // Convert CSS-grid question rows into Word-friendly tables so question numbers and text stay aligned.
- paperCopy.querySelectorAll('.question-line').forEach(line=>{
-   const num=line.querySelector('.qnum'); const body=line.querySelector('.qbody');
-   if(!body)return;
-   const table=document.createElement('table');table.className='word-qline';
-   const tr=document.createElement('tr');const tdNum=document.createElement('td');const tdBody=document.createElement('td');
-   tdNum.className='word-qnum';tdNum.textContent=num?.textContent||'';tdBody.innerHTML=body.innerHTML;tdBody.setAttribute('style','text-align:justify; text-justify:inter-word; vertical-align:top; white-space:pre-wrap; mso-line-height-rule:at-least;');tdBody.querySelectorAll('p,div,span').forEach(node=>{if(node.tagName==='P'||node.tagName==='DIV')node.style.cssText+=';text-align:justify;text-justify:inter-word;';});
-   tr.append(tdNum,tdBody);table.append(tr);line.replaceWith(table);
- });
- // Convert two-column MCQ grids to a simple table for Microsoft Word compatibility.
- paperCopy.querySelectorAll('.mcq-options').forEach(grid=>{
-   const items=[...grid.children];const table=document.createElement('table');table.className='word-options';
-   for(let i=0;i<items.length;i+=2){const tr=document.createElement('tr');for(let j=0;j<2;j++){const td=document.createElement('td');if(items[i+j])td.innerHTML=items[i+j].innerHTML;tr.append(td)}table.append(tr)}grid.replaceWith(table);
- });
- const styles=`
- @page{size:A4;margin:12mm 13mm}
- body,body *{font-family:'TAU Marutham','Latha',sans-serif!important;color:#111}
- body{font-size:11pt;line-height:1.35;margin:0;mso-line-height-rule:at-least}
- .paper{width:100%;max-width:none;margin:0;padding:0;border:0}
- .paperhead{text-align:center;line-height:1.35}.paperhead h2{font-size:14pt;margin:2pt 0;font-weight:bold}
- .examline{margin-top:8pt}.part{text-align:center;font-weight:bold;margin:12pt 0 6pt;page-break-after:avoid}
- .general-instructions{margin:8pt 0 10pt;text-align:left;line-height:1.35}
- .instruction{margin:4pt 0 7pt;text-align:left;line-height:1.35}
- .instruction-text{width:82%}.instruction-marks{white-space:nowrap;text-align:right}
- .division-heading{text-align:center;font-weight:bold;margin:7pt 0 3pt}
- .paperq{margin:6pt 0;page-break-inside:avoid;line-height:1.35}
- .word-qline{width:100%;border-collapse:collapse;table-layout:fixed;margin:2pt 0}
- .word-qline td{border:0;padding:0;vertical-align:top}.word-qnum{width:9mm;text-align:right;padding-right:2mm!important;white-space:nowrap;font-weight:bold}
- .word-qline td+td{text-align:left;text-justify:auto;vertical-align:top;mso-para-margin:0;}
- .mcq-options,.word-options{width:calc(100% - 11mm);margin:3pt 0 5pt 11mm;border-collapse:collapse;table-layout:fixed}
- .word-options td{width:50%;border:0;padding:2pt 5pt 2pt 0;vertical-align:top}
- .mcq-option{padding:1pt 0}
- .question-table{width:100%;border-collapse:collapse;margin:5pt 0;table-layout:auto}
- .question-table td,.question-table th{border:1px solid #333;padding:4pt 5pt;vertical-align:top}
- .subquestions{margin:4pt 0 6pt 11mm}.subquestions>div{margin:2pt 0}
- .subquestions-grid{margin:4pt 0 6pt 11mm;width:calc(100% - 11mm)}
- .subquestions-grid>div,.grammar-subquestions-grid>div{width:49%;display:inline-block;vertical-align:top}.grammar-subquestions-grid.grammar-single-column>div{width:100%;display:block}
- .qbody,.parentcontent{white-space:pre-wrap;text-align:left;text-justify:auto;word-spacing:0.14em;mso-para-margin:0;}
- .qbody.justify-flow,.qbody.justify-flow p,.qbody.justify-flow div,.qbody.justify-flow span{white-space:normal!important;text-align:left!important;text-justify:auto!important;text-align-last:auto!important;word-spacing:0.14em!important}
- img{max-width:100%;height:auto;margin:0 auto}
- .q40-image-wrap{display:block;text-align:center;line-height:0;margin:0!important;padding:0!important}.q40-image-wrap img{display:block;margin:0 auto;max-height:75mm;max-width:100%;height:auto}
- .paperchoice{text-align:center;font-weight:bold;margin:5pt 0}
- .smallnote{text-align:center;font-size:9pt;margin-top:10pt}
- `;
- const html=`<!doctype html><html><head><meta charset="utf-8"><style>${styles}
-/* Final PDF print sizing: reduce all paper typography by 1pt from the previous print version. */
-@media print{
-  .paper{font-size:9pt!important}
-  .paperhead h2{font-size:12pt!important}
-  .paperq{font-size:8.5pt!important}
-  .paper .smallnote{font-size:8pt!important}
+function clonePaperSlots(slots){return JSON.parse(JSON.stringify(slots));}
+function currentSlots(){return $('pattern').value==='100'?paperSlots:customSlots;}
+function sectionKeyForSlot(slot){
+ return $('pattern').value==='100' ? sectionFor(slot.n) : `M:${slot.key}`;
 }
-</style></head><body>${paperCopy.outerHTML}</body></html>`;
- const blob=new Blob(['\ufeff',html],{type:'application/msword'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='10th_Tamil_Question_Paper.doc';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);
+function sectionLabelForKey(key){
+ const english = (typeof uiLanguage !== 'undefined' && uiLanguage === 'en');
+ if(key.startsWith('M:')){
+  const mark = key.slice(2);
+  return english ? `${mark}-mark questions` : `${mark} மதிப்பெண் வினாக்கள்`;
+ }
+ return english ? `Part ${key}` : `பகுதி ${key}`;
+}
+let originalPaperOrder={paper:[],custom:[]};
+function rememberOriginalPaperOrder(){
+ originalPaperOrder={paper:clonePaperSlots(paperSlots),custom:clonePaperSlots(customSlots)};
+}
+function buildPaperSectionChoices(){
+ const slots=currentSlots(),keys=[...new Set(slots.map(sectionKeyForSlot))];
+ $('paperSectionChoices').innerHTML=keys.map(key=>`<label class="shuffle-check"><input type="checkbox" class="paper-section-choice" value="${esc(key)}" checked> ${esc(sectionLabelForKey(key))}</label>`).join('');
+}
+function selectedPaperSections(){
+ return new Set([...document.querySelectorAll('.paper-section-choice:checked')].map(x=>x.value));
+}
+function shuffleSlotsWithinSections(slots,selected){
+ const groups=new Map();
+ slots.forEach((slot,index)=>{
+  const key=sectionKeyForSlot(slot);
+  if(!selected.has(key))return;
+  if(!groups.has(key))groups.set(key,[]);
+  groups.get(key).push(index);
+ });
+ for(const indexes of groups.values()){
+  if(indexes.length<2)continue;
+  const before=indexes.map(i=>slots[i]);
+  let after=shuffle(before.slice());
+  if(after.every((slot,i)=>slot.n===before[i].n)){
+   after=after.slice(1).concat(after.slice(0,1));
+  }
+  indexes.forEach((slotIndex,i)=>{
+   // Keep the shuffled question (including its lock and content) in the new position,
+   // but assign the position's number so the printed sequence remains continuous.
+   after[i].n=before[i].n;
+   slots[slotIndex]=after[i];
+  });
+ }
+ return slots;
+}
+function renderCurrentPaper(){
+ if($('pattern').value==='100')renderPaper();else renderCustomPaper();
+}
+function makeShuffledSlotSet(baseSlots,selected){
+ return shuffleSlotsWithinSections(clonePaperSlots(baseSlots),selected);
+}
+function renderAllPaperSets(){
+ const keepManualEnabled=$('paper').classList.contains('manual-selection-enabled');
+ const isCustom=$('pattern').value!=='100';
+ const basePaper=clonePaperSlots(paperSlots),baseCustom=clonePaperSlots(customSlots);
+ const source=isCustom?baseCustom:basePaper;
+ const selected=selectedPaperSections();
+ const count=Number($('paperSetCount').value||2),setNames=['A','B','C','D'],rendered=[];
+ for(let i=0;i<count;i++){
+  const current=i===0?clonePaperSlots(source):makeShuffledSlotSet(source,selected);
+  if(isCustom){customSlots=current;paperSlots=[];}else{paperSlots=current;customSlots=[];}
+  renderCurrentPaper();
+  const setTitle=uiLanguage==='en'?`SET ${setNames[i]}`:`தொகுப்பு ${setNames[i]}`;
+  rendered.push(`<div class="multi-paper-set"><div class="paper-set-label">${setTitle}</div>${$('paper').innerHTML}</div>`);
+ }
+ paperSlots=basePaper;customSlots=baseCustom;
+ $('paper').classList.toggle('multi-set-mode',count>1);
+ $('paper').classList.toggle('manual-selection-enabled',keepManualEnabled);
+ $('paper').innerHTML=rendered.join('');
+ fitPaperColumnLayouts();
+ bindPaperSelectors(false);bindPaperSelectors(true);
+ $('manualMaster').textContent=keepManualEnabled?'✎ திருத்தும் நிலை / EDIT MODE — பூட்ட LOCK':'🔒 பூட்டப்பட்டுள்ளது / LOCKED — திருத்த EDIT அழுத்தவும்';
+ $('manualMaster').setAttribute('aria-pressed',String(keepManualEnabled));
+}
+$('openPaperSets').onclick=()=>{
+ buildPaperSectionChoices();
+ $('paperEditor').classList.remove('hidden');
+ $('openPaperSets').classList.add('hidden');
+ $('paperEditor').scrollIntoView({behavior:'smooth',block:'nearest'});
 };
+$('createPaperSets').onclick=()=>{
+ const selected=selectedPaperSections();
+ if(!selected.size){alert(uiLanguage==='en'?'Select at least one section to shuffle.':'வரிசை மாற்ற குறைந்தது ஒரு பகுதியையாவது தேர்ந்தெடுக்கவும்.');return;}
+ renderAllPaperSets();
+ $('paperEditor').classList.add('hidden');
+ $('openPaperSets').classList.remove('hidden');
+};
+$('manualMaster').onclick=()=>{const enabled=$('paper').classList.toggle('manual-selection-enabled');$('manualMaster').setAttribute('aria-pressed',String(enabled));$('manualMaster').textContent=enabled?'✎ திருத்தும் நிலை / EDIT MODE — பூட்ட LOCK':'🔒 பூட்டப்பட்டுள்ளது / LOCKED — திருத்த EDIT அழுத்தவும்';};
+if($('shuffleSelectAll'))$('shuffleSelectAll').onclick=()=>document.querySelectorAll('.shuffle-section').forEach(x=>x.checked=true);
+if($('shuffleClearAll'))$('shuffleClearAll').onclick=()=>document.querySelectorAll('.shuffle-section').forEach(x=>x.checked=false);
+$('generate').onclick=()=>{$('genStatus').classList.remove('hidden','error');try{if($('pattern').value!=='100'){generateCustom();$('genStatus').textContent=`வினாத்தாள் உருவாக்கப்பட்டது. ${customSlots.length} வினாக்கள் · ${customTotalMarks()} மதிப்பெண்கள்.`;}else{paperSlots=buildPaper();let err=validate();if(err)throw new Error(err+'\nசில தலைப்புகளில் பதிவுகள் இல்லையோ அல்லது அவை வேறு recordType-இல் உள்ளனவோ இருக்கலாம். வினா வங்கி மாற்றப்படவில்லை.');$('genStatus').textContent='45 வினா எண்களுக்கான தேர்வு உருவாக்கப்பட்டது. பகுதி II மற்றும் III-இல் தேர்வு விதிகள் அச்சிடப்பட்டுள்ளன.';}rememberOriginalPaperOrder();buildPaperSectionChoices();$('paperSetCount').value='2';$('paperEditor').classList.add('hidden');$('openPaperSets').classList.remove('hidden');$('previewCard').classList.remove('hidden');$('paper').classList.remove('multi-set-mode','manual-selection-enabled');$('manualMaster').classList.add('hidden');renderCurrentPaper();$('previewCard').scrollIntoView({behavior:'smooth'});}catch(e){$('genStatus').textContent=e.message;$('genStatus').classList.add('error');}};$('regenerate').onclick=()=>$('generate').click();
+
+const originalDocumentTitle=document.title;
+$('print').onclick=()=>{fitPaperColumnLayouts();const examName=$('exam').value.trim()||'வினாத்தாள்';document.title=`பத்தாம் வகுப்பு - தமிழ் - ${examName}`;window.print();};
+window.addEventListener('afterprint',()=>{document.title=originalDocumentTitle});
+$('downloadPdf').onclick=()=>{
+  if (!$('paper').children.length) {
+    alert('முதலில் வினாத்தாளை உருவாக்கவும்.');
+    return;
+  }
+
+  if (!window.AppInventor ||
+      typeof window.AppInventor.setWebViewString !== 'function') {
+    alert('App Inventor bridge NOT detected.');
+    return;
+  }
+
+  window.AppInventor.setWebViewString('PRINT_PDF');
+
+  alert('Print command sent to Android app.');
+};
+
+// Teacher feedback: open a private WhatsApp chat with the configured recipient.
+(()=>{
+ const panel=$('feedbackPanel'), form=$('teacherFeedbackForm');
+ const attachment=$('fbAttachment'), attachmentNote=$('fbAttachmentNote');
+ const close=()=>panel.classList.add('hidden');
+ if(attachment && attachmentNote){
+   attachment.addEventListener('change',()=>{
+     const file=attachment.files && attachment.files[0];
+     attachmentNote.textContent=file
+       ? 'Selected: '+file.name+'. WhatsApp cannot attach a file automatically from a feedback link. After WhatsApp opens, use its attachment button and choose this file.'
+       : 'Optional: attach a screenshot or document. WhatsApp will open the feedback chat; attach the selected file manually using WhatsApp’s attachment button.';
+   });
+ }
+ $('feedbackOpen').addEventListener('click',()=>panel.classList.remove('hidden'));
+ $('feedbackClose').addEventListener('click',close);
+ panel.addEventListener('click',e=>{if(e.target===panel)close();});
+ $('fbDesignation').addEventListener('change',()=>{
+   const other=$('fbDesignation').value==='Other';
+   $('fbOtherWrap').classList.toggle('hidden',!other);
+   $('fbOther').required=other;
+ });
+ form.addEventListener('submit',e=>{
+   e.preventDefault();
+   if(!form.reportValidity())return;
+   const designation=$('fbDesignation').value==='Other' ? $('fbOther').value.trim() : $('fbDesignation').value;
+   const message=[
+    'பத்தாம் வகுப்பு தமிழ் – வினாத்தாள் உருவாக்கி',
+    'ஆசிரியர் கருத்து / Teacher Feedback',
+    'பெயர் / Name: '+$('fbName').value.trim(),
+    'தொடர்பு எண் / Contact No.: '+$('fbPhone').value.trim(),
+    'பதவி / Designation: '+designation,
+    'பள்ளி / School: '+$('fbSchool').value.trim(),
+    'நகரம் / City: '+$('fbCity').value.trim(),
+    'மாவட்டம் / District: '+$('fbDistrict').value,
+    'கருத்து / Feedback: '+$('fbMessage').value.trim(),
+    ...((attachment && attachment.files && attachment.files[0]) ? ['Screenshot/File selected: '+attachment.files[0].name+' (Please attach manually in WhatsApp)'] : [])
+   ].join('\n');
+   const url='https://wa.me/919150161668?text='+encodeURIComponent(message);
+   const link=document.createElement('a');
+   link.href=url;link.target='_blank';link.rel='noopener noreferrer';
+   document.body.appendChild(link);link.click();link.remove();
+   close();
+ });
+ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!panel.classList.contains('hidden'))close();});
+})();
+
+
+// Multi-select lesson and portion filters for custom paper generation.
+document.addEventListener('change',e=>{
+ if(e.target.closest('#filterLessonList')||e.target.closest('#filterPortionList')) updateFilterCounts();
+});
+document.addEventListener('click',e=>{
+ const btn=e.target.closest('[data-filter-action]');if(!btn)return;
+ const action=btn.dataset.filterAction;
+ const isLesson=action.startsWith('lesson-');
+ const box=$(isLesson?'filterLessonList':'filterPortionList');
+ if(!box)return;
+ const checked=action.endsWith('-all');
+ box.querySelectorAll('input[type="checkbox"]').forEach(input=>input.checked=checked);
+ updateFilterCounts();
+});
 </script></body></html>
