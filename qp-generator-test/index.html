@@ -106,6 +106,18 @@
   }
 }
 
+
+/* Keep Tamil grammar child-question text in a full-width column. */
+#paper .grammar-subquestions-grid { display:grid; grid-template-columns:minmax(0,1fr) !important; width:100%; max-width:100%; margin-left:8mm; }
+#paper .grammar-subquestions-grid > div,
+#paper .grammar-subquestions-grid .question-line,
+#paper .grammar-subquestions-grid .qbody { display:block; width:100% !important; max-width:100% !important; min-width:0 !important; }
+#paper .grammar-subquestions-grid .qbody { white-space:pre-wrap; overflow-wrap:break-word; word-break:normal; }
+@media print {
+ #paper .grammar-subquestions-grid { grid-template-columns:minmax(0,1fr) !important; width:100% !important; margin-left:8mm !important; }
+ #paper .grammar-subquestions-grid > div, #paper .grammar-subquestions-grid .question-line, #paper .grammar-subquestions-grid .qbody { width:100% !important; max-width:100% !important; min-width:0 !important; }
+}
+
 /* Dark theme for the application UI; the generated question paper stays white. */
 body.dark{background:#111827;color:#e5e7eb}
 body.dark main .card:not(.paper){background:#1f2937;border-color:#374151;color:#e5e7eb}
@@ -349,18 +361,20 @@ body.dark .set-builder .muted{color:#cbd5e1!important}
 #paper.paper { display:block; width:100%; max-width:850px; min-width:0; margin:12px auto; padding:20px; overflow:visible; }
 #paper .paperq { width:100%; max-width:100%; min-width:0; }
 #paper .paperq .question-line { display:grid; grid-template-columns:9mm minmax(0,1fr); width:100%; max-width:100%; min-width:0; }
-#paper .paperq .qbody { min-width:0; max-width:100%; overflow-wrap:anywhere; }
+#paper .paperq .qbody { min-width:0; max-width:100%; overflow-wrap:break-word; word-break:normal; }
 #paper .paperq .mcq-options { width:auto; max-width:calc(100% - 11mm); }
 #paper .paperq img { max-width:100%; height:auto; }
 .set-optin { margin:12px 0 6px; }
 .set-optin-label { display:flex; align-items:flex-start; gap:9px; font-weight:700; line-height:1.5; }
 .set-optin-label input { width:20px; min-width:20px; height:20px; margin:1px 0 0; }
 .set-controls { display:flex; align-items:center; flex-wrap:wrap; gap:8px; margin:8px 0; padding:10px; background:#f3f6fa; border-radius:8px; }
+#previewCard .set-controls.hidden { display:none !important; }
+#previewCard .set-controls:not(.hidden) { display:flex; }
 .set-controls select { width:auto; min-width:110px; }
 @media(max-width:650px) {
  #paper.paper { width:100%; max-width:100%; padding:12px; margin:10px auto; }
  #paper .paperq .question-line { grid-template-columns:8mm minmax(0,1fr); column-gap:1.5mm; }
- #paper .paperq .qbody { overflow-wrap:anywhere; }
+ #paper .paperq .qbody { overflow-wrap:break-word; word-break:normal; }
 }
 @page { size:A4 portrait; margin:12mm 13mm; }
 @media print {
@@ -417,14 +431,14 @@ body.dark .set-builder .muted{color:#cbd5e1!important}
  <div class="set-optin">
   <label class="set-optin-label"><input type="checkbox" id="enablePaperSets"> Do you want to make more sets with the same questions?</label>
  </div>
- <div class="set-controls hidden" id="setControls">
+ <p class="muted">வினாக்கள் தங்களின் அசல் வினா எண்களுடன் நகர்த்தப்படும். மதிப்பெண்கள், வினா உள்ளடக்கம், படங்கள் மற்றும் தெரிவுகள் மாறாது.</p>
+</div>
+<button type="button" class="manual-master noprint" id="manualMaster" aria-pressed="false">🔒 பூட்டப்பட்டுள்ளது / Locked — திருத்த Edit அழுத்தவும்</button><div id="paper" class="paper"></div>
+<div class="set-controls hidden" id="setControls">
   <label for="paperSetCount"><b>வினாத்தாள் தொகுப்புகள் / Paper sets</b></label>
   <select id="paperSetCount"><option value="2">2 Sets</option><option value="4">4 Sets</option></select>
   <button type="button" id="createPaperSets">தொகுப்புகளை உருவாக்குக / Create sets</button>
- </div>
- <p class="muted">வினாக்கள் தங்களின் அசல் வினா எண்களுடன் நகர்த்தப்படும். மதிப்பெண்கள், வினா உள்ளடக்கம், படங்கள் மற்றும் தெரிவுகள் மாறாது.</p>
-</div>
-<button type="button" class="manual-master noprint" id="manualMaster" aria-pressed="false">🔒 பூட்டப்பட்டுள்ளது / Locked — திருத்த Edit அழுத்தவும்</button><div id="paper" class="paper"></div><div class="paper-controls noprint" id="paperActions"><div class="paper-action-buttons"><button id="regenerate">மீண்டும் சீரமைக்க</button><button class="secondary" id="print">அச்சிடு / Print</button><button class="secondary" id="downloadPdf">PDF ஆகப் பதிவிறக்குக / Download as PDF</button></div><div class="muted paper-action-note">ஒவ்வொரு வினாவையும் அதே மதிப்பெண் வகையிலிருந்து மாற்றலாம்.</div></div></section>
+ </div><div class="paper-controls noprint" id="paperActions"><div class="paper-action-buttons"><button id="regenerate">மீண்டும் சீரமைக்க</button><button class="secondary" id="print">அச்சிடு / Print</button><button class="secondary" id="downloadPdf">PDF ஆகப் பதிவிறக்குக / Download as PDF</button></div><div class="muted paper-action-note">ஒவ்வொரு வினாவையும் அதே மதிப்பெண் வகையிலிருந்து மாற்றலாம்.</div></div></section>
 </main>
 
 
