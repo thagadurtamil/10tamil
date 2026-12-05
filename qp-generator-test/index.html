@@ -386,19 +386,35 @@ body.dark .set-builder .muted{color:#cbd5e1!important}
  .paper-editor,.manual-master,.paper-controls,.noprint { display:none!important; }
 }
 
-/* Compact header menu: keep the homepage uncluttered while retaining every existing action. */
-.header-inner{position:relative;display:flex;flex-direction:row;align-items:center;justify-content:space-between;gap:12px}
-.header-tools{position:relative;align-self:auto;display:flex;justify-content:flex-end}
-.menu-trigger{display:flex;align-items:center;gap:9px;margin:0;padding:9px 14px;border:1px solid rgba(255,255,255,.4);border-radius:10px;background:rgba(255,255,255,.13);color:#fff;font-size:17px;font-weight:700}
-.menu-trigger:hover{background:rgba(255,255,255,.24)}
-.menu-panel{position:absolute;top:calc(100% + 9px);right:0;width:min(310px,calc(100vw - 28px));padding:8px;background:#fff;color:#173f70;border:1px solid #d7e0eb;border-radius:12px;box-shadow:0 12px 32px rgba(0,0,0,.22);z-index:10000}
-.menu-panel.hidden{display:none!important}
-.menu-item{display:flex;align-items:center;gap:12px;width:100%;margin:0;padding:11px 12px;border:0;border-radius:8px;background:transparent;color:#173f70;text-align:left;font-size:14px;font-weight:600}
-.menu-item:hover,.menu-item:focus{background:#edf4fb;outline:none}
-.menu-icon{display:inline-grid;place-items:center;flex:0 0 28px;width:28px;height:28px;border-radius:7px;background:#e8f0f8;color:#173f70;font-size:19px}
-@media(max-width:650px){.header-inner{flex-direction:row;align-items:center}.header-tools{order:initial;align-self:auto}.brand{order:initial;flex:1}.brand h1{white-space:normal;font-size:clamp(12px,4vw,18px);line-height:1.3}.menu-trigger{padding:8px 11px;font-size:15px}}
+/* Compact homepage header menu: retain the original control IDs and handlers. */
+.header-inner{display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:space-between!important;gap:14px!important;position:relative!important}
+.header-inner .brand{width:auto!important;flex:1 1 auto;min-width:0}
+.header-inner .brand h1{white-space:normal!important;line-height:1.3}
+.menu-wrap{position:relative;flex:0 0 auto;z-index:10000}
+.menu-trigger{width:44px!important;height:44px!important;font-size:25px!important;border-radius:10px!important}
+.header-tools#headerMenu{position:absolute;right:0;top:calc(100% + 10px);width:min(300px,88vw);display:flex;flex-direction:column;align-items:stretch;gap:3px;padding:9px;background:#fff;color:#172538;border:1px solid #cbd5e1;border-radius:12px;box-shadow:0 12px 32px rgba(0,0,0,.28);}
+.header-tools#headerMenu[hidden]{display:none!important}
+.header-tools#headerMenu .menu-item{display:flex;align-items:center;gap:11px;padding:5px 7px;border-radius:8px;min-height:48px}
+.header-tools#headerMenu .menu-item:hover{background:#edf4fb}
+.header-tools#headerMenu .menu-item .icon-button{flex:0 0 38px;background:#e8eef6;color:#173f70;border-color:#cbd5e1}
+.header-tools#headerMenu .menu-item span{font-size:14px;font-weight:600;line-height:1.35}
+body.dark .header-tools#headerMenu{background:#1f2937;color:#f8fafc;border-color:#475569}
+body.dark .header-tools#headerMenu .menu-item:hover{background:#334155}
+body.dark .header-tools#headerMenu .menu-item .icon-button{background:#334155;color:#fff;border-color:#64748b}
+@media(max-width:650px){.header-inner{flex-direction:row!important;align-items:center!important}.header-tools#headerMenu{top:calc(100% + 8px)}.header-inner .brand h1{font-size:clamp(12px,4vw,18px)!important;white-space:normal!important}.mobile-back-item{display:flex!important}}
+@media(min-width:651px){.mobile-back-item{display:none!important}}
+
 </style></head><body>
-<header><div class="header-inner"><div class="brand"><h1>பத்தாம் வகுப்பு தமிழ் – வினாத்தாள் உருவாக்கி</h1></div><div class="header-tools"><button class="menu-trigger" id="menuToggle" type="button" aria-label="Open menu" aria-expanded="false" title="Menu">☰ <span>Menu</span></button><div class="menu-panel hidden" id="headerMenu" aria-label="Main menu"><button class="menu-item" id="homeToggle" type="button" title="Home"><span class="menu-icon">⌂</span><span>Home</span></button><button class="menu-item" id="desktopModeToggle" type="button" title="Desktop mode"><span class="menu-icon">▣</span><span>Desktop mode</span></button><button class="menu-item" id="themeToggle" type="button" title="Dark theme"><span class="menu-icon">☾</span><span>Dark theme</span></button><button class="menu-item" id="languageToggle" type="button" title="Switch to English"><span class="menu-icon">文</span><span>Language</span></button><button class="menu-item" id="teacherToggle" type="button" title="ஆசிரியர் உள்நுழைவு"><span class="menu-icon">♙</span><span>Teacher Login / ஆசிரியர் உள்நுழைவு</span></button><button class="menu-item" id="bankToggle" type="button" title="இணைக்கப்பட்ட வினா வங்கி"><span class="menu-icon">▤</span><span>Question Bank / வினா வங்கி</span></button><button class="menu-item" id="backToggle" type="button" title="Back"><span class="menu-icon">←</span><span>Back</span></button><button class="menu-item" id="helpToggle" type="button" title="Help / உதவி"><span class="menu-icon">?</span><span>Help / உதவி</span></button></div></div></div></header>
+<header><div class="header-inner"><div class="brand"><h1>பத்தாம் வகுப்பு தமிழ் – வினாத்தாள் உருவாக்கி</h1></div><div class="menu-wrap"><button class="icon-button menu-trigger" id="menuToggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="headerMenu" title="Menu">☰</button><nav class="header-tools" id="headerMenu" aria-label="Main menu" hidden>
+<div class="menu-item"><button class="icon-button" id="homeToggle" type="button" title="Home" aria-label="Home">⌂</button><span>Home / முகப்பு</span></div>
+<div class="menu-item"><button class="icon-button" id="desktopModeToggle" type="button" title="Desktop mode" aria-label="Desktop mode">▣</button><span>Desktop mode / கணினி தோற்றம்</span></div>
+<div class="menu-item"><button class="icon-button" id="themeToggle" type="button" title="Dark theme" aria-label="Dark theme">☾</button><span>Dark / Light theme / தோற்றம்</span></div>
+<div class="menu-item"><button class="icon-button" id="languageToggle" type="button" title="Switch to English" aria-label="Switch to English">文</button><span>Language / மொழி</span></div>
+<div class="menu-item"><button class="icon-button" id="teacherToggle" type="button" title="ஆசிரியர் உள்நுழைவு" aria-label="ஆசிரியர் உள்நுழைவு">♙</button><span>Teacher Login / ஆசிரியர் உள்நுழைவு</span></div>
+<div class="menu-item"><button class="icon-button" id="bankToggle" type="button" title="இணைக்கப்பட்ட வினா வங்கி" aria-label="இணைக்கப்பட்ட வினா வங்கி">▤</button><span>Question Bank / வினா வங்கி</span></div>
+<div class="menu-item mobile-back-item"><button class="icon-button" id="backToggle" type="button" title="Back" aria-label="Back">←</button><span>Back / பின்செல்</span></div>
+<div class="menu-item"><button class="icon-button help-button" id="helpToggle" type="button" title="Help / உதவி" aria-label="Help / உதவி">?</button><span>Help / உதவி</span></div>
+</nav></div></div></header>
 <main>
 <section class="card utility-card hidden" id="loginCard">
   <h2>பொது வினாத்தாள் உருவாக்கி</h2>
@@ -586,19 +602,7 @@ body.dark .set-builder .muted{color:#cbd5e1!important}
  </div>
 </section>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js">
-// Compact header menu controls. Existing button IDs and their original actions are preserved.
-(()=>{
- const trigger=document.getElementById('menuToggle');
- const panel=document.getElementById('headerMenu');
- if(!trigger||!panel)return;
- const closeMenu=()=>{panel.classList.add('hidden');trigger.setAttribute('aria-expanded','false');};
- trigger.addEventListener('click',()=>{const opening=panel.classList.contains('hidden');panel.classList.toggle('hidden',!opening);trigger.setAttribute('aria-expanded',String(opening));});
- panel.addEventListener('click',e=>{if(e.target.closest('.menu-item'))closeMenu();});
- document.addEventListener('click',e=>{if(!e.target.closest('.header-tools'))closeMenu();});
- document.addEventListener('keydown',e=>{if(e.key==='Escape')closeMenu();});
-})();
-</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
 <script type="module">
 import {initializeApp} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
 import {getAuth,signInWithEmailAndPassword,onAuthStateChanged,signOut} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
@@ -1187,6 +1191,32 @@ $('themeToggle').onclick=()=>{
  $('themeToggle').setAttribute('aria-label',$('themeToggle').title);
 };
 $('languageToggle').onclick=()=>setInterfaceLanguage(uiLanguage==='ta'?'en':'ta');
+
+// Functional compact menu. Existing menu item IDs and their original click handlers are preserved.
+const menuToggleButton = $('menuToggle');
+const headerMenuPanel = $('headerMenu');
+function closeHeaderMenu(){
+  if(!menuToggleButton || !headerMenuPanel) return;
+  headerMenuPanel.hidden = true;
+  menuToggleButton.setAttribute('aria-expanded','false');
+}
+menuToggleButton.addEventListener('click', e=>{
+  e.stopPropagation();
+  const willOpen = headerMenuPanel.hidden;
+  headerMenuPanel.hidden = !willOpen;
+  menuToggleButton.setAttribute('aria-expanded',String(willOpen));
+});
+headerMenuPanel.addEventListener('click', e=>{
+  const itemButton = e.target.closest('button');
+  if(itemButton) closeHeaderMenu();
+});
+document.addEventListener('click', e=>{
+  if(!e.target.closest('.menu-wrap')) closeHeaderMenu();
+});
+document.addEventListener('keydown', e=>{
+  if(e.key==='Escape') closeHeaderMenu();
+});
+
 
 try{if(!firebaseConfig||!firebaseConfig.apiKey||String(firebaseConfig.apiKey).includes('PASTE_'))throw new Error('firebase-config.js அமைப்பைச் சரிபார்க்கவும்.');const app=initializeApp(firebaseConfig);auth=getAuth(app);db=getFirestore(app);
 onAuthStateChanged(auth, async u => {
