@@ -116,6 +116,7 @@ const $=x=>document.getElementById(x);
  paint();btn.addEventListener("click",()=>{const next=!document.body.classList.contains("dark");document.body.classList.toggle("dark",next);localStorage.setItem("qbManagerTheme",next?"dark":"light");paint();});
 })();
 const heads=[["A","சரியான விடையைத் தேர்ந்தெடுத்து எழுதுக"],["B","பின்வரும் பாடலைப் படித்து வினாக்களுக்கு விடை தருக."],["C","விடைக்கேற்ற வினாத் தொடர் அமைக்க."],["D","குறுவினாக்கள் - செய்யுள், உரைநடை"],["E","திருக்குறள்"],["F","குறுவினாக்கள் - இலக்கணம்"],["G","மொழியை ஆள்வோம், மொழியோடு விளையாடு"],["H","கலைச்சொல் அறிவோம்"],["I","உரைப்பத்தியைப் படித்து வினாக்களுக்கு விடையளிக்க."],["J","சிறுவினாக்கள் - உரைநடை"],["K","சிறுவினாக்கள் - செய்யுள்"],["L","மனப்பாடப் பாடல்"],["M","சிறுவினாக்கள் - இலக்கணம்"],["N","அலகிடுதல்"],["O","நெடுவினா – செய்யுள்"],["P","கடிதம்"],["Q","காட்சியைக் கண்டு கவினுற எழுதுக."],["R","படிவம்"],["S","மொழிபெயர்க்க / நிற்க அதற்குத் தக"],["T","நெடுவினாக்கள் - உரைநடை"],["U","நெடுவினா - விரிவானம்"],["V","நெடுவினா - பொதுக்கட்டுரை"]];
+const SUBHEADING_HEADINGS=["C","G","H"]; // Sub-heading workflow is intentionally limited to these three question headings.
 let db,auth,user,all=[],editing=null,childDraft=[],savedLessons=[],savedPortions=[];
 const col=()=>collection(db,"users",user.uid,"questions");
 const counters=()=>collection(db,"users",user.uid,"counters");
@@ -218,7 +219,7 @@ let consoleGenerated=[];
 let consoleReplacementSource=null;
 function consoleFillSelectors(){
  const hs=$("consoleHeading");
- hs.innerHTML=heads.map(([c,n])=>`<option value="${safe(c)}">${safe(c)} – ${safe(n)}</option>`).join("");
+ hs.innerHTML=heads.filter(([c])=>SUBHEADING_HEADINGS.includes(c)).map(([c,n])=>`<option value="${safe(c)}">${safe(c)} – ${safe(n)}</option>`).join("");
  const fillSelect=(el,values,placeholder)=>{const old=el.value;el.innerHTML=`<option value="">${placeholder}</option>`+values.map(v=>`<option value="${safe(v)}">${safe(v)}</option>`).join("");if(values.includes(old))el.value=old;};
  fillSelect($("consoleLesson"),lessonValues(),"No lesson selected");
  fillSelect($("consolePortion"),portionValues(),"No portion selected");
@@ -227,7 +228,8 @@ function legacyParentCandidates(){
  const linkedParentIds=new Set(all.filter(r=>String(r.recordType||"").toLowerCase()==="child"&&r.parentId).map(r=>String(r.parentId)));
  return all.filter(r=>{
   const kind=String(r.recordType||"").toLowerCase();
-  if(["poem","passage","image","child"].includes(kind)||["B","I","Q"].includes(r.heading))return false;
+  if(!SUBHEADING_HEADINGS.includes(r.heading))return false;
+  if(["poem","passage","image","child"].includes(kind))return false;
   return kind==="parent"||(Array.isArray(r.children)&&r.children.length>0)||linkedParentIds.has(String(r.id));
  }).sort((a,b)=>String(a.heading||"").localeCompare(String(b.heading||""))||String(a.id).localeCompare(String(b.id),undefined,{numeric:true}));
 }
@@ -240,6 +242,7 @@ function consoleChildren(){return $("consoleChildren").value.split(/\r?\n/).map(
 async function consoleFetchLegacyParent(){
  const id=$("legacyParentSelect").value;if(!id)throw Error("Select an existing parent question first.");
  const parent=all.find(r=>r.id===id);if(!parent)throw Error("The selected parent record is no longer available. Refresh the list.");
+ if(!SUBHEADING_HEADINGS.includes(parent.heading))throw Error("Parent–child reconstruction is available only for headings C, G and H.");
  const linked=all.filter(r=>String(r.recordType||"").toLowerCase()==="child"&&String(r.parentId||"").trim()===id).sort((a,b)=>a.id.localeCompare(b.id,undefined,{numeric:true}));
  const embedded=Array.isArray(parent.children)?parent.children:[];
  const childRecords=linked.length?linked:embedded;
@@ -330,7 +333,7 @@ $("consoleClear").onclick=()=>{consoleResetReplacement();$("consoleParent").valu
 $("consoleImport").onclick=async()=>{
  try{
   if(!consoleGenerated.length)throw Error("Generate questions before saving.");
-  const heading=$("consoleHeading").value;if(!heading)throw Error("Select an existing heading.");
+  const heading=$("consoleHeading").value;if(!SUBHEADING_HEADINGS.includes(heading))throw Error("Select heading C, G or H. This console is limited to those headings.");
   const contents=[...$("consolePreviewRows").querySelectorAll(".console-generated-text")].map(x=>x.value.trim());
   if(contents.some(x=>!x))throw Error("Every generated question must contain text.");
   const replacing=!!consoleReplacementSource,oldIds=replacing?consoleReplacementSource.oldIds:[];
@@ -375,6 +378,7 @@ function updateKind(){
  show("optionsWrap",h==="A"&&k==="single");
  show("answerWrap",h==="A"&&k==="single");
  show("contentWrap",k!=="child");
+ show("subheadingWrap",SUBHEADING_HEADINGS.includes(h));
  $("contentLabel").textContent =
    k==="parent" ? "Main question / instruction" :
    k==="poem" ? "Poem text" :
@@ -400,7 +404,7 @@ function addChildRow(value="", options=[], answer="", imageData=""){let d=docume
 function clear(){editing=null;childDraft=[];$("save").dataset.mode="add";$("formTitle").textContent="Add bank entry";$("save").textContent="Save entry";$("cancel").classList.add("hidden");["marks","content","subheading","options","answer","source","notes","questionImage"].forEach(x=>$(x).value="");$("lessonNo").value="";$("portion").value="";setMainImage("");$("children").innerHTML="";$("kind").value=defaultKind($("heading").value);$("category").value="";updateKind();refreshId();}
 async function refreshId(){if(!user||editing)return;let code=$("heading").value,k=$("kind").value;$("qid").value=k==="child"?"(allocated on save)":await nextId(code);}
 async function load(){let s=await getDocs(col());all=s.docs.map(d=>({id:d.id,...d.data()}));await loadClassificationLists();refreshClassificationOptions();consoleFillSelectors();consoleFillLegacyParents();render();loadParents();}
-function render(){let f=$("filter").value,q=$("search").value.toLowerCase();let rows=all.filter(r=>(!f||r.heading===f)&&(!q||(r.id+" "+(r.content||r.question||"")+" "+(r.subheading||"")+" "+(r.parentId||"")).toLowerCase().includes(q))).sort((a,b)=>a.heading.localeCompare(b.heading)||String(a.subheading||"").localeCompare(String(b.subheading||""),undefined,{numeric:true})||a.id.localeCompare(b.id,undefined,{numeric:true}));$("total").textContent=all.length;$("headCount").textContent=new Set(all.map(x=>x.heading)).size;$("legacyCount").textContent=all.filter(isLegacy).length;$("rows").innerHTML=rows.map(r=>`<tr><td><b>${safe(r.id)}</b></td><td>${safe(headingName(r.heading))}</td><td><span class="tag">${safe(r.recordType||"legacy")}</span></td><td>${safe(r.lessonNo||"—")}</td><td>${safe(r.portion||"—")}</td><td>${safe(r.marks??"—")}</td><td>${safe(r.subheading||"—")}</td><td class="qtext">${safe((r.content||r.question||"").slice(0,260))}${r.parentId?`<br><small>Parent: ${safe(r.parentId)}</small>`:""}</td><td><button class="secondary" data-edit="${safe(r.id)}">Edit</button> <button class="danger" data-del="${safe(r.id)}">Delete</button></td></tr>`).join("")||'<tr><td colspan="9" class="hint">No matching records.</td></tr>';$("rows").querySelectorAll("[data-edit]").forEach(b=>b.onclick=()=>edit(b.dataset.edit));$("rows").querySelectorAll("[data-del]").forEach(b=>b.onclick=()=>remove(b.dataset.del));}
+function render(){let f=$("filter").value,q=$("search").value.toLowerCase();let rows=all.filter(r=>(!f||r.heading===f)&&(!q||(r.id+" "+(r.content||r.question||"")+" "+(r.subheading||"")+" "+(r.parentId||"")).toLowerCase().includes(q))).sort((a,b)=>a.heading.localeCompare(b.heading)||(SUBHEADING_HEADINGS.includes(a.heading)?String(a.subheading||""):"").localeCompare((SUBHEADING_HEADINGS.includes(b.heading)?String(b.subheading||""):""),undefined,{numeric:true})||a.id.localeCompare(b.id,undefined,{numeric:true}));$("total").textContent=all.length;$("headCount").textContent=new Set(all.map(x=>x.heading)).size;$("legacyCount").textContent=all.filter(isLegacy).length;$("rows").innerHTML=rows.map(r=>`<tr><td><b>${safe(r.id)}</b></td><td>${safe(headingName(r.heading))}</td><td><span class="tag">${safe(r.recordType||"legacy")}</span></td><td>${safe(r.lessonNo||"—")}</td><td>${safe(r.portion||"—")}</td><td>${safe(r.marks??"—")}</td><td>${safe(SUBHEADING_HEADINGS.includes(r.heading)?(r.subheading||"—"):"—")}</td><td class="qtext">${safe((r.content||r.question||"").slice(0,260))}${r.parentId?`<br><small>Parent: ${safe(r.parentId)}</small>`:""}</td><td><button class="secondary" data-edit="${safe(r.id)}">Edit</button> <button class="danger" data-del="${safe(r.id)}">Delete</button></td></tr>`).join("")||'<tr><td colspan="9" class="hint">No matching records.</td></tr>';$("rows").querySelectorAll("[data-edit]").forEach(b=>b.onclick=()=>edit(b.dataset.edit));$("rows").querySelectorAll("[data-del]").forEach(b=>b.onclick=()=>remove(b.dataset.del));}
 function formatChoiceLines(options){const labels=["அ)","ஆ)","இ)","ஈ)"];return (Array.isArray(options)?options:[]).map((v,i)=>{let t=String(v??"").trim();return /^[அஆஇஈ]\s*[\)\.]/.test(t)?t:`${labels[i]||""} ${t}`.trim();}).join("\n");}
 function parseChoiceLines(value){return value.split(/[\r\n]+/).map(x=>x.trim()).filter(Boolean).map(x=>x.replace(/^[அஆஇஈ]\s*[\)\.]\s*/,""));}
 
@@ -415,7 +419,7 @@ async function edit(id){
  let editKind=(r.heading==="B"&&(r.recordType==="parent"||r.recordType==="poem"))?"poem":(r.recordType||"single");
  $("formTitle").textContent="Edit "+id;$("save").textContent="Update record";$("cancel").classList.remove("hidden");
  $("heading").value=r.heading;$("kind").value=editKind;updateKind();$("qid").value=id;
- refreshClassificationOptions(false);$("lessonNo").value=r.lessonNo??"";$("portion").value=r.portion??"";$("marks").value=r.marks??"";$("content").value=r.content??r.question??"";$("subheading").value=r.subheading??"";setMainImage(r.imageData||"");$("questionImage").value="";
+ refreshClassificationOptions(false);$("lessonNo").value=r.lessonNo??"";$("portion").value=r.portion??"";$("marks").value=r.marks??"";$("content").value=r.content??r.question??"";$("subheading").value=SUBHEADING_HEADINGS.includes(r.heading)?(r.subheading??""):"";setMainImage(r.imageData||"");$("questionImage").value="";
  $("options").value=Array.isArray(r.options)?formatChoiceLines(r.options):(r.options??"");$("answer").value=r.answer??"";
  $("source").value=r.source??"";$("notes").value=r.notes??"";$("parentId").value=r.parentId??"";$("category").value=r.category??"";
  $("children").innerHTML="";
@@ -433,7 +437,7 @@ async function edit(id){
  requestAnimationFrame(()=>{const card=$("formTitle").closest("section");card.scrollIntoView({behavior:"smooth",block:"start"});$("content").focus({preventScroll:true});});
 }
 async function remove(id){if(!confirm(`Delete ${id}? This cannot be undone.`))return;try{await deleteDoc(doc(col(),id));await load();msg("Record deleted.","ok");}catch(e){msg(e.message,"error");}}
-async function save(){try{const isEditing=$("save").dataset.mode==="edit"||!!editing;let h=$("heading").value,k=$("kind").value,content=$("content").value.trim();if(!content)throw Error("Enter the question, main instruction, poem, passage or image description.");if(k==="child"&&!$("parentId").value)throw Error("Select a parent record.");if(h==="A"&&k==="single"){let opts=parseChoiceLines($("options").value);if(opts.length!==4)throw Error("Enter exactly four choices for this MCQ, one per line.");}let id=editing||(isEditing?$("qid").value:(k==="child"?await nextChildId($("parentId").value):await reserveId(h)));if(isEditing&&!id)throw Error("The record ID for this edit is missing. Cancel edit and open the record again.");let data={heading:h,recordType:k,lessonNo:$("lessonNo").value||null,portion:$("portion").value||null,marks:$("marks").value?Number($("marks").value):null,subheading:$("subheading").value.trim()||null,content,options:parseChoiceLines($("options").value),source:$("source").value.trim(),notes:$("notes").value.trim(),category:$("category").value||null,imageData:currentImageData||null,updatedAt:serverTimestamp()};const enteredAnswer=$("answer").value.trim();if(enteredAnswer)data.answer=enteredAnswer;else if(!isEditing)data.answer="";if(k==="child")data.parentId=$("parentId").value;
+async function save(){try{const isEditing=$("save").dataset.mode==="edit"||!!editing;let h=$("heading").value,k=$("kind").value,content=$("content").value.trim();if(!content)throw Error("Enter the question, main instruction, poem, passage or image description.");if(k==="child"&&!$("parentId").value)throw Error("Select a parent record.");if(h==="A"&&k==="single"){let opts=parseChoiceLines($("options").value);if(opts.length!==4)throw Error("Enter exactly four choices for this MCQ, one per line.");}let id=editing||(isEditing?$("qid").value:(k==="child"?await nextChildId($("parentId").value):await reserveId(h)));if(isEditing&&!id)throw Error("The record ID for this edit is missing. Cancel edit and open the record again.");let data={heading:h,recordType:k,lessonNo:$("lessonNo").value||null,portion:$("portion").value||null,marks:$("marks").value?Number($("marks").value):null,subheading:SUBHEADING_HEADINGS.includes(h)?($("subheading").value.trim()||null):null,content,options:parseChoiceLines($("options").value),source:$("source").value.trim(),notes:$("notes").value.trim(),category:$("category").value||null,imageData:currentImageData||null,updatedAt:serverTimestamp()};const enteredAnswer=$("answer").value.trim();if(enteredAnswer)data.answer=enteredAnswer;else if(!isEditing)data.answer="";if(k==="child")data.parentId=$("parentId").value;
 if(["parent","poem","passage"].includes(k)){let rows=[...$("children").children];let vals=rows.map(row=>{let content=row.querySelector(".child-content")?.value.trim()||"";let optionText=row.querySelector(".child-options")?.value||"";let options=optionText.split(/[\r\n]+/).map(x=>x.trim()).filter(Boolean).map(x=>h==="B"?x.replace(/^[அஆஇஈ]\s*[)\.]\s*/,""):x);let answer=row.querySelector(".child-answer")?.value.trim()||"";return {content,options,answer,imageData:row.dataset.imageData||""};}).filter(x=>x.content);if(vals.length<1)throw Error("Add at least one linked sub-question.");if(h==="B"&&k==="poem"){for(let i=0;i<vals.length;i++){if(vals[i].options.length!==4)throw Error(`MCQ ${i+1}: enter exactly four choices, one per line.`);}}data.children=vals.map((v,i)=>({suffix:String.fromCharCode(65+i),...v}));}
 if(!isEditing)data.createdAt=serverTimestamp();await setDoc(doc(col(),id),data,{merge:true});
 if(k==="parent"||k==="poem"||k==="passage"){let childIds=data.children.map((c,i)=>`${id}${String.fromCharCode(65+i)}`);for(let i=0;i<data.children.length;i++){let cid=childIds[i];await setDoc(doc(col(),cid),{heading:h,recordType:"child",parentId:id,content:data.children[i].content,options:data.children[i].options||[],answer:data.children[i].answer||"",imageData:data.children[i].imageData||null,marks:null,updatedAt:serverTimestamp(),createdAt:serverTimestamp()},{merge:true});}}
