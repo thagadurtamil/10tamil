@@ -41,14 +41,17 @@
     Editor toolbar to the website blue palette (#173f70 toolbar, #2468a5 buttons,
     #1d4ed8 hover).
     Status: Confirmed working by user.
-    Follow-up patch (awaiting user test): after moving a question Up/Down, recalculate
-    displayed question numbers in paper order and shift numbered child prompts by the
-    same offset. Question text, choices, and bank records are unchanged.
-  BASE: Confirmed version 2026.12.05.08 plus the question-renumbering patch.
+  2026.12.05.09:
+    Recalculate displayed question numbers after Up/Down moves so numbering follows
+    the question's new position. Numbered child prompts move with their parent question.
+    Question text, answer choices, and Firebase question-bank records are unchanged.
+    Status: Confirmed working by user.
+  BASE: Confirmed version 2026.12.05.09.
+
   PRESERVED: Home + Hamburger menu, question bank, paper generation, language/theme,
              print/PDF controls, Firebase configuration, and existing functionality.
 -->
-<meta name="generator-version" content="2026.12.05.08">
+<meta name="generator-version" content="2026.12.05.09">
 <html lang="ta"><head>
 <!-- Confirmed update 2026.12.05.05: Lesson and Portion/Category filters auto-fit in one horizontal row. --><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>பத்தாம் வகுப்பு தமிழ் – வினாத்தாள் உருவாக்கி</title>
@@ -526,7 +529,7 @@ body.dark .set-builder .muted{color:#cbd5e1!important}
 #floatingQuestionToolbar button:hover{background:#1d4ed8}
 #floatingQuestionToolbar button:disabled{opacity:.4;cursor:not-allowed}
 #floatingQuestionEditPanel{position:fixed;z-index:10060;display:none;left:50%;top:50%;transform:translate(-50%,-50%);width:min(620px,calc(100vw - 24px));background:#fff;color:#172033;border:1px solid #94a3b8;border-radius:12px;padding:14px;box-shadow:0 12px 40px rgba(0,0,0,.45)}
-#floatingQuestionEditPanel textarea{width:100%;min-height:150px;resize:vertical;box-sizing:border-box;font:inherit;line-height:1.5;padding:10px;border:1px solid #94a3b8;border-radius:8px;background:#fff;color:#111}
+#floatingQuestionEditPanel textarea{width:100%;min-height:150px;resize:vertical;box-sizing:border-box;font:inherit;line-height:1.5;padding:10px;border:1px solid #94a3b8;border-radius:8px;background:#fff;color:#111} #floatingQuestionEditPanel #fqChoiceFields label{display:block;font-size:12px;font-weight:700;margin-bottom:3px} #floatingQuestionEditPanel #fqChoiceFields textarea{min-height:48px;height:48px;resize:vertical}
 #floatingQuestionEditPanel .fq-actions{display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap;margin-top:10px}
 #floatingQuestionEditPanel .fq-actions button{padding:8px 13px;border:0;border-radius:7px;background:#1769aa;color:#fff;font-weight:700;cursor:pointer}
 #floatingQuestionEditPanel .fq-actions button[data-fq-cancel]{background:#475569}
@@ -1856,11 +1859,12 @@ document.addEventListener('click',e=>{
 });
 
 
+/* PATCH FOR 2026.12.05.09 (awaiting user confirmation): Edit Question panel now exposes separate editable fields for each MCQ option; Save updates question text and options in the generated paper only. */
 /* VERSION 2026.12.05.07: confirmed floating question toolbar with paper-local editing. */
 (function installFloatingQuestionEditor(){
  const paper=document.getElementById('paper'); if(!paper)return;
  const toolbar=document.createElement('div');toolbar.id='floatingQuestionToolbar';toolbar.setAttribute('role','toolbar');toolbar.setAttribute('aria-label','Question editor');
- const editPanel=document.createElement('div');editPanel.id='floatingQuestionEditPanel';editPanel.innerHTML='<b id="fqEditTitle">Edit Question</b><p id="fqEditNote" style="font-size:12px;margin:6px 0 9px">Changes apply only to this generated paper. The question bank is not modified.</p><textarea id="fqEditText" spellcheck="false"></textarea><div class="fq-actions"><button type="button" data-fq-cancel>Cancel</button><button type="button" data-fq-save>Save to this paper</button></div>';
+ const editPanel=document.createElement('div');editPanel.id='floatingQuestionEditPanel';editPanel.innerHTML='<b id="fqEditTitle">Edit Question</b><p id="fqEditNote" style="font-size:12px;margin:6px 0 9px">Changes apply only to this generated paper. The question bank is not modified.</p><textarea id="fqEditText" spellcheck="false"></textarea><div id="fqChoiceFields" style="margin-top:10px;display:grid;gap:8px"></div><div class="fq-actions"><button type="button" data-fq-cancel>Cancel</button><button type="button" data-fq-save>Save to this paper</button></div>';
  document.body.append(toolbar,editPanel);
  let selectedBlock=null,selectedBody=null;
  const labels=()=>uiLanguage==='en'?['↻ Swap','☰ Choose','🔒 Lock','↑ Up','↓ Down','✎ Edit Question','✕ Close']:['↻ மாற்று','☰ தேர்வு','🔒 பூட்டு','↑ மேலே','↓ கீழே','✎ வினாவைத் திருத்து','✕ மூடு'];
@@ -1869,7 +1873,7 @@ document.addEventListener('click',e=>{
  function closeToolbar(){toolbar.style.display='none';if(selectedBlock)selectedBlock.classList.remove('fq-selected');selectedBlock=null;selectedBody=null;}
  function getSwapControl(){return selectedBlock?.querySelector('.inside-swap .swap-control, .inside-swap')||selectedBlock?.querySelector('.swap-control');}
  function openPicker(){const wrap=getSwapControl();if(!wrap)return;const btn=wrap.querySelector('[data-toggle-pick]');const sel=wrap.querySelector('[data-pick]');if(btn){if(!wrap.classList.contains('editing'))btn.click();}if(sel){sel.classList.add('open');sel.focus();}}
- function openEdit(){if(!selectedBody){alert(uiLanguage==='en'?'Click the question text first, then choose Edit Question.':'முதலில் வினா உரையைத் தேர்ந்தெடுத்து, பின்னர் வினாவைத் திருத்துக என்பதை அழுத்தவும்.');return;}const value=selectedBody.innerText||selectedBody.textContent||'';document.getElementById('fqEditText').value=value.replace(/\u00a0/g,' ');document.getElementById('fqEditTitle').textContent=uiLanguage==='en'?'Edit Question':'வினாவைத் திருத்துக';document.getElementById('fqEditNote').textContent=uiLanguage==='en'?'Changes apply only to this generated paper. The Firebase question bank is not modified.':'இந்த மாற்றம் தற்போதைய வினாத்தாளில் மட்டும் சேமிக்கப்படும். Firebase வினா வங்கி மாற்றப்படாது.';editPanel.style.display='block';document.getElementById('fqEditText').focus();}
+ function openEdit(){if(!selectedBody){alert(uiLanguage==='en'?'Click the question text first, then choose Edit Question.':'முதலில் வினா உரையைத் தேர்ந்தெடுத்து, பின்னர் வினாவைத் திருத்துக என்பதை அழுத்தவும்.');return;}const clone=selectedBody.cloneNode(true);clone.querySelectorAll('.mcq-options,.mcq-option').forEach(el=>el.remove());const value=clone.innerText||clone.textContent||'';document.getElementById('fqEditText').value=value.replace(/\u00a0/g,' ').trim();const choiceBox=document.getElementById('fqChoiceFields');choiceBox.innerHTML='';const choices=[...selectedBlock.querySelectorAll('.mcq-option')];choices.forEach((choice,index)=>{const wrap=document.createElement('div');const label=document.createElement('label');label.textContent=(uiLanguage==='en'?'Option ':'விருப்பம் ')+(index+1);const field=document.createElement('textarea');field.dataset.choiceIndex=String(index);field.value=choice.innerText||choice.textContent||'';wrap.append(label,field);choiceBox.appendChild(wrap);});document.getElementById('fqEditTitle').textContent=uiLanguage==='en'?'Edit Question and Choices':'வினா மற்றும் விடைகளைத் திருத்துக';document.getElementById('fqEditNote').textContent=uiLanguage==='en'?'Changes apply only to this generated paper. The Firebase question bank is not modified.':'இந்த மாற்றம் தற்போதைய வினாத்தாளில் மட்டும் சேமிக்கப்படும். Firebase வினா வங்கி மாற்றப்படாது.';editPanel.style.display='block';document.getElementById('fqEditText').focus();}
  // Recalculate displayed question numbers after an Up/Down move. Preserve any
  // numbered child prompts inside a parent/shared question by applying the same offset.
  function renumberMovedQuestions(){
@@ -1896,7 +1900,7 @@ document.addEventListener('click',e=>{
   if(action==='up'||action==='down'){const sibling=action==='up'?selectedBlock.previousElementSibling:selectedBlock.nextElementSibling;if(sibling&&sibling.classList.contains('paperq')){if(action==='up')paper.insertBefore(selectedBlock,sibling);else paper.insertBefore(sibling,selectedBlock);renumberMovedQuestions();positionToolbar(selectedBlock);}return;}
  });
  editPanel.querySelector('[data-fq-cancel]').onclick=()=>{editPanel.style.display='none';};
- editPanel.querySelector('[data-fq-save]').onclick=()=>{if(!selectedBody)return;const value=document.getElementById('fqEditText').value;selectedBody.textContent=value;editPanel.style.display='none';fitPaperColumnLayouts();};
+ editPanel.querySelector('[data-fq-save]').onclick=()=>{if(!selectedBody)return;const value=document.getElementById('fqEditText').value;const choices=[...selectedBlock.querySelectorAll('.mcq-option')];const fields=[...document.querySelectorAll('#fqChoiceFields textarea')];const clone=selectedBody.cloneNode(true);clone.querySelectorAll('.mcq-options,.mcq-option').forEach(el=>el.remove());const textNodes=[];const walker=document.createTreeWalker(selectedBody,NodeFilter.SHOW_TEXT);while(walker.nextNode())textNodes.push(walker.currentNode);const optionNodes=new Set(choices.flatMap(el=>{const a=[];const w=document.createTreeWalker(el,NodeFilter.SHOW_TEXT);while(w.nextNode())a.push(w.currentNode);return a;}));const editableNodes=textNodes.filter(n=>!([...optionNodes].some(o=>o===n)));if(editableNodes.length){editableNodes[0].nodeValue=value;editableNodes.slice(1).forEach(n=>n.nodeValue='');}else selectedBody.textContent=value;fields.forEach((field,index)=>{if(choices[index])choices[index].textContent=field.value;});editPanel.style.display='none';fitPaperColumnLayouts();};
  paper.addEventListener('click',e=>{
   if(e.target.closest('.inside-swap,.swap-control'))return;
   const block=e.target.closest('.paperq');if(!block)return;
