@@ -1,4 +1,14 @@
 <!doctype html>
+<!--
+  VERSION: 2026.12.05.02
+  BASE FILE: index(20261205-160629).html
+  CHANGE: Print and Download as PDF buttons now use the same blue background
+          and white text as the Regenerate button, with a darker-blue hover state.
+  PRESERVED: Home + Hamburger menu and all existing question-bank, paper, preview,
+             language, theme, print, PDF, and Firebase functionality.
+  CHANGE SCOPE: Button styling and this version record only.
+-->
+<meta name="generator-version" content="2026.12.05.02">
 <html lang="ta"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>பத்தாம் வகுப்பு தமிழ் – வினாத்தாள் உருவாக்கி</title>
 <style>
@@ -423,6 +433,22 @@ body.dark .set-builder .muted{color:#cbd5e1!important}
   #paper .paperq .subquestions-grid {
     grid-template-columns: minmax(0, 1fr) !important;
   }
+}
+
+/* VERSION 2026.12.05.02: match Print/PDF buttons to the primary Regenerate button. */
+#paperActions #print,
+#paperActions #downloadPdf {
+  background: #2468a5 !important;
+  color: #ffffff !important;
+}
+#paperActions #print:hover,
+#paperActions #downloadPdf:hover {
+  background: #1d568b !important;
+}
+#paperActions #print:focus-visible,
+#paperActions #downloadPdf:focus-visible {
+  outline: 2px solid #8fc5ff;
+  outline-offset: 2px;
 }
 </style><style>
 
