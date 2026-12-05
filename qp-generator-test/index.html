@@ -385,6 +385,30 @@ body.dark .set-builder .muted{color:#cbd5e1!important}
  #paper .paperq img { max-width:100%!important; height:auto!important; }
  .paper-editor,.manual-master,.paper-controls,.noprint { display:none!important; }
 }
+
+/* Q24-Q28: keep every sub-question on its own full-width row in preview and print */
+#paper .paperq .grammar-subquestions-grid,
+#paper .paperq .subquestions-grid {
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr) !important;
+  column-gap: 0 !important;
+  row-gap: 4px !important;
+  width: calc(100% - 11mm) !important;
+  max-width: calc(100% - 11mm) !important;
+}
+#paper .paperq .grammar-subquestions-grid > div,
+#paper .paperq .subquestions-grid > div {
+  grid-column: 1 / -1 !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  break-inside: avoid !important;
+}
+@media print {
+  #paper .paperq .grammar-subquestions-grid,
+  #paper .paperq .subquestions-grid {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+}
 </style><style>
 
 /* Adaptive Q24-Q28 layout: two columns only when every child fits on one line. */
