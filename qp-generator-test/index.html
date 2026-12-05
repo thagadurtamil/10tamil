@@ -1859,9 +1859,9 @@ document.addEventListener('click',e=>{
 });
 
 
-/* PATCH FOR 2026.12.05.10 (awaiting user confirmation): Scope editable MCQ options to the
-   selected question-line, including child questions labelled (அ), (ஆ), etc., rather
-   than editing every option in the parent paper block. */
+/* UNCONFIRMED TEST PATCH based on confirmed version 2026.12.05.10: Parent and child question editing.
+   Parent-child questions are edited together in one panel; child labels and swap controls are preserved.
+   Genuine MCQ choices remain independently editable. Do not increment version until user confirms. */
 /* VERSION 2026.12.05.10: Added separate editable fields for each MCQ option in the
    floating Edit Question panel. Saving updates question text and choices in the
    current generated paper only; the Firebase question bank remains unchanged.
@@ -1870,7 +1870,7 @@ document.addEventListener('click',e=>{
 (function installFloatingQuestionEditor(){
  const paper=document.getElementById('paper'); if(!paper)return;
  const toolbar=document.createElement('div');toolbar.id='floatingQuestionToolbar';toolbar.setAttribute('role','toolbar');toolbar.setAttribute('aria-label','Question editor');
- const editPanel=document.createElement('div');editPanel.id='floatingQuestionEditPanel';editPanel.innerHTML='<b id="fqEditTitle">Edit Question</b><p id="fqEditNote" style="font-size:12px;margin:6px 0 9px">Changes apply only to this generated paper. The question bank is not modified.</p><textarea id="fqEditText" spellcheck="false"></textarea><div id="fqChoiceFields" style="margin-top:10px;display:grid;gap:8px"></div><div class="fq-actions"><button type="button" data-fq-cancel>Cancel</button><button type="button" data-fq-save>Save to this paper</button></div>';
+ const editPanel=document.createElement('div');editPanel.id='floatingQuestionEditPanel';editPanel.innerHTML='<b id="fqEditTitle">Edit Question</b><p id="fqEditNote" style="font-size:12px;margin:6px 0 9px">Changes apply only to this generated paper. The question bank is not modified.</p><div id="fqParentChildFields" style="display:none;margin-top:10px;gap:8px"></div><textarea id="fqEditText" spellcheck="false"></textarea><div id="fqChoiceFields" style="margin-top:10px;display:grid;gap:8px"></div><div class="fq-actions"><button type="button" data-fq-cancel>Cancel</button><button type="button" data-fq-save>Save to this paper</button></div>';
  document.body.append(toolbar,editPanel);
  let selectedBlock=null,selectedBody=null;
  const labels=()=>uiLanguage==='en'?['↻ Swap','☰ Choose','🔒 Lock','↑ Up','↓ Down','✎ Edit Question','✕ Close']:['↻ மாற்று','☰ தேர்வு','🔒 பூட்டு','↑ மேலே','↓ கீழே','✎ வினாவைத் திருத்து','✕ மூடு'];
@@ -1879,25 +1879,39 @@ document.addEventListener('click',e=>{
  function closeToolbar(){toolbar.style.display='none';if(selectedBlock)selectedBlock.classList.remove('fq-selected');selectedBlock=null;selectedBody=null;}
  function getSwapControl(){return selectedBlock?.querySelector('.inside-swap .swap-control, .inside-swap')||selectedBlock?.querySelector('.swap-control');}
  function openPicker(){const wrap=getSwapControl();if(!wrap)return;const btn=wrap.querySelector('[data-toggle-pick]');const sel=wrap.querySelector('[data-pick]');if(btn){if(!wrap.classList.contains('editing'))btn.click();}if(sel){sel.classList.add('open');sel.focus();}}
- function getSelectedChoiceNodes(){
-  if(!selectedBody||!selectedBlock)return [];
-  const line=selectedBody.closest('.question-line');
-  if(!line)return [];
-  const wrapper=line.parentElement;
-  if(!wrapper)return [];
-  // In this paper format each question's options are a sibling of its question-line
-  // inside the same wrapper (the paperq itself for standalone questions, or a child
-  // wrapper for (அ), (ஆ), etc.).
-  let next=line.nextElementSibling;
-  while(next){
-    if(next.classList.contains('mcq-options'))return [...next.querySelectorAll('.mcq-option')];
-    if(next.classList.contains('question-line'))break;
-    if(next.classList.contains('subquestions')||next.classList.contains('subquestions-grid')||next.classList.contains('grammar-subquestions-grid'))break;
-    next=next.nextElementSibling;
+ function getParentChildGroup(){
+  if(!selectedBlock)return null;
+  const parentLine=selectedBlock.querySelector(':scope > .question-line');
+  if(!parentLine)return null;
+  const childWrap=parentLine.nextElementSibling;
+  if(!childWrap||!childWrap.matches('.subquestions,.subquestions-grid,.grammar-subquestions-grid'))return null;
+  const childBodies=[...childWrap.querySelectorAll('.qbody')];
+  if(!childBodies.length)return null;
+  return {parentBody:parentLine.querySelector('.qbody'),childBodies};
+ }
+ function bodyTextWithoutControls(body){
+  const walker=document.createTreeWalker(body,NodeFilter.SHOW_TEXT);let out='';while(walker.nextNode()){if(!walker.currentNode.parentElement?.closest('.inside-swap,.swap-control'))out+=walker.currentNode.nodeValue;}return out.replace(/\u00a0/g,' ').trim();
+ }
+ function writeBodyText(body,value){
+  const walker=document.createTreeWalker(body,NodeFilter.SHOW_TEXT);const nodes=[];while(walker.nextNode()){if(!walker.currentNode.parentElement?.closest('.inside-swap,.swap-control'))nodes.push(walker.currentNode);}if(nodes.length){nodes[0].nodeValue=value;nodes.slice(1).forEach(n=>n.nodeValue='');}else body.appendChild(document.createTextNode(value));
+ }
+ function openEdit(){
+  if(!selectedBody){alert(uiLanguage==='en'?'Click the question text first, then choose Edit Question.':'முதலில் வினா உரையைத் தேர்ந்தெடுத்து, பின்னர் வினாவைத் திருத்துக என்பதை அழுத்தவும்.');return;}
+  const parentChild=getParentChildGroup();const childFields=document.getElementById('fqParentChildFields');const mainField=document.getElementById('fqEditText');const choiceBox=document.getElementById('fqChoiceFields');childFields.innerHTML='';choiceBox.innerHTML='';
+  if(parentChild){
+   mainField.style.display='none';choiceBox.style.display='none';childFields.style.display='grid';
+   const addField=(label,body,index)=>{const wrap=document.createElement('div');const title=document.createElement('label');title.textContent=label;title.style.cssText='display:block;font-size:12px;font-weight:700;margin-bottom:3px';const field=document.createElement('textarea');field.style.cssText='width:100%;min-height:70px;box-sizing:border-box;font:inherit;padding:9px;border:1px solid #94a3b8;border-radius:8px;background:#fff;color:#111';field.value=bodyTextWithoutControls(body);field.dataset.bodyIndex=String(index);wrap.append(title,field);childFields.appendChild(wrap);};
+   addField(uiLanguage==='en'?'Parent Question':'முதன்மை வினா',parentChild.parentBody,'parent');
+   parentChild.childBodies.forEach((body,index)=>{const raw=bodyTextWithoutControls(body);const m=raw.match(/^((?:அ|ஆ|இ|ஈ|உ|ஊ)\)\s*)/);const prefix=m?m[1]:'';const wrap=document.createElement('div');const title=document.createElement('label');title.textContent=(uiLanguage==='en'?'Sub-question ':'துணை வினா ')+(index+1)+(prefix?' · '+prefix.trim():'');title.style.cssText='display:block;font-size:12px;font-weight:700;margin-bottom:3px';const field=document.createElement('textarea');field.style.cssText='width:100%;min-height:70px;box-sizing:border-box;font:inherit;padding:9px;border:1px solid #94a3b8;border-radius:8px;background:#fff;color:#111';field.value=raw.slice(prefix.length);field.dataset.bodyIndex=String(index);field.dataset.prefix=prefix;wrap.append(title,field);childFields.appendChild(wrap);});
+   childFields.dataset.parentChild='true';document.getElementById('fqEditTitle').textContent=uiLanguage==='en'?'Edit Parent and Sub-questions':'முதன்மை மற்றும் துணை வினாக்களைத் திருத்துக';
+  }else{
+   childFields.style.display='none';childFields.dataset.parentChild='false';mainField.style.display='block';choiceBox.style.display='grid';
+   const clone=selectedBody.cloneNode(true);clone.querySelectorAll('.mcq-options,.mcq-option,.inside-swap,.swap-control').forEach(el=>el.remove());mainField.value=(clone.innerText||clone.textContent||'').replace(/\u00a0/g,' ').trim();
+   const choices=[...selectedBlock.querySelectorAll('.mcq-option')];choices.forEach((choice,index)=>{const wrap=document.createElement('div');const label=document.createElement('label');label.textContent=(uiLanguage==='en'?'Option ':'விருப்பம் ')+(index+1);const field=document.createElement('textarea');field.dataset.choiceIndex=String(index);field.value=choice.innerText||choice.textContent||'';wrap.append(label,field);choiceBox.appendChild(wrap);});
+   document.getElementById('fqEditTitle').textContent=uiLanguage==='en'?'Edit Question and Choices':'வினா மற்றும் விடைகளைத் திருத்துக';
   }
-  return [...wrapper.querySelectorAll(':scope > .mcq-options .mcq-option')];
-}
-function openEdit(){if(!selectedBody){alert(uiLanguage==='en'?'Click the question text first, then choose Edit Question.':'முதலில் வினா உரையைத் தேர்ந்தெடுத்து, பின்னர் வினாவைத் திருத்துக என்பதை அழுத்தவும்.');return;}const clone=selectedBody.cloneNode(true);clone.querySelectorAll('.mcq-options,.mcq-option').forEach(el=>el.remove());const value=clone.innerText||clone.textContent||'';document.getElementById('fqEditText').value=value.replace(/\u00a0/g,' ').replace(/^\s*[அஆஇஈஉஊ]\)\s*/,'').trim();const choiceBox=document.getElementById('fqChoiceFields');choiceBox.innerHTML='';const choices=getSelectedChoiceNodes();choices.forEach((choice,index)=>{const wrap=document.createElement('div');const label=document.createElement('label');label.textContent=(uiLanguage==='en'?'Option ':'விருப்பம் ')+(index+1);const field=document.createElement('textarea');field.dataset.choiceIndex=String(index);field.value=choice.innerText||choice.textContent||'';wrap.append(label,field);choiceBox.appendChild(wrap);});document.getElementById('fqEditTitle').textContent=uiLanguage==='en'?'Edit Question and Choices':'வினா மற்றும் விடைகளைத் திருத்துக';document.getElementById('fqEditNote').textContent=uiLanguage==='en'?'Changes apply only to this generated paper. The Firebase question bank is not modified.':'இந்த மாற்றம் தற்போதைய வினாத்தாளில் மட்டும் சேமிக்கப்படும். Firebase வினா வங்கி மாற்றப்படாது.';editPanel.style.display='block';document.getElementById('fqEditText').focus();}
+  document.getElementById('fqEditNote').textContent=uiLanguage==='en'?'Changes apply only to this generated paper. The Firebase question bank is not modified.':'இந்த மாற்றம் தற்போதைய வினாத்தாளில் மட்டும் சேமிக்கப்படும். Firebase வினா வங்கி மாற்றப்படாது.';editPanel.style.display='block';(parentChild?childFields.querySelector('textarea'):mainField).focus();
+ }
  // Recalculate displayed question numbers after an Up/Down move. Preserve any
  // numbered child prompts inside a parent/shared question by applying the same offset.
  function renumberMovedQuestions(){
@@ -1924,35 +1938,11 @@ function openEdit(){if(!selectedBody){alert(uiLanguage==='en'?'Click the questio
   if(action==='up'||action==='down'){const sibling=action==='up'?selectedBlock.previousElementSibling:selectedBlock.nextElementSibling;if(sibling&&sibling.classList.contains('paperq')){if(action==='up')paper.insertBefore(selectedBlock,sibling);else paper.insertBefore(sibling,selectedBlock);renumberMovedQuestions();positionToolbar(selectedBlock);}return;}
  });
  editPanel.querySelector('[data-fq-cancel]').onclick=()=>{editPanel.style.display='none';};
- editPanel.querySelector('[data-fq-save]').onclick=()=>{
-  if(!selectedBody)return;
-  const value=document.getElementById('fqEditText').value;
-  const choices=getSelectedChoiceNodes();
-  const fields=[...document.querySelectorAll('#fqChoiceFields textarea')];
-  const currentText=selectedBody.textContent||'';
-  const prefixMatch=currentText.match(/^\s*([அஆஇஈஉஊ]\)\s*)/);
-  const prefix=prefixMatch?prefixMatch[1]:'';
-  selectedBody.textContent=prefix+value;
-  fields.forEach((field,index)=>{if(choices[index])choices[index].textContent=field.value;});
-  editPanel.style.display='none';
-  fitPaperColumnLayouts();
- };
+ editPanel.querySelector('[data-fq-save]').onclick=()=>{if(!selectedBody)return;const childFields=document.getElementById('fqParentChildFields');if(childFields.dataset.parentChild==='true'){const group=getParentChildGroup();if(group){const fields=[...childFields.querySelectorAll('textarea')];if(fields[0])writeBodyText(group.parentBody,fields[0].value);group.childBodies.forEach((body,index)=>{const field=fields[index+1];if(field)writeBodyText(body,(field.dataset.prefix||'')+field.value);});}}else{const value=document.getElementById('fqEditText').value;const choices=[...selectedBlock.querySelectorAll('.mcq-option')];const fields=[...document.querySelectorAll('#fqChoiceFields textarea')];writeBodyText(selectedBody,value);fields.forEach((field,index)=>{if(choices[index])choices[index].textContent=field.value;});}editPanel.style.display='none';fitPaperColumnLayouts();};
  paper.addEventListener('click',e=>{
   if(e.target.closest('.inside-swap,.swap-control'))return;
   const block=e.target.closest('.paperq');if(!block)return;
-  if(selectedBlock&&selectedBlock!==block)selectedBlock.classList.remove('fq-selected');
-  selectedBlock=block;selectedBlock.classList.add('fq-selected');
-  const clickedLine=e.target.closest('.question-line');
-  const clickedOptions=e.target.closest('.mcq-options');
-  if(clickedLine && block.contains(clickedLine)){
-    selectedBody=clickedLine.querySelector('.qbody');
-  }else if(clickedOptions && block.contains(clickedOptions)){
-    const wrapper=clickedOptions.parentElement;
-    selectedBody=wrapper.querySelector(':scope > .question-line .qbody') || block.querySelector('.question-line .qbody');
-  }else{
-    selectedBody=e.target.closest('.qbody')||block.querySelector('.question-line .qbody');
-  }
-  drawToolbar();positionToolbar(block);
+  if(selectedBlock&&selectedBlock!==block)selectedBlock.classList.remove('fq-selected');selectedBlock=block;selectedBlock.classList.add('fq-selected');const group=getParentChildGroup();selectedBody=group?.parentBody||(e.target.closest('.qbody')||block.querySelector('.qbody'));drawToolbar();positionToolbar(block);
  });
  document.addEventListener('click',e=>{if(toolbar.contains(e.target)||editPanel.contains(e.target)||e.target.closest('#paper .paperq'))return;if(selectedBlock)closeToolbar();});
  document.addEventListener('keydown',e=>{if(e.key==='Escape'){editPanel.style.display='none';closeToolbar();}});
