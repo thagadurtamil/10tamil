@@ -343,6 +343,37 @@ body.dark .set-builder .secondary:hover{background:#475569!important}
 body.dark .set-builder .set-controls label{color:#f8fafc!important}
 body.dark .set-builder .muted{color:#cbd5e1!important}
 
+
+/* Stable preview and A4 print layout: prevent narrow/overflowing question columns. */
+#previewCard { min-width:0; overflow:visible; }
+#paper.paper { display:block; width:100%; max-width:850px; min-width:0; margin:12px auto; padding:20px; overflow:visible; }
+#paper .paperq { width:100%; max-width:100%; min-width:0; }
+#paper .paperq .question-line { display:grid; grid-template-columns:9mm minmax(0,1fr); width:100%; max-width:100%; min-width:0; }
+#paper .paperq .qbody { min-width:0; max-width:100%; overflow-wrap:anywhere; }
+#paper .paperq .mcq-options { width:auto; max-width:calc(100% - 11mm); }
+#paper .paperq img { max-width:100%; height:auto; }
+.set-optin { margin:12px 0 6px; }
+.set-optin-label { display:flex; align-items:flex-start; gap:9px; font-weight:700; line-height:1.5; }
+.set-optin-label input { width:20px; min-width:20px; height:20px; margin:1px 0 0; }
+.set-controls { display:flex; align-items:center; flex-wrap:wrap; gap:8px; margin:8px 0; padding:10px; background:#f3f6fa; border-radius:8px; }
+.set-controls select { width:auto; min-width:110px; }
+@media(max-width:650px) {
+ #paper.paper { width:100%; max-width:100%; padding:12px; margin:10px auto; }
+ #paper .paperq .question-line { grid-template-columns:8mm minmax(0,1fr); column-gap:1.5mm; }
+ #paper .paperq .qbody { overflow-wrap:anywhere; }
+}
+@page { size:A4 portrait; margin:12mm 13mm; }
+@media print {
+ html,body,main,#previewCard { width:auto!important; min-width:0!important; max-width:none!important; margin:0!important; padding:0!important; }
+ #previewCard { display:block!important; overflow:visible!important; }
+ #paper.paper { display:block!important; width:100%!important; min-width:0!important; max-width:none!important; margin:0!important; padding:0!important; border:0!important; overflow:visible!important; }
+ #paper .paperq, #paper .paperq .question-line { width:100%!important; max-width:100%!important; min-width:0!important; }
+ #paper .paperq .question-line { display:grid!important; grid-template-columns:9mm minmax(0,1fr)!important; column-gap:2mm!important; }
+ #paper .paperq .qbody { display:block!important; min-width:0!important; max-width:100%!important; overflow-wrap:anywhere!important; }
+ #paper .paperq .mcq-options { max-width:calc(100% - 11mm)!important; }
+ #paper .paperq img { max-width:100%!important; height:auto!important; }
+ .paper-editor,.manual-master,.paper-controls,.noprint { display:none!important; }
+}
 </style></head><body>
 <header><div class="header-inner"><div class="brand"><h1>பத்தாம் வகுப்பு தமிழ் – வினாத்தாள் உருவாக்கி</h1></div><div class="header-tools"><button class="icon-button" id="homeToggle" type="button" title="Home" aria-label="Home">⌂</button><button class="icon-button" id="desktopModeToggle" type="button" title="Desktop mode" aria-label="Desktop mode">▣</button><button class="icon-button" id="themeToggle" type="button" title="Dark theme" aria-label="Dark theme">☾</button><button class="icon-button" id="languageToggle" type="button" title="Switch to English" aria-label="Switch to English">文</button><button class="icon-button" id="teacherToggle" type="button" title="ஆசிரியர் உள்நுழைவு" aria-label="ஆசிரியர் உள்நுழைவு">♙</button><button class="icon-button" id="bankToggle" type="button" title="இணைக்கப்பட்ட வினா வங்கி" aria-label="இணைக்கப்பட்ட வினா வங்கி">▤</button><button class="icon-button" id="backToggle" type="button" title="Back" aria-label="Back">←</button><button class="icon-button help-button" id="helpToggle" type="button" title="Help / உதவி" aria-label="Help / உதவி">?</button></div></div></header>
 <main>
@@ -376,21 +407,24 @@ body.dark .set-builder .muted{color:#cbd5e1!important}
 <p class="muted" id="standardHint">நிலையான முறை: 100 மதிப்பெண்கள் · 3 மணி நேரம் · 45 வினாக்கள். தேர்வு வினாக்கள் ஒவ்வொரு தலைப்பிலிருந்தும் சீரற்ற முறையில் எடுக்கப்படும்.</p>
 <button id="generate">வினாத்தாளை உருவாக்குக</button><div class="status hidden" id="genStatus"></div></section>
 <section class="card hidden" id="previewCard"><h2 class="noprint">வினாத்தாள் முன்னோட்டம்</h2>
-
-<button type="button" class="manual-master noprint" id="manualMaster" aria-pressed="false">🔒 பூட்டப்பட்டுள்ளது / Locked — திருத்த Edit அழுத்தவும்</button><div id="paper" class="paper"></div><div class="paper-editor noprint" id="paperEditor">
+<div class="paper-editor noprint" id="paperEditor">
  <b>வினாத்தாளிலிருந்து பகுதிகளைத் தேர்ந்தெடுத்து வரிசை மாற்றுக / Select sections in the generated paper and shuffle</b>
  <div class="shuffle-grid" id="paperSectionChoices"></div>
  <div class="paper-editor-actions">
   <button type="button" id="shufflePaperSections">தேர்ந்தெடுத்த பகுதிகளை Shuffle செய்க</button>
   <button type="button" class="secondary" id="resetPaperOrder">அசல் வரிசையை மீட்டமைக்க</button>
  </div>
- <div class="set-controls">
+ <div class="set-optin">
+  <label class="set-optin-label"><input type="checkbox" id="enablePaperSets"> Do you want to make more sets with the same questions?</label>
+ </div>
+ <div class="set-controls hidden" id="setControls">
   <label for="paperSetCount"><b>வினாத்தாள் தொகுப்புகள் / Paper sets</b></label>
-  <select id="paperSetCount"><option value="1">1 Set</option><option value="2">2 Sets</option><option value="4">4 Sets</option></select>
+  <select id="paperSetCount"><option value="2">2 Sets</option><option value="4">4 Sets</option></select>
   <button type="button" id="createPaperSets">தொகுப்புகளை உருவாக்குக / Create sets</button>
  </div>
  <p class="muted">வினாக்கள் தங்களின் அசல் வினா எண்களுடன் நகர்த்தப்படும். மதிப்பெண்கள், வினா உள்ளடக்கம், படங்கள் மற்றும் தெரிவுகள் மாறாது.</p>
-</div><div class="paper-controls noprint" id="paperActions"><div class="paper-action-buttons"><button id="regenerate">மீண்டும் உருவாக்குக / Regenerate</button><button class="secondary" id="print">அச்சிடு / Print</button><button class="secondary" id="downloadPdf">PDF ஆகப் பதிவிறக்குக / Download as PDF</button></div><div class="muted paper-action-note">பூட்டிய வினாக்கள் மாறாது; திறந்த வினாக்கள் மட்டும் புதிதாகத் தேர்ந்தெடுக்கப்படும்.</div></div></section>
+</div>
+<button type="button" class="manual-master noprint" id="manualMaster" aria-pressed="false">🔒 பூட்டப்பட்டுள்ளது / Locked — திருத்த Edit அழுத்தவும்</button><div id="paper" class="paper"></div><div class="paper-controls noprint" id="paperActions"><div class="paper-action-buttons"><button id="regenerate">மீண்டும் சீரமைக்க</button><button class="secondary" id="print">அச்சிடு / Print</button><button class="secondary" id="downloadPdf">PDF ஆகப் பதிவிறக்குக / Download as PDF</button></div><div class="muted paper-action-note">ஒவ்வொரு வினாவையும் அதே மதிப்பெண் வகையிலிருந்து மாற்றலாம்.</div></div></section>
 </main>
 
 
@@ -723,8 +757,7 @@ function applySelection(n,index,id,isCustom=false){
       }else{slot.items=[item(chosen)];slot.used=[chosen.id];}
     }else{slot.items=[item(chosen)];slot.used=[chosen.id];}
   }
-  slot.locked=true;
-  renderCurrentPaper();
+  renderPaper();
 }
 function selectorHtml(slot,index){
   const current=selectedRecord(slot,index);
@@ -733,12 +766,12 @@ function selectorHtml(slot,index){
     const candidates=customCandidates(slot.mark);
     if(!candidates.length)return '<span class="muted">இந்த மதிப்பெண் வகையில் மாற்று வினாக்கள் இல்லை</span>';
     const opts=candidates.map(r=>`<option value="${esc(r.id)}" ${r.id===current?.id?'selected':''}>${esc(candidateLabel(r))}</option>`).join('');
-    return `<div class="swap-control ${slot.locked===false?'editing':''}"><button type="button" class="swap-icon" data-toggle-pick="${slot.n}" data-index="${index}" title="${label}" aria-label="${label}" aria-expanded="${slot.locked===false?'true':'false'}">${slot.locked===false?"🔓":"🔒"}</button><select class="question-picker swap-select ${slot.locked===false?'open':''}" data-pick="${slot.n}" data-index="${index}" data-custom="1" aria-label="${label}">${opts}</select></div>`;
+    return `<div class="swap-control"><button type="button" class="swap-icon" data-toggle-pick="${slot.n}" data-index="${index}" title="${label}" aria-label="${label}" aria-expanded="false">🔒</button><select class="question-picker swap-select" data-pick="${slot.n}" data-index="${index}" data-custom="1" aria-label="${label}">${opts}</select></div>`;
   }
   const candidates=candidateRecords(slot,index);
   if(!candidates.length)return '<span class="muted">மாற்று வினாக்கள் இல்லை</span>';
   const opts=candidates.map(r=>`<option value="${esc(r.id)}" ${r.id===current?.id?'selected':''}>${esc(candidateLabel(r))}</option>`).join('');
-  return `<div class="swap-control ${slot.locked===false?'editing':''}"><button type="button" class="swap-icon" data-toggle-pick="${slot.n}" data-index="${index}" title="${label}" aria-label="${label}" aria-expanded="${slot.locked===false?'true':'false'}">${slot.locked===false?"🔓":"🔒"}</button><select class="question-picker swap-select ${slot.locked===false?'open':''}" data-pick="${slot.n}" data-index="${index}" data-custom="0" aria-label="${label}">${opts}</select></div>`;
+  return `<div class="swap-control"><button type="button" class="swap-icon" data-toggle-pick="${slot.n}" data-index="${index}" title="${label}" aria-label="${label}" aria-expanded="false">🔒</button><select class="question-picker swap-select" data-pick="${slot.n}" data-index="${index}" data-custom="0" aria-label="${label}">${opts}</select></div>`;
 }
 function inlineSwapHtml(slot,index){
  return selectorHtml(slot,index)
@@ -884,16 +917,11 @@ function bindPaperSelectors(isCustom=false){
   const target=wrap?.querySelector('[data-pick]');
   if(!target)return;
   const editing=!wrap.classList.contains('editing');
-  const n=Number(btn.dataset.togglePick);
-  const source=isCustom?customSlots:paperSlots;
-  const slot=source.find(x=>x.n===n);
-  if(slot)slot.locked=!editing;
   wrap.classList.toggle('editing',editing);
   target.classList.toggle('open',editing);
   btn.textContent=editing?'🔓':'🔒';
-  btn.title=editing?'Unlocked — this question will be replaced on regeneration':'Locked — this question will be preserved';
+  btn.title=editing?'Edit unlocked — choose a replacement':'Locked — tap to edit this question';
   btn.setAttribute('aria-expanded',String(editing));
-  $('paper').querySelectorAll(`[data-toggle-pick="${n}"]`).forEach(other=>{other.textContent=editing?'🔓':'🔒';other.title=btn.title;});
   if(editing)target.focus();
  });
  $('paper').querySelectorAll('[data-pick]').forEach(sel=>sel.onchange=()=>{
@@ -1214,57 +1242,18 @@ function renderCurrentPaper(){
 function makeShuffledSlotSet(baseSlots,selected){
  return shuffleSlotsWithinSections(clonePaperSlots(baseSlots),selected);
 }
-function regenerateUnlockedQuestions(){
- const isCustom=$('pattern').value!=='100';
- const previous=clonePaperSlots(isCustom?customSlots:paperSlots);
- if(!previous.length)throw new Error('முதலில் வினாத்தாளை உருவாக்கவும்.');
- const locked=previous.filter(slot=>slot.locked!==false);
- if(locked.length===previous.length){
-  alert('அனைத்து வினாக்களும் பூட்டப்பட்டுள்ளன. மாற்ற வேண்டிய வினாக்களை 🔒 அழுத்தி திறக்கவும்.');
-  return;
- }
- let merged=null,lastError=null;
- for(let attempt=0;attempt<40;attempt++){
-  try{
-   let fresh;
-   if(isCustom){generateCustom();fresh=clonePaperSlots(customSlots);}
-   else fresh=buildPaper();
-   const freshByN=new Map(fresh.map(slot=>[slot.n,slot]));
-   const used=new Set(locked.flatMap(slot=>slot.used||[]));
-   const next=[];
-   let valid=true;
-   for(const oldSlot of previous){
-    if(oldSlot.locked!==false){next.push(oldSlot);continue;}
-    const candidate=freshByN.get(oldSlot.n);
-    if(!candidate||!candidate.items?.length){valid=false;break;}
-    const candidateIds=candidate.used||[];
-    if(candidateIds.some(id=>used.has(id)||(oldSlot.used||[]).includes(id))){valid=false;break;}
-    candidate.locked=true;
-    next.push(candidate);
-    candidateIds.forEach(id=>used.add(id));
-   }
-   if(valid){merged=next;break;}
-  }catch(error){lastError=error;}
- }
- if(!merged)throw lastError||new Error('பூட்டிய வினாக்களுடன் மோதாத மாற்று வினாக்கள் கிடைக்கவில்லை. சில வினாக்களைத் திறந்து மீண்டும் முயற்சிக்கவும்.');
- if(isCustom)customSlots=merged;else paperSlots=merged;
- rememberOriginalPaperOrder();
- renderCurrentPaper();
- $('paper').classList.remove('multi-set-mode');
- if(Number($('paperSetCount').value||1)>1)renderAllPaperSets();
-}
 function renderAllPaperSets(){
  const keepManualEnabled=$('paper').classList.contains('manual-selection-enabled');
  const isCustom=$('pattern').value!=='100';
  const basePaper=clonePaperSlots(paperSlots),baseCustom=clonePaperSlots(customSlots);
  const source=isCustom?baseCustom:basePaper;
  const selected=selectedPaperSections();
- const count=Number($('paperSetCount').value||1),setNames=['A','B','C','D'],rendered=[];
+ const count=Number($('paperSetCount').value||2),setNames=['A','B','C','D'],rendered=[];
  for(let i=0;i<count;i++){
   const current=i===0?clonePaperSlots(source):makeShuffledSlotSet(source,selected);
   if(isCustom){customSlots=current;paperSlots=[];}else{paperSlots=current;customSlots=[];}
   renderCurrentPaper();
-  rendered.push(count===1?$('paper').innerHTML:`<div class="multi-paper-set"><div class="paper-set-label">SET ${setNames[i]}</div>${$('paper').innerHTML}</div>`);
+  rendered.push(`<div class="multi-paper-set"><div class="paper-set-label">SET ${setNames[i]}</div>${$('paper').innerHTML}</div>`);
  }
  paperSlots=basePaper;customSlots=baseCustom;
  $('paper').classList.toggle('multi-set-mode',count>1);
@@ -1292,10 +1281,11 @@ $('resetPaperOrder').onclick=()=>{
  $('paper').classList.toggle('manual-selection-enabled', $('manualMaster').getAttribute('aria-pressed')==='true');
 };
 $('createPaperSets').onclick=()=>renderAllPaperSets();
+$('enablePaperSets').onchange=()=>{$('setControls').classList.toggle('hidden',!$('enablePaperSets').checked);if(!$('enablePaperSets').checked){$('paperSetCount').value='2';renderCurrentPaper();}};
 $('manualMaster').onclick=()=>{const enabled=$('paper').classList.toggle('manual-selection-enabled');$('manualMaster').setAttribute('aria-pressed',String(enabled));$('manualMaster').textContent=enabled?'✎ திருத்தும் நிலை / EDIT MODE — பூட்ட LOCK':'🔒 பூட்டப்பட்டுள்ளது / LOCKED — திருத்த EDIT அழுத்தவும்';};
 if($('shuffleSelectAll'))$('shuffleSelectAll').onclick=()=>document.querySelectorAll('.shuffle-section').forEach(x=>x.checked=true);
 if($('shuffleClearAll'))$('shuffleClearAll').onclick=()=>document.querySelectorAll('.shuffle-section').forEach(x=>x.checked=false);
-$('generate').onclick=()=>{$('genStatus').classList.remove('hidden','error');try{if($('pattern').value!=='100'){generateCustom();$('genStatus').textContent=`வினாத்தாள் உருவாக்கப்பட்டது. ${customSlots.length} வினாக்கள் · ${customTotalMarks()} மதிப்பெண்கள்.`;}else{paperSlots=buildPaper();let err=validate();if(err)throw new Error(err+'\nசில தலைப்புகளில் பதிவுகள் இல்லையோ அல்லது அவை வேறு recordType-இல் உள்ளனவோ இருக்கலாம். வினா வங்கி மாற்றப்படவில்லை.');$('genStatus').textContent='45 வினா எண்களுக்கான தேர்வு உருவாக்கப்பட்டது. பகுதி II மற்றும் III-இல் தேர்வு விதிகள் அச்சிடப்பட்டுள்ளன.';}rememberOriginalPaperOrder();buildPaperSectionChoices();$('paperSetCount').value='1';$('previewCard').classList.remove('hidden');$('paper').classList.remove('multi-set-mode','manual-selection-enabled');$('manualMaster').classList.add('hidden');renderCurrentPaper();$('previewCard').scrollIntoView({behavior:'smooth'});}catch(e){$('genStatus').textContent=e.message;$('genStatus').classList.add('error');}};$('regenerate').onclick=()=>{try{regenerateUnlockedQuestions();}catch(e){$('genStatus').textContent=e.message;$('genStatus').classList.remove('hidden');$('genStatus').classList.add('error');}};
+$('generate').onclick=()=>{$('genStatus').classList.remove('hidden','error');try{if($('pattern').value!=='100'){generateCustom();$('genStatus').textContent=`வினாத்தாள் உருவாக்கப்பட்டது. ${customSlots.length} வினாக்கள் · ${customTotalMarks()} மதிப்பெண்கள்.`;}else{paperSlots=buildPaper();let err=validate();if(err)throw new Error(err+'\nசில தலைப்புகளில் பதிவுகள் இல்லையோ அல்லது அவை வேறு recordType-இல் உள்ளனவோ இருக்கலாம். வினா வங்கி மாற்றப்படவில்லை.');$('genStatus').textContent='45 வினா எண்களுக்கான தேர்வு உருவாக்கப்பட்டது. பகுதி II மற்றும் III-இல் தேர்வு விதிகள் அச்சிடப்பட்டுள்ளன.';}rememberOriginalPaperOrder();buildPaperSectionChoices();$('paperSetCount').value='2';$('enablePaperSets').checked=false;$('setControls').classList.add('hidden');$('previewCard').classList.remove('hidden');$('paper').classList.remove('multi-set-mode','manual-selection-enabled');$('manualMaster').classList.add('hidden');renderCurrentPaper();$('previewCard').scrollIntoView({behavior:'smooth'});}catch(e){$('genStatus').textContent=e.message;$('genStatus').classList.add('error');}};$('regenerate').onclick=()=>$('generate').click();
 
 const originalDocumentTitle=document.title;
 $('print').onclick=()=>{fitPaperColumnLayouts();const examName=$('exam').value.trim()||'வினாத்தாள்';document.title=`பத்தாம் வகுப்பு - தமிழ் - ${examName}`;window.print();};
