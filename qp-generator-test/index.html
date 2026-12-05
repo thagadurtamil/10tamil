@@ -1006,9 +1006,11 @@ function fitGrammarChildLayouts(){
       const style=getComputedStyle(body);
       const fontSize=parseFloat(style.fontSize)||16;
       const lineHeight=style.lineHeight==='normal'?fontSize*1.4:(parseFloat(style.lineHeight)||fontSize*1.4);
-      const height=body.getBoundingClientRect().height;
-      // A small tolerance avoids treating fractional-pixel rounding as a second line.
-      return height>lineHeight*1.35;
+      const rectHeight=body.getBoundingClientRect().height;
+      const measuredHeight=Math.max(rectHeight,body.scrollHeight||0);
+      // Any genuine second line switches the entire Q24-Q28 group to one column.
+      // The tolerance only absorbs fractional-pixel rounding.
+      return measuredHeight>lineHeight*1.35;
     });
     if(oldValue)group.style.setProperty('grid-template-columns',oldValue,oldPriority);
     else group.style.removeProperty('grid-template-columns');
@@ -1041,7 +1043,7 @@ else if(s.mode==='visual'){
  if(src)html+=`<div class="q40-image-wrap"><img src="${esc(src)}" alt="வினா 40 காட்சி"></div>`;
  else html+=`<div class="sub">${esc(ch?.content||'காட்சி படம் இணைக்கப்படவில்லை. வினா வங்கியில் child பதிவின் பட URL அல்லது image field சரிபார்க்கவும்.')}</div>`;
 }
-else{for(let ix=0;ix<s.items.length;ix++){let it=s.items[ix];if(s.mode==='shared'&&ix===0&&it.children){if(s.h==='B'){const poemNums=it.children.map((_,j)=>s.n+j);const poemNumText=poemNums.join(', ');html+=instructionHtml(`பாடலைப் படித்து வினவரும் வினாக்களுக்கு (${poemNumText}) விடை தருக.`).replace('class="instruction"','class="instruction poem-instruction"');html+=`<div class="parentcontent poem-content">${recordContentHtml(it.record)||richContent(it.content)}</div>`;it.children.forEach((ch,j)=>html+=j===0?promptWithSwapIcon(ch,`${s.n+j}.`,'',false,s,0):promptHtml(ch,`${s.n+j}.`))}else{html+=numberedParentLine(s,recordContentHtml(it.record)||richContent(it.content));html+=`<div class="${[28].includes(s.n)?'subquestions-grid':[24,25,26,27].includes(s.n)?'grammar-subquestions-grid':'subquestions'}">`;it.children.forEach((ch,j)=>html+=`<div>${s.mode==='parent'&&!s.custom?promptWithSubSwap(ch,`${String.fromCharCode(0x0b85+j)}) `,s,j):promptHtml(ch,'',`${String.fromCharCode(0x0b85+j)}) `)}</div>`);html+='</div>'}}else if(it.children){html+=numberedParentLine(s,recordContentHtml(it.record)||richContent(it.content));html+=`<div class="${[28].includes(s.n)?'subquestions-grid':[24,25,26,27].includes(s.n)?'grammar-subquestions-grid':'subquestions'}">`;it.children.forEach((ch,j)=>html+=`<div>${s.mode==='parent'&&!s.custom?promptWithSubSwap(ch,`${String.fromCharCode(0x0b85+j)}) `,s,j):promptHtml(ch,'',`${String.fromCharCode(0x0b85+j)}) `)}</div>`);html+='</div>'}else html+=promptWithSwapIcon(it,`${s.n}.`,s.items.length>1?`${String.fromCharCode(0x0b85+ix)}) `:'',false,s,ix)}}
+else{for(let ix=0;ix<s.items.length;ix++){let it=s.items[ix];if(s.mode==='shared'&&ix===0&&it.children){if(s.h==='B'){const poemNums=it.children.map((_,j)=>s.n+j);const poemNumText=poemNums.join(', ');html+=instructionHtml(`பாடலைப் படித்து வினவரும் வினாக்களுக்கு (${poemNumText}) விடை தருக.`).replace('class="instruction"','class="instruction poem-instruction"');html+=`<div class="parentcontent poem-content">${recordContentHtml(it.record)||richContent(it.content)}</div>`;it.children.forEach((ch,j)=>html+=j===0?promptWithSwapIcon(ch,`${s.n+j}.`,'',false,s,0):promptHtml(ch,`${s.n+j}.`))}else{html+=numberedParentLine(s,recordContentHtml(it.record)||richContent(it.content));html+=`<div class="${'grammar-subquestions-grid'}">`;it.children.forEach((ch,j)=>html+=`<div>${s.mode==='parent'&&!s.custom?promptWithSubSwap(ch,`${String.fromCharCode(0x0b85+j)}) `,s,j):promptHtml(ch,'',`${String.fromCharCode(0x0b85+j)}) `)}</div>`);html+='</div>'}}else if(it.children){html+=numberedParentLine(s,recordContentHtml(it.record)||richContent(it.content));html+=`<div class="${'grammar-subquestions-grid'}">`;it.children.forEach((ch,j)=>html+=`<div>${s.mode==='parent'&&!s.custom?promptWithSubSwap(ch,`${String.fromCharCode(0x0b85+j)}) `,s,j):promptHtml(ch,'',`${String.fromCharCode(0x0b85+j)}) `)}</div>`);html+='</div>'}else html+=promptWithSwapIcon(it,`${s.n}.`,s.items.length>1?`${String.fromCharCode(0x0b85+ix)}) `:'',false,s,ix)}}
 html+='</div>';
 return html;}
 
