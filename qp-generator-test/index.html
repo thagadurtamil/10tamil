@@ -649,6 +649,8 @@ header{background:#fff;color:#173f70;padding:10px 18px;border-bottom:1px solid #
 .app-selection-grid select{min-height:40px}
 @media(max-width:650px){.app-header{padding:8px 10px}.app-header .app-logo{width:48px;height:48px;flex-basis:48px}.app-header .brand{gap:8px}.app-header .brand h1{font-size:clamp(15px,4.2vw,20px)}.app-header .version-label{font-size:9px;padding:6px 7px}.app-nav{top:64px;padding:4px 6px;gap:1px;overflow-x:auto}.app-nav .nav-item{padding:9px 8px;font-size:11px;gap:4px}.app-nav .tools-dropdown{margin-left:auto}.app-selection-grid{grid-template-columns:1fr 1fr}}
 
+/* TAU Marutham is the primary font for all Tamil interface content and controls. */
+html,body,body *:not(.app-logo):not(svg):not(path){font-family:'TAU Marutham','Latha','Noto Sans Tamil',sans-serif;}
 </style><style>
 
 /* Adaptive Q24-Q28 layout: two columns only when every child fits on one line. */
@@ -1729,20 +1731,20 @@ document.addEventListener('click',e=>{if(!e.target.closest('.tools-dropdown'))cl
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeToolsMenu();});
 toolsMenu.querySelectorAll('.tools-menu-item').forEach(item=>item.addEventListener('click',()=>closeToolsMenu()));
 function setToolIcon(id,glyph,title){const button=$(id);const icon=button&&button.querySelector('[data-tool-icon]');if(icon)icon.textContent=glyph;if(button){button.title=title;button.setAttribute('aria-label',title);}}
-// Screenshot-style navigation links reuse the existing application panels and handlers.
-$('navHome').onclick=()=>$('homeToggle').click();
-$('navSettings').onclick=()=>{const panel=$('setupCard');panel.classList.remove('hidden');$('bankCard').classList.add('hidden');$('previewCard').classList.add('hidden');panel.scrollIntoView({behavior:'smooth',block:'start'});};
-$('navBank').onclick=()=>{$('bankCard').classList.toggle('hidden');if(!$('bankCard').classList.contains('hidden'))$('bankCard').scrollIntoView({behavior:'smooth',block:'start'});};
-$('navHelp').onclick=()=>$('helpToggle').click();
-// Header navigation: Home returns to the generator settings; Back closes the preview first.
-$('homeToggle').onclick=()=>{
- if($('helpPanel') && !$('helpPanel').classList.contains('hidden')){$('closeHelp').click();}
- const preview=$('previewCard');
- if(preview) preview.classList.add('hidden');
- const setup=$('setupCard');
- if(setup && !setup.classList.contains('hidden')) setup.scrollIntoView({behavior:'smooth',block:'start'});
- else window.scrollTo({top:0,behavior:'smooth'});
+// Main navigation is wired directly to real panels. Do not call the removed legacy #homeToggle element.
+function showPanel(panelId){
+ const ids=['setupCard','bankCard','previewCard'];
+ ids.forEach(id=>{const panel=$(id);if(panel && id!==panelId)panel.classList.add('hidden');});
+ const panel=$(panelId);if(panel){panel.classList.remove('hidden');panel.scrollIntoView({behavior:'smooth',block:'start'});}
+}
+$('navHome').onclick=()=>{
+ if($('helpPanel') && !$('helpPanel').classList.contains('hidden'))$('closeHelp').click();
+ $('bankCard').classList.add('hidden');$('previewCard').classList.add('hidden');
+ $('setupCard').classList.remove('hidden');$('setupCard').scrollIntoView({behavior:'smooth',block:'start'});
 };
+$('navSettings').onclick=()=>showPanel('setupCard');
+$('navBank').onclick=()=>showPanel('bankCard');
+$('navHelp').onclick=()=>$('helpToggle').click();
 $('backToggle').onclick=()=>{
  if($('helpPanel') && !$('helpPanel').classList.contains('hidden')){$('closeHelp').click();return;}
  const preview=$('previewCard');
@@ -1986,7 +1988,19 @@ $('createPaperSets').onclick=()=>{
 $('manualMaster').onclick=()=>{const enabled=$('paper').classList.toggle('manual-selection-enabled');$('manualMaster').setAttribute('aria-pressed',String(enabled));$('manualMaster').textContent=enabled?'✎ திருத்தும் நிலை / EDIT MODE — பூட்ட LOCK':'🔒 பூட்டப்பட்டுள்ளது / LOCKED — திருத்த EDIT அழுத்தவும்';};
 if($('shuffleSelectAll'))$('shuffleSelectAll').onclick=()=>document.querySelectorAll('.shuffle-section').forEach(x=>x.checked=true);
 if($('shuffleClearAll'))$('shuffleClearAll').onclick=()=>document.querySelectorAll('.shuffle-section').forEach(x=>x.checked=false);
-$('generate').onclick=()=>{$('genStatus').classList.remove('hidden','error');try{if($('pattern').value!=='100'){generateCustom();$('genStatus').textContent=`வினாத்தாள் உருவாக்கப்பட்டது. ${customSlots.length} வினாக்கள் · ${customTotalMarks()} மதிப்பெண்கள்.`;}else{paperSlots=buildPaper();let err=validate();if(err)throw new Error(err+'\nசில தலைப்புகளில் பதிவுகள் இல்லையோ அல்லது அவை வேறு recordType-இல் உள்ளனவோ இருக்கலாம். வினா வங்கி மாற்றப்படவில்லை.');$('genStatus').textContent='45 வினா எண்களுக்கான தேர்வு உருவாக்கப்பட்டது. பகுதி II மற்றும் III-இல் தேர்வு விதிகள் அச்சிடப்பட்டுள்ளன.';}rememberOriginalPaperOrder();buildPaperSectionChoices();$('paperSetCount').value='2';$('paperEditor').classList.add('hidden');$('openPaperSets').classList.remove('hidden');$('previewCard').classList.remove('hidden');$('paper').classList.remove('multi-set-mode','manual-selection-enabled');$('manualMaster').classList.add('hidden');renderCurrentPaper();addSingleSetExamNumberHeader();$('previewCard').scrollIntoView({behavior:'smooth'});}catch(e){$('genStatus').textContent=e.message;$('genStatus').classList.add('error');}};$('regenerate').onclick=()=>$('generate').click();
+function selectedDatasetSupported(){return $('appClassSelect').value==='10' && $('appSubjectSelect').value==='Tamil';}
+function updateDatasetAvailability(){
+ const supported=selectedDatasetSupported();
+ $('generate').disabled=!supported;
+ $('generate').title=supported?'வினாத்தாளை உருவாக்குக':'இந்த வகுப்பு / பாடத்திற்கான வினா வங்கி இன்னும் இணைக்கப்படவில்லை';
+ $('publicStatus').textContent=supported?'பத்தாம் வகுப்பு தமிழ் வினா வங்கி தயார்.':'தேர்ந்தெடுத்த வகுப்பு / பாடத்திற்கான வினா வங்கி இன்னும் இணைக்கப்படவில்லை. தற்போது பத்தாம் வகுப்பு – தமிழ் மட்டும் செயல்படுகிறது.';
+ $('publicStatus').classList.toggle('error',!supported);
+ if(!supported)clearGeneratedPaper();
+}
+$('appClassSelect').addEventListener('change',updateDatasetAvailability);
+$('appSubjectSelect').addEventListener('change',updateDatasetAvailability);
+updateDatasetAvailability();
+$('generate').onclick=()=>{if(!selectedDatasetSupported()){updateDatasetAvailability();return;}$('genStatus').classList.remove('hidden','error');try{if($('pattern').value!=='100'){generateCustom();$('genStatus').textContent=`வினாத்தாள் உருவாக்கப்பட்டது. ${customSlots.length} வினாக்கள் · ${customTotalMarks()} மதிப்பெண்கள்.`;}else{paperSlots=buildPaper();let err=validate();if(err)throw new Error(err+'\nசில தலைப்புகளில் பதிவுகள் இல்லையோ அல்லது அவை வேறு recordType-இல் உள்ளனவோ இருக்கலாம். வினா வங்கி மாற்றப்படவில்லை.');$('genStatus').textContent='45 வினா எண்களுக்கான தேர்வு உருவாக்கப்பட்டது. பகுதி II மற்றும் III-இல் தேர்வு விதிகள் அச்சிடப்பட்டுள்ளன.';}rememberOriginalPaperOrder();buildPaperSectionChoices();$('paperSetCount').value='2';$('paperEditor').classList.add('hidden');$('openPaperSets').classList.remove('hidden');$('previewCard').classList.remove('hidden');$('paper').classList.remove('multi-set-mode','manual-selection-enabled');$('manualMaster').classList.add('hidden');renderCurrentPaper();addSingleSetExamNumberHeader();$('previewCard').scrollIntoView({behavior:'smooth'});}catch(e){$('genStatus').textContent=e.message;$('genStatus').classList.add('error');}};$('regenerate').onclick=()=>$('generate').click();
 
 const originalDocumentTitle=document.title;
 $('print').onclick=()=>{fitPaperColumnLayouts();activatePaperPrintMode();const examName=$('exam').value.trim()||'வினாத்தாள்';document.title=`பத்தாம் வகுப்பு - தமிழ் - ${examName}`;window.print();};
