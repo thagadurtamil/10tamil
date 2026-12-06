@@ -120,7 +120,13 @@
   PRESERVED: Home + Hamburger menu, question bank, paper generation, language/theme,
              print/PDF controls, Firebase configuration, and existing functionality.
 -->
-<meta name="generator-version" content="2026.12.06.34">
+<meta name="generator-version" content="2026.12.06.35">
+<!-- VERSION 2026.12.06.35 — EXPERIMENTAL PDF TEST ONLY
+Based on Version 34. The Download as PDF handler tests raster capture of the final
+rendered #paper preview using html2canvas + HappyPDF. Android App Inventor bridge is
+preserved. PDF pages are image-based (not selectable/searchable text). Version 34
+remains unchanged. Browser/device testing is required before any production use.
+-->
 <!-- CHANGELOG 2026.12.06.17
 BUG FIX — MOBILE HAMBURGER MENU INTERACTION: The dropdown now escapes the horizontally
   scrolling navigation container, is positioned within the visible viewport, and
@@ -1176,6 +1182,11 @@ PREVIEW EDIT MODE:
 - Preview edits are client-side only and are not written to Firebase.
 - Version 26 generation and question-bank logic otherwise retained.
 -->
+
+<!-- EXPERIMENTAL PDF TEST: raster capture of the final rendered preview. -->
+<script src="https://unpkg.com/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+<script src="https://unpkg.com/happypdf@0.1.0/dist/happypdf.min.js"></script>
+
 </head><!-- CHANGELOG 2026.12.06.18
 BUG FIX — MOBILE MENU TAP:
 The menu is moved temporarily to the document body when opened on mobile,
@@ -2502,63 +2513,86 @@ $('downloadPdf').onclick=async()=>{
     return;
   }
   const examName=$('exam').value.trim()||'வினாத்தாள்';
-  const originalTitle=document.title;
+  const safeName=(`பத்தாம் வகுப்பு - தமிழ் - ${examName}`).replace(/[\\/:*?"<>|]/g,'-');
   const oldText=button.textContent;
   button.disabled=true;
   button.textContent='PDF தயாராகிறது... / Preparing PDF...';
   fitPaperColumnLayouts();
   try{
-    // Keep the existing Android App Inventor bridge.
+    // Preserve the existing Android App Inventor print bridge unchanged.
     if(window.AppInventor && typeof window.AppInventor.setWebViewString==='function'){
       window.AppInventor.setWebViewString('PRINT_PDF');
       alert('Print command sent to Android app.');
       setTimeout(()=>{button.disabled=false;button.textContent=oldText;},12000);
       return;
     }
-
-    // Use the browser's native print engine. Unlike html2canvas/html2pdf,
-    // native printing preserves complex Tamil glyph shaping and embedded web fonts.
-    if(document.fonts){
-      await document.fonts.ready;
-      try{
-        await document.fonts.load('12pt "TAU Marutham"');
-        // Confirm the requested face is available before opening the print renderer.
-        if(!document.fonts.check('12pt "TAU Marutham"')){
-          console.warn('TAU Marutham font is not confirmed by the browser; using configured Tamil fallback fonts.');
-        }
-      }catch(fontError){
-        console.warn('TAU Marutham font preload:',fontError);
-      }
+    if(!window.html2canvas || !window.happypdf || !window.happypdf.PDFDocument){
+      throw new Error('PDF libraries did not load. Check your internet connection and reload the page.');
     }
+    if(document.fonts) await document.fonts.ready;
     const images=[...paper.querySelectorAll('img')];
     await Promise.all(images.map(img=>{
       if(img.complete)return Promise.resolve();
       return new Promise(resolve=>{img.onload=img.onerror=resolve;});
     }));
-
-    document.title=`பத்தாம் வகுப்பு - தமிழ் - ${examName}`;
-    activatePaperPrintMode();
-    await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
-    button.disabled=false;
-    button.textContent=oldText;
-    // Android Chrome / desktop Chrome opens its native print dialog.
-    // Choose "Save as PDF" in the destination/printer list.
-    window.print();
-    // afterprint also restores these values; timeout is a fallback for WebViews
-    // that do not dispatch afterprint after the print dialog is dismissed.
-    setTimeout(()=>{
-      restorePaperPreviewMode();
-      document.title=originalTitle;
-      button.disabled=false;
-      button.textContent=oldText;
-    },15000);
+    // Capture only the actual final paper preview; editing controls and app UI are excluded.
+    const canvas=await html2canvas(paper,{
+      backgroundColor:'#ffffff',
+      scale:2,
+      useCORS:true,
+      allowTaint:false,
+      logging:false,
+      imageTimeout:15000,
+      windowWidth:900,
+      windowHeight:1200,
+      onclone:(clonedDoc)=>{
+        const clonedPaper=clonedDoc.getElementById('paper');
+        if(clonedPaper){
+          clonedPaper.style.maxWidth='none';
+          clonedPaper.style.width='794px';
+          clonedPaper.style.padding='20px';
+          clonedPaper.style.margin='0';
+          clonedPaper.style.boxShadow='none';
+        }
+      }
+    });
+    const {PDFDocument}=window.happypdf;
+    const pdf=await PDFDocument.create({updateMetadata:false});
+    const pageWidth=595.28, pageHeight=841.89;
+    // Keep the paper's captured width and divide it into A4-height slices.
+    const pixelsPerPoint=canvas.width/pageWidth;
+    const sliceHeight=Math.floor(pageHeight*pixelsPerPoint);
+    for(let y=0;y<canvas.height;y+=sliceHeight){
+      const h=Math.min(sliceHeight,canvas.height-y);
+      const pageCanvas=document.createElement('canvas');
+      pageCanvas.width=canvas.width;
+      pageCanvas.height=h;
+      const ctx=pageCanvas.getContext('2d');
+      ctx.fillStyle='#ffffff';ctx.fillRect(0,0,pageCanvas.width,pageCanvas.height);
+      ctx.drawImage(canvas,0,y,canvas.width,h,0,0,canvas.width,h);
+      const dataUrl=pageCanvas.toDataURL('image/png');
+      const raw=atob(dataUrl.split(',')[1]);
+      const bytes=new Uint8Array(raw.length);
+      for(let i=0;i<raw.length;i++)bytes[i]=raw.charCodeAt(i);
+      const image=await pdf.embedPng(bytes);
+      const page=pdf.addPage([pageWidth,pageHeight]);
+      const imageHeight=h/pixelsPerPoint;
+      page.drawImage(image,{x:0,y:pageHeight-imageHeight,width:pageWidth,height:imageHeight});
+      pageCanvas.width=1;pageCanvas.height=1;
+    }
+    const pdfBytes=await pdf.save();
+    const blob=new Blob([pdfBytes],{type:'application/pdf'});
+    const url=URL.createObjectURL(blob);
+    const a=document.createElement('a');
+    a.href=url;a.download=safeName+'.pdf';
+    document.body.appendChild(a);a.click();a.remove();
+    setTimeout(()=>URL.revokeObjectURL(url),60000);
+    button.textContent='PDF பதிவிறக்கம் தொடங்கியது / Download started';
+    setTimeout(()=>{button.disabled=false;button.textContent=oldText;},2500);
   }catch(error){
-    console.error('Native PDF/print preparation failed:',error);
-    restorePaperPreviewMode();
-    document.title=originalTitle;
-    button.disabled=false;
-    button.textContent=oldText;
-    alert('PDF தயாரிக்க முடியவில்லை. மீண்டும் முயற்சிக்கவும். / PDF preparation failed: '+(error&&error.message?error.message:'Unknown error'));
+    console.error('Experimental PDF export failed:',error);
+    button.disabled=false;button.textContent=oldText;
+    alert('PDF உருவாக்க முடியவில்லை. / PDF export failed: '+(error&&error.message?error.message:'Unknown error'));
   }
 };
 
