@@ -377,7 +377,7 @@ body.paper-print-mode #paper.paper textarea{background:#fff!important;color:#111
  body.help-printing #helpPanel .help-close,body.help-printing #helpPanel .help-download{display:none!important}
  body.help-printing #helpPanel .help-figure{break-inside:avoid;page-break-inside:avoid}
  body.help-printing #helpPanel .help-figure img{max-height:220mm;object-fit:contain}
- @page{size:A4;margin:12mm}
+ /* Page geometry is controlled by the dedicated print rules below. */
 }
 
 
@@ -849,11 +849,7 @@ body.dark:not(.paper-print-mode) #paper.paper.a4-paginated .a4-page *{color:#111
 #paper.a4-paginated .a4-page .part,
 #paper.a4-paginated .a4-page .instruction,
 #paper.a4-paginated .a4-page .general-instructions{break-inside:avoid;page-break-inside:avoid}
-@media print{
- #paper.a4-paginated .a4-page-frame{width:794px!important;height:1123px!important;margin:0!important;page-break-after:always;break-after:page}
- #paper.a4-paginated .a4-page{transform:none!important;box-shadow:none!important;border:0!important}
- #paper.a4-paginated .a4-page-frame:last-child{page-break-after:auto;break-after:auto}
-}
+
 </style><style>
 
 /* Adaptive Q24-Q28 layout: two columns only when every child fits on one line. */
@@ -1204,6 +1200,93 @@ body.dark #setupCard .app-selection-grid select option {
 #paper.preview-content-edit [contenteditable="true"]{outline:1px dashed #93c5fd;outline-offset:2px;cursor:text}
 #paper [contenteditable="false"]{cursor:default}
 @media(max-width:650px){.preview-edit-controls{align-items:flex-start}.preview-edit-hint{line-height:1.4}.preview-edit-title{font-size:14px}}
+
+
+/* VERSION 2026.12.06.39 — ANDROID PRINT PAGE-BREAK CORRECTION
+   One global A4 page box; one break-after rule between generated page frames. */
+@media print {
+  @page { size: A4 portrait; margin: 0; }
+
+  html, body {
+    width: 210mm !important;
+    min-width: 210mm !important;
+    max-width: 210mm !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    background: #fff !important;
+  }
+
+  header, .noprint, #loginCard, #bankCard, #setupCard,
+  .paper-controls, #homeToggle, #toolsMenuToggle, #toolsMenu,
+  #backToggle, #helpToggle, .feedback-fab, .feedback-overlay {
+    display: none !important;
+  }
+
+  main, #previewCard, #paper.paper, #paper.a4-paginated {
+    display: block !important;
+    width: 210mm !important;
+    min-width: 210mm !important;
+    max-width: 210mm !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: 0 !important;
+    box-shadow: none !important;
+    overflow: visible !important;
+  }
+
+  #paper.a4-paginated .a4-page-frame {
+    display: block !important;
+    position: relative !important;
+    box-sizing: border-box !important;
+    width: 210mm !important;
+    height: 297mm !important;
+    min-height: 297mm !important;
+    max-height: 297mm !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    overflow: hidden !important;
+    break-inside: avoid-page !important;
+    page-break-inside: avoid !important;
+    break-after: page !important;
+  }
+
+  #paper.a4-paginated .a4-page-frame:last-child {
+    break-after: auto !important;
+  }
+
+  #paper.a4-paginated .a4-page {
+    display: block !important;
+    position: relative !important;
+    top: auto !important;
+    left: auto !important;
+    box-sizing: border-box !important;
+    width: 210mm !important;
+    height: 297mm !important;
+    min-height: 297mm !important;
+    max-height: 297mm !important;
+    margin: 0 !important;
+    padding: 12.7mm 13.8mm !important;
+    overflow: hidden !important;
+    transform: none !important;
+    border: 0 !important;
+    box-shadow: none !important;
+    background: #fff !important;
+    color: #111 !important;
+  }
+
+  #paper.a4-paginated .a4-page,
+  #paper.a4-paginated .a4-page * {
+    color: #111 !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  /* Preserve the help manual's inset without assigning a second @page margin. */
+  body.help-printing #helpPanel .help-sheet {
+    padding: 12mm !important;
+  }
+}
+
 </style>
 
 <!-- CHANGELOG 2026.12.06.34
