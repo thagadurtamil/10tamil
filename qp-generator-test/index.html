@@ -418,6 +418,21 @@ body.android-webview-app #print{display:none!important}
 @media(hover:none){.feedback-fab-wrap:hover .feedback-fab-menu{display:none}.feedback-fab-wrap.menu-open .feedback-fab-menu{display:grid}}
 @media(max-width:420px){.feedback-fab-menu{right:66px;width:min(290px,calc(100vw - 92px))}.feedback-fab-menu a,.feedback-fab-menu button{font-size:14px;min-height:58px}.feedback-fab-menu .menu-logo{flex-basis:38px;width:38px;height:38px}}
 
+.feedback-overlay{position:fixed;inset:0;z-index:2147483000;background:rgba(5,15,28,.72);display:flex;align-items:center;justify-content:center;padding:12px;overflow:auto}
+.feedback-panel{width:min(100%,560px);max-height:92vh;overflow:auto;background:#fff;color:#182538;border-radius:14px;padding:18px;box-shadow:0 12px 40px rgba(0,0,0,.3);font-family:'TAU Marutham','Latha','Noto Sans Tamil',sans-serif}
+.feedback-head{display:flex;align-items:center;justify-content:space-between;gap:10px;border-bottom:1px solid #dce4ed;padding-bottom:10px;margin-bottom:12px}
+.feedback-head h2{font-size:19px;margin:0;color:#173f70}
+.feedback-close{margin:0;background:#e8eef6;color:#173f70;font-size:20px;padding:4px 11px}
+.feedback-panel .field{margin:9px 0}
+.feedback-panel textarea{min-height:105px;resize:vertical}
+.feedback-submit{background:#16a34a;width:100%;padding:12px;font-weight:700;margin:10px 0 0}
+.feedback-note{font-size:12px;color:#64748b;margin-top:8px}
+body.dark .feedback-panel{background:#1f2937;color:#e5e7eb}
+body.dark .feedback-head{border-color:#374151}
+body.dark .feedback-head h2{color:#bfdbfe}
+body.dark .feedback-close{background:#37465b;color:#fff}
+body.dark .feedback-panel input,body.dark .feedback-panel select,body.dark .feedback-panel textarea{background:#111827;color:#f9fafb;border-color:#4b5563}
+@media print{.feedback-fab,.feedback-overlay{display:none!important}}
 @media print{.feedback-fab,.feedback-overlay{display:none!important}}
 
 /* Back navigation is shown on mobile only; desktop browser navigation remains available. */
