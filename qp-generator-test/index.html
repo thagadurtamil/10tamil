@@ -2689,8 +2689,92 @@ $('generate').onclick=()=>{if(!selectedDatasetSupported()){updateDatasetAvailabi
 })();
 
 const originalDocumentTitle=document.title;
-$('print').onclick=()=>{fitPaperColumnLayouts();activatePaperPrintMode();const examName=$('exam').value.trim()||'வினாத்தாள்';document.title=`பத்தாம் வகுப்பு - தமிழ் - ${examName}`;window.print();};
-window.addEventListener('afterprint',()=>{restorePaperPreviewMode();document.title=originalDocumentTitle;const pdfButton=$('downloadPdf');if(pdfButton){pdfButton.disabled=false;pdfButton.textContent='PDF ஆகப் பதிவிறக்குக / Download as PDF';}});
+
+/* Print uses an isolated same-origin frame so unrelated page CSS and @page
+   declarations cannot insert a leading blank sheet. Download as PDF is untouched. */
+$('print').onclick=async()=>{
+  const paper=$('paper');
+  const preview=$('previewCard');
+  if(!paper || !preview || preview.classList.contains('hidden')){
+    alert('முதலில் வினாத்தாளை உருவாக்கவும். / Please generate the question paper first.');
+    return;
+  }
+  fitPaperColumnLayouts();
+  paginatePaperIntoA4Pages();
+  if(document.fonts) await document.fonts.ready;
+  const images=[...paper.querySelectorAll('.a4-page img')];
+  await Promise.all(images.map(img=>{
+    if(img.complete)return Promise.resolve();
+    return new Promise(resolve=>{img.onload=img.onerror=resolve;});
+  }));
+  await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+
+  const frames=[...paper.querySelectorAll(':scope > .a4-page-frame')];
+  if(!frames.length){
+    alert('A4 preview pages were not found. / A4 பக்கங்கள் கிடைக்கவில்லை.');
+    return;
+  }
+
+  const printFrame=document.createElement('iframe');
+  printFrame.setAttribute('aria-hidden','true');
+  printFrame.style.cssText='position:fixed;left:0;top:0;width:0;height:0;border:0;visibility:hidden;';
+  document.body.appendChild(printFrame);
+  const printDoc=printFrame.contentDocument;
+  printDoc.open();
+  printDoc.write('<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head><body></body></html>');
+  printDoc.close();
+
+  // Copy stylesheet and font declarations, but not the application UI or scripts.
+  document.querySelectorAll('style,link[rel="stylesheet"]').forEach(node=>{
+    printDoc.head.appendChild(node.cloneNode(true));
+  });
+  const printStyle=printDoc.createElement('style');
+  printStyle.textContent=`
+    @page{size:A4 portrait;margin:0!important}
+    html,body{display:block!important;width:210mm!important;min-width:210mm!important;max-width:210mm!important;
+      margin:0!important;padding:0!important;background:#fff!important}
+    body{font-family:"TAU Marutham",serif!important;color:#111!important}
+    body>*{display:none!important}
+    #print-root{display:block!important;width:210mm!important;margin:0!important;padding:0!important}
+    #print-root .a4-page-frame{display:block!important;position:relative!important;
+      box-sizing:border-box!important;width:210mm!important;height:297mm!important;
+      min-height:297mm!important;max-height:297mm!important;margin:0!important;padding:0!important;
+      overflow:hidden!important;break-inside:avoid!important;page-break-inside:avoid!important}
+    #print-root .a4-page-frame:not(:last-child){break-after:page!important;page-break-after:always!important}
+    #print-root .a4-page-frame:last-child{break-after:auto!important;page-break-after:auto!important}
+    #print-root .a4-page{display:block!important;position:relative!important;top:auto!important;left:auto!important;
+      box-sizing:border-box!important;width:210mm!important;height:297mm!important;
+      min-height:297mm!important;max-height:297mm!important;margin:0!important;
+      padding:12.7mm 13.8mm!important;overflow:hidden!important;transform:none!important;
+      border:0!important;box-shadow:none!important;background:#fff!important;color:#111!important}
+    #print-root .a4-page,#print-root .a4-page *{color:#111!important;
+      -webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}
+    #print-root img{max-width:100%!important}
+  `;
+  printDoc.head.appendChild(printStyle);
+  const root=printDoc.createElement('main');
+  root.id='print-root';
+  frames.forEach(frame=>root.appendChild(frame.cloneNode(true)));
+  printDoc.body.appendChild(root);
+
+  const examName=$('exam').value.trim()||'வினாத்தாள்';
+  printDoc.title=`பத்தாம் வகுப்பு - தமிழ் - ${examName}`;
+  if(printDoc.fonts) await printDoc.fonts.ready;
+  setTimeout(()=>{
+    try{
+      printFrame.contentWindow.focus();
+      printFrame.contentWindow.print();
+    }catch(err){
+      console.error('Isolated print failed:',err);
+      alert('Print could not be started. Please use Download as PDF. / அச்சிடலைத் தொடங்க முடியவில்லை.');
+      printFrame.remove();
+    }
+  },250);
+  const cleanup=()=>setTimeout(()=>{if(printFrame.isConnected)printFrame.remove();},1200);
+  printFrame.contentWindow.addEventListener('afterprint',cleanup,{once:true});
+  // Fallback cleanup for Android browsers that do not dispatch iframe afterprint.
+  setTimeout(()=>{if(printFrame.isConnected)printFrame.remove();},60000);
+};
 $('downloadPdf').onclick=async()=>{
   const paper=$('paper');
   const preview=$('previewCard');
