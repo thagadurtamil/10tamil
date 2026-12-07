@@ -1,3 +1,25 @@
+<!--
+VERSION 2026.12.07.60
+Based on confirmed baseline Version 58.
+CHANGE: Removed the public success status showing the number of public question-bank
+records (e.g. "பொது வினா வங்கி ஏற்றப்பட்டது. 490 பதிவுகள்.").
+The public question-bank loading, Firebase reads, records, and question generation
+are unchanged. Empty-bank and error messages are retained.
+Teacher/admin status messages are unchanged.
+The visible headline version badge is updated to 2026.12.07.60.
+-->
+<!--
+CONFIRMED BASELINE RELEASE: Version 2026.12.07.60
+Based on the user-tested Version 2026.12.07.57.
+USER CONFIRMATION: Navigation menu bar is successfully removed from print output.
+Confirmed print behaviour:
+- Main application header and navigation menu are hidden in print.
+- Hamburger/tools menu and floating feedback controls are hidden in print.
+- Navigation remains available during normal website use.
+BASELINE RULE: Use this Version 58 file as the starting point for future modifications.
+Do not revert the print-menu fix or change the confirmed teacher/public heading-filter behaviour.
+No additional functional changes in this confirmation release.
+-->
 <!-- VERSION 2026.12.07.46: Fixed-position locks are shown and active only in the standard 100-mark paper mode; custom/50/25 modes are unrestricted. -->
 <!-- VERSION 2026.12.06.41: Added configurable fixed question-position locks for Q11-Q15, Q21, Q34 and Q37 across shuffled sets. -->
 <!doctype html>
@@ -122,7 +144,7 @@
   PRESERVED: Home + Hamburger menu, question bank, paper generation, language/theme,
              print/PDF controls, Firebase configuration, and existing functionality.
 -->
-<meta name="generator-version" content="2026.12.07.57">
+<meta name="generator-version" content="2026.12.07.60">
 <!-- CHANGELOG 2026.12.06.17
 BUG FIX — MOBILE HAMBURGER MENU INTERACTION: The dropdown now escapes the horizontally
   scrolling navigation container, is positioned within the visible viewport, and
@@ -2209,7 +2231,7 @@ async function loadSavedLessonOptions(uid){
  }catch(e){savedLessonOptions=[];console.warn('Saved lesson list could not be read:',e.message);}
 }
 async function loadBank(uid){try{const snap=await getDocs(collection(db,'users',uid,'questions'));records=snap.docs.map(d=>({id:d.id,...d.data()}));await loadSavedLessonOptions(uid);showBank();$('publish').classList.toggle('hidden',uid!==TEACHER_UID);status('ஆசிரியர் வினா வங்கி ஏற்றப்பட்டது. '+records.length+' பதிவுகள்.');}catch(e){status('ஆசிரியர் வினா வங்கியை வாசிக்க முடியவில்லை: '+e.message,true)}}
-async function loadPublicBank(){try{const snap=await getDocs(collection(db,'publicQuestions'));const docs=snap.docs;const lessonMeta=docs.find(d=>d.id==='_metadata_lessons');savedLessonOptions=lessonMeta&&Array.isArray(lessonMeta.data().values)?lessonMeta.data().values.map(v=>String(v??'').trim()).filter(Boolean):[];records=docs.filter(d=>d.id!=='_metadata_lessons').map(d=>({id:d.id,...d.data()}));showBank();$('publish').classList.add('hidden');status(records.length?'பொது வினா வங்கி ஏற்றப்பட்டது. '+records.length+' பதிவுகள்.':'பொது வினா வங்கி இன்னும் வெளியிடப்படவில்லை. ஆசிரியர் உள்நுழைந்து வெளியிட வேண்டும்.',!records.length);}catch(e){status('பொது வினா வங்கியை வாசிக்க முடியவில்லை. Firebase விதிகளில் publicQuestions வாசிப்பு அனுமதி உள்ளதா எனச் சரிபார்க்கவும். '+e.message,true)}}
+async function loadPublicBank(){try{const snap=await getDocs(collection(db,'publicQuestions'));const docs=snap.docs;const lessonMeta=docs.find(d=>d.id==='_metadata_lessons');savedLessonOptions=lessonMeta&&Array.isArray(lessonMeta.data().values)?lessonMeta.data().values.map(v=>String(v??'').trim()).filter(Boolean):[];records=docs.filter(d=>d.id!=='_metadata_lessons').map(d=>({id:d.id,...d.data()}));showBank();$('publish').classList.add('hidden');status(records.length?'':'பொது வினா வங்கி இன்னும் வெளியிடப்படவில்லை. ஆசிரியர் உள்நுழைந்து வெளியிட வேண்டும்.',!records.length);}catch(e){status('பொது வினா வங்கியை வாசிக்க முடியவில்லை. Firebase விதிகளில் publicQuestions வாசிப்பு அனுமதி உள்ளதா எனச் சரிபார்க்கவும். '+e.message,true)}}
 function publicProjection(r){const out={};for(const k of ['content','question','text','heading','marks','lessonNo','portion','options','choices','recordType','parentId','children','imageData','imageUrl','imageURL','mediaUrl','downloadURL','image','url','src','tableHtml','tableHTML','htmlTable','tableData','table','rows','tableRows'])if(r[k]!==undefined)out[k]=r[k];return out;}
 async function publishPublicBank(){if(!currentUser||currentUser.uid!==TEACHER_UID){status('இந்த ஆசிரியர் கணக்கிற்கு வெளியிட அனுமதி இல்லை.',true);return;}try{$('publish').disabled=true;status('பொது வினா வங்கியைப் பாதுகாப்பாக வெளியிடுகிறது…');for(let i=0;i<records.length;i+=400){const batch=writeBatch(db);for(const r of records.slice(i,i+400))batch.set(doc(db,'publicQuestions',r.id),publicProjection(r));await batch.commit();}status('வெற்றிகரமாக வெளியிடப்பட்டது. '+records.length+' பதிவுகள். answer, notes, importedAt போன்ற புலங்கள் வெளியிடப்படவில்லை.');}catch(e){status('வெளியிட முடியவில்லை: '+e.message,true)}finally{$('publish').disabled=false;}}
 
