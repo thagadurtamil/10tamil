@@ -122,7 +122,7 @@
   PRESERVED: Home + Hamburger menu, question bank, paper generation, language/theme,
              print/PDF controls, Firebase configuration, and existing functionality.
 -->
-<meta name="generator-version" content="2026.12.07.53">
+<meta name="generator-version" content="2026.12.07.55">
 <!-- CHANGELOG 2026.12.06.17
 BUG FIX — MOBILE HAMBURGER MENU INTERACTION: The dropdown now escapes the horizontally
   scrolling navigation container, is positioned within the visible viewport, and
@@ -822,6 +822,17 @@ body.dark #setupCard .app-selection-grid select option { color:#f9fafb; backgrou
   text-align: left !important;
 }
 
+
+.filter-heading-title-row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.filter-enable-control{display:inline-flex;align-items:center;gap:9px;font-size:13px;font-weight:600;white-space:nowrap;cursor:pointer}
+.filter-toggle-switch{position:absolute;opacity:0;width:1px;height:1px;margin:0}
+.filter-switch-track{position:relative;display:inline-block;width:44px;height:24px;flex:0 0 44px;border-radius:999px;background:#64748b;transition:background .2s ease}
+.filter-switch-track:after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;box-shadow:0 1px 3px #0005;transition:transform .2s ease}
+.filter-toggle-switch:checked+.filter-switch-track{background:#16a34a}
+.filter-toggle-switch:checked+.filter-switch-track:after{transform:translateX(20px)}
+.filter-toggle-switch:focus-visible+.filter-switch-track{outline:3px solid #93c5fd;outline-offset:3px}
+#filterHeadingList .multi-filter-option{align-items:flex-start}
+#filterHeadingList .multi-filter-option span{line-height:1.45}
 </style><style>
 
 /* Adaptive Q24-Q28 layout: two columns only when every child fits on one line. */
@@ -1392,9 +1403,9 @@ MOBILE NAVIGATION:
 <div class="field hidden" id="customTotalWrap"><label>விருப்ப மொத்த மதிப்பெண்கள்</label><input id="customTotal" type="number" min="1" step="1" value="75"></div>
 <div class="field hidden" id="customDurationWrap"><label>Custom கால அளவு – மணி</label><input id="customHours" type="number" min="0" max="12" value="1"><label>நிமிடம்</label><input id="customMinutes" type="number" min="0" max="59" value="30"></div>
 <div class="filter-grid" id="customQuestionFilters" style="display:grid;grid-template-columns:1fr;gap:12px;margin:14px 0;padding:14px;border:1px solid #d7e0ea;border-radius:12px;background:#f7f9fc">
-<div class="field"><label>வினா தலைப்பு / Question Heading</label><div class="filter-actions"><button type="button" class="secondary filter-action" data-filter-action="heading-all">அனைத்தையும் தேர்வு செய்க</button><button type="button" class="secondary filter-action" data-filter-action="heading-clear">தேர்வை நீக்குக</button></div><button type="button" class="multi-filter-dropdown" id="headingFilterToggle" aria-expanded="false" aria-controls="filterHeadingList"><span class="filter-dropdown-title">தலைப்புகளைத் தேர்வு செய்க / Select Headings</span><span class="filter-dropdown-count" id="headingDropdownCount">அனைத்துத் தலைப்புகளும் / All Headings</span><span class="filter-dropdown-arrow">▾</span></button><div id="filterHeadingList" class="multi-filter-list filter-dropdown-options" aria-label="Question heading filters"></div><div class="muted filter-count" id="filterHeadingCount">அனைத்துத் தலைப்புகளும்</div></div>
 <div class="field"><label>பாடம் / Lesson Filter</label><div class="filter-actions"><button type="button" class="secondary filter-action" data-filter-action="lesson-all">அனைத்தையும் தேர்வு செய்க</button><button type="button" class="secondary filter-action" data-filter-action="lesson-clear">தேர்வை நீக்குக</button></div><button type="button" class="multi-filter-dropdown" id="lessonFilterToggle" aria-expanded="false" aria-controls="filterLessonList"><span class="filter-dropdown-title">பாடங்களைத் தேர்வு செய்க / Select Lessons</span><span class="filter-dropdown-count" id="lessonDropdownCount">அனைத்துப் பாடங்களும் / All Lessons</span><span class="filter-dropdown-arrow">▾</span></button><div id="filterLessonList" class="multi-filter-list filter-dropdown-options" aria-label="Lesson filters"></div><div class="muted filter-count" id="filterLessonCount">அனைத்து பாடங்களும்</div></div>
 <div class="field"><label>பகுதி / Portion / Category Filter</label><div class="filter-actions"><button type="button" class="secondary filter-action" data-filter-action="portion-all">அனைத்தையும் தேர்வு செய்க</button><button type="button" class="secondary filter-action" data-filter-action="portion-clear">தேர்வை நீக்குக</button></div><button type="button" class="multi-filter-dropdown" id="portionFilterToggle" aria-expanded="false" aria-controls="filterPortionList"><span class="filter-dropdown-title">பகுதிகளைத் தேர்வு செய்க / Select Portions</span><span class="filter-dropdown-count" id="portionDropdownCount">அனைத்துப் பகுதிகளும் / All Portions</span><span class="filter-dropdown-arrow">▾</span></button><div id="filterPortionList" class="multi-filter-list filter-dropdown-options" aria-label="Portion and category filters"></div><div class="muted filter-count" id="filterPortionCount">அனைத்து பகுதிகளும்</div></div>
+<div class="field"><div class="filter-heading-title-row"><label for="headingFilterEnabled">வினா தலைப்பு / Question Heading</label><label class="filter-enable-control"><span>Heading Filter</span><input type="checkbox" id="headingFilterEnabled" class="filter-toggle-switch" checked><span class="filter-switch-track" aria-hidden="true"></span></label></div><div class="filter-actions"><button type="button" class="secondary filter-action" data-filter-action="heading-all">அனைத்தையும் தேர்வு செய்க</button><button type="button" class="secondary filter-action" data-filter-action="heading-clear">தேர்வை நீக்குக</button></div><button type="button" class="multi-filter-dropdown" id="headingFilterToggle" aria-expanded="false" aria-controls="filterHeadingList"><span class="filter-dropdown-title">தலைப்புகளைத் தேர்வு செய்க / Select Headings</span><span class="filter-dropdown-count" id="headingDropdownCount">அனைத்துத் தலைப்புகளும் / All Headings</span><span class="filter-dropdown-arrow">▾</span></button><div id="filterHeadingList" class="multi-filter-list filter-dropdown-options" aria-label="Question heading filters"></div><div class="muted filter-count" id="filterHeadingCount">அனைத்துத் தலைப்புகளும்</div></div>
 <div class="field"><label>வினா வகை / Question Category</label><div class="filter-actions"><button type="button" class="secondary filter-action" data-filter-action="category-all">அனைத்தையும் தேர்வு செய்க</button><button type="button" class="secondary filter-action" data-filter-action="category-clear">தேர்வை நீக்குக</button></div><button type="button" class="multi-filter-dropdown" id="categoryFilterToggle" aria-expanded="false" aria-controls="filterCategoryList"><span class="filter-dropdown-title">வினா வகைகளைத் தேர்வு செய்க / Select Categories</span><span class="filter-dropdown-count" id="categoryDropdownCount">அனைத்து வகைகளும் / All Categories</span><span class="filter-dropdown-arrow">▾</span></button><div id="filterCategoryList" class="multi-filter-list filter-dropdown-options" aria-label="Question category filters"></div><div class="muted filter-count" id="filterCategoryCount">அனைத்து வகைகளும்</div></div>
 <p class="muted" style="margin:0">தேர்ந்தெடுத்த தலைப்பு, பாடம், பகுதி மற்றும் வினா வகை ஆகிய அனைத்தும் பொருந்தும் வினாக்கள் மட்டுமே தனிப்பயன் வினாத்தாளில் பயன்படுத்தப்படும். காலியாக உள்ள தேர்வு அனைத்தையும் குறிக்கும்.</p>
 </div>
@@ -1594,6 +1605,16 @@ const names={A:'சரியான விடையைத் தேர்ந்�
 function status(s,e=false){$('status').textContent=s;$('status').className='status'+(e?' error':'');const ps=$('publicStatus');if(ps){ps.textContent=s;ps.className='muted'+(e?' error':'')}}
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function shuffle(a){let x=[...a];for(let i=x.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[x[i],x[j]]=[x[j],x[i]]}return x}
+const QUESTION_HEADING_NAMES={
+A:"சரியான விடையைத் தேர்ந்தெடுத்து எழுதுக",B:"பின்வரும் பாடலைப் படித்து வினாக்களுக்கு விடை தருக.",
+C:"விடைக்கேற்ற வினாத் தொடர் அமைக்க.",D:"குறுவினாக்கள் - செய்யுள், உரைநடை",E:"திருக்குறள்",
+F:"குறுவினாக்கள் - இலக்கணம்",G:"மொழியை ஆள்வோம், மொழியோடு விளையாடு",H:"கலைச்சொல் அறிவோம்",
+I:"உரைப்பத்தியைப் படித்து வினாக்களுக்கு விடையளிக்க.",J:"சிறுவினாக்கள் - உரைநடை",
+K:"சிறுவினாக்கள் - செய்யுள்",L:"மனப்பாடப் பாடல்",M:"சிறுவினாக்கள் - இலக்கணம்",
+N:"அலகிடுதல்",O:"நெடுவினா – செய்யுள்",P:"கடிதம்",Q:"காட்சியைக் கண்டு கவினுற எழுதுக.",
+R:"படிவம்",S:"மொழிபெயர்க்க / நிற்க அதற்குத் தக",T:"நெடுவினாக்கள் - உரைநடை",
+U:"நெடுவினா - விரிவானம்",V:"நெடுவினா - பொதுக்கட்டுரை"
+};
 function heading(r){return String(r.heading||'').trim().toUpperCase()}
 function type(r){return String(r.recordType||'single').toLowerCase()}
 function text(r){return String(r.content||r.question||r.text||'').trim()}
@@ -1916,7 +1937,7 @@ function selectedFilterValues(containerId){
  const chosen=all.filter(el=>el.checked).map(el=>el.value);
  return chosen.length===all.length?[]:chosen;
 }
-function selectedHeadingFilter(){return selectedFilterValues('filterHeadingList')}
+function selectedHeadingFilter(){const enabled=$('headingFilterEnabled');return enabled&&!enabled.checked?[]:selectedFilterValues('filterHeadingList')}
 function selectedLessonFilter(){return selectedFilterValues('filterLessonList')}
 function selectedPortionFilter(){return selectedFilterValues('filterPortionList')}
 function selectedCategoryFilter(){return selectedFilterValues('filterCategoryList')}
@@ -1927,7 +1948,7 @@ function renderMultiFilterList(containerId,values,selectedValues){
   box.innerHTML='<div class="filter-empty" role="status">இந்தப் பிரிவில் தேர்வு செய்யக்கூடிய பதிவுகள் இல்லை. / No options available.</div>';
   return;
  }
- box.innerHTML=values.map(v=>`<label class="multi-filter-option"><input type="checkbox" value="${esc(v)}" ${selectedValues.includes(v)?'checked':''}><span>${esc(v)}</span></label>`).join('');
+ box.innerHTML=values.map(v=>{const label=containerId==='filterHeadingList'?`${v} – ${QUESTION_HEADING_NAMES[v]||'தலைப்பு பெயர் கிடைக்கவில்லை'}`:v;return `<label class="multi-filter-option"><input type="checkbox" value="${esc(v)}" ${selectedValues.includes(v)?'checked':''}><span>${esc(label)}</span></label>`;}).join('');
  box.style.gridTemplateColumns='minmax(0,1fr)';
 }
 function updateFilterCounts(){
@@ -1946,6 +1967,13 @@ function updateFilterCounts(){
   if(summary)summary.textContent=all?({heading:'அனைத்துத் தலைப்புகளும்',lesson:'அனைத்து பாடங்களும்',portion:'அனைத்து பகுதிகளும்',category:'அனைத்து வகைகளும்'}[key]):`${selected} ${ta} தேர்வு செய்யப்பட்டுள்ளன`;
  });
 }
+function updateHeadingFilterEnabled(){
+ const enabled=$('headingFilterEnabled'),wrap=$('filterHeadingList'),toggle=$('headingFilterToggle');
+ const active=!enabled||enabled.checked;
+ [wrap,toggle].forEach(el=>{if(el){el.style.opacity=active?'1':'.45';el.style.pointerEvents=active?'':'none';el.setAttribute('aria-disabled',String(!active));}});
+ document.querySelectorAll('[data-filter-action^="heading-"]').forEach(el=>{el.disabled=!active;});
+}
+document.addEventListener('change',e=>{if(e.target&&e.target.id==='headingFilterEnabled'){updateHeadingFilterEnabled();updateFilterCounts();}});
 function refreshCustomQuestionFilters(){
  const recordLessons=records.map(r=>String(r.lessonNo??'').trim()).filter(Boolean);
  const lessonValues=[...new Set([...savedLessonOptions,...recordLessons].map(v=>String(v??'').trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b,undefined,{numeric:true}));
@@ -1957,6 +1985,7 @@ function refreshCustomQuestionFilters(){
  ];
  configs.forEach(c=>renderMultiFilterList(c.list,c.values,c.old.filter(v=>c.values.includes(v))));
  updateFilterCounts();
+ updateHeadingFilterEnabled();
 }
 function customCandidates(mark){
  const chosenHeadings=selectedHeadingFilter(),chosenLessons=selectedLessonFilter(),chosenPortions=selectedPortionFilter(),chosenCategories=selectedCategoryFilter();
