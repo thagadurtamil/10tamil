@@ -1,4 +1,4 @@
-<!-- VERSION 2026.12.07.43: Fixed-position locks are shown and active only in the standard 100-mark paper mode; custom/50/25 modes are unrestricted. -->
+<!-- VERSION 2026.12.07.44: Fixed-position locks are shown and active only in the standard 100-mark paper mode; custom/50/25 modes are unrestricted. -->
 <!-- VERSION 2026.12.06.41: Added configurable fixed question-position locks for Q11-Q15, Q21, Q34 and Q37 across shuffled sets. -->
 <!doctype html>
 <!--
@@ -1193,6 +1193,23 @@ PREVIEW EDIT MODE:
 - Preview edits are client-side only and are not written to Firebase.
 - Version 26 generation and question-bank logic otherwise retained.
 -->
+<style id="v20261207043-regenerate-layout"> 
+#previewEditControls .regenerate-near-toggle{
+ display:inline-flex;align-items:center;justify-content:center;
+ margin:0;padding:9px 16px;border:0;border-radius:8px;
+ background:var(--primary,#2563eb);color:#fff;font-weight:700;
+ cursor:pointer;white-space:nowrap;
+}
+#previewEditControls .regenerate-near-toggle:hover:not(:disabled){filter:brightness(.92)}
+#previewEditControls .regenerate-near-toggle:disabled{
+ opacity:.48;cursor:not-allowed;filter:grayscale(.25)
+}
+@media(max-width:600px){
+ #previewEditControls{justify-content:flex-start;gap:10px}
+ #previewEditControls .preview-edit-hint{flex-basis:100%;margin-top:0}
+ #previewEditControls .regenerate-near-toggle{margin-left:auto}
+}
+</style>
 </head><!-- CHANGELOG 2026.12.06.18
 BUG FIX — MOBILE MENU TAP:
 The menu is moved temporarily to the document body when opened on mobile,
@@ -1257,6 +1274,7 @@ MOBILE NAVIGATION:
   <input type="checkbox" id="editQuestionPaperToggle" role="switch" aria-label="Edit Question Paper" aria-checked="false">
   <span class="preview-switch-track" aria-hidden="true"><span></span></span>
  </label>
+ <button type="button" id="regenerate" class="regenerate-near-toggle" disabled>மீண்டும் சீரமைக்க / Regenerate</button>
  <span class="preview-edit-hint" id="previewEditHint">Paper is locked. Turn ON to edit or shuffle.</span>
 </div>
 <button type="button" class="manual-master noprint hidden" id="manualMaster" aria-pressed="false">🔒 பூட்டப்பட்டுள்ளது / Locked — திருத்த Edit அழுத்தவும்</button>
@@ -1280,7 +1298,7 @@ MOBILE NAVIGATION:
   <button type="button" id="createPaperSets">தொகுப்புகளை உருவாக்குக / Generate Sets</button>
  </div>
  <p class="muted">Set A அசல் வினா வரிசையைப் பாதுகாக்கும். மற்ற தொகுப்புகளில் தேர்ந்தெடுத்த பகுதிகள் மட்டுமே வரிசை மாற்றப்படும். / Set A keeps the original question order. Only selected sections are shuffled in the additional sets.</p>
-</div><div class="paper-controls noprint" id="paperActions"><div class="paper-action-buttons"><button id="regenerate">மீண்டும் சீரமைக்க</button><button class="secondary" id="print">அச்சிடு / Print</button></div><div class="muted paper-action-note">ஒவ்வொரு வினாவையும் அதே மதிப்பெண் வகையிலிருந்து மாற்றலாம்.</div></div></section>
+</div><div class="paper-controls noprint" id="paperActions"><div class="paper-action-buttons"><button class="secondary" id="print">அச்சிடு / Print</button></div><div class="muted paper-action-note">ஒவ்வொரு வினாவையும் அதே மதிப்பெண் வகையிலிருந்து மாற்றலாம்.</div></div></section>
 </main>
 
 
@@ -2870,3 +2888,5 @@ CLEANUP:
 </body></html>
 
 <!-- 2026.12.06.14 | BUG FIX CONFIRMED: Dark-mode Class/Subject selector container now follows dark theme. -->
+
+<!-- CHANGELOG 2026.12.07.44: Based on confirmed Version 43. Moved the existing Regenerate button beside the Edit Question Paper toggle; retained its ID and existing enable/disable handler. Print button remains in its original action area. -->
