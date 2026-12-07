@@ -1,4 +1,4 @@
-<!-- VERSION 2026.12.07.44: Fixed-position locks are shown and active only in the standard 100-mark paper mode; custom/50/25 modes are unrestricted. -->
+<!-- VERSION 2026.12.07.46: Fixed-position locks are shown and active only in the standard 100-mark paper mode; custom/50/25 modes are unrestricted. -->
 <!-- VERSION 2026.12.06.41: Added configurable fixed question-position locks for Q11-Q15, Q21, Q34 and Q37 across shuffled sets. -->
 <!doctype html>
 <!--
@@ -1210,6 +1210,10 @@ PREVIEW EDIT MODE:
  #previewEditControls .regenerate-near-toggle{margin-left:auto}
 }
 </style>
+<style id="v20261207046-hide-inline-instructions">
+.preview-edit-hint,.paper-action-note{display:none!important}
+</style>
+
 </head><!-- CHANGELOG 2026.12.06.18
 BUG FIX — MOBILE MENU TAP:
 The menu is moved temporarily to the document body when opened on mobile,
@@ -1287,7 +1291,7 @@ MOBILE NAVIGATION:
  <div class="shuffle-grid" id="paperSectionChoices"></div>
  <div class="position-lock-panel" id="positionLockPanel">
   <label class="position-lock-master"><input type="checkbox" id="positionLockEnabled" checked> <b>Fixed Position Lock / குறிப்பிட்ட வினா எண்களை நிலையாக வைத்திருக்க</b></label>
-  <p class="muted">கீழே தேர்ந்தெடுக்கப்பட்ட வினா எண்கள் எல்லா தொகுப்புகளிலும் அதே இடத்தில் இருக்கும். / Selected question positions remain unchanged in every set.</p>
+  
   <div class="position-lock-list" id="positionLockChoices">
    <label class="shuffle-check"><input type="checkbox" class="fixed-position-choice" value="11" checked> Q11</label><label class="shuffle-check"><input type="checkbox" class="fixed-position-choice" value="12" checked> Q12</label><label class="shuffle-check"><input type="checkbox" class="fixed-position-choice" value="13" checked> Q13</label><label class="shuffle-check"><input type="checkbox" class="fixed-position-choice" value="14" checked> Q14</label><label class="shuffle-check"><input type="checkbox" class="fixed-position-choice" value="15" checked> Q15</label><label class="shuffle-check"><input type="checkbox" class="fixed-position-choice" value="21" checked> Q21</label><label class="shuffle-check"><input type="checkbox" class="fixed-position-choice" value="34" checked> Q34</label><label class="shuffle-check"><input type="checkbox" class="fixed-position-choice" value="37" checked> Q37</label>
   </div>
@@ -1297,8 +1301,8 @@ MOBILE NAVIGATION:
   <select id="paperSetCount"><option value="2">2 Sets</option><option value="4">4 Sets</option></select>
   <button type="button" id="createPaperSets">தொகுப்புகளை உருவாக்குக / Generate Sets</button>
  </div>
- <p class="muted">Set A அசல் வினா வரிசையைப் பாதுகாக்கும். மற்ற தொகுப்புகளில் தேர்ந்தெடுத்த பகுதிகள் மட்டுமே வரிசை மாற்றப்படும். / Set A keeps the original question order. Only selected sections are shuffled in the additional sets.</p>
-</div><div class="paper-controls noprint" id="paperActions"><div class="paper-action-buttons"><button class="secondary" id="print">அச்சிடு / Print</button></div><div class="muted paper-action-note">ஒவ்வொரு வினாவையும் அதே மதிப்பெண் வகையிலிருந்து மாற்றலாம்.</div></div></section>
+ 
+</div><div class="paper-controls noprint" id="paperActions"><div class="paper-action-buttons"><button class="secondary" id="print">அச்சிடு / Print</button></div></div></section>
 </main>
 
 
@@ -2885,8 +2889,88 @@ CLEANUP:
 })();
 </script>
 
+
+<script id="v20261207045-button-tooltips">
+(function(){
+  const byId = {
+    navHome: "முகப்புப் பக்கத்திற்குச் செல்ல",
+    navSettings: "வகுப்பு, பாடம், தேர்வு மற்றும் வினாத்தாள் அமைப்புகளைத் திறக்க",
+    navBank: "வினா வங்கியைத் திறந்து வினாக்களை நிர்வகிக்க",
+    navHelp: "வினாத்தாள் உருவாக்கும் வழிமுறைகளைப் பார்க்க",
+    desktopModeToggle: "கணினி அல்லது கைப்பேசி காட்சி முறையை மாற்ற",
+    themeToggle: "ஒளி அல்லது இருண்ட தோற்றத்தை மாற்ற",
+    languageToggle: "இணையதள மொழியை மாற்ற",
+    teacherToggle: "ஆசிரியர் கணக்கில் உள்நுழைய",
+    bankToggle: "இணைக்கப்பட்ட வினா வங்கியைத் திறக்க",
+    backToggle: "முந்தைய திரைக்குத் திரும்ப",
+    helpToggle: "உதவி கையேட்டைத் திறக்க",
+    login: "ஆசிரியர் கணக்கில் உள்நுழைந்து வினா வங்கியை அணுக",
+    logout: "ஆசிரியர் கணக்கிலிருந்து வெளியேற",
+    publish: "மாற்றங்களைப் பொது வினா வங்கியில் வெளியிட",
+    refresh: "வினா வங்கியிலிருந்து சமீபத்திய வினாக்களை மீண்டும் ஏற்ற",
+    generate: "தேர்ந்தெடுத்த அமைப்புகளின்படி புதிய வினாத்தாளை உருவாக்க",
+    regenerate: "Edit Question Paper-ஐ ON செய்த பிறகு, அனுமதிக்கப்பட்ட வினாக்களை மீண்டும் சீரமைக்க",
+    manualMaster: "கையேடு வினா தேர்வை இயக்க Edit Question Paper-ஐ ON செய்ய",
+    openPaperSets: "கூடுதல் வினாத்தாள் தொகுப்புகளை உருவாக்கும் அமைப்புகளைத் திறக்க",
+    createPaperSets: "தேர்ந்தெடுத்த எண்ணிக்கையில் கூடுதல் வினாத்தாள் தொகுப்புகளை உருவாக்க",
+    print: "தற்போதைய வினாத்தாளை அச்சிட அல்லது PDF ஆகச் சேமிக்க",
+    feedbackOpen: "கருத்து அல்லது பரிந்துரையை WhatsApp மூலம் அனுப்பும் விருப்பங்களைத் திறக்க",
+    feedbackMenuOption: "கருத்து அல்லது பரிந்துரையை WhatsApp மூலம் அனுப்ப",
+    feedbackClose: "கருத்துப் படிவத்தை மூட",
+    closeHelp: "உதவி சாளரத்தை மூட"
+  };
+  const dynamicText = {
+    add: "வினாத்தாளில் புதிய உரைப் பகுதியைச் சேர்க்க",
+    bold: "தேர்ந்தெடுத்த உரையை தடித்த எழுத்தாக மாற்ற",
+    italic: "தேர்ந்தெடுத்த உரையை சாய்வு எழுத்தாக மாற்ற",
+    align: "தேர்ந்தெடுத்த உரையின் சீரமைப்பை மாற்ற",
+    size: "எழுத்தின் அளவை மாற்ற",
+    move: "தேர்ந்தெடுத்த பகுதியின் இடத்தை மாற்ற",
+    delete: "தேர்ந்தெடுத்த உரைப் பகுதியை நீக்க",
+    undo: "கடைசியாக செய்த மாற்றத்தை மீளமைக்க"
+  };
+  function describe(button){
+    if(button.hasAttribute('title') && !button.getAttribute('title').includes('${')) return;
+    const id=button.id;
+    if(byId[id]) { button.title=byId[id]; return; }
+    const filter=button.getAttribute('data-filter-action');
+    if(filter){
+      button.title=filter.endsWith('-all') ? "இந்தப் பகுதியில் உள்ள அனைத்து விருப்பங்களையும் தேர்வு செய்ய" : "இந்தப் பகுதியில் செய்த தேர்வுகளை நீக்க";
+      return;
+    }
+    const more=button.getAttribute('data-more');
+    if(more && dynamicText[more]) { button.title=dynamicText[more]; return; }
+    if(button.matches('.mark-edit')) { button.title="இந்த வினாவின் மதிப்பெண்ணை மாற்ற"; return; }
+    if(button.matches('.swap-icon')) {
+      const label=button.getAttribute('aria-label') || button.getAttribute('title');
+      button.title=label && !label.includes('${') ? label : "இந்த வினாவை மாற்ற அல்லது பூட்டு நிலையை மாற்ற";
+      return;
+    }
+    if(button.hasAttribute('data-fq-cancel')) { button.title="மாற்றங்களைச் சேமிக்காமல் திருத்தத்தை ரத்து செய்ய"; return; }
+    if(button.hasAttribute('data-fq-save')) { button.title="செய்த மாற்றத்தை இந்த வினாத்தாளில் மட்டும் சேமிக்க"; return; }
+    if(button.hasAttribute('data-fq-action')) { button.title="தேர்ந்தெடுத்த வினாவில் இந்தச் செயலைச் செய்ய"; return; }
+    if(button.classList.contains('feedback-submit')) { button.title="நிரப்பிய கருத்தை WhatsApp மூலம் அனுப்ப"; return; }
+    if(button.textContent.trim()) button.title=button.textContent.trim().replace(/\s+/g,' ');
+  }
+  function scan(root){
+    if(root.nodeType===1 && root.matches('button')) describe(root);
+    if(root.querySelectorAll) root.querySelectorAll('button').forEach(describe);
+  }
+  scan(document);
+  new MutationObserver(records=>{
+    records.forEach(record=>record.addedNodes.forEach(node=>{
+      if(node.nodeType===1) scan(node);
+    }));
+  }).observe(document.documentElement,{childList:true,subtree:true});
+})();
+</script>
+
 </body></html>
 
 <!-- 2026.12.06.14 | BUG FIX CONFIRMED: Dark-mode Class/Subject selector container now follows dark theme. -->
 
-<!-- CHANGELOG 2026.12.07.44: Based on confirmed Version 43. Moved the existing Regenerate button beside the Edit Question Paper toggle; retained its ID and existing enable/disable handler. Print button remains in its original action area. -->
+<!-- CHANGELOG 2026.12.07.46: Based on confirmed Version 43. Moved the existing Regenerate button beside the Edit Question Paper toggle; retained its ID and existing enable/disable handler. Print button remains in its original action area. -->
+
+<!-- CHANGELOG 2026.12.07.46: Added hover tooltips explaining the purpose of all existing and dynamically-created buttons. Preserves Version 43 blueprint/shuffle logic and Version 44 Regenerate placement. -->
+
+<!-- CHANGELOG 2026.12.07.46: Kept button hover tooltips and removed on-page explanatory helper text around paper editing, fixed-position selection, and set generation controls. -->
