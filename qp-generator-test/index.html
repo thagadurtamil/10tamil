@@ -1898,7 +1898,7 @@ function renderCustomPaper(){
   html+=`<div class="instruction custom-instruction"><span class="instruction-text">எவையேனும் ${row.answer} வினாக்களுக்கு மட்டும் விடையளிக்கவும்.</span><span class="instruction-marks">(${row.answer} × ${row.mark} = ${row.answer*row.mark})</span></div>`;
   for(const slot of customSlots.filter(x=>x.key===row.key)) html+=renderSlotHtml(slot);
  }
- html+='<div class="smallnote">வினாத்தாள் உருவாக்கி · TAU Marutham</div>';
+ html+='<div class="smallnote">தமிழ் வினாத்தாள் உருவாக்கி - Tamil Question Paper Generator</div>';
  $('paper').innerHTML=html;
  fitPaperColumnLayouts();
  bindPaperSelectors(true);
@@ -1992,7 +1992,7 @@ const titles={I:'பகுதி – I (மதிப்பெண்கள் –
 for(const s of paperSlots){let sec=sectionFor(s.n);if(sec==='II'&&s.n===22)html+=instructionHtml('<b>பிரிவு – 2:</b> எவையேனும் ஐந்து வினாக்களுக்கு மட்டும் விடையளிக்கவும். (5 × 2 = 10)');if(sec==='III'&&s.n===32)html+=instructionHtml('<b>பிரிவு – 2:</b> எவையேனும் இரண்டு வினாக்களுக்கு மட்டும் விடையளிக்கவும். 34-ஆவது வினாவிற்குக் கட்டாயமாக விடையளிக்கவும். (2 × 3 = 6)');if(sec==='III'&&s.n===35)html+=instructionHtml('<b>பிரிவு – 3:</b> எவையேனும் இரண்டு வினாக்களுக்கு மட்டும் விடையளிக்கவும். (2 × 3 = 6)');if(sec!==current){current=sec;html+=`<div class="part">${titles[sec]}</div>`;if(sec==='I')html+=instructionHtml('சரியான விடையைத் தேர்ந்தெடுத்து எழுதுக. (15 × 1 = 15)');if(sec==='II')html+=instructionHtml('<b>பிரிவு – 1:</b> எவையேனும் நான்கு வினாக்களுக்கு மட்டும் விடையளிக்கவும். 21-ஆவது வினாவிற்குக் கட்டாயமாக விடையளிக்கவும். (4 × 2 = 8)');if(sec==='III')html+=instructionHtml('<b>பிரிவு – 1:</b> எவையேனும் இரண்டு வினாக்களுக்கு மட்டும் விடையளிக்கவும். (2 × 3 = 6)'); if(sec==='IV')html+=instructionHtml('அனைத்து வினாக்களுக்கும் விடையளிக்கவும். (5 × 5 = 25)');if(sec==='V')html+=instructionHtml('அனைத்து வினாக்களுக்கும் விடையளிக்கவும். (3 × 8 = 24)')}
 html+=renderSlotHtml(s);
 }
-html+='<div class="smallnote">வினாத்தாள் உருவாக்கி · TAU Marutham</div>';$('paper').innerHTML=html;
+html+='<div class="smallnote">தமிழ் வினாத்தாள் உருவாக்கி - Tamil Question Paper Generator</div>';$('paper').innerHTML=html;
 fitPaperColumnLayouts();
 bindPaperSelectors(false)}
 function swap(n){let s=paperSlots.find(x=>x.n===n);if(!s)return;let old=new Set(paperSlots.filter(x=>x!==s).flatMap(x=>x.used));let replacements=s.mode==='splitChoice'?[pickOne(s42Pool(0).filter(x=>!old.has(x.id))),pickOne(s42Pool(1).filter(x=>!old.has(x.id)))].filter(Boolean):s.mode==='choice'?shuffle(singles(s.h).filter(x=>!old.has(x.id))).slice(0,2):s.mode==='parent'?[]:shuffle(singles(s.h).filter(x=>!old.has(x.id))).slice(0,1);
