@@ -1,4 +1,13 @@
 <!--
+VERSION 2026.12.08.124
+BASE: Tamil Question Paper Generator Version 2026.12.08.123.
+CHANGE: On mobile landscape / short landscape screens, the blue headline ribbon
+and navigation are returned to normal document flow and scroll away with the page.
+Portrait/mobile and desktop-wide layouts remain unchanged.
+PRESERVED: Question-box resizing, image crop/resize, dark-mode default,
+question bank, Firebase and all existing generator functionality.
+-->
+<!--
 VERSION 2026.12.08.123
 CHANGE: The setup section heading “வினாத்தாள்” is centered without the injected
 decorative icon that previously shifted the text. Other headings and icons unchanged.
@@ -2671,6 +2680,26 @@ body.dark #setupCard {
 #setupCard > h2 > .icon,
 #setupCard > h2 > i {
   display: none !important;
+}
+</style>
+
+<!-- QP VERSION 2026.12.08.124 — MOBILE LANDSCAPE HEADER SCROLLS AWAY -->
+<style id="qp-v20261208124-landscape-header-scroll">
+/* In phone/tablet landscape, the blue title ribbon must be part of normal
+   document flow so users can scroll it completely out of view.
+   The short-height condition also covers browsers using desktop-site layout. */
+@media screen and (orientation: landscape) and (max-height: 650px) and (max-width: 1800px) {
+  body .app-header {
+    position: relative !important;
+    top: auto !important;
+    inset-block-start: auto !important;
+    transform: none !important;
+  }
+  body .app-nav {
+    position: relative !important;
+    top: auto !important;
+    inset-block-start: auto !important;
+  }
 }
 </style>
 </head><!-- CHANGELOG 2026.12.06.18
