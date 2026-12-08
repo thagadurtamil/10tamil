@@ -1,4 +1,11 @@
 <!--
+VERSION 2026.12.08.125
+BASE: Tamil Question Paper Generator Version 2026.12.08.124.
+FIX: In mobile landscape, the headline ribbon continues to scroll away, while
+the hamburger menu button remains fixed at the top-right and its dropdown stays
+anchored to the floating button. Other orientations/layouts are unchanged.
+-->
+<!--
 VERSION 2026.12.08.124
 BASE: Tamil Question Paper Generator Version 2026.12.08.123.
 CHANGE: On mobile landscape / short landscape screens, the blue headline ribbon
@@ -2699,6 +2706,36 @@ body.dark #setupCard {
     position: relative !important;
     top: auto !important;
     inset-block-start: auto !important;
+  }
+}
+</style>
+
+<!-- QP VERSION 2026.12.08.125 — FLOATING HAMBURGER IN MOBILE LANDSCAPE -->
+<style id="qp-v20261208125-floating-landscape-menu">
+@media screen and (orientation: landscape) and (max-height: 650px) and (max-width: 1800px) {
+  /* Keep the title ribbon in normal flow so it scrolls off-screen, but detach
+     the hamburger control from that ribbon so it remains reachable. */
+  body .app-header .tools-dropdown {
+    position: fixed !important;
+    top: max(10px, env(safe-area-inset-top)) !important;
+    right: max(12px, env(safe-area-inset-right)) !important;
+    left: auto !important;
+    bottom: auto !important;
+    z-index: 20050 !important;
+    margin: 0 !important;
+    transform: none !important;
+  }
+  body .app-header #toolsMenuToggle {
+    position: relative !important;
+    z-index: 20051 !important;
+    pointer-events: auto !important;
+  }
+  body .app-header #toolsMenu {
+    position: absolute !important;
+    top: calc(100% + 8px) !important;
+    right: 0 !important;
+    left: auto !important;
+    z-index: 20052 !important;
   }
 }
 </style>
