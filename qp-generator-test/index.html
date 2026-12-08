@@ -1,5 +1,5 @@
 <!--
-VERSION 2026.12.08.102
+VERSION 2026.12.08.103
 CHANGE: Hide the Question Paper Preview heading and preview-only controls in print; remove the stray literal \\n text at the top of the page. Screen preview remains unchanged.
 CHANGE: Refined spacing between the lock icon, master checkbox and label; increased padding and gaps around the fixed question-number checkboxes to match the approved visual reference. No generation or locking logic changed.
 Based on Version 2026.12.08.97.
@@ -7,7 +7,7 @@ FIX: Align the lock icon, Fixed Position Lock master checkbox, and label
 horizontally as one compact row. Prevent flex wrapping and remove inherited
 positioning/margins that caused the checkbox to appear detached or centred.
 No question-selection or set-generation logic changed.
-Visible headline version badge: 2026.12.08.102.
+Visible headline version badge: 2026.12.08.103.
 -->
 <!--
 VERSION 2026.12.08.97
@@ -503,6 +503,45 @@ body.paper-print-mode #paper.paper textarea{background:#fff!important;color:#111
   #paper .paperq .inside-swap, #paper .paperq .inside-swap * { display: none !important; }
   #paper .paperq img { max-width: 100% !important; height: auto !important; }
   #paper .question { display: none !important; }
+}
+
+
+/* VERSION 2026.12.08.103 — PRINT FIX:
+   Remove the decorative blue strip above the exam-number boxes.
+   Keep the exam-number title and seven boxes visible in print. */
+@media print {
+  #paper .paper-set-topline,
+  #paper .multi-paper-set > .paper-set-topline {
+    display: flex !important;
+    min-height: 0 !important;
+    height: auto !important;
+    padding: 0 !important;
+    margin: 0 0 6mm !important;
+    background: transparent !important;
+    background-color: transparent !important;
+    background-image: none !important;
+    border: 0 !important;
+    outline: 0 !important;
+    box-shadow: none !important;
+    color: #111 !important;
+  }
+  #paper .paper-set-topline::before,
+  #paper .paper-set-topline::after,
+  #paper .paper-set-name {
+    display: none !important;
+    content: none !important;
+    background: transparent !important;
+    border: 0 !important;
+    box-shadow: none !important;
+  }
+  #paper .exam-number-wrap,
+  #paper .exam-number-title,
+  #paper .exam-number-boxes,
+  #paper .exam-number-box {
+    background: transparent !important;
+    background-image: none !important;
+    box-shadow: none !important;
+  }
 }
 
 /* Hide the browser print action only inside the Android WebView app. */
@@ -2449,7 +2488,7 @@ body.dark #previewCard .position-lock-panel label,
 
 
 <style id="premium-academic-theme-v101">
-/* Version 2026.12.08.102 — premium academic visual theme.
+/* Version 2026.12.08.103 — premium academic visual theme.
    Presentation-only overrides: question-bank, generation, Firebase and print logic unchanged. */
 
 /* Deep academic-blue canvas with subtle mathematical grid and glowing accents. */
