@@ -1,5 +1,5 @@
 <!--
-Question Bank Manager version QBM-2026.12.09.03
+Question Bank Manager version QBM-2026.12.09.04
 Added Public Exam metadata to question entry/edit and Saved Question Bank.
 Existing records remain compatible; existing records default to not marked.
 -->
@@ -448,7 +448,17 @@ async function loadMapLists(){
  const snap=await getDocs(classifications());
  window.__mapYears=[]; window.__mapExamNames=[];
  snap.forEach(d=>{if(d.id==="examYears")window.__mapYears=Array.isArray(d.data().values)?d.data().values:[];if(d.id==="examNames")window.__mapExamNames=Array.isArray(d.data().values)?d.data().values:[];});
+ // Synchronize every saved year + exam-name pair into the Public Exam dropdown used by New/Edit Question.
+ const mappingSnap=await getDocs(examMappings());
+ const mappedExamLabels=mappingSnap.docs.map(d=>{const x=d.data();return x.year&&x.examName?`${x.year} – ${x.examName}`:"";}).filter(Boolean);
+ if(mappedExamLabels.length){
+  const classSnap=await getDoc(doc(classifications(),"publicExams"));
+  const existing=classSnap.exists()&&Array.isArray(classSnap.data().values)?classSnap.data().values:[];
+  savedPublicExams=[...new Set([...existing,...mappedExamLabels])];
+  await setDoc(doc(classifications(),"publicExams"),{values:savedPublicExams,updatedAt:serverTimestamp()},{merge:true});
+ }
  fillMapListControls();
+ if(typeof refreshClassificationOptions==="function"&&$("publicExam"))refreshClassificationOptions(true);
 }
 async function saveMapList(kind,values){
  await setDoc(doc(classifications(),kind),{values:[...new Set(values)],updatedAt:serverTimestamp()},{merge:true});
@@ -529,6 +539,12 @@ async function saveActiveExamMapping(){
    batch.set(qref,{publicExamAsked:true,publicExamYear:activeExamMapping.year,publicExamType:activeExamMapping.name,publicExamHistory:history,updatedAt:serverTimestamp()},{merge:true});
   }
   await batch.commit();
+  const examLabel=`${activeExamMapping.year} – ${activeExamMapping.name}`;
+  const examClassSnap=await getDoc(doc(classifications(),"publicExams"));
+  const existingExamLabels=examClassSnap.exists()&&Array.isArray(examClassSnap.data().values)?examClassSnap.data().values:[];
+  savedPublicExams=[...new Set([...existingExamLabels,examLabel])];
+  await setDoc(doc(classifications(),"publicExams"),{values:savedPublicExams,updatedAt:serverTimestamp()},{merge:true});
+  if($("publicExam"))refreshClassificationOptions(true);
   all=all.map(q=>{if(!Object.values(mappings).some(x=>x.questionId===q.id))return q;const history=Array.isArray(q.publicExamHistory)?q.publicExamHistory.slice():[];if(!history.some(x=>String(x.year)===activeExamMapping.year&&x.examName===activeExamMapping.name))history.push({year:activeExamMapping.year,examName:activeExamMapping.name,mappingId:activeExamMapping.id});return {...q,publicExamAsked:true,publicExamYear:activeExamMapping.year,publicExamType:activeExamMapping.name,publicExamHistory:history};});
   msg(`Saved permanent mapping: ${Object.keys(mappings).length} question position(s).`,"ok");await renderSavedExamMappings();
  }catch(e){msg(`Could not save examination mapping: ${e.message}`,"error");}
