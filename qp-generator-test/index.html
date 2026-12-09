@@ -1,5 +1,10 @@
 <!--
-VERSION 2026.12.08.125
+VERSION 2026.12.09.127
+BASE: Tamil Question Paper Generator Version 2026.12.08.125.
+FEATURE: Public Exam question-source filtering for automatic generation, manual replacement, and question swaps.
+PRESERVED: Version 125 Firebase initialization, login flow, layouts, fonts, paper generation, preview, editing, locks, and print.
+--><!--
+VERSION 2026.12.09.127
 BASE: Tamil Question Paper Generator Version 2026.12.08.124.
 FIX: In mobile landscape, the headline ribbon continues to scroll away, while
 the hamburger menu button remains fixed at the top-right and its dropdown stays
@@ -273,7 +278,7 @@ Visible headline version badge: 2026.12.08.96.
   PRESERVED: Home + Hamburger menu, question bank, paper generation, language/theme,
              print/PDF controls, Firebase configuration, and existing functionality.
 -->
-<meta name="generator-version" content="2026.12.08.123">
+<meta name="generator-version" content="2026.12.09.127">
 <!-- CHANGELOG 2026.12.06.17
 BUG FIX — MOBILE HAMBURGER MENU INTERACTION: The dropdown now escapes the horizontally
   scrolling navigation container, is positioned within the visible viewport, and
@@ -2710,7 +2715,7 @@ body.dark #setupCard {
 }
 </style>
 
-<!-- QP VERSION 2026.12.08.125 — FLOATING HAMBURGER IN MOBILE LANDSCAPE -->
+<!-- QP VERSION 2026.12.09.127 — FLOATING HAMBURGER IN MOBILE LANDSCAPE -->
 <style id="qp-v20261208125-floating-landscape-menu">
 @media screen and (orientation: landscape) and (max-height: 650px) and (max-width: 1800px) {
   /* Keep the title ribbon in normal flow so it scrolls off-screen, but detach
@@ -2806,6 +2811,16 @@ MOBILE NAVIGATION:
     <label for="exam"><svg class="settings-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m4 20 4.5-1 11-11a2.1 2.1 0 0 0-3-3l-11 11L4 20Z"/><path d="m14.5 6.5 3 3"/></svg>தேர்வின் பெயர் / Exam Name</label>
     <input id="exam" placeholder="Enter the Exam Name">
   </div>
+</div>
+<div id="publicExamFilterPanel" class="field" style="margin:14px 0;padding:14px;border:1px solid #8aa7c5;border-radius:12px;background:rgba(31,49,72,.72);color:inherit">
+ <b style="display:block;margin-bottom:9px">பொதுத்தேர்வு வினா வடிகட்டி / Public Exam Question Filter</b>
+ <label for="publicExamFilterMode">வினா மூலம் / Question Source</label>
+ <select id="publicExamFilterMode" style="width:100%;margin:5px 0 10px"><option value="all">அனைத்து வினாக்களும் / All Questions</option><option value="public">பொதுத்தேர்வில் கேட்கப்பட்டவை மட்டும் / Public Exam Questions Only</option><option value="year">தேர்ந்தெடுத்த ஆண்டின் வினாக்கள் / Questions from Selected Year</option><option value="exam">தேர்ந்தெடுத்த தேர்வின் வினாக்கள் / Questions from Selected Examination</option></select>
+ <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:9px">
+  <div class="field"><label for="publicExamFilterYear">ஆண்டு / Exam Year</label><select id="publicExamFilterYear" style="width:100%"><option value="">ஆண்டைத் தேர்ந்தெடுக்கவும் / Select year</option></select></div>
+  <div class="field"><label for="publicExamFilterExam">தேர்வு / Examination</label><select id="publicExamFilterExam" style="width:100%"><option value="">தேர்வைத் தேர்ந்தெடுக்கவும் / Select examination</option></select></div>
+ </div>
+ <p class="muted" id="publicExamFilterStatus" aria-live="polite" style="margin:8px 0 0">அனைத்து வினாக்களும் பயன்படுத்தப்படும். / All questions are available.</p>
 </div>
 <p class="muted" id="publicStatus">பொது வினா வங்கி தயார்.</p>
 <div id="customModeFields" class="custom-mode-fields hidden">
@@ -3161,21 +3176,68 @@ function recordContentHtml(r){
  else {const table=tableDataHtml(r.tableData||r.table||r.rows||r.tableRows);if(table)content+=table;}
  return content;
 }
+function publicExamHistoryOf(r){
+ if(!r||typeof r!=='object')return [];
+ const raw=Array.isArray(r.publicExamHistory)?r.publicExamHistory:[];
+ const out=raw.map(x=>({year:String(x?.year??'').trim(),examName:String(x?.examName??x?.exam??x?.examType??'').trim()})).filter(x=>x.year||x.examName);
+ if(r.publicExamAsked===true||r.publicExamAsked==='true'){
+  const year=String(r.publicExamYear??'').trim(),examName=String(r.publicExamType??r.publicExamName??'').trim();
+  if((year||examName)&&!out.some(x=>x.year===year&&x.examName===examName))out.push({year,examName});
+  if(!out.length)out.push({year:'',examName:''});
+ }
+ return out;
+}
+function directPublicExamMatch(r){
+ const mode=$('publicExamFilterMode')?.value||'all';
+ if(mode==='all')return true;
+ const history=publicExamHistoryOf(r);
+ if(mode==='public')return history.length>0;
+ const year=$('publicExamFilterYear')?.value||'',exam=$('publicExamFilterExam')?.value||'';
+ if(mode==='year')return !!year&&history.some(x=>x.year===year);
+ if(mode==='exam')return !!year&&!!exam&&history.some(x=>x.year===year&&x.examName===exam);
+ return true;
+}
+function isPublicExamEligible(r,parent=null){
+ if(directPublicExamMatch(r))return true;
+ // Child records inherit a parent's public-exam mapping only when the parent
+ // itself matches the selected filter; directly mapped children remain independent.
+ return !!parent&&directPublicExamMatch(parent);
+}
+function filteredRecords(arr,parent=null){return (arr||[]).filter(r=>isPublicExamEligible(r,parent));}
+function refreshPublicExamFilterOptions(){
+ const all=[];for(const r of records){all.push(r);if(Array.isArray(r.children))for(const c of r.children)all.push({...c,parentId:r.id,heading:c.heading||r.heading});}
+ const years=[...new Set(all.flatMap(r=>publicExamHistoryOf(r).map(x=>x.year).filter(Boolean)))].sort((a,b)=>a.localeCompare(b,undefined,{numeric:true}));
+ const exams=[...new Set(all.flatMap(r=>publicExamHistoryOf(r).map(x=>x.examName).filter(Boolean)))].sort((a,b)=>a.localeCompare(b));
+ const y=$('publicExamFilterYear'),e=$('publicExamFilterExam');if(!y||!e)return;
+ const oldY=y.value,oldE=e.value;
+ y.innerHTML='<option value="">ஆண்டைத் தேர்ந்தெடுக்கவும் / Select year</option>'+years.map(v=>`<option value="${esc(v)}">${esc(v)}</option>`).join('');
+ e.innerHTML='<option value="">தேர்வைத் தேர்ந்தெடுக்கவும் / Select examination</option>'+exams.map(v=>`<option value="${esc(v)}">${esc(v)}</option>`).join('');
+ if(years.includes(oldY))y.value=oldY;if(exams.includes(oldE))e.value=oldE;
+ updatePublicExamFilterUi();
+}
+function updatePublicExamFilterUi(){
+ const mode=$('publicExamFilterMode')?.value||'all',y=$('publicExamFilterYear'),e=$('publicExamFilterExam');
+ if(y)y.disabled=!(mode==='year'||mode==='exam');if(e)e.disabled=mode!=='exam';
+ if(mode==='exam'&&y&&e&&y.value){const options=[...new Set(records.flatMap(r=>publicExamHistoryOf(r).filter(x=>x.year===y.value).map(x=>x.examName).filter(Boolean)))].sort();const current=e.value;e.innerHTML='<option value="">தேர்வைத் தேர்ந்தெடுக்கவும் / Select examination</option>'+options.map(v=>`<option value="${esc(v)}">${esc(v)}</option>`).join('');if(options.includes(current))e.value=current;}
+ const count=records.filter(r=>isPublicExamEligible(r)).length;
+ const msg=mode==='all'?'அனைத்து வினாக்களும் பயன்படுத்தப்படும். / All questions are available.':mode==='public'?`பொதுத்தேர்வில் கேட்கப்பட்ட வினாக்கள் மட்டும். / Public exam questions only (${count}).`:mode==='year'?`தேர்ந்தெடுத்த ஆண்டின் வினாக்கள். / Select an exam year (${count}).`: `ஆண்டு மற்றும் தேர்வைத் தேர்ந்தெடுக்கவும். / Select year and examination (${count}).`;
+ const statusEl=$('publicExamFilterStatus');if(statusEl)statusEl.textContent=msg;
+}
 function childrenOf(parent){
- // Support both bank formats: legacy linked child documents and the newer
- // single parent document that embeds its sub-questions in parent.children.
+ // Support linked child documents and embedded child objects; apply the same
+ // public-exam eligibility rule to every child candidate.
  const linked=records.filter(r=>String(r.parentId||'')===String(parent.id)&&type(r)==='child');
- if(linked.length)return linked;
- if(Array.isArray(parent.children))return parent.children.map((c,i)=>({
+ let children=linked.length?linked:(Array.isArray(parent.children)?parent.children.map((c,i)=>({
    id:String(c.id||`${parent.id}${c.suffix||String.fromCharCode(65+i)}`),
-   heading:parent.heading,recordType:'child',parentId:parent.id,
+   heading:c.heading||parent.heading,recordType:'child',parentId:parent.id,
    content:c.content??c.question??c.text??'',options:c.options??c.choices??[],
    answer:c.answer??'',imageData:c.imageData??c.imageUrl??null,
-   marks:c.marks??null,lessonNo:parent.lessonNo??null,portion:parent.portion??null
- })).filter(c=>String(c.content||'').trim());
- return [];
+   marks:c.marks??null,lessonNo:c.lessonNo??parent.lessonNo??null,portion:c.portion??parent.portion??null,
+   publicExamAsked:c.publicExamAsked,publicExamYear:c.publicExamYear,publicExamType:c.publicExamType,publicExamHistory:c.publicExamHistory
+ })).filter(c=>String(c.content||'').trim()):[]);
+ return filteredRecords(children,parent);
 }
-function pool(h){return records.filter(r=>heading(r)===h)}
+function pool(h){return filteredRecords(records.filter(r=>heading(r)===h))}
 function singles(h){return pool(h).filter(r=>type(r)==='single'||(type(r)==='parent'&&!childrenOf(r).length))}
 function parents(h){return pool(h).filter(r=>type(r)==='parent'&&childrenOf(r).length)}
 function questionFingerprint(r){return String(text(r)||'').replace(/<[^>]*>/g,' ').replace(/&nbsp;/gi,' ').replace(/[\s\u200b]+/g,' ').replace(/[.,;:!?\u0964\u0965]/g,'').trim().toLocaleLowerCase();}
@@ -3306,6 +3368,8 @@ function applySelection(n,index,id,isCustom=false){
   const source=isCustom?customSlots:paperSlots;
   const slot=source.find(x=>x.n===n); if(!slot)return;
   const chosen=records.find(r=>String(r.id)===String(id)); if(!chosen)return;
+  const parentForEligibility=chosen.parentId?records.find(r=>String(r.id)===String(chosen.parentId)):null;
+  if(!isPublicExamEligible(chosen,parentForEligibility)){window.alert(uiLanguage==='en'?'This question does not match the selected Public Exam filter.':'இந்த வினா தேர்ந்தெடுத்த பொதுத்தேர்வு வடிகட்டிக்குப் பொருந்தவில்லை.');if(isCustom)renderCustomPaper();else renderPaper();return;}
   slot.__manualTargetIndex=index;
   if(manualSelectionConflicts(chosen,slot,source)){
     window.alert(uiLanguage==='en'?'This question already exists in the question paper':'இந்த வினா ஏற்கனவே வினாத்தாளில் உள்ளது');
@@ -3481,7 +3545,7 @@ function refreshCustomQuestionFilters(){
 }
 function customCandidates(mark){
  const chosenHeadings=selectedHeadingFilter(),chosenLessons=selectedLessonFilter(),chosenPortions=selectedPortionFilter(),chosenCategories=selectedCategoryFilter();
- return records.filter(r=>{
+ return filteredRecords(records).filter(r=>{
   if(markValue(r)!==Number(mark) || r.parentId || type(r)==='child') return false;
   const h=String(heading(r)||'').trim().toUpperCase();
   const lesson=String(r.lessonNo??'').trim(),portion=String(r.portion??'').trim(),category=String(r.category??'').trim();
@@ -3670,7 +3734,7 @@ fitPaperColumnLayouts();
 bindPaperSelectors(false)}
 function swap(n){let s=paperSlots.find(x=>x.n===n);if(!s)return;let old=new Set(paperSlots.filter(x=>x!==s).flatMap(x=>x.used));let replacements=s.mode==='splitChoice'?[pickOne(s42Pool(0).filter(x=>!old.has(x.id))),pickOne(s42Pool(1).filter(x=>!old.has(x.id)))].filter(Boolean):s.mode==='choice'?shuffle(singles(s.h).filter(x=>!old.has(x.id))).slice(0,2):s.mode==='parent'?[]:shuffle(singles(s.h).filter(x=>!old.has(x.id))).slice(0,1);
 if(s.mode==='visual'){let p=pickOne(parents(s.h),old);if(p){let ch=pickOne(childrenOf(p));if(ch){s.items=[item(p,{visual:item(ch)})];s.used=[p.id,ch.id]}else alert('இந்தக் காட்சிக்கான child பதிவு இல்லை.')}else alert('Category Q-இல் parent பதிவு இல்லை.')}else if(s.mode==='splitChoice'&&replacements.length===2){s.items=replacements.map(item);s.used=replacements.map(x=>x.id)}else if(s.mode==='choice'&&replacements.length>=2){s.items=replacements.map(item);s.used=replacements.map(x=>x.id)}else if(s.mode==='parent'){let p=s.items[0]?.record||pickOne(parents(s.h));if(p){let ch=shuffle(childrenOf(p)).slice(0,2);s.items=[item(p,{children:ch.map(item)})];s.used=[p.id,...ch.map(x=>x.id)]}}else if(s.mode==='shared'){let p=pickOne(parents(s.h));if(p){let ch=shuffle(childrenOf(p)).slice(0,s.h==='B'?4:3);s.items=[item(p,{children:ch.map(item)})];s.used=[p.id,...ch.map(x=>x.id)]}}else if(replacements.length){s.items=[item(replacements[0])];s.used=[replacements[0].id]}else alert('இந்தத் தலைப்பில் மாற்று வினா இல்லை.');renderPaper()}
-function showBank(){ refreshCustomQuestionFilters();$('total').textContent=records.length;$('headings').textContent=new Set(records.map(heading).filter(Boolean)).size;$('setupCard').classList.remove('hidden');let c={};records.forEach(r=>{let h=heading(r)||'?';c[h]=(c[h]||0)+1});$('counts').innerHTML='<p class="muted">'+Object.entries(c).sort((a,b)=>a[0].localeCompare(b[0])).map(([h,n])=>`${h}: ${n}`).join(' · ')+'</p>';}
+function showBank(){ refreshPublicExamFilterOptions(); refreshCustomQuestionFilters();$('total').textContent=records.length;$('headings').textContent=new Set(records.map(heading).filter(Boolean)).size;$('setupCard').classList.remove('hidden');let c={};records.forEach(r=>{let h=heading(r)||'?';c[h]=(c[h]||0)+1});$('counts').innerHTML='<p class="muted">'+Object.entries(c).sort((a,b)=>a[0].localeCompare(b[0])).map(([h,n])=>`${h}: ${n}`).join(' · ')+'</p>';}
 async function loadSavedLessonOptions(uid){
  try{
   const snap=await getDocs(collection(db,'users',uid,'classifications'));
@@ -3680,8 +3744,18 @@ async function loadSavedLessonOptions(uid){
 }
 async function loadBank(uid){try{const snap=await getDocs(collection(db,'users',uid,'questions'));records=snap.docs.map(d=>({id:d.id,...d.data()}));await loadSavedLessonOptions(uid);showBank();$('publish').classList.toggle('hidden',uid!==TEACHER_UID);status('ஆசிரியர் வினா வங்கி ஏற்றப்பட்டது. '+records.length+' பதிவுகள்.');}catch(e){status('ஆசிரியர் வினா வங்கியை வாசிக்க முடியவில்லை: '+e.message,true)}}
 async function loadPublicBank(){try{const snap=await getDocs(collection(db,'publicQuestions'));const docs=snap.docs;const lessonMeta=docs.find(d=>d.id==='_metadata_lessons');savedLessonOptions=lessonMeta&&Array.isArray(lessonMeta.data().values)?lessonMeta.data().values.map(v=>String(v??'').trim()).filter(Boolean):[];records=docs.filter(d=>d.id!=='_metadata_lessons').map(d=>({id:d.id,...d.data()}));showBank();$('publish').classList.add('hidden');status(records.length?'':'பொது வினா வங்கி இன்னும் வெளியிடப்படவில்லை. ஆசிரியர் உள்நுழைந்து வெளியிட வேண்டும்.',!records.length);}catch(e){status('பொது வினா வங்கியை வாசிக்க முடியவில்லை. Firebase விதிகளில் publicQuestions வாசிப்பு அனுமதி உள்ளதா எனச் சரிபார்க்கவும். '+e.message,true)}}
-function publicProjection(r){const out={};for(const k of ['content','question','text','heading','marks','lessonNo','portion','options','choices','recordType','parentId','children','imageData','imageUrl','imageURL','mediaUrl','downloadURL','image','url','src','tableHtml','tableHTML','htmlTable','tableData','table','rows','tableRows'])if(r[k]!==undefined)out[k]=r[k];return out;}
+function publicProjection(r){const out={};for(const k of ['content','question','text','heading','marks','lessonNo','portion','options','choices','recordType','parentId','children','imageData','imageUrl','imageURL','mediaUrl','downloadURL','image','url','src','tableHtml','tableHTML','htmlTable','tableData','table','rows','tableRows','publicExamAsked','publicExamYear','publicExamType','publicExamName','publicExamHistory'])if(r[k]!==undefined)out[k]=r[k];return out;}
 async function publishPublicBank(){if(!currentUser||currentUser.uid!==TEACHER_UID){status('இந்த ஆசிரியர் கணக்கிற்கு வெளியிட அனுமதி இல்லை.',true);return;}try{$('publish').disabled=true;status('பொது வினா வங்கியைப் பாதுகாப்பாக வெளியிடுகிறது…');for(let i=0;i<records.length;i+=400){const batch=writeBatch(db);for(const r of records.slice(i,i+400))batch.set(doc(db,'publicQuestions',r.id),publicProjection(r));await batch.commit();}status('வெற்றிகரமாக வெளியிடப்பட்டது. '+records.length+' பதிவுகள். answer, notes, importedAt போன்ற புலங்கள் வெளியிடப்படவில்லை.');}catch(e){status('வெளியிட முடியவில்லை: '+e.message,true)}finally{$('publish').disabled=false;}}
+
+// Public Exam source filter: shared by standard/custom generation and manual selection.
+['publicExamFilterMode','publicExamFilterYear','publicExamFilterExam'].forEach(id=>$(id)?.addEventListener('change',()=>{
+ updatePublicExamFilterUi();
+ if($('previewCard')&&!$('previewCard').classList.contains('hidden')){
+  clearGeneratedPaper();
+  const note=uiLanguage==='en'?'Public Exam filter changed. Generate the paper again to apply it.':'பொதுத்தேர்வு வடிகட்டி மாற்றப்பட்டது. அதைப் பயன்படுத்த வினாத்தாளை மீண்டும் உருவாக்கவும்.';
+  status(note);
+ }
+}));
 
 // Theme and interface language controls. Paper content/question bank text is not translated.
 const uiTamilToEnglish={
