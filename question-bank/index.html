@@ -1,5 +1,5 @@
 <!--
-Question Bank Manager version QBM-2026.12.09.05
+Question Bank Manager version QBM-2026.12.10.07
 Added Public Exam metadata to question entry/edit and Saved Question Bank.
 Existing records remain compatible; existing records default to not marked.
 -->
@@ -78,7 +78,10 @@ body.dark #themeToggle{background:#29384d;color:#f8fafc;border:1px solid #52647c
 <div class="field full"><label>Record ID</label><input id="qid" readonly></div>
 <div class="field"><label>Lesson No.</label><select id="lessonNo"><option value="">Select lesson</option></select><div class="actions"><button type="button" class="secondary" id="addLesson">+ Add New Lesson</button><button type="button" class="secondary" id="editLesson">Edit Lesson</button><button type="button" class="danger" id="deleteLesson">Delete Lesson</button></div></div>
 <div class="field"><label>Portion / Category</label><select id="portion"><option value="">Select portion / category</option></select><div class="actions"><button type="button" class="secondary" id="addPortion">+ Add New Category</button><button type="button" class="secondary" id="editPortion">Edit Category</button><button type="button" class="danger" id="deletePortion">Delete Category</button></div></div>
-<div class="field"><label>Public Exam (optional)</label><select id="publicExam"><option value="">Not selected</option></select><div class="actions"><button type="button" class="secondary" id="addPublicExam">+ Add Exam</button><button type="button" class="secondary" id="editPublicExam">Edit Exam</button><button type="button" class="danger" id="deletePublicExam">Delete Exam</button></div><span class="hint">Optional. Add an exam name once, then select it for any question that appeared in that exam.</span></div>
+<div class="field"><label>Public Exam Year</label><select id="questionExamYear"><option value="">Select year</option></select><div class="actions"><button type="button" class="secondary" id="addQuestionExamYear">+ Add Year</button></div></div>
+<div class="field"><label>Public Exam Name</label><select id="questionExamName"><option value="">Select exam name</option></select><div class="actions"><button type="button" class="secondary" id="addQuestionExamName">+ Add Exam Name</button></div></div>
+<div class="field"><label>Public Exam Q.No</label><input id="questionExamNo" type="text" inputmode="numeric" placeholder="e.g. 12 or 12(a)"><span class="hint">Enter the question number as printed in this selected public examination.</span></div>
+<select id="publicExam" class="hidden"><option value="">Not selected</option></select>
 <div class="field full hidden" id="parentWrap"><label>Parent ID</label><select id="parentId"><option value="">Select parent</option></select></div>
 <div class="field full hidden" id="categoryWrap"><label>Question category</label><select id="category"><option value="">Select category</option><option>மொழிபெயர்க்க</option><option>நிற்க அதற்குத் தக</option></select></div>
 <div class="field full" id="contentWrap"><label id="contentLabel">Question / content (Tamil)</label><textarea id="content" placeholder="Paste Tamil content here"></textarea></div>
@@ -437,7 +440,7 @@ function updateKind(){
 }
 async function loadParents(){let h=$("heading").value;let parents=all.filter(x=>x.heading===h&&x.recordType==="parent");$("parentId").innerHTML='<option value="">Select parent</option>'+parents.map(x=>`<option value="${safe(x.id)}">${safe(x.id)} – ${safe(x.content||x.question||"")}</option>`).join("");}
 function addChildRow(value="", options=[], answer="", imageData=""){let d=document.createElement("div");d.className="subbox";let isPoem=$("heading").value==="B"&&$("kind").value==="poem";let opts=Array.isArray(options)?(isPoem?formatChoiceLines(options):options.join("\n")):(options||"");d.innerHTML=isPoem?`<div class="field"><label>Sub-question (Tamil)</label><textarea class="child-content" placeholder="Enter the MCQ question">${safe(value)}</textarea></div><div class="field" style="margin-top:8px"><label>Four choices – one choice per line (அ), ஆ), இ), ஈ))</label><textarea class="child-options" placeholder="அ) Choice 1\nஆ) Choice 2\nஇ) Choice 3\nஈ) Choice 4">${safe(opts)}</textarea></div><div class="field" style="margin-top:8px"><label>Correct answer (optional)</label><input class="child-answer" placeholder="Optional – e.g. அ)" value="${safe(answer)}"></div><div class="field" style="margin-top:8px"><label>Optional image for this sub-question</label><input class="child-image" type="file" accept="image/jpeg,image/png,image/webp"><img class="child-image-preview hidden" alt="Sub-question image" style="max-width:160px;max-height:120px;object-fit:contain"><button type="button" class="child-image-remove secondary hidden">Remove image</button></div><div class="actions"><button type="button" class="dangerlink">Remove this sub-question</button></div>`:`<div class="field"><label>Sub-question (Tamil)</label><textarea class="child-content" placeholder="Sub-question (Tamil)">${safe(value)}</textarea></div><div class="field" style="margin-top:8px"><label>Optional image for this sub-question</label><input class="child-image" type="file" accept="image/jpeg,image/png,image/webp"><img class="child-image-preview hidden" alt="Sub-question image" style="max-width:160px;max-height:120px;object-fit:contain"><button type="button" class="child-image-remove secondary hidden">Remove image</button></div><div class="actions"><button type="button" class="dangerlink">Remove</button></div>`;let fi=d.querySelector(".child-image"),pv=d.querySelector(".child-image-preview"),rm=d.querySelector(".child-image-remove");d.dataset.imageData=imageData||"";if(imageData){pv.src=imageData;pv.classList.remove("hidden");rm.classList.remove("hidden");}fi.onchange=async()=>{try{d.dataset.imageData=await compressImage(fi.files[0]);pv.src=d.dataset.imageData;pv.classList.remove("hidden");rm.classList.remove("hidden");}catch(e){msg(e.message,"error");fi.value="";}};rm.onclick=()=>{d.dataset.imageData="";fi.value="";pv.removeAttribute("src");pv.classList.add("hidden");rm.classList.add("hidden");};d.querySelector(".actions button").onclick=()=>d.remove();$("children").append(d);}
-function clear(){editing=null;childDraft=[];$("save").dataset.mode="add";$("formTitle").textContent="Add bank entry";$("save").textContent="Save entry";$("cancel").classList.add("hidden");["marks","content","subheading","options","answer","source","notes","questionImage"].forEach(x=>$(x).value="");$("publicExam").value="";$("lessonNo").value="";$("portion").value="";setMainImage("");$("children").innerHTML="";$("kind").value=defaultKind($("heading").value);$("category").value="";updateKind();refreshId();}
+function clear(){editing=null;childDraft=[];$("save").dataset.mode="add";$("formTitle").textContent="Add bank entry";$("save").textContent="Save entry";$("cancel").classList.add("hidden");["marks","content","subheading","options","answer","source","notes","questionImage"].forEach(x=>$(x).value="");$("publicExam").value="";$("questionExamYear").value="";$("questionExamName").value="";$("questionExamNo").value="";$("lessonNo").value="";$("portion").value="";setMainImage("");$("children").innerHTML="";$("kind").value=defaultKind($("heading").value);$("category").value="";updateKind();refreshId();}
 async function refreshId(){if(!user||editing)return;let code=$("heading").value,k=$("kind").value;$("qid").value=k==="child"?"(allocated on save)":await nextId(code);}
 async function load(){let s=await getDocs(col());all=s.docs.map(d=>({id:d.id,...d.data()}));await loadClassificationLists();await syncPublicExamOptions();refreshClassificationOptions();consoleFillSelectors();consoleFillLegacyParents();render();loadParents();}
 
@@ -452,16 +455,20 @@ async function syncPublicExamOptions(){
   if(d.id==="examNames")window.__mapExamNames=Array.isArray(d.data().values)?d.data().values:[];
  });
  const labels=[];
- // Year and exam-name lists are shared master lists; expose every valid combination in New/Edit Entry.
- for(const year of mapYearValues())for(const examName of mapExamValues())labels.push(`${year} – ${examName}`);
- // Also retain labels already used in permanent mappings, including mappings created before this synchronization fix.
+ // Only register examination pairs that actually exist in saved mappings or question histories.
+ // Do not create every possible Year × Exam Name combination.
  const mappingSnap=await getDocs(examMappings());
  mappingSnap.forEach(d=>{const x=d.data();if(x.year&&x.examName)labels.push(`${x.year} – ${x.examName}`);});
+ all.forEach(r=>{
+  questionExamHistory(r).forEach(x=>{if(x.year&&x.examName)labels.push(`${x.year} – ${x.examName}`);});
+  const legacy=String(r.publicExam||"").trim();if(legacy)labels.push(legacy);
+ });
  const existing= snap.docs.find(d=>d.id==="publicExams");
  const oldValues=existing&&Array.isArray(existing.data().values)?existing.data().values:[];
- savedPublicExams=[...new Set([...oldValues,...labels,...all.map(r=>String(r.publicExam||"").trim()).filter(Boolean)])].filter(Boolean);
+ savedPublicExams=[...new Set([...oldValues,...labels])].filter(Boolean);
  await setDoc(doc(classifications(),"publicExams"),{values:savedPublicExams,updatedAt:serverTimestamp()},{merge:true});
  if($("publicExam"))refreshClassificationOptions(true);
+ fillMapListControls();
 }
 async function loadMapLists(){
  await syncPublicExamOptions();
@@ -472,14 +479,53 @@ async function saveMapList(kind,values){
  await loadMapLists();
 }
 function fillMapListControls(){
- const fill=(id,vals,placeholder)=>{const el=$(id),old=el.value;el.innerHTML=`<option value="">${placeholder}</option>`+vals.map(v=>`<option value="${safe(v)}">${safe(v)}</option>`).join("");if(vals.includes(old))el.value=old;};
+ const fill=(id,vals,placeholder)=>{const el=$(id);if(!el)return;const old=el.value;el.innerHTML=`<option value="">${placeholder}</option>`+vals.map(v=>`<option value="${safe(v)}">${safe(v)}</option>`).join("");if(vals.includes(old))el.value=old;};
  fill("mapYear",mapYearValues(),"Select year");fill("mapExamName",mapExamValues(),"Select exam name");
+ fill("questionExamYear",mapYearValues(),"Select year");fill("questionExamName",mapExamValues(),"Select exam name");
+ const params=new URLSearchParams(location.search);if(params.get("newQuestionExamYear"))$("questionExamYear").value=params.get("newQuestionExamYear");if(params.get("newQuestionExamName"))$("questionExamName").value=params.get("newQuestionExamName");if(params.get("newQuestionExamNo"))$("questionExamNo").value=params.get("newQuestionExamNo");
 }
-async function addMapListValue(kind,label){
+async function addMapListValue(kind,label,target="mapping"){
  const value=prompt(`Add ${label}:`);if(value===null)return;const v=value.trim();if(!v){msg(`Enter a valid ${label}.`,"error");return;}
  const values=kind==="examYears"?mapYearValues():mapExamValues();
  if(values.some(x=>x.toLowerCase()===v.toLowerCase())){msg(`${label} already exists.`,"error");return;}
- try{await saveMapList(kind,[...values,v]);$(kind==="examYears"?"mapYear":"mapExamName").value=v;await syncPublicExamOptions();msg(`${label} saved permanently. Public Exam options in New/Edit Entry have been refreshed.`,"ok");}catch(e){msg(`Could not save ${label}: ${e.message}`,"error");}
+ try{
+  await saveMapList(kind,[...values,v]);
+  const id=kind==="examYears"?(target==="question"?"questionExamYear":"mapYear"):(target==="question"?"questionExamName":"mapExamName");
+  $(id).value=v;
+  await syncPublicExamOptions();
+  fillMapListControls();
+  $(id).value=v;
+  msg(`${label} saved to the shared examination list. It is now available in both tabs.`,"ok");
+ }catch(e){msg(`Could not save ${label}: ${e.message}`,"error");}
+}
+function questionExamHistory(record){
+ const list=Array.isArray(record?.publicExamHistory)?record.publicExamHistory.slice():[];
+ // Preserve older records that used only the combined Public Exam text field.
+ if(!list.length&&record?.publicExam){
+  const raw=String(record.publicExam).trim();
+  const match=raw.match(/^(\d{4})\s*[–—-]\s*(.+)$/);
+  if(match)list.push({year:match[1],examName:match[2],questionNo:record.publicExamQuestionNo||""});
+ }
+ return list;
+}
+function selectedQuestionExam(){
+ return {year:String($("questionExamYear")?.value||""),examName:String($("questionExamName")?.value||""),questionNo:String($("questionExamNo")?.value||"").trim()};
+}
+function setQuestionExamFields(record){
+ const hist=questionExamHistory(record||{});
+ const selected=hist[hist.length-1]||{};
+ $("questionExamYear").value=selected.year||record?.publicExamYear||"";
+ $("questionExamName").value=selected.examName||record?.publicExamType||"";
+ $("questionExamNo").value=selected.questionNo||record?.publicExamQuestionNo||"";
+}
+function mergeQuestionExamHistory(existing,entry){
+ const hist=questionExamHistory(existing||{});
+ if(!entry.year&&!entry.examName&&!entry.questionNo)return hist;
+ if(!entry.year||!entry.examName||!entry.questionNo)throw Error("For a public-exam question, select Year, Exam Name and enter Q.No.");
+ const idx=hist.findIndex(x=>String(x.year)===entry.year&&String(x.examName)===entry.examName);
+ const value={...entry};
+ if(idx>=0)hist[idx]=value;else hist.push(value);
+ return hist;
 }
 function mappingSlots(){
  const slots=[];
@@ -489,9 +535,14 @@ function mappingSlots(){
  }
  return slots;
 }
-function eligibleQuestionRecords(heading){
- return all.filter(r=>r.heading===heading&&!["parent"].includes(String(r.recordType||"").toLowerCase())&&String(r.content||r.question||"").trim())
-  .sort((a,b)=>a.id.localeCompare(b.id,undefined,{numeric:true}));
+function normalizeExamQNo(v){return String(v??"").toLowerCase().replace(/[^0-9a-z]/g,"");}
+function eligibleQuestionRecords(heading,slotKey){
+ const year=$("mapYear").value,name=$("mapExamName").value;
+ return all.filter(r=>{
+  if(r.heading!==heading||String(r.recordType||"").toLowerCase()==="parent"||!String(r.content||r.question||"").trim())return false;
+  if(!year||!name)return false;
+  return questionExamHistory(r).some(x=>String(x.year)===year&&String(x.examName)===name&&normalizeExamQNo(x.questionNo)===normalizeExamQNo(slotKey));
+ }).sort((a,b)=>a.id.localeCompare(b.id,undefined,{numeric:true}));
 }
 function buildMappingRows(saved={}){
  const body=$("mappingRows");
@@ -503,12 +554,12 @@ function buildMappingRows(saved={}){
  }).join("");
  body.querySelectorAll("tr").forEach(row=>{
   const heading=row.querySelector(".map-heading"),question=row.querySelector(".map-question");
-  const fillQuestions=()=>{const chosen=question.dataset.selected||"";const records=eligibleQuestionRecords(heading.value);question.innerHTML='<option value="">Select question</option>'+records.map(r=>`<option value="${safe(r.id)}">${safe(r.id)} – ${safe((r.content||r.question||"").slice(0,150))}</option>`).join("");if(records.some(r=>r.id===chosen))question.value=chosen;else question.value="";const rec=all.find(r=>r.id===question.value);row.querySelector(".map-question-preview").textContent=rec?`Selected: ${rec.id}`:"";};
+  const fillQuestions=()=>{const chosen=question.dataset.selected||"";const records=eligibleQuestionRecords(heading.value,row.dataset.slot);question.innerHTML='<option value="">Select question</option>'+records.map(r=>{const exam=questionExamHistory(r).find(x=>String(x.year)===$("mapYear").value&&String(x.examName)===$("mapExamName").value);return `<option value="${safe(r.id)}">${safe(r.id)} · Q.${safe(exam?.questionNo||"—")} – ${safe((r.content||r.question||"").slice(0,150))}</option>`;}).join("");if(records.some(r=>r.id===chosen))question.value=chosen;else question.value="";const rec=all.find(r=>r.id===question.value);row.querySelector(".map-question-preview").textContent=rec?`Selected: ${rec.id}`:"";};
   heading.addEventListener("change",()=>{question.dataset.selected="";fillQuestions();});
   question.addEventListener("change",()=>{question.dataset.selected=question.value;const rec=all.find(r=>r.id===question.value);row.querySelector(".map-question-preview").textContent=rec?`Selected: ${rec.id}`:"";});
   row.querySelector(".map-new-question").addEventListener("click",()=>{
    const h=heading.value;if(!h){msg("Select a heading before adding a new question.","error");return;}
-   const url=new URL(location.href);url.searchParams.set("newQuestionForHeading",h);
+   const url=new URL(location.href);url.searchParams.set("newQuestionForHeading",h);url.searchParams.set("newQuestionExamYear",$("mapYear").value);url.searchParams.set("newQuestionExamName",$("mapExamName").value);url.searchParams.set("newQuestionExamNo",row.dataset.slot);
    window.open(url.toString(),"_blank","noopener");
   });
   fillQuestions();
@@ -573,13 +624,15 @@ $("tabExamMapping").addEventListener("click",()=>showMainTab("mapping"));
 $("backToBank").addEventListener("click",()=>showMainTab("bank"));
 $("addMapYear").addEventListener("click",()=>addMapListValue("examYears","examination year"));
 $("addMapExamName").addEventListener("click",()=>addMapListValue("examNames","exam name"));
+$("addQuestionExamYear").addEventListener("click",()=>addMapListValue("examYears","examination year","question"));
+$("addQuestionExamName").addEventListener("click",()=>addMapListValue("examNames","exam name","question"));
 $("createExamMapping").addEventListener("click",()=>openExamMapping().catch(e=>msg(e.message,"error")));
 $("saveExamMapping").addEventListener("click",saveActiveExamMapping);
 $("reloadExamMapping").addEventListener("click",()=>openExamMapping().catch(e=>msg(e.message,"error")));
 $("refreshMapQuestions").addEventListener("click",()=>load().then(()=>activeExamMapping?openExamMapping():null).catch(e=>msg(e.message,"error")));
 
 window.addEventListener("message",e=>{if(e.data?.type==="QBM_QUESTION_SAVED"){load().then(()=>{if(activeExamMapping)openExamMapping();msg("New question loaded from the Question Bank.","ok");}).catch(err=>msg(err.message,"error"));}});
-function render(){let f=$("filter").value,l=$("filterLesson").value,q=$("search").value.toLowerCase();let rows=all.filter(r=>(!f||r.heading===f)&&(!l||String(r.lessonNo||"").trim()===l)&&(!q||(r.id+" "+(r.content||r.question||"")+" "+(r.subheading||"")+" "+(r.parentId||"")).toLowerCase().includes(q))).sort((a,b)=>a.heading.localeCompare(b.heading)||(SUBHEADING_HEADINGS.includes(a.heading)?String(a.subheading||""):"").localeCompare((SUBHEADING_HEADINGS.includes(b.heading)?String(b.subheading||""):""),undefined,{numeric:true})||a.id.localeCompare(b.id,undefined,{numeric:true}));$("total").textContent=all.length;$("headCount").textContent=new Set(all.map(x=>x.heading)).size;$("legacyCount").textContent=all.filter(isLegacy).length;$("rows").innerHTML=rows.map(r=>`<tr><td><b>${safe(r.id)}</b></td><td>${safe(headingName(r.heading))}</td><td><span class="tag">${safe(r.recordType||"legacy")}</span></td><td>${safe(r.lessonNo||"—")}</td><td>${safe(r.portion||"—")}</td><td>${safe(r.marks??"—")}</td><td>${r.publicExam?safe(r.publicExam):(r.publicExamAsked?`Yes${r.publicExamYear?` · ${safe(r.publicExamYear)}`:""}${r.publicExamType?`<br><small>${safe(r.publicExamType)}</small>`:""}`:"—")}</td><td>${safe(SUBHEADING_HEADINGS.includes(r.heading)?(r.subheading||"—"):"—")}</td><td class="qtext">${safe((r.content||r.question||"").slice(0,260))}${r.parentId?`<br><small>Parent: ${safe(r.parentId)}</small>`:""}</td><td><button class="secondary" data-edit="${safe(r.id)}">Edit</button> <button class="danger" data-del="${safe(r.id)}">Delete</button></td></tr>`).join("")||'<tr><td colspan="10" class="hint">No matching records.</td></tr>';$("rows").querySelectorAll("[data-edit]").forEach(b=>b.onclick=()=>edit(b.dataset.edit));$("rows").querySelectorAll("[data-del]").forEach(b=>b.onclick=()=>remove(b.dataset.del));}
+function render(){let f=$("filter").value,l=$("filterLesson").value,q=$("search").value.toLowerCase();let rows=all.filter(r=>(!f||r.heading===f)&&(!l||String(r.lessonNo||"").trim()===l)&&(!q||(r.id+" "+(r.content||r.question||"")+" "+(r.subheading||"")+" "+(r.parentId||"")).toLowerCase().includes(q))).sort((a,b)=>a.heading.localeCompare(b.heading)||(SUBHEADING_HEADINGS.includes(a.heading)?String(a.subheading||""):"").localeCompare((SUBHEADING_HEADINGS.includes(b.heading)?String(b.subheading||""):""),undefined,{numeric:true})||a.id.localeCompare(b.id,undefined,{numeric:true}));$("total").textContent=all.length;$("headCount").textContent=new Set(all.map(x=>x.heading)).size;$("legacyCount").textContent=all.filter(isLegacy).length;$("rows").innerHTML=rows.map(r=>`<tr><td><b>${safe(r.id)}</b></td><td>${safe(headingName(r.heading))}</td><td><span class="tag">${safe(r.recordType||"legacy")}</span></td><td>${safe(r.lessonNo||"—")}</td><td>${safe(r.portion||"—")}</td><td>${safe(r.marks??"—")}</td><td>${questionExamHistory(r).length?questionExamHistory(r).map(x=>`${safe(x.year)} · ${safe(x.examName)} · Q.${safe(x.questionNo||"—")}`).join("<br>"):(r.publicExam?safe(r.publicExam):"—")}</td><td>${safe(SUBHEADING_HEADINGS.includes(r.heading)?(r.subheading||"—"):"—")}</td><td class="qtext">${safe((r.content||r.question||"").slice(0,260))}${r.parentId?`<br><small>Parent: ${safe(r.parentId)}</small>`:""}</td><td><button class="secondary" data-edit="${safe(r.id)}">Edit</button> <button class="danger" data-del="${safe(r.id)}">Delete</button></td></tr>`).join("")||'<tr><td colspan="10" class="hint">No matching records.</td></tr>';$("rows").querySelectorAll("[data-edit]").forEach(b=>b.onclick=()=>edit(b.dataset.edit));$("rows").querySelectorAll("[data-del]").forEach(b=>b.onclick=()=>remove(b.dataset.del));}
 function formatChoiceLines(options){const labels=["அ)","ஆ)","இ)","ஈ)"];return (Array.isArray(options)?options:[]).map((v,i)=>{let t=String(v??"").trim();return /^[அஆஇஈ]\s*[\)\.]/.test(t)?t:`${labels[i]||""} ${t}`.trim();}).join("\n");}
 function parseChoiceLines(value){return value.split(/[\r\n]+/).map(x=>x.trim()).filter(Boolean).map(x=>x.replace(/^[அஆஇஈ]\s*[\)\.]\s*/,""));}
 
@@ -596,7 +649,7 @@ async function edit(id){
  $("heading").value=r.heading;$("kind").value=editKind;updateKind();$("qid").value=id;
  refreshClassificationOptions(false);$("lessonNo").value=r.lessonNo??"";$("portion").value=r.portion??"";$("marks").value=r.marks??"";$("content").value=r.content??r.question??"";$("subheading").value=SUBHEADING_HEADINGS.includes(r.heading)?(r.subheading??""):"";setMainImage(r.imageData||"");$("questionImage").value="";
  $("options").value=Array.isArray(r.options)?formatChoiceLines(r.options):(r.options??"");$("answer").value=r.answer??"";
- $("source").value=r.source??"";$("notes").value=r.notes??"";$("publicExam").value=r.publicExam||([r.publicExamType,r.publicExamYear].filter(Boolean).join(" "))||"";$("parentId").value=r.parentId??"";$("category").value=r.category??"";
+ $("source").value=r.source??"";$("notes").value=r.notes??"";setQuestionExamFields(r);$("publicExam").value=r.publicExam||([r.publicExamType,r.publicExamYear].filter(Boolean).join(" "))||"";$("parentId").value=r.parentId??"";$("category").value=r.category??"";
  $("children").innerHTML="";
  const linked=all.filter(x=>String(x.recordType||"").toLowerCase()==="child"&&String(x.parentId||"").trim()===id).sort((a,b)=>a.id.localeCompare(b.id,undefined,{numeric:true}));
  if(linked.length){
@@ -612,12 +665,14 @@ async function edit(id){
  requestAnimationFrame(()=>{const card=$("formTitle").closest("section");card.scrollIntoView({behavior:"smooth",block:"start"});$("content").focus({preventScroll:true});});
 }
 async function remove(id){if(!confirm(`Delete ${id}? This cannot be undone.`))return;try{await deleteDoc(doc(col(),id));await load();msg("Record deleted.","ok");}catch(e){msg(e.message,"error");}}
-async function save(){try{const isEditing=$("save").dataset.mode==="edit"||!!editing;let h=$("heading").value,k=$("kind").value,content=$("content").value.trim();if(!content)throw Error("Enter the question, main instruction, poem, passage or image description.");if(k==="child"&&!$("parentId").value)throw Error("Select a parent record.");if(h==="A"&&k==="single"){let opts=parseChoiceLines($("options").value);if(opts.length!==4)throw Error("Enter exactly four choices for this MCQ, one per line.");}let id=editing||(isEditing?$("qid").value:(k==="child"?await nextChildId($("parentId").value):await reserveId(h)));if(isEditing&&!id)throw Error("The record ID for this edit is missing. Cancel edit and open the record again.");let data={heading:h,recordType:k,lessonNo:$("lessonNo").value||null,portion:$("portion").value||null,marks:$("marks").value?Number($("marks").value):null,subheading:SUBHEADING_HEADINGS.includes(h)?($("subheading").value.trim()||null):null,content,options:parseChoiceLines($("options").value),source:$("source").value.trim(),notes:$("notes").value.trim(),publicExam:$("publicExam").value||null,publicExamAsked:!!$("publicExam").value,publicExamYear:null,publicExamType:null,category:$("category").value||null,imageData:currentImageData||null,updatedAt:serverTimestamp()};const enteredAnswer=$("answer").value.trim();if(enteredAnswer)data.answer=enteredAnswer;else if(!isEditing)data.answer="";if(k==="child")data.parentId=$("parentId").value;
+async function save(){try{const isEditing=$("save").dataset.mode==="edit"||!!editing;let h=$("heading").value,k=$("kind").value,content=$("content").value.trim();if(!content)throw Error("Enter the question, main instruction, poem, passage or image description.");if(k==="child"&&!$("parentId").value)throw Error("Select a parent record.");if(h==="A"&&k==="single"){let opts=parseChoiceLines($("options").value);if(opts.length!==4)throw Error("Enter exactly four choices for this MCQ, one per line.");}let id=editing||(isEditing?$("qid").value:(k==="child"?await nextChildId($("parentId").value):await reserveId(h)));if(isEditing&&!id)throw Error("The record ID for this edit is missing. Cancel edit and open the record again.");let existingRecord=isEditing?all.find(x=>x.id===id)||{}:{};let examEntry=selectedQuestionExam();let examHistory=mergeQuestionExamHistory(existingRecord,examEntry);let data={heading:h,recordType:k,lessonNo:$("lessonNo").value||null,portion:$("portion").value||null,marks:$("marks").value?Number($("marks").value):null,subheading:SUBHEADING_HEADINGS.includes(h)?($("subheading").value.trim()||null):null,content,options:parseChoiceLines($("options").value),source:$("source").value.trim(),notes:$("notes").value.trim(),publicExam:examEntry.year&&examEntry.examName?`${examEntry.year} – ${examEntry.examName}`:($("publicExam").value||existingRecord.publicExam||null),publicExamAsked:examHistory.length>0||!!$("publicExam").value,publicExamYear:examEntry.year||existingRecord.publicExamYear||null,publicExamType:examEntry.examName||existingRecord.publicExamType||null,publicExamQuestionNo:examEntry.questionNo||existingRecord.publicExamQuestionNo||null,publicExamHistory:examHistory,category:$("category").value||null,imageData:currentImageData||null,updatedAt:serverTimestamp()};const enteredAnswer=$("answer").value.trim();if(enteredAnswer)data.answer=enteredAnswer;else if(!isEditing)data.answer="";if(k==="child")data.parentId=$("parentId").value;
 if(["parent","poem","passage"].includes(k)){let rows=[...$("children").children];let vals=rows.map(row=>{let content=row.querySelector(".child-content")?.value.trim()||"";let optionText=row.querySelector(".child-options")?.value||"";let options=optionText.split(/[\r\n]+/).map(x=>x.trim()).filter(Boolean).map(x=>h==="B"?x.replace(/^[அஆஇஈ]\s*[)\.]\s*/,""):x);let answer=row.querySelector(".child-answer")?.value.trim()||"";return {content,options,answer,imageData:row.dataset.imageData||""};}).filter(x=>x.content);if(vals.length<1)throw Error("Add at least one linked sub-question.");if(h==="B"&&k==="poem"){for(let i=0;i<vals.length;i++){if(vals[i].options.length!==4)throw Error(`MCQ ${i+1}: enter exactly four choices, one per line.`);}}data.children=vals.map((v,i)=>({suffix:String.fromCharCode(65+i),...v}));}
 if(!isEditing)data.createdAt=serverTimestamp();await setDoc(doc(col(),id),data,{merge:true});
 if(k==="parent"||k==="poem"||k==="passage"){let childIds=data.children.map((c,i)=>`${id}${String.fromCharCode(65+i)}`);for(let i=0;i<data.children.length;i++){let cid=childIds[i];await setDoc(doc(col(),cid),{heading:h,recordType:"child",parentId:id,content:data.children[i].content,options:data.children[i].options||[],answer:data.children[i].answer||"",imageData:data.children[i].imageData||null,marks:null,updatedAt:serverTimestamp(),createdAt:serverTimestamp()},{merge:true});}}
 await load();clear();msg(`Saved ${id}.`,"ok");try{if(window.opener&&!window.opener.closed)window.opener.postMessage({type:"QBM_QUESTION_SAVED"},"*");}catch(e){}
 }catch(e){msg(e.message||String(e),"error");}}
+$("questionExamYear").addEventListener("change",()=>{if($("questionExamYear").value!==""){$("publicExam").value="";}});
+$("questionExamName").addEventListener("change",()=>{if($("questionExamName").value!==""){$("publicExam").value="";}});
 $("addLesson").onclick=()=>addClassificationValue("lessonNo");$("addPortion").onclick=()=>addClassificationValue("portion");$("addPublicExam").onclick=()=>addClassificationValue("publicExam");$("editLesson").onclick=()=>manageClassification("lessonNo","edit");$("deleteLesson").onclick=()=>manageClassification("lessonNo","delete");$("editPortion").onclick=()=>manageClassification("portion","edit");$("deletePortion").onclick=()=>manageClassification("portion","delete");$("editPublicExam").onclick=()=>manageClassification("publicExam","edit");$("deletePublicExam").onclick=()=>manageClassification("publicExam","delete");
 $("login").onclick=()=>signInWithEmailAndPassword(auth,$("email").value,$("password").value).catch(e=>msg(e.message,"error"));
 $("signup").onclick=()=>createUserWithEmailAndPassword(auth,$("email").value,$("password").value).catch(e=>msg(e.message,"error"));
