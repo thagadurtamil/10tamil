@@ -1,5 +1,5 @@
 <!--
-Question Bank Manager version QBM-2026.12.10.08
+Question Bank Manager version QBM-2026.12.10.09
 Added Public Exam metadata to question entry/edit and Saved Question Bank.
 Existing records remain compatible; existing records default to not marked.
 -->
@@ -33,6 +33,7 @@ body.dark img{border-color:#46556b!important}
 body.dark #themeToggle{background:#29384d;color:#f8fafc;border:1px solid #52647c}
 #themeToggle{white-space:nowrap}
 @media(max-width:480px){header .headrow{align-items:flex-start}#themeToggle{padding:8px 10px}}
+.exam-entry-inline{display:grid;grid-template-columns:1fr 1.25fr .7fr;gap:12px;align-items:start}.exam-entry-inline>.field{min-width:0}.exam-entry-inline .actions{display:flex;flex-wrap:wrap;gap:6px}.exam-entry-inline .actions button{padding:8px 10px;font-size:12px}@media(max-width:760px){.exam-entry-inline{grid-template-columns:1fr}}
 </style></head><body>
 <header><div class="headrow" style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap"><div><h1>பத்தாம் வகுப்பு தமிழ் – Question Bank Manager</h1><div>Stage 1 · Structured A–V bank · Firebase cloud storage</div></div><button type="button" id="themeToggle" class="secondary" aria-label="Switch to dark mode">🌙 Dark mode</button></div></header>
 <div id="toast" class="toast" role="alert" aria-live="assertive"></div><main><div id="status" class="status">Loading…</div>
@@ -48,8 +49,8 @@ body.dark #themeToggle{background:#29384d;color:#f8fafc;border:1px solid #52647c
 <section class="card hidden" id="examMappingTab">
  <div class="topline"><div><h2>Permanent Public Examination Question Mapping</h2><p class="hint">Record the questions that actually appeared in each public examination. These mappings are stored separately from the question bank.</p></div><button type="button" class="secondary" id="backToBank">← Question Bank</button></div>
  <div class="grid">
-  <div class="field"><label>Examination Year</label><select id="mapYear"><option value="">Select year</option></select><div class="actions"><button type="button" class="secondary" id="addMapYear">+ Add Year</button></div></div>
-  <div class="field"><label>Exam Name</label><select id="mapExamName"><option value="">Select exam name</option></select><div class="actions"><button type="button" class="secondary" id="addMapExamName">+ Add Exam Name</button></div></div>
+  <div class="field"><label>Examination Year</label><select id="mapYear"><option value="">Select year</option></select><div class="actions"><button type="button" class="secondary" id="addMapYear">+ Add Year</button><button type="button" class="secondary" id="editMapYear">Edit</button><button type="button" class="danger" id="deleteMapYear">Delete</button></div></div>
+  <div class="field"><label>Exam Name</label><select id="mapExamName"><option value="">Select exam name</option></select><div class="actions"><button type="button" class="secondary" id="addMapExamName">+ Add Exam Name</button><button type="button" class="secondary" id="editMapExamName">Edit</button><button type="button" class="danger" id="deleteMapExamName">Delete</button></div></div>
   <div class="field"><label>Pattern</label><select id="mapPattern"><option value="TN10TAMIL_100_2026">10th Tamil – 100 Marks – March 2026 pattern</option></select></div>
  </div>
  <div class="actions"><button type="button" class="primary" id="createExamMapping">Create / Open Examination Mapping</button><button type="button" class="secondary" id="refreshMapQuestions">Refresh Question Bank</button></div>
@@ -78,9 +79,11 @@ body.dark #themeToggle{background:#29384d;color:#f8fafc;border:1px solid #52647c
 <div class="field full"><label>Record ID</label><input id="qid" readonly></div>
 <div class="field"><label>Lesson No.</label><select id="lessonNo"><option value="">Select lesson</option></select><div class="actions"><button type="button" class="secondary" id="addLesson">+ Add New Lesson</button><button type="button" class="secondary" id="editLesson">Edit Lesson</button><button type="button" class="danger" id="deleteLesson">Delete Lesson</button></div></div>
 <div class="field"><label>Portion / Category</label><select id="portion"><option value="">Select portion / category</option></select><div class="actions"><button type="button" class="secondary" id="addPortion">+ Add New Category</button><button type="button" class="secondary" id="editPortion">Edit Category</button><button type="button" class="danger" id="deletePortion">Delete Category</button></div></div>
-<div class="field"><label>Public Exam Year</label><select id="questionExamYear"><option value="">Select year</option></select><div class="actions"><button type="button" class="secondary" id="addQuestionExamYear">+ Add Year</button></div></div>
-<div class="field"><label>Public Exam Name</label><select id="questionExamName"><option value="">Select exam name</option></select><div class="actions"><button type="button" class="secondary" id="addQuestionExamName">+ Add Exam Name</button></div></div>
-<div class="field"><label>Public Exam Q.No</label><input id="questionExamNo" type="text" inputmode="numeric" placeholder="e.g. 12 or 12(a)"><span class="hint">Enter the question number as printed in this selected public examination.</span></div>
+<div class="field full"><div class="exam-entry-inline">
+ <div class="field"><label>Public Exam Year</label><select id="questionExamYear"><option value="">Select year</option></select><div class="actions"><button type="button" class="secondary" id="addQuestionExamYear">+ Add</button><button type="button" class="secondary" id="editQuestionExamYear">Edit</button><button type="button" class="danger" id="deleteQuestionExamYear">Delete</button></div></div>
+ <div class="field"><label>Public Exam Name</label><select id="questionExamName"><option value="">Select exam name</option></select><div class="actions"><button type="button" class="secondary" id="addQuestionExamName">+ Add</button><button type="button" class="secondary" id="editQuestionExamName">Edit</button><button type="button" class="danger" id="deleteQuestionExamName">Delete</button></div></div>
+ <div class="field"><label>Public Exam Q.No</label><input id="questionExamNo" type="text" inputmode="numeric" placeholder="e.g. 12 or 12(a)"><span class="hint">Enter the question number as printed in this selected public examination.</span></div>
+ </div></div>
 <select id="publicExam" class="hidden"><option value="">Not selected</option></select>
 <div class="field full hidden" id="parentWrap"><label>Parent ID</label><select id="parentId"><option value="">Select parent</option></select></div>
 <div class="field full hidden" id="categoryWrap"><label>Question category</label><select id="category"><option value="">Select category</option><option>மொழிபெயர்க்க</option><option>நிற்க அதற்குத் தக</option></select></div>
@@ -498,6 +501,39 @@ async function addMapListValue(kind,label,target="mapping"){
   msg(`${label} saved to the shared examination list. It is now available in both tabs.`,"ok");
  }catch(e){msg(`Could not save ${label}: ${e.message}`,"error");}
 }
+async function manageMapListValue(kind,action,target="mapping"){
+ const isYear=kind==="examYears",label=isYear?"examination year":"exam name";
+ const selectId=isYear?(target==="question"?"questionExamYear":"mapYear"):(target==="question"?"questionExamName":"mapExamName");
+ const current=$(selectId)?.value||"";
+ if(!current){msg(`Select an ${label} first.`,"error");return;}
+ const values=isYear?mapYearValues():mapExamValues();
+ if(action==="edit"){
+  const next=prompt(`Rename ${label}:`,current);if(next===null)return;const v=next.trim();
+  if(!v){msg(`Enter a valid ${label}.`,"error");return;}
+  if(v!==current&&values.some(x=>x.toLowerCase()===v.toLowerCase())){msg(`${label} already exists.`,"error");return;}
+  try{
+   const renamed=values.map(x=>x===current?v:x);
+   await saveMapList(kind,renamed);
+   const batch=writeBatch(db);
+   all.forEach(r=>{
+    const hist=questionExamHistory(r);let changed=false;
+    const nextHist=hist.map(h=>{if((isYear?String(h.year):String(h.examName))===current){changed=true;return {...h,[isYear?"year":"examName"]:v};}return h;});
+    if(changed){const patch={publicExamHistory:nextHist};if(isYear)patch.publicExamYear=v;else patch.publicExamType=v;batch.set(doc(col(),r.id),patch,{merge:true});}
+   });
+   const ms=await getDocs(examMappings());ms.forEach(d=>{const x=d.data();if(String(isYear?x.year:x.examName)===current)batch.set(d.ref,{[isYear?"year":"examName"]:v,updatedAt:serverTimestamp()},{merge:true});});
+   await batch.commit();await loadAll();await syncPublicExamOptions();fillMapListControls();$(selectId).value=v;
+   msg(`${label} renamed and synchronized in both tabs.`,"ok");
+  }catch(e){msg(`Could not rename ${label}: ${e.message}`,"error");}
+ }else{
+  const usedInQuestions=all.some(r=>questionExamHistory(r).some(h=>String(isYear?h.year:h.examName)===current));
+  const ms=await getDocs(examMappings());let usedInMappings=false;
+  ms.forEach(d=>{const x=d.data();if(String(isYear?x.year:x.examName)===current)usedInMappings=true;});
+  if(usedInQuestions||usedInMappings){msg(`Cannot delete: this ${label} is already used by saved questions or permanent mappings. Rename it instead, or remove its linked records first.`,"error");return;}
+  if(!confirm(`Delete ${label} "${current}" from the shared list?`))return;
+  try{await saveMapList(kind,values.filter(x=>x!==current));await syncPublicExamOptions();fillMapListControls();msg(`${label} deleted from both tabs.`,"ok");}
+  catch(e){msg(`Could not delete ${label}: ${e.message}`,"error");}
+ }
+}
 function questionExamHistory(record){
  const list=Array.isArray(record?.publicExamHistory)?record.publicExamHistory.slice():[];
  // Preserve older records that used only the combined Public Exam text field.
@@ -626,6 +662,14 @@ $("addMapYear").addEventListener("click",()=>addMapListValue("examYears","examin
 $("addMapExamName").addEventListener("click",()=>addMapListValue("examNames","exam name"));
 $("addQuestionExamYear").addEventListener("click",()=>addMapListValue("examYears","examination year","question"));
 $("addQuestionExamName").addEventListener("click",()=>addMapListValue("examNames","exam name","question"));
+$("editMapYear").addEventListener("click",()=>manageMapListValue("examYears","edit","mapping"));
+$("deleteMapYear").addEventListener("click",()=>manageMapListValue("examYears","delete","mapping"));
+$("editMapExamName").addEventListener("click",()=>manageMapListValue("examNames","edit","mapping"));
+$("deleteMapExamName").addEventListener("click",()=>manageMapListValue("examNames","delete","mapping"));
+$("editQuestionExamYear").addEventListener("click",()=>manageMapListValue("examYears","edit","question"));
+$("deleteQuestionExamYear").addEventListener("click",()=>manageMapListValue("examYears","delete","question"));
+$("editQuestionExamName").addEventListener("click",()=>manageMapListValue("examNames","edit","question"));
+$("deleteQuestionExamName").addEventListener("click",()=>manageMapListValue("examNames","delete","question"));
 $("createExamMapping").addEventListener("click",()=>openExamMapping().catch(e=>msg(e.message,"error")));
 $("saveExamMapping").addEventListener("click",saveActiveExamMapping);
 $("reloadExamMapping").addEventListener("click",()=>openExamMapping().catch(e=>msg(e.message,"error")));
