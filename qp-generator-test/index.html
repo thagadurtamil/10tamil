@@ -3307,6 +3307,13 @@ function s42Pool(index){
 function candidateRecords(slot,index=0){
   // Q42 keeps its two distinct alternative pools.
   if(slot.mode==='splitChoice') return s42Pool(index);
+  // A poem's child question must always offer only children of the
+  // currently selected poem. Apply this before the custom-paper branch:
+  // otherwise customCandidates() can leak parent records into a child picker.
+  if(slot.mode==='shared' && slot.items[0]?.children?.length){
+    if(index===-1) return pool(slot.h).filter(r=>!r.parentId&&(type(r)==='poem'||type(r)==='parent')&&childrenOf(r).length);
+    return childrenOf(slot.items[0].record);
+  }
   // In customised papers, manual alternatives are grouped by the original
   // question-bank marks value across ALL headings, not by heading.
   // Category Q is special: keep its parent fixed and offer its linked images.
@@ -3322,12 +3329,6 @@ function candidateRecords(slot,index=0){
     // visual for that same parent, so list all linked child records.
     const parent=slot.items[0]?.record;
     return parent ? childrenOf(parent) : [];
-  }
-  if(slot.mode==='shared' && slot.items[0]?.children?.length){
-    // Parent control (-1) offers other complete poems; child controls offer
-    // only children belonging to the currently selected parent poem.
-    if(index===-1) return pool(slot.h).filter(r=>!r.parentId&&(type(r)==='poem'||type(r)==='parent')&&childrenOf(r).length);
-    return childrenOf(slot.items[0].record);
   }
   if(slot.mode==='choice'){
     // Manual replacement should list every top-level question in this category.
@@ -4414,7 +4415,7 @@ const originalDocumentTitle=document.title;
 $('print').onclick=()=>{fitPaperColumnLayouts();activatePaperPrintMode();const examName=$('exam').value.trim()||'வினாத்தாள்';document.title=`பத்தாம் வகுப்பு - தமிழ் - ${examName}`;window.print();};
 window.addEventListener('afterprint',()=>{restorePaperPreviewMode();document.title=originalDocumentTitle});
 
-/* VERSION 2026.12.10.134: Manual selection for poem-based shared slots now lists only child questions belonging to the currently selected parent poem. Replacing a child preserves the parent poem and all other selected children. */
+/* VERSION 2026.12.10.135: Ensure poem child pickers resolve before custom-paper candidate rules, preventing parent poem records from appearing when manually choosing a child question. Parent poem selection and child replacement remain separate. */
 /* VERSION 2026.12.05.13 — confirmed heading-diversity rule based on confirmed 2026.12.05.12:
    In customised papers, non-MCQ questions are selected round-robin by heading
    across the whole custom paper: prefer headings not yet used, then the
