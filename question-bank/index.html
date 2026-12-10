@@ -1,5 +1,5 @@
 <!--
-Question Bank Manager version QBM-2026.12.10.10
+Question Bank Manager version QBM-2026.12.10.11
 Added Public Exam metadata to question entry/edit and Saved Question Bank.
 Existing records remain compatible; existing records default to not marked.
 -->
@@ -134,7 +134,7 @@ body.dark #themeToggle{background:#29384d;color:#f8fafc;border:1px solid #52647c
 </div>
 </section>
 <section class="card"><h2>Saved Question Bank</h2><div class="stats"><div class="stat"><b id="total">0</b>Records</div><div class="stat"><b id="headCount">0</b>Headings used</div><div class="stat"><b id="legacyCount">0</b>Legacy records</div></div>
-<div class="toolbar"><div class="field" style="min-width:190px;flex:1"><label>Filter heading</label><select id="filter"><option value="">All headings</option></select></div><div class="field" style="min-width:190px;flex:1"><label>Filter Lesson</label><select id="filterLesson"><option value="">All Lessons</option></select></div><div class="field" style="min-width:240px;flex:2"><label>Search ID / content</label><input id="search" placeholder="Search ID / question / sub heading…"></div><button id="export" class="secondary">Export JSON backup</button><button id="importBtn" class="secondary">Import JSON backup</button><input id="importFile" type="file" accept=".json,application/json" class="hidden"></div>
+<div class="toolbar"><div class="field" style="min-width:190px;flex:1"><label>Filter heading</label><select id="filter"><option value="">All headings</option></select></div><div class="field" style="min-width:190px;flex:1"><label>Filter Lesson</label><select id="filterLesson"><option value="">All Lessons</option></select></div><div class="field" style="min-width:240px;flex:2"><label>Search ID / content</label><input id="search" placeholder="Search ID / question / sub heading…"></div><button id="export" class="secondary">Export JSON backup</button><button id="importBtn" class="secondary">Import JSON backup</button><button id="cleanupOldQ24" class="secondary" style="border:1px solid #d97706;color:#d97706">Clean up old Q24–Q27 records (132)</button><input id="importFile" type="file" accept=".json,application/json" class="hidden"></div>
 <div class="tablewrap"><table><thead><tr><th>ID</th><th>Heading</th><th>Type</th><th>Lesson</th><th>Portion</th><th>Marks</th><th>Public Exam</th><th>Sub heading</th><th>Content / linked parent</th><th>Actions</th></tr></thead><tbody id="rows"></tbody></table></div></section>
 </div></main><script type="module">
 import{initializeApp}from"https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
@@ -725,6 +725,32 @@ $("save").dataset.mode="add";$("logout").onclick=()=>signOut(auth);$("save").onc
 
 $("export").onclick=()=>{let blob=new Blob([JSON.stringify(all,null,2)],{type:"application/json"}),a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="tamil-question-bank-backup.json";a.click();URL.revokeObjectURL(a.href);};
 $("importBtn").onclick=()=>$("importFile").click();$("importFile").onchange=async e=>{let file=e.target.files[0];if(!file)return;try{let data=JSON.parse(await file.text());if(!Array.isArray(data))throw Error("Backup must be a JSON array.");if(!confirm(`Import ${data.length} records? Existing IDs will be updated.`))return;for(let r of data){if(!r.id||!r.heading)continue;let {id,...v}=r;await setDoc(doc(col(),id),{...v,importedAt:serverTimestamp()},{merge:true});}await load();msg("Import completed.","ok");}catch(err){msg(err.message,"error");}e.target.value="";};
+// One-time, tightly scoped cleanup for the verified obsolete Q24-Q27 records.
+const OLD_Q24_Q27_DELETE_IDS=["G-014","G-014A","G-014B","G-014C","G-014D","G-014E","G-014F","G-025","G-025A","G-025B","G-032","G-032A","G-032B","G-033","G-034","G-034A","G-034B","G-034C","G-035","G-036","G-037","G-037A","G-037B","G-037C","G-038","G-039","G-040","G-040A","G-040B","G-040C","G-041","G-042","G-043","G-043A","G-044","G-044A","G-044B","G-044C","G-045","G-046","G-047","G-047A","G-047B","G-047C","G-048","G-049","G-050","G-050A","G-051","G-051A","G-051B","G-051C","G-052","G-053","G-055","G-055A","G-055B","G-055C","G-056","G-056A","G-056B","G-057","G-057A","G-057B","G-058","G-058A","G-058B","G-059","G-060","G-060A","G-060B","G-060C","G-061","G-061A","G-061B","G-062","G-062A","G-062B","G-063","G-063A","G-063B","G-063C","G-064","G-065","G-066","G-066A","G-066B","G-066C","G-067","G-067A","G-067B","G-068","G-068A","G-068B","G-069","G-069A","G-069B","G-070","G-071","G-071A","G-072","G-072A","G-072B","G-072C","G-073","G-073A","G-073B","G-074","G-074A","G-074B","G-075","G-075A","G-075B","G-076","G-076A","G-076B","G-077","G-077A","G-077B","G-078","G-078A","G-078B","G-079","G-079A","G-080","G-080A","G-080B","G-081","G-082","G-082A","G-082B","G-083"];
+$("cleanupOldQ24").onclick=async()=>{
+ try{
+  const idSet=new Set(OLD_Q24_Q27_DELETE_IDS);
+  if(idSet.size!==132)throw Error("Safety check failed: deletion list is not exactly 132 unique IDs.");
+  const currentById=new Map(all.map(r=>[r.id,r]));
+  const missing=OLD_Q24_Q27_DELETE_IDS.filter(id=>!currentById.has(id));
+  const unsafe=OLD_Q24_Q27_DELETE_IDS.filter(id=>{const r=currentById.get(id);return !r||r.source!=="Q24-Q27.docx"||r.heading!=="G";});
+  if(missing.length||unsafe.length)throw Error(`Safety check stopped cleanup. Missing IDs: ${missing.length}; records failing source/heading checks: ${unsafe.length}. Nothing was deleted.`);
+  const fresh=all.filter(r=>String(r.id||"").startsWith("Q24-")&&r.source==="Q24-Q27.docx");
+  if(fresh.length!==157)throw Error(`Safety check stopped cleanup: expected 157 fresh Q24-Q27 records, found ${fresh.length}. Nothing was deleted.`);
+  const phrase=prompt("This will permanently delete exactly 132 old records (all verified source=Q24-Q27.docx and heading=G). The 157 new Q24-* records and all other records will be kept.\n\nType DELETE 132 to continue:");
+  if(phrase!=="DELETE 132"){msg("Cleanup cancelled. No records were deleted.");return;}
+  const verify=prompt("Final confirmation: type Q24-Q27 to authorize deletion of the 132 listed IDs:");
+  if(verify!=="Q24-Q27"){msg("Cleanup cancelled. No records were deleted.");return;}
+  const batch=writeBatch(db);
+  OLD_Q24_Q27_DELETE_IDS.forEach(id=>batch.delete(doc(col(),id)));
+  await batch.commit();
+  await load();
+  const remainingOld=all.filter(r=>idSet.has(r.id)).length;
+  const freshAfter=all.filter(r=>String(r.id||"").startsWith("Q24-")&&r.source==="Q24-Q27.docx").length;
+  msg(`Cleanup completed. Deleted 132 old records. Remaining old IDs: ${remainingOld}. Fresh Q24-Q27 records: ${freshAfter}. Total records: ${all.length}.`,remainingOld===0&&freshAfter===157&&all.length===479?"ok":"error");
+  if(remainingOld!==0||freshAfter!==157||all.length!==479)alert(`Cleanup ran, but the post-check differs from the expected result.\nTotal: ${all.length} (expected 479)\nOld listed IDs remaining: ${remainingOld}\nFresh Q24-Q27 records: ${freshAfter} (expected 157). Export a backup and review before making further changes.`);
+ }catch(e){msg("Cleanup not completed: "+(e.message||String(e)),"error");}
+};
 fill();
 try{const app=initializeApp(firebaseConfig);auth=getAuth(app);db=getFirestore(app);onAuthStateChanged(auth,async u=>{user=u;$("authPanel").classList.toggle("hidden",!!u);$("app").classList.toggle("hidden",!u);if(u){$("userLabel").textContent=u.email||"Signed in";try{await load();await loadMapLists();await renderSavedExamMappings();clear();msg("Connected. Your existing Firebase question records have been loaded.","ok");}catch(e){msg(e.message,"error");}}else msg("Please sign in to access your question bank.");});}catch(e){msg("Firebase setup error: "+e.message,"error");}
 </script></body></html>
