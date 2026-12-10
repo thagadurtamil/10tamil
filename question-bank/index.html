@@ -1,5 +1,5 @@
 <!--
-Question Bank Manager version QBM-2026.12.10.07
+Question Bank Manager version QBM-2026.12.10.08
 Added Public Exam metadata to question entry/edit and Saved Question Bank.
 Existing records remain compatible; existing records default to not marked.
 -->
@@ -673,7 +673,7 @@ await load();clear();msg(`Saved ${id}.`,"ok");try{if(window.opener&&!window.open
 }catch(e){msg(e.message||String(e),"error");}}
 $("questionExamYear").addEventListener("change",()=>{if($("questionExamYear").value!==""){$("publicExam").value="";}});
 $("questionExamName").addEventListener("change",()=>{if($("questionExamName").value!==""){$("publicExam").value="";}});
-$("addLesson").onclick=()=>addClassificationValue("lessonNo");$("addPortion").onclick=()=>addClassificationValue("portion");$("addPublicExam").onclick=()=>addClassificationValue("publicExam");$("editLesson").onclick=()=>manageClassification("lessonNo","edit");$("deleteLesson").onclick=()=>manageClassification("lessonNo","delete");$("editPortion").onclick=()=>manageClassification("portion","edit");$("deletePortion").onclick=()=>manageClassification("portion","delete");$("editPublicExam").onclick=()=>manageClassification("publicExam","edit");$("deletePublicExam").onclick=()=>manageClassification("publicExam","delete");
+$("addLesson").onclick=()=>addClassificationValue("lessonNo");$("addPortion").onclick=()=>addClassificationValue("portion");$("addPublicExam")?.addEventListener("click",()=>addClassificationValue("publicExam"));$("editLesson").onclick=()=>manageClassification("lessonNo","edit");$("deleteLesson").onclick=()=>manageClassification("lessonNo","delete");$("editPortion").onclick=()=>manageClassification("portion","edit");$("deletePortion").onclick=()=>manageClassification("portion","delete");$("editPublicExam")?.addEventListener("click",()=>manageClassification("publicExam","edit"));$("deletePublicExam")?.addEventListener("click",()=>manageClassification("publicExam","delete"));
 $("login").onclick=()=>signInWithEmailAndPassword(auth,$("email").value,$("password").value).catch(e=>msg(e.message,"error"));
 $("signup").onclick=()=>createUserWithEmailAndPassword(auth,$("email").value,$("password").value).catch(e=>msg(e.message,"error"));
 $("reset").onclick=()=>sendPasswordResetEmail(auth,$("email").value).then(()=>msg("Password reset email sent.","ok")).catch(e=>msg(e.message,"error"));
