@@ -1,4 +1,15 @@
 <!--
+VERSION 2026.12.11.169
+BASE: Confirmed Version 2026.12.11.168.
+FIX: Heading G (Q24–Q27) parent eligibility now allows generation and Choose
+when at least one lesson-eligible child is available. Such a parent contributes
+one child; parents with two or more available children retain their existing
+child-count behavior, including the Q24-P001 one-child exception. The rule is
+limited to Heading G; all other headings are unchanged.
+PRESERVED: Existing lesson filtering, parent-child links, selection, swaps,
+shuffle sets, locks, preview, Firebase, fonts, theme and print behavior.
+-->
+<!--
 VERSION 2026.12.11.168
 FIX: Custom total marks now follow the current selection table; stale hidden target values from previous patterns are synchronized. Preset 50/25 totals are validated against the selected preset.
 BASE: Confirmed Version 2026.12.10.163.
@@ -3319,8 +3330,12 @@ function childrenOf(parent){
  return filteredRecords(children,parent);
 }
 function grammarChildCount(parent,defaultCount=2){
- // Q24–Q27 exception: this parent instruction must be accompanied by exactly
- // one randomly selected child. All other grammar parents keep the existing count.
+ // Heading G only: retain the Q24-P001 one-child rule, and also allow any
+ // other G parent with exactly one lesson-eligible child to use that child.
+ // Parents with two or more eligible children retain their existing count.
+ const availableCount=lessonFilteredGrammarChildren(parent).length;
+ if(availableCount<=0)return 0;
+ if(availableCount===1)return 1;
  return String(parent?.id??'')==='Q24-P001'?1:defaultCount;
 }
 function lessonFilteredGrammarChildren(parent){
@@ -3332,7 +3347,9 @@ function lessonFilteredGrammarChildren(parent){
  return children.filter(child=>chosen.includes(String(child.lessonNo??'').trim()));
 }
 function grammarParentHasEligibleChildren(parent){
- return lessonFilteredGrammarChildren(parent).length>=grammarChildCount(parent,2);
+ // A Heading G parent is eligible whenever at least one child survives
+ // the active lesson filter; the selected child count is handled separately.
+ return lessonFilteredGrammarChildren(parent).length>=1;
 }
 function pool(h){return filteredRecords(records.filter(r=>heading(r)===h))}
 function singles(h){return pool(h).filter(r=>type(r)==='single'||(type(r)==='parent'&&!childrenOf(r).length))}
@@ -3667,7 +3684,7 @@ function numberedParentLine(slot,content,index=0){
  return `<div class="question-line"><span class="qnum qnum-with-swap"><span class="question-number">${slot.n}.</span>${parentControl}</span><span class="qbody">${content}</span></div>`;
 }
 
-function grammarSlots(used){let out=[];for(let i=0;i<4;i++){let s=makeSlot(24+i,'G',2,'இலக்கணம்','parent');let p=pickOne(parents('G').filter(grammarParentHasEligibleChildren),used);if(p){let required=grammarChildCount(p,2);let ch=shuffle(availableRecords(lessonFilteredGrammarChildren(p),used)).slice(0,required);if(ch.length===required){reserveItemTree(p,ch,used);s.items=[item(p,{children:ch.map(item)})];s.used=[p.id,...ch.map(x=>x.id)];}}if(!s.items.length){let a=pickOne(singles('G'),used);if(a){s.items=[item(a)];s.used=[a.id]}}out.push(s)}return out}
+function grammarSlots(used){let out=[];for(let i=0;i<4;i++){let s=makeSlot(24+i,'G',2,'இலக்கணம்','parent');let eligibleParents=parents('G').filter(p=>availableRecords(lessonFilteredGrammarChildren(p),used).length>0);let p=pickOne(eligibleParents,used);if(p){let available=shuffle(availableRecords(lessonFilteredGrammarChildren(p),used));let required=Math.min(grammarChildCount(p,2),available.length);let ch=available.slice(0,required);if(required>0&&ch.length===required){reserveItemTree(p,ch,used);s.items=[item(p,{children:ch.map(item)})];s.used=[p.id,...ch.map(x=>x.id)];}}if(!s.items.length){let a=pickOne(singles('G'),used);if(a){s.items=[item(a)];s.used=[a.id]}}out.push(s)}return out}
 function buildPaper(lockedSnapshots=[]){let out=[];const used={ids:new Set(),texts:new Set()};const lockedIds=lockedSlotRecordIds(lockedSnapshots);records.filter(r=>lockedIds.has(String(r.id))).forEach(r=>reserveRecord(r,used));
 // Part I: Q1-11 from A; poem-based questions are numbered dynamically from the B slot.
 for(let n=1;n<=11;n++){let s=makeSlot(n,'A',1,n,'single');fillSingle(s,used);out.push(s)}
