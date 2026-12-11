@@ -1,6 +1,12 @@
 <!--
-VERSION 2026.12.11.169
-BASE: Confirmed Version 2026.12.11.168.
+VERSION 2026.12.11.170
+BASE: Uploaded Version 2026.12.11.169.
+FIX: Q16 now uses the same shared parent/child slot workflow as Q24-Q27.
+Parent-level Swap/Choose targets the parent; child-level Swap/Choose replaces
+only the selected child while preserving the parent and sibling children.
+Q16 retains its required two-child count when a parent is selected.
+PRESERVED: Existing Q16 heading/category, marks, generation and all other
+question-paper, Firebase, filter, preview, shuffle, lock, font and print behavior.
 FIX: Heading G (Q24–Q27) parent eligibility now allows generation and Choose
 when at least one lesson-eligible child is available. Such a parent contributes
 one child; parents with two or more available children retain their existing
@@ -355,7 +361,7 @@ Visible headline version badge: 2026.12.08.96.
   PRESERVED: Home + Hamburger menu, question bank, paper generation, language/theme,
              print/PDF controls, Firebase configuration, and existing functionality.
 -->
-<meta name="generator-version" content="2026.12.11.169">
+<meta name="generator-version" content="2026.12.11.170">
 <!-- CHANGELOG 2026.12.06.17
 BUG FIX — MOBILE HAMBURGER MENU INTERACTION: The dropdown now escapes the horizontally
   scrolling navigation container, is positioned within the visible viewport, and
@@ -3614,7 +3620,7 @@ function applySelection(n,index,id,isCustom=false){
     if(type(chosen)!=='poem'&&type(chosen)!=='parent'){
       alert('மாற்றுப் பாடல் பதிவைத் தேர்ந்தெடுக்கவும்.');renderPaper();return;
     }
-    const count=slot.h==='B'?4:(isLanguagePlaySlot(slot)?grammarChildCount(chosen,2):Math.max(1,slot.items[0]?.children?.length||3));
+    const count=slot.h==='B'?4:(slot.n===16?2:(isLanguagePlaySlot(slot)?grammarChildCount(chosen,2):Math.max(1,slot.items[0]?.children?.length||3)));
     const eligibleChildren=isLanguagePlaySlot(slot)?lessonFilteredGrammarChildren(chosen):childrenOf(chosen);
     const kids=shuffle(eligibleChildren).slice(0,count);
     if(kids.length<count){alert('தேர்ந்தெடுத்த பாடத்திற்குப் பொருந்தும் தேவையான துணை வினாக்கள் இல்லை.');renderPaper();return;}
@@ -3635,7 +3641,7 @@ function applySelection(n,index,id,isCustom=false){
     if(type(chosen)==='parent'||type(chosen)==='poem'){
       const ch=childrenOf(chosen);
       if(slot.mode==='shared'||slot.mode==='parent'||slot.mode==='grammar'){
-        const count=slot.mode==='shared'?(slot.h==='B'?4:(isLanguagePlaySlot(slot)?grammarChildCount(chosen,2):3)):slot.mode==='grammar'?2:2;
+        const count=slot.mode==='shared'?(slot.h==='B'?4:(slot.n===16?2:(isLanguagePlaySlot(slot)?grammarChildCount(chosen,2):3))):slot.mode==='grammar'?2:2;
         const eligibleChildren=isLanguagePlaySlot(slot)?lessonFilteredGrammarChildren(chosen):ch;
         slot.items=[item(chosen,{children:shuffle(eligibleChildren).slice(0,count).map(item)})];
         slot.used=[chosen.id,...slot.items[0].children.map(x=>x.record.id)];
@@ -3690,7 +3696,7 @@ function buildPaper(lockedSnapshots=[]){let out=[];const used={ids:new Set(),tex
 for(let n=1;n<=11;n++){let s=makeSlot(n,'A',1,n,'single');fillSingle(s,used);out.push(s)}
 let b=makeSlot(12,'B',1,'பாடல் அடிப்படையிலான வினாக்கள்','shared',{count:4});fillShared(b,4,used);out.push(b);
 // Part II division 1: Q16 C, Q17-20 D, Q21 E compulsory. 3 of Q16-20 + Q21 answered.
-let c=makeSlot(16,'C',2,'விடைக்கேற்ற வினாக்கள்','parent',{});fillParentChildren(c,2,used);out.push(c);
+let c=makeSlot(16,'C',2,'விடைக்கேற்ற வினாக்கள்','shared',{count:2});fillParentChildren(c,2,used);out.push(c);
 for(let n=17;n<=20;n++){let s=makeSlot(n,'D',2,n);fillSingle(s,used);out.push(s)}
 let e=makeSlot(21,'E',2,'திருக்குறள் – கட்டாயம்');fillSingle(e);out.push(e);
 // Part II division 2: Q22-28, choose any five.
