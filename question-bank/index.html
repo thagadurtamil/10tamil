@@ -1,10 +1,10 @@
 <!--
-Question Bank Manager version QBM-2026.12.11.23
+Question Bank Manager version QBM-2026.12.11.24
 Fixes Heading G classification as Language Exercise, prevents duplicate records when editing, and adds a visible version badge.
 Preserves existing Firebase records and question IDs. Editing a parent now retains each existing linked child ID.
 -->
 <!--
-QBM VERSION 2026.12.11.23
+QBM VERSION 2026.12.11.24
 BUG FIX — MOBILE EXCEL FILTER MENU:
 - Removed automatic search-field focus when a column filter opens, preventing
   Android's on-screen keyboard from immediately resizing the viewport.
@@ -49,7 +49,7 @@ body.dark #themeToggle{background:#29384d;color:#f8fafc;border:1px solid #52647c
 @media(max-width:480px){header .headrow{align-items:flex-start}#themeToggle{padding:8px 10px}}
 .exam-entry-inline{display:grid;grid-template-columns:1fr 1.25fr .7fr;gap:12px;align-items:start}.exam-entry-inline>.field{min-width:0}.exam-entry-inline .actions{display:flex;flex-wrap:wrap;gap:6px}.exam-entry-inline .actions button{padding:8px 10px;font-size:12px}@media(max-width:760px){.exam-entry-inline{grid-template-columns:1fr}}
 </style></head><body>
-<header><div class="headrow" style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap"><div><h1>பத்தாம் வகுப்பு தமிழ் – Question Bank Manager</h1><div>Stage 1 · Structured A–V bank · Firebase cloud storage</div></div><div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><span id="qbmVersion" style="display:inline-block;padding:6px 10px;border-radius:18px;background:#dbeafe;color:#17365d;border:1px solid #93c5fd;font-size:12px;font-weight:800;letter-spacing:.2px">QBM 2026.12.11.23</span><button type="button" id="themeToggle" class="secondary" aria-label="Switch to dark mode">🌙 Dark mode</button></div></div></header>
+<header><div class="headrow" style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap"><div><h1>பத்தாம் வகுப்பு தமிழ் – Question Bank Manager</h1><div>Stage 1 · Structured A–V bank · Firebase cloud storage</div></div><div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><span id="qbmVersion" style="display:inline-block;padding:6px 10px;border-radius:18px;background:#dbeafe;color:#17365d;border:1px solid #93c5fd;font-size:12px;font-weight:800;letter-spacing:.2px">QBM 2026.12.11.24</span><button type="button" id="themeToggle" class="secondary" aria-label="Switch to dark mode">🌙 Dark mode</button></div></div></header>
 <div id="toast" class="toast" role="alert" aria-live="assertive"></div><main><div id="status" class="status">Loading…</div>
 <section id="authPanel" class="card auth"><h2>Teacher Login</h2><p class="hint">Use the same Firebase account that you already created. Existing saved questions remain in the same Firestore collection.</p>
 <div class="field"><label>Email</label><input id="email" type="email" autocomplete="username"></div><div class="field"><label>Password</label><input id="password" type="password" autocomplete="current-password"></div>
@@ -148,10 +148,11 @@ body.dark #themeToggle{background:#29384d;color:#f8fafc;border:1px solid #52647c
 </div>
 </section>
 <section class="card"><h2>Saved Question Bank</h2><div class="stats"><div class="stat"><b id="total">0</b>Records</div><div class="stat"><b id="headCount">0</b>Headings used</div><div class="stat"><b id="legacyCount">0</b>Legacy records</div></div>
-<div class="toolbar"><button id="export" class="secondary">Export JSON backup</button><button id="importBtn" class="secondary">Import JSON backup</button><button id="fixQ24Heading" class="secondary" style="border:1px solid #d97706;color:#f59e0b">Fix Q24–Q27 Heading</button><button id="updateLessonMapping" class="secondary" style="border:1px solid #2563eb;color:#2563eb">Update Lesson Mapping</button><input id="importFile" type="file" accept=".json,application/json" class="hidden"></div>
+<div class="toolbar"><button id="downloadExcelTemplate" class="secondary">Download Excel Template</button><button id="export" class="secondary">Export JSON backup</button><button id="importBtn" class="secondary">Import JSON backup</button><button id="fixQ24Heading" class="secondary" style="border:1px solid #d97706;color:#f59e0b">Fix Q24–Q27 Heading</button><button id="updateLessonMapping" class="secondary" style="border:1px solid #2563eb;color:#2563eb">Update Lesson Mapping</button><input id="importFile" type="file" accept=".json,application/json" class="hidden"></div>
 <p class="hint" id="filterSummary">Use the funnel icons in the column headings to filter records, just like Excel. You can select multiple values in each column.</p>
 <div class="tablewrap"><table><thead><tr><th data-filter-col="id">ID</th><th data-filter-col="heading">Heading</th><th data-filter-col="type">Type</th><th data-filter-col="lesson">Lesson</th><th data-filter-col="portion">Portion</th><th data-filter-col="marks">Marks</th><th data-filter-col="exam">Public Exam</th><th data-filter-col="subheading">Sub heading</th><th data-filter-col="content">Content / linked parent</th><th>Actions</th></tr></thead><tbody id="rows"></tbody></table></div></section>
-</div></main><script type="module">
+</div></main><script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<script type="module">
 import{initializeApp}from"https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
 import{getAuth,createUserWithEmailAndPassword,signInWithEmailAndPassword,sendPasswordResetEmail,onAuthStateChanged,signOut}from"https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
 import{getFirestore,collection,doc,getDocs,setDoc,updateDoc,deleteDoc,runTransaction,serverTimestamp,writeBatch}from"https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
@@ -821,6 +822,38 @@ $("reset").onclick=()=>sendPasswordResetEmail(auth,$("email").value).then(()=>ms
 $("save").dataset.mode="add";$("logout").onclick=()=>signOut(auth);$("save").onclick=save;$("clear").onclick=clear;$("cancel").onclick=clear;$("addChild").onclick=()=>addChildRow();$("questionImage").onchange=async()=>{try{setMainImage(await compressImage($("questionImage").files[0]));}catch(e){msg(e.message,"error");$("questionImage").value="";}};$("removeImage").onclick=()=>{$("questionImage").value="";setMainImage("");};$("heading").onchange=()=>{if(!editing){$("content").value="";$("subheading").value="";$("options").value="";$("answer").value="";$("category").value="";$("children").innerHTML="";}setHeadingDefault();refreshId()};$("kind").onchange=()=>{if(!editing){$("content").value="";$("options").value="";$("answer").value="";$("children").innerHTML="";}updateKind();};
 
 $("export").onclick=()=>{let blob=new Blob([JSON.stringify(all,null,2)],{type:"application/json"}),a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="tamil-question-bank-backup.json";a.click();URL.revokeObjectURL(a.href);};
+$("downloadExcelTemplate").onclick=()=>{
+ if(!window.XLSX){msg("Excel template library could not be loaded. Check your internet connection and try again.","error");return;}
+ const wb=XLSX.utils.book_new();
+ const addTemplateSheet=(name,headers,widths)=>{
+  const ws=XLSX.utils.aoa_to_sheet([headers]);
+  ws["!cols"]=widths.map(w=>({wch:w}));
+  ws["!freeze"]={xSplit:0,ySplit:1};
+  ws["!autofilter"]={ref:XLSX.utils.encode_range({s:{r:0,c:0},e:{r:0,c:headers.length-1}})};
+  XLSX.utils.book_append_sheet(wb,ws,name);
+ };
+ addTemplateSheet("Individual Questions",[
+  "Question ID (leave blank for new)","Heading (A–V)","Lesson","Portion / Category","Sub heading","Marks","Question Content (Tamil)","Options (one per line)","Correct Answer","Category","Public Exam","Exam Year","Exam Question No.","Source","Notes","Image URL"
+ ],[24,18,16,22,28,10,60,45,20,20,28,14,18,24,35,45]);
+ addTemplateSheet("Parent Questions",[
+  "Parent ID (leave blank for new)","Heading (C/G/H or other)","Lesson","Portion / Category","Sub heading","Marks","Parent Question / Common Instruction (Tamil)","Source","Notes"
+ ],[24,22,16,22,28,10,60,24,35]);
+ addTemplateSheet("Child Questions",[
+  "Child ID (leave blank for new)","Parent ID (required)","Heading (same as parent)","Lesson","Portion / Category","Sub heading","Marks","Child Question Content (Tamil)","Options (one per line)","Correct Answer","Source","Notes","Image URL"
+ ],[24,24,22,16,22,28,10,60,45,20,24,35,45]);
+ addTemplateSheet("Poem + Linked MCQs",[
+  "Poem Parent ID (leave blank for new)","Heading (B)","Lesson","Portion (Poem)","Poem Title / Sub heading","Poem Text (Tamil)","Source","Notes","MCQ 1 Question","MCQ 1 Option A","MCQ 1 Option B","MCQ 1 Option C","MCQ 1 Option D","MCQ 1 Answer","MCQ 2 Question","MCQ 2 Option A","MCQ 2 Option B","MCQ 2 Option C","MCQ 2 Option D","MCQ 2 Answer"
+ ],[26,16,16,18,28,60,24,35,45,25,25,25,25,18,45,25,25,25,25,18]);
+ addTemplateSheet("Passage + Linked Questions",[
+  "Passage Parent ID (leave blank for new)","Heading (I)","Lesson","Portion","Sub heading","Passage Text (Tamil)","Source","Notes","Child 1 Question","Child 1 Marks","Child 2 Question","Child 2 Marks","Child 3 Question","Child 3 Marks","Child 4 Question","Child 4 Marks"
+ ],[28,16,16,20,28,60,24,35,48,14,48,14,48,14,48,14]);
+ addTemplateSheet("Image Prompts",[
+  "Question ID (leave blank for new)","Heading (Q)","Lesson","Portion","Sub heading","Marks","Image URL or Image Description","Common Instruction / Question (Tamil)","Source","Notes"
+ ],[24,16,16,20,28,10,50,60,24,35]);
+ XLSX.writeFile(wb,"Tamil_Question_Bank_Creation_Template.xlsx");
+ msg("Excel question-bank template downloaded. Each worksheet is dedicated to one question structure.","ok");
+};
+
 // Targeted Q24 parent-to-child lesson mapping. Updates existing Firestore documents only; never creates records.
 const Q24_LESSON_MAPPING={"Q24-P002":{"lessonNo":"Lesson 1","childIds":["Q24-P002-C001"]},"Q24-P003":{"lessonNo":"Lesson 1","childIds":["Q24-P003-C001","Q24-P003-C002","Q24-P003-C003","Q24-P003-C004"]},"Q24-P004":{"lessonNo":"Lesson 1","childIds":["Q24-P004-C001","Q24-P004-C002","Q24-P004-C003","Q24-P004-C004"]},"Q24-P005":{"lessonNo":"Lesson 1","childIds":["Q24-P005-C001","Q24-P005-C002","Q24-P005-C003","Q24-P005-C004","Q24-P005-C005"]},"Q24-P006":{"lessonNo":"Lesson 1","childIds":["Q24-P006-C001","Q24-P006-C002","Q24-P006-C003","Q24-P006-C004","Q24-P006-C005"]},"Q24-P007":{"lessonNo":"Lesson 1","childIds":["Q24-P007-C001","Q24-P007-C002","Q24-P007-C003","Q24-P007-C004"]},"Q24-P008":{"lessonNo":"Lesson 2","childIds":["Q24-P008-C001","Q24-P008-C002","Q24-P008-C003","Q24-P008-C004","Q24-P008-C005","Q24-P008-C006"]},"Q24-P009":{"lessonNo":"Lesson 2","childIds":["Q24-P009-C001","Q24-P009-C002","Q24-P009-C003","Q24-P009-C004","Q24-P009-C005","Q24-P009-C006"]},"Q24-P010":{"lessonNo":"Lesson 2","childIds":["Q24-P010-C001","Q24-P010-C002","Q24-P010-C003","Q24-P010-C004","Q24-P010-C005","Q24-P010-C006"]},"Q24-P011":{"lessonNo":"Lesson 3","childIds":["Q24-P011-C001","Q24-P011-C002","Q24-P011-C003","Q24-P011-C004","Q24-P011-C005"]},"Q24-P012":{"lessonNo":"Lesson 3","childIds":["Q24-P012-C001","Q24-P012-C002","Q24-P012-C003","Q24-P012-C004","Q24-P012-C005","Q24-P012-C006"]},"Q24-P013":{"lessonNo":"Lesson 3","childIds":["Q24-P013-C001","Q24-P013-C002","Q24-P013-C003","Q24-P013-C004","Q24-P013-C005","Q24-P013-C006"]},"Q24-P014":{"lessonNo":"Lesson 4","childIds":["Q24-P014-C001"]},"Q24-P015":{"lessonNo":"Lesson 4","childIds":["Q24-P015-C001","Q24-P015-C002","Q24-P015-C003","Q24-P015-C004","Q24-P015-C005"]},"Q24-P016":{"lessonNo":"Lesson 4","childIds":["Q24-P016-C001"]},"Q24-P017":{"lessonNo":"Lesson 4","childIds":["Q24-P017-C001","Q24-P017-C002","Q24-P017-C003","Q24-P017-C004","Q24-P017-C005"]},"Q24-P018":{"lessonNo":"Lesson 5","childIds":["Q24-P018-C001","Q24-P018-C002","Q24-P018-C003","Q24-P018-C004","Q24-P018-C005"]},"Q24-P019":{"lessonNo":"Lesson 5","childIds":["Q24-P019-C001"]},"Q24-P020":{"lessonNo":"Lesson 5","childIds":["Q24-P020-C001","Q24-P020-C002","Q24-P020-C003","Q24-P020-C004","Q24-P020-C005"]},"Q24-P021":{"lessonNo":"Lesson 5","childIds":["Q24-P021-C001","Q24-P021-C002","Q24-P021-C003","Q24-P021-C004","Q24-P021-C005"]},"Q24-P022":{"lessonNo":"Lesson 6","childIds":["Q24-P022-C001","Q24-P022-C002","Q24-P022-C003","Q24-P022-C004","Q24-P022-C005"]},"Q24-P023":{"lessonNo":"Lesson 6","childIds":["Q24-P023-C001"]},"Q24-P024":{"lessonNo":"Lesson 6","childIds":["Q24-P024-C001"]},"Q24-P025":{"lessonNo":"Lesson 6","childIds":["Q24-P025-C001"]},"Q24-P026":{"lessonNo":"Lesson 6","childIds":["Q24-P026-C001","Q24-P026-C002","Q24-P026-C003","Q24-P026-C004","Q24-P026-C005"]},"Q24-P027":{"lessonNo":"Lesson 7","childIds":["Q24-P027-C001","Q24-P027-C002","Q24-P027-C003","Q24-P027-C004"]},"Q24-P028":{"lessonNo":"Lesson 7","childIds":["Q24-P028-C001","Q24-P028-C002","Q24-P028-C003","Q24-P028-C004"]},"Q24-P029":{"lessonNo":"Lesson 7","childIds":["Q24-P029-C001"]},"Q24-P030":{"lessonNo":"Lesson 7","childIds":["Q24-P030-C001"]},"Q24-P031":{"lessonNo":"Lesson 7","childIds":["Q24-P031-C001","Q24-P031-C002","Q24-P031-C003","Q24-P031-C004"]}};
 $("updateLessonMapping").onclick=async()=>{
