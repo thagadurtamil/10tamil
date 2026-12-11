@@ -1,10 +1,10 @@
 <!--
-Question Bank Manager version QBM-2026.12.11.25
+Question Bank Manager version QBM-2026.12.11.27
 Fixes Heading G classification as Language Exercise, prevents duplicate records when editing, and adds a visible version badge.
 Preserves existing Firebase records and question IDs. Editing a parent now retains each existing linked child ID.
 -->
 <!--
-QBM VERSION 2026.12.11.25
+QBM VERSION 2026.12.11.27
 BUG FIX — MOBILE EXCEL FILTER MENU:
 - Removed automatic search-field focus when a column filter opens, preventing
   Android's on-screen keyboard from immediately resizing the viewport.
@@ -151,7 +151,7 @@ body.dark #themeToggle{background:#29384d;color:#f8fafc;border:1px solid #52647c
 <div class="toolbar"><button id="downloadExcelTemplate" class="secondary">Download Excel Template</button><button id="exportExcel" class="secondary">Export Excel (.xlsx)</button><button id="importExcelBtn" class="secondary">Import Excel (.xlsx)</button><input id="importExcelFile" type="file" accept=".xlsx,.xls" class="hidden"><button id="export" class="secondary">Export JSON backup</button><button id="importBtn" class="secondary">Import JSON backup</button><button id="fixQ24Heading" class="secondary" style="border:1px solid #d97706;color:#f59e0b">Fix Q24–Q27 Heading</button><button id="updateLessonMapping" class="secondary" style="border:1px solid #2563eb;color:#2563eb">Update Lesson Mapping</button><input id="importFile" type="file" accept=".json,application/json" class="hidden"></div>
 <p class="hint" id="filterSummary">Use the funnel icons in the column headings to filter records, just like Excel. You can select multiple values in each column.</p>
 <div class="tablewrap"><table><thead><tr><th data-filter-col="id">ID</th><th data-filter-col="heading">Heading</th><th data-filter-col="type">Type</th><th data-filter-col="lesson">Lesson</th><th data-filter-col="portion">Portion</th><th data-filter-col="marks">Marks</th><th data-filter-col="exam">Public Exam</th><th data-filter-col="subheading">Sub heading</th><th data-filter-col="content">Content / linked parent</th><th>Actions</th></tr></thead><tbody id="rows"></tbody></table></div></section>
-</div></main><script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+</div></main><script src="https://cdn.jsdelivr.net/npm/xlsx-js-style@1.2.0/dist/xlsx.bundle.js"></script><script src="https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js"></script>
 <script type="module">
 import{initializeApp}from"https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
 import{getAuth,createUserWithEmailAndPassword,signInWithEmailAndPassword,sendPasswordResetEmail,onAuthStateChanged,signOut}from"https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
@@ -822,36 +822,48 @@ $("reset").onclick=()=>sendPasswordResetEmail(auth,$("email").value).then(()=>ms
 $("save").dataset.mode="add";$("logout").onclick=()=>signOut(auth);$("save").onclick=save;$("clear").onclick=clear;$("cancel").onclick=clear;$("addChild").onclick=()=>addChildRow();$("questionImage").onchange=async()=>{try{setMainImage(await compressImage($("questionImage").files[0]));}catch(e){msg(e.message,"error");$("questionImage").value="";}};$("removeImage").onclick=()=>{$("questionImage").value="";setMainImage("");};$("heading").onchange=()=>{if(!editing){$("content").value="";$("subheading").value="";$("options").value="";$("answer").value="";$("category").value="";$("children").innerHTML="";}setHeadingDefault();refreshId()};$("kind").onchange=()=>{if(!editing){$("content").value="";$("options").value="";$("answer").value="";$("children").innerHTML="";}updateKind();};
 
 $("export").onclick=()=>{let blob=new Blob([JSON.stringify(all,null,2)],{type:"application/json"}),a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="tamil-question-bank-backup.json";a.click();URL.revokeObjectURL(a.href);};
-$("downloadExcelTemplate").onclick=()=>{
- if(!window.XLSX){msg("Excel template library could not be loaded. Check your internet connection and try again.","error");return;}
- const wb=XLSX.utils.book_new();
- const addTemplateSheet=(name,headers,widths)=>{
-  const ws=XLSX.utils.aoa_to_sheet([headers]);
-  ws["!cols"]=widths.map(w=>({wch:w}));
-  ws["!freeze"]={xSplit:0,ySplit:1};
-  ws["!autofilter"]={ref:XLSX.utils.encode_range({s:{r:0,c:0},e:{r:0,c:headers.length-1}})};
-  XLSX.utils.book_append_sheet(wb,ws,name);
- };
- addTemplateSheet("Individual Questions",[
-  "Question ID (leave blank for new)","Heading (A–V)","Lesson","Portion / Category","Sub heading","Marks","Question Content (Tamil)","Options (one per line)","Correct Answer","Category","Public Exam","Exam Year","Exam Question No.","Source","Notes","Image URL"
- ],[24,18,16,22,28,10,60,45,20,20,28,14,18,24,35,45]);
- addTemplateSheet("Parent Questions",[
-  "Parent ID (leave blank for new)","Heading (C/G/H or other)","Lesson","Portion / Category","Sub heading","Marks","Parent Question / Common Instruction (Tamil)","Source","Notes"
- ],[24,22,16,22,28,10,60,24,35]);
- addTemplateSheet("Child Questions",[
-  "Child ID (leave blank for new)","Parent ID (required)","Heading (same as parent)","Lesson","Portion / Category","Sub heading","Marks","Child Question Content (Tamil)","Options (one per line)","Correct Answer","Source","Notes","Image URL"
- ],[24,24,22,16,22,28,10,60,45,20,24,35,45]);
- addTemplateSheet("Poem + Linked MCQs",[
-  "Poem Parent ID (leave blank for new)","Heading (B)","Lesson","Portion (Poem)","Poem Title / Sub heading","Poem Text (Tamil)","Source","Notes","MCQ 1 Question","MCQ 1 Option A","MCQ 1 Option B","MCQ 1 Option C","MCQ 1 Option D","MCQ 1 Answer","MCQ 2 Question","MCQ 2 Option A","MCQ 2 Option B","MCQ 2 Option C","MCQ 2 Option D","MCQ 2 Answer"
- ],[26,16,16,18,28,60,24,35,45,25,25,25,25,18,45,25,25,25,25,18]);
- addTemplateSheet("Passage + Linked Questions",[
-  "Passage Parent ID (leave blank for new)","Heading (I)","Lesson","Portion","Sub heading","Passage Text (Tamil)","Source","Notes","Child 1 Question","Child 1 Marks","Child 2 Question","Child 2 Marks","Child 3 Question","Child 3 Marks","Child 4 Question","Child 4 Marks"
- ],[28,16,16,20,28,60,24,35,48,14,48,14,48,14,48,14]);
- addTemplateSheet("Image Prompts",[
-  "Question ID (leave blank for new)","Heading (Q)","Lesson","Portion","Sub heading","Marks","Image URL or Image Description","Common Instruction / Question (Tamil)","Source","Notes"
- ],[24,16,16,20,28,10,50,60,24,35]);
- XLSX.writeFile(wb,"Tamil_Question_Bank_Creation_Template.xlsx");
- msg("Excel question-bank template downloaded. Each worksheet is dedicated to one question structure.","ok");
+function applyTamilExcelFont(ws){
+ if(!ws||!ws["!ref"])return;
+ const range=XLSX.utils.decode_range(ws["!ref"]);
+ for(let R=range.s.r;R<=range.e.r;R++)for(let C=range.s.c;C<=range.e.c;C++){
+  const addr=XLSX.utils.encode_cell({r:R,c:C}),cell=ws[addr];
+  if(!cell)continue;
+  cell.s={...(cell.s||{}),font:{...(cell.s?.font||{}),name:"Noto Sans Tamil",sz:11,bold:R===range.s.r}};
+  if(R===range.s.r)cell.s.fill={fgColor:{rgb:"DCE6F1"}};
+  cell.s.alignment={...(cell.s.alignment||{}),vertical:"top",wrapText:true};
+ }
+}
+$("downloadExcelTemplate").onclick=async()=>{
+ if(!window.ExcelJS){msg("Excel template library could not be loaded. Check your internet connection and try again.","error");return;}
+ try{
+  const wb=new ExcelJS.Workbook();wb.creator="Tamil Question Bank Manager";wb.subject="Tamil question bank entry template";
+  const headings=Array.from({length:22},(_,i)=>String.fromCharCode(65+i));
+  const lessonValues=[...new Set([...(all||[]).map(r=>String(r.lessonNo||"").trim()).filter(Boolean),...Array.from({length:10},(_,i)=>String(i+1))])].sort((a,b)=>a.localeCompare(b,undefined,{numeric:true}));
+  const portionValues=[...new Set([...(all||[]).map(r=>String(r.portion||"").trim()).filter(Boolean),"Prose","Poem","Supplementary","Grammar","Language Exercise","General"])];
+  const marksValues=["1","2","3","5","6","8","10"];
+  const addTemplateSheet=(name,headers,widths,dropdowns={})=>{
+   const ws=wb.addWorksheet(name,{views:[{state:"frozen",ySplit:1}]});
+   ws.addRow(headers);ws.columns=headers.map((h,i)=>({width:widths[i]||18}));
+   ws.autoFilter={from:{row:1,column:1},to:{row:1,column:headers.length}};
+   const head=ws.getRow(1);head.height=30;head.eachCell(c=>{c.font={name:"Noto Sans Tamil",size:11,bold:true,color:{argb:"FF000000"}};c.fill={type:"pattern",pattern:"solid",fgColor:{argb:"FFDCE6F1"}};c.alignment={vertical:"middle",wrapText:true};});
+   for(let r=2;r<=1001;r++){
+    const row=ws.getRow(r);row.height=24;
+    row.eachCell({includeEmpty:true},c=>{c.font={name:"Noto Sans Tamil",size:11};c.alignment={vertical:"top",wrapText:true};});
+    for(const [col,vals] of Object.entries(dropdowns)){
+     const cell=ws.getCell(`${col}${r}`);cell.dataValidation={type:"list",allowBlank:true,formulae:[`"${vals.map(v=>String(v).replace(/"/g,'""')).join(",")}"`],showErrorMessage:false,showInputMessage:true,promptTitle:"Select or type",prompt:"Choose a value from the list, or type your own."};
+    }
+   }
+   return ws;
+  };
+  addTemplateSheet("Individual Questions",["Question ID (leave blank for new)","Heading (A–V)","Lesson","Portion / Category","Sub heading","Marks","Question Content (Tamil)","Options (one per line)","Correct Answer","Category","Public Exam","Exam Year","Exam Question No.","Source","Notes","Image URL"],[24,18,16,22,28,10,60,45,20,20,28,14,18,24,35,45],{B:headings,C:lessonValues,D:portionValues,F:marksValues});
+  addTemplateSheet("Parent Questions",["Parent ID (leave blank for new)","Heading (C/G/H or other)","Lesson","Portion / Category","Sub heading","Marks","Parent Question / Common Instruction (Tamil)","Source","Notes"],[24,22,16,22,28,10,60,24,35],{B:headings,C:lessonValues,D:portionValues,F:marksValues});
+  addTemplateSheet("Child Questions",["Child ID (leave blank for new)","Parent ID (required)","Heading (same as parent)","Lesson","Portion / Category","Sub heading","Marks","Child Question Content (Tamil)","Options (one per line)","Correct Answer","Source","Notes","Image URL"],[24,24,22,16,22,28,10,60,45,20,24,35,45],{C:headings,D:lessonValues,E:portionValues,G:marksValues});
+  addTemplateSheet("Poem + Linked MCQs",["Poem Parent ID (leave blank for new)","Heading (B)","Lesson","Portion (Poem)","Poem Title / Sub heading","Poem Text (Tamil)","Source","Notes","MCQ 1 Question","MCQ 1 Option A","MCQ 1 Option B","MCQ 1 Option C","MCQ 1 Option D","MCQ 1 Answer","MCQ 2 Question","MCQ 2 Option A","MCQ 2 Option B","MCQ 2 Option C","MCQ 2 Option D","MCQ 2 Answer"],[26,16,16,18,28,60,24,35,45,25,25,25,25,18,45,25,25,25,25,18],{B:["B"],C:lessonValues,D:["Poem",...portionValues]});
+  addTemplateSheet("Passage + Linked Questions",["Passage Parent ID (leave blank for new)","Heading (I)","Lesson","Portion","Sub heading","Passage Text (Tamil)","Source","Notes","Child 1 Question","Child 1 Marks","Child 2 Question","Child 2 Marks","Child 3 Question","Child 3 Marks","Child 4 Question","Child 4 Marks"],[28,16,16,20,28,60,24,35,48,14,48,14,48,14,48,14],{B:["I"],C:lessonValues,D:portionValues,J:marksValues,L:marksValues,N:marksValues,P:marksValues});
+  addTemplateSheet("Image Prompts",["Question ID (leave blank for new)","Heading (Q)","Lesson","Portion","Sub heading","Marks","Image URL or Image Description","Common Instruction / Question (Tamil)","Source","Notes"],[24,16,16,20,28,10,50,60,24,35],{B:["Q"],C:lessonValues,D:portionValues,F:marksValues});
+  const buffer=await wb.xlsx.writeBuffer();const blob=new Blob([buffer],{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"});const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download="Tamil_Question_Bank_Creation_Template.xlsx";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+  msg("Excel template downloaded with dropdowns in every entry row (rows 2–1001). After completing a row, the next row already has its dropdowns ready.","ok");
+ }catch(e){console.error(e);msg("Could not create Excel template: "+e.message,"error");}
 };
 const excelSheets={
  "Individual Questions":["Question ID","Heading","Record Type","Lesson","Portion","Sub heading","Marks","Question Content","Options (one per line)","Correct Answer","Category","Public Exam","Exam Year","Exam Name","Exam Question No.","Source","Notes","Image URL"],
@@ -866,14 +878,14 @@ function excelRow(headers,obj){return headers.map(h=>excelCell(obj[h]));}
 $("exportExcel").onclick=()=>{
  if(!window.XLSX){msg("Excel library is unavailable. Check your internet connection.","error");return;}
  const wb=XLSX.utils.book_new();
- const add=(name,rows)=>{const ws=XLSX.utils.json_to_sheet(rows,{skipHeader:false});ws["!cols"]=excelSheets[name].map(h=>({wch:Math.min(48,Math.max(16,h.length+4))}));ws["!freeze"]={xSplit:0,ySplit:1};if(ws["!ref"])ws["!autofilter"]={ref:ws["!ref"]};XLSX.utils.book_append_sheet(wb,ws,name);};
+ const add=(name,rows)=>{const ws=XLSX.utils.json_to_sheet(rows,{skipHeader:false});ws["!cols"]=excelSheets[name].map(h=>({wch:Math.min(48,Math.max(16,h.length+4))}));ws["!freeze"]={xSplit:0,ySplit:1};if(ws["!ref"])ws["!autofilter"]={ref:ws["!ref"]};applyTamilExcelFont(ws);XLSX.utils.book_append_sheet(wb,ws,name);};
  const singles=all.filter(r=>!["parent","child","poem","passage"].includes(String(r.recordType||"").toLowerCase()) && !(r.heading==="B"&&r.recordType==="poem") && !(r.heading==="I"&&r.recordType==="passage"));
  add("Individual Questions",singles.map(r=>({"Question ID":r.id,Heading:r.heading,"Record Type":r.recordType||"single",Lesson:r.lessonNo,Portion:r.portion,"Sub heading":r.subheading,Marks:r.marks,"Question Content":r.content||r.question,"Options (one per line)":excelCell(r.options),"Correct Answer":r.answer,Category:r.category,"Public Exam":r.publicExam,"Exam Year":r.publicExamYear,"Exam Name":r.publicExamType,"Exam Question No.":r.publicExamQuestionNo,Source:r.source,Notes:r.notes,"Image URL":r.imageUrl||""})));
  add("Parent Questions",all.filter(r=>["parent","poem","passage"].includes(String(r.recordType||"").toLowerCase())).map(r=>({"Parent ID":r.id,Heading:r.heading,"Record Type":r.recordType,Lesson:r.lessonNo,Portion:r.portion,"Sub heading":r.subheading,Marks:r.marks,"Parent Question / Common Instruction":r.content||r.question,Source:r.source,Notes:r.notes})));
  add("Child Questions",all.filter(r=>String(r.recordType||"").toLowerCase()==="child").map(r=>({"Child ID":r.id,"Parent ID":r.parentId,Heading:r.heading,"Record Type":r.recordType,Lesson:r.lessonNo,Portion:r.portion,"Sub heading":r.subheading,Marks:r.marks,"Child Question Content":r.content||r.question,"Options (one per line)":excelCell(r.options),"Correct Answer":r.answer,Source:r.source,Notes:r.notes,"Image URL":r.imageUrl||""})));
  for(const name of ["Poem + Linked MCQs","Passage + Linked Questions","Image Prompts"]) add(name,[]);
  XLSX.writeFile(wb,"Tamil_Question_Bank_Export.xlsx");
- msg("Question bank exported to Excel. Parent IDs and child links are included.","ok");
+ msg("Question bank exported with Tamil Unicode font formatting (Noto Sans Tamil). For best display, open in a spreadsheet app with Tamil font support.","ok");
 };
 $("importExcelBtn").onclick=()=>$("importExcelFile").click();
 $("importExcelFile").onchange=async e=>{
