@@ -1,4 +1,15 @@
 <!--
+VERSION 2026.12.11.164
+BASE: Confirmed Version 2026.12.10.163.
+FIX: Custom-paper Swap/Choose uses the same heading- and structure-based
+candidate rules as the standard 100-mark paper, without restricting replacements
+to the custom marks value. Parent replacement remains within the same heading;
+child replacement remains within the selected parent. Custom selections now
+re-render the custom paper after applying a replacement.
+PRESERVED: Lesson filtering, parent/child links, Either/Or behavior, locks,
+standard 100-mark generation, preview, Firebase, fonts, theme and print.
+-->
+<!--
 VERSION 2026.12.10.163
 BASE: Confirmed approved Version 2026.12.10.162.
 FEATURE: Q24–Q27 grammar parent-child lesson filtering now checks each child record's
@@ -3417,15 +3428,13 @@ function candidateRecords(slot,index=0){
     const parent=records.find(r=>String(r.id??'')===parentId);
     return childAlternativesForParent(parent,current,slot,index);
   }
-  // In customised papers, manual alternatives are grouped by the original
-  // question-bank marks value across ALL headings, not by heading.
-  // Category Q is special: keep its parent fixed and offer its linked images.
-  if(slot.custom){
-    if(slot.mode==='visual'){
-      const parent=slot.items[0]?.record;
-      return parent ? childrenOf(parent) : [];
-    }
-    return customCandidates(slot.mark);
+  // Custom-paper manual replacement follows the same category, heading,
+  // parent/child and Either/Or rules as the standard 100-mark paper. Custom
+  // marks affect the printed mark value only, not the replacement candidate pool.
+  // Category Q remains special: keep its parent fixed and offer linked images.
+  if(slot.custom && slot.mode==='visual'){
+    const parent=slot.items[0]?.record;
+    return parent ? childrenOf(parent) : [];
   }
   if(slot.mode==='visual'){
     // Q40 keeps its parent prompt fixed. Each image-child is an alternative
@@ -3567,7 +3576,7 @@ function applySelection(n,index,id,isCustom=false){
     kids[index]=item(chosen);
     slot.items=[item(parent,{children:kids})];
     slot.used=[parent.id,...kids.map(x=>x.record.id)];
-  }else if(slot.mode==='parent' && isCustom && !chosen.parentId && type(chosen)==='parent'){
+  }else if(slot.mode==='parent' && isCustom && !chosen.parentId && (type(chosen)==='parent'||type(chosen)==='poem')){
     const oldChildren=slot.items[0]?.children||[];
     const count=Math.max(1,oldChildren.length);
     const kids=shuffle(childrenOf(chosen)).slice(0,count);
@@ -3610,7 +3619,7 @@ function applySelection(n,index,id,isCustom=false){
       }else{slot.items=[item(chosen)];slot.used=[chosen.id];}
     }else{slot.items=[item(chosen)];slot.used=[chosen.id];}
   }
-  renderPaper();
+  if(isCustom)renderCustomPaper();else renderPaper();
 }
 function selectorHtml(slot,index){
   const current=selectedRecord(slot,index);
