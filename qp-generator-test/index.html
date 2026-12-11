@@ -1,7 +1,8 @@
 <!--
-VERSION 2026.12.11.167
+VERSION 2026.12.11.168
 FIX: Custom total marks now follow the current selection table; stale hidden target values from previous patterns are synchronized. Preset 50/25 totals are validated against the selected preset.
 BASE: Confirmed Version 2026.12.10.163.
+FIX: Standard 100-mark Q24-Q27 parent Choose keeps the complete eligible Heading G list visible and stable; already-used parents remain visible but disabled.
 FIX: Custom-paper Swap/Choose uses the same heading- and structure-based
 candidate rules as the standard 100-mark paper, without restricting replacements
 to the custom marks value. Parent replacement remains within the same heading;
@@ -343,7 +344,7 @@ Visible headline version badge: 2026.12.08.96.
   PRESERVED: Home + Hamburger menu, question bank, paper generation, language/theme,
              print/PDF controls, Firebase configuration, and existing functionality.
 -->
-<meta name="generator-version" content="2026.12.11.167">
+<meta name="generator-version" content="2026.12.11.169">
 <!-- CHANGELOG 2026.12.06.17
 BUG FIX — MOBILE HAMBURGER MENU INTERACTION: The dropdown now escapes the horizontally
   scrolling navigation container, is positioned within the visible viewport, and
@@ -3392,15 +3393,19 @@ function childAlternativesForParent(parent, current, slot, index){
     !manualSelectionConflicts(r,slot,slot.custom?customSlots:paperSlots));
 }
 function isLanguagePlaySlot(slot){
-  return !slot.custom && slot.h==='G' && slot.n>=24 && slot.n<=27;
+  // Standard Q24–Q27 use fixed paper positions. In Custom mode, the same
+  // Language Play parent/child rules apply to every generated G parent slot;
+  // custom slot numbers are renumbered from 1 and cannot identify Q24–Q27.
+  return !!slot && slot.h==='G' && (slot.custom ? slot.mode==='parent' : slot.n>=24 && slot.n<=27);
 }
 function candidateRecords(slot,index=0){
-  // Q24–Q27: offer every subheading in the combined
-  // “மொழியை ஆள்வோம், மொழியோடு விளையாடு” section.
+  // Q24–Q27 and Custom-mode heading G: offer the complete, stable set of
+  // eligible parent headings in the combined Language Play section.
   if(isLanguagePlaySlot(slot)){
-    // Parent Swap/Choose: show every parent heading in the combined section.
+    // Parent Swap/Choose: show every eligible parent heading in ID order.
     if(index===-1){
-      return parents('G').filter(grammarParentHasEligibleChildren);
+      return parents('G').filter(grammarParentHasEligibleChildren)
+        .sort((a,b)=>String(a.id??'').localeCompare(String(b.id??''),undefined,{numeric:true}));
     }
     // Child Swap/Choose: show children only from the currently selected parent.
     const current=selectedRecord(slot,index);
@@ -4658,11 +4663,19 @@ window.addEventListener('afterprint',()=>{restorePaperPreviewMode();document.tit
   // and the parent as duplicate blockers.
   slot.__manualTargetIndex=index;
   let candidates;
+  const blockedParentIds=new Set();
+  // Standard 100-mark Q24-Q27 parent Choose must show the complete, stable
+  // eligible Heading G list every time. Keep parents already used in another
+  // Q24-Q27 position visible but disabled, rather than removing them from the
+  // list (which made the available headings appear to change on each tap).
+  const showCompleteGrammarParentList=!isCustom && isLanguagePlaySlot(slot) && index===-1;
   try{
     candidates=sameHeadingCandidates(slot,index).filter(r=>{
       const same=String(r.id)===String(current?.id||'');
       const parent=r.parentId?records.find(x=>String(x.id)===String(r.parentId)):null;
-      return isPublicExamEligible(r,parent) && (same || !manualSelectionConflicts(r,slot,source));
+      const conflict=!same && manualSelectionConflicts(r,slot,source);
+      if(showCompleteGrammarParentList && conflict)blockedParentIds.add(String(r.id));
+      return isPublicExamEligible(r,parent) && (same || showCompleteGrammarParentList || !conflict);
     });
   }finally{
     delete slot.__manualTargetIndex;
@@ -4724,7 +4737,7 @@ window.addEventListener('afterprint',()=>{restorePaperPreviewMode();document.tit
       card.querySelectorAll('[data-subgroup]').forEach(b=>b.onclick=()=>{chosenSubheading=b.dataset.subgroup;renderList();});
       return;
     }
-    const rows=list.map(r=>{const id=String(r.id);const active=id===String(current?.id||'');const selectedOther=eitherOrSelectedIds.has(id)&&!active;const disabled=active||selectedOther;const status=active?(uiLanguage==='en'?'Current':'தற்போதையது'):selectedOther?(uiLanguage==='en'?'Already selected':'ஏற்கனவே தேர்வு செய்யப்பட்டது'):'';return `<button type="button" data-question-id="${esc(r.id)}" ${disabled?'disabled':''} aria-disabled="${disabled?'true':'false'}" style="display:block;width:100%;text-align:left;padding:11px 12px;border:1px solid var(--border,#555);border-radius:9px;background:${disabled?'rgba(128,128,128,.12)':'var(--card,#292e38)'};color:inherit;cursor:${disabled?'not-allowed':'pointer'};opacity:${disabled?'.42':'1'};margin-bottom:7px"><b>${esc(r.id)}</b> – ${esc((text(r)||r.notes||'').replace(/\s+/g,' ').slice(0,180))}${status?` <small>(${status})</small>`:''}</button>`;}).join('');
+    const rows=list.map(r=>{const id=String(r.id);const active=id===String(current?.id||'');const selectedOther=eitherOrSelectedIds.has(id)&&!active;const usedGrammarParent=blockedParentIds.has(id);const disabled=active||selectedOther||usedGrammarParent;const status=active?(uiLanguage==='en'?'Current':'தற்போதையது'):selectedOther?(uiLanguage==='en'?'Already selected':'ஏற்கனவே தேர்வு செய்யப்பட்டது'):usedGrammarParent?(uiLanguage==='en'?'Already used in another Q24-Q27 position':'மற்றொரு Q24-Q27 வினாவில் ஏற்கனவே பயன்படுத்தப்பட்டது'):'';return `<button type="button" data-question-id="${esc(r.id)}" ${disabled?'disabled':''} aria-disabled="${disabled?'true':'false'}" style="display:block;width:100%;text-align:left;padding:11px 12px;border:1px solid var(--border,#555);border-radius:9px;background:${disabled?'rgba(128,128,128,.12)':'var(--card,#292e38)'};color:inherit;cursor:${disabled?'not-allowed':'pointer'};opacity:${disabled?'.42':'1'};margin-bottom:7px"><b>${esc(r.id)}</b> – ${esc((text(r)||r.notes||'').replace(/\s+/g,' ').slice(0,180))}${status?` <small>(${status})</small>`:''}</button>`;}).join('');
     card.innerHTML=`<div style="padding:15px 16px;border-bottom:1px solid var(--border,#555);display:flex;justify-content:space-between;align-items:center;gap:10px"><div style="display:flex;align-items:center;gap:10px">${showBack?'<button type="button" data-back style="padding:6px 10px">←</button>':''}<b>${esc(title)}</b></div><button type="button" data-close style="padding:6px 10px">✕</button></div><div style="padding:12px;overflow:auto">${rows||`<p>${uiLanguage==='en'?'No available alternatives.':'மாற்று வினாக்கள் இல்லை.'}</p>`}</div>`;
     card.querySelector('[data-close]').onclick=close;
     card.querySelector('[data-back]')?.addEventListener('click',()=>{chosenSubheading=null;renderList();});
@@ -5637,7 +5650,7 @@ UI UPDATE:
 #appVersionBadge .version-number{font-weight:800}
 @media print{#appVersionBadge{display:none!important}}
 </style>
-<span id="appVersionBadge" aria-label="Version 2026.12.11.167"><span>Version</span><span class="version-number">2026.12.11.167</span></span>
+<span id="appVersionBadge" aria-label="Version 2026.12.11.169"><span>Version</span><span class="version-number">2026.12.11.169</span></span>
 </body></html>
 
 <!-- 2026.12.06.14 | BUG FIX CONFIRMED: Dark-mode Class/Subject selector container now follows dark theme. -->
