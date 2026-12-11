@@ -1,18 +1,18 @@
 <!--
-Question Bank Manager version QBM-2026.12.11.28
+Question Bank Manager version QBM-2026.12.11.29
 Combines parent and child question import/export into one worksheet.
 Fixes Heading G classification as Language Exercise, prevents duplicate records when editing, and adds a visible version badge.
 Preserves existing Firebase records and question IDs. Editing a parent now retains each existing linked child ID.
 -->
 <!--
-QBM VERSION 2026.12.11.28
+QBM VERSION 2026.12.11.29
 BUG FIX — MOBILE EXCEL FILTER MENU:
 - Removed automatic search-field focus when a column filter opens, preventing
   Android's on-screen keyboard from immediately resizing the viewport.
 - Viewport resize and visualViewport changes now reposition the open menu instead
   of closing it. Table scrolling also repositions the menu while it remains open.
 - Outside-tap dismissal, Cancel, Apply, filtering logic and desktop behaviour retained.
-BASE: Version 2026.12.11.28; fix for unique child IDs when saving multiple linked children.
+BASE: Version 2026.12.11.28; adds sequential parent-child Excel import with stable IDs and validation.
 -->
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
@@ -50,7 +50,7 @@ body.dark #themeToggle{background:#29384d;color:#f8fafc;border:1px solid #52647c
 @media(max-width:480px){header .headrow{align-items:flex-start}#themeToggle{padding:8px 10px}}
 .exam-entry-inline{display:grid;grid-template-columns:1fr 1.25fr .7fr;gap:12px;align-items:start}.exam-entry-inline>.field{min-width:0}.exam-entry-inline .actions{display:flex;flex-wrap:wrap;gap:6px}.exam-entry-inline .actions button{padding:8px 10px;font-size:12px}@media(max-width:760px){.exam-entry-inline{grid-template-columns:1fr}}
 </style></head><body>
-<header><div class="headrow" style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap"><div><h1>பத்தாம் வகுப்பு தமிழ் – Question Bank Manager</h1><div>Stage 1 · Structured A–V bank · Firebase cloud storage</div></div><div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><span id="qbmVersion" style="display:inline-block;padding:6px 10px;border-radius:18px;background:#dbeafe;color:#17365d;border:1px solid #93c5fd;font-size:12px;font-weight:800;letter-spacing:.2px">QBM 2026.12.11.30</span><button type="button" id="themeToggle" class="secondary" aria-label="Switch to dark mode">🌙 Dark mode</button></div></div></header>
+<header><div class="headrow" style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap"><div><h1>பத்தாம் வகுப்பு தமிழ் – Question Bank Manager</h1><div>Stage 1 · Structured A–V bank · Firebase cloud storage</div></div><div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><span id="qbmVersion" style="display:inline-block;padding:6px 10px;border-radius:18px;background:#dbeafe;color:#17365d;border:1px solid #93c5fd;font-size:12px;font-weight:800;letter-spacing:.2px">QBM 2026.12.11.29</span><button type="button" id="themeToggle" class="secondary" aria-label="Switch to dark mode">🌙 Dark mode</button></div></div></header>
 <div id="toast" class="toast" role="alert" aria-live="assertive"></div><main><div id="status" class="status">Loading…</div>
 <section id="authPanel" class="card auth"><h2>Teacher Login</h2><p class="hint">Use the same Firebase account that you already created. Existing saved questions remain in the same Firestore collection.</p>
 <div class="field"><label>Email</label><input id="email" type="email" autocomplete="username"></div><div class="field"><label>Password</label><input id="password" type="password" autocomplete="current-password"></div>
@@ -908,56 +908,62 @@ $("importExcelFile").onchange=async e=>{
   if(!window.XLSX)throw Error("Excel library is unavailable. Check your internet connection.");
   const wb=XLSX.read(await file.arrayBuffer(),{type:"array"});
   const getRows=name=>wb.Sheets[name]?XLSX.utils.sheet_to_json(wb.Sheets[name],{defval:"",raw:false}):[];
-  const planned=[],errors=[],seen=new Set();
+  const planned=[],errors=[],seen=new Set(),parentsInFile=new Map();
   const clean=x=>String(x??"").trim();
-  const parseOptions=x=>clean(x).split(/\r?\n/).map(v=>v.trim()).filter(Boolean).map(v=>v.replace(/^[அஆஇஈ]\s*[)\.]\s*/,""));
-  const base=(row,id,heading,type)=>({id,heading,recordType:type,lessonNo:clean(row.Lesson)||null,portion:clean(row.Portion)||null,subheading:clean(row["Sub heading"])||null,marks:clean(row.Marks)===""?null:Number(row.Marks),content:clean(row["Question Content"]||row["Parent Question / Common Instruction"]||row["Child Question Content"]),options:parseOptions(row["Options (one per line)"]),answer:clean(row["Correct Answer"]),source:clean(row.Source),notes:clean(row.Notes),updatedAt:serverTimestamp()});
+  const val=(row,...keys)=>{for(const k of keys){if(row[k]!==undefined&&clean(row[k])!=="")return row[k];}return "";};
+  const parseOptions=x=>clean(x).split(/\r?\n/).map(v=>v.trim()).filter(Boolean).map(v=>v.replace(/^[அஆஇஈ]\s*[)\. ]\s*/,""));
+  const base=(row,id,heading,type,contentOverride)=>({id,heading,recordType:type,lessonNo:clean(val(row,"Lesson","Lesson No."))||null,portion:clean(val(row,"Portion","Portion / Category","Category"))||null,subheading:clean(val(row,"Sub heading","Subheading"))||null,marks:clean(val(row,"Marks"))===""?null:Number(val(row,"Marks")),content:clean(contentOverride!==undefined?contentOverride:val(row,"Question Content","Parent Question / Common Instruction","Child Question Content","Child Question")),options:parseOptions(val(row,"Options (one per line)","Options")),answer:clean(val(row,"Correct Answer","Answer")),source:clean(val(row,"Source")),notes:clean(val(row,"Notes")),updatedAt:serverTimestamp()});
   const reserveImportId=async h=>await reserveId(h);
-  for(const row of getRows("Individual Questions")){
-   if(!clean(row.Heading)||!clean(row["Question Content"])) {if(Object.values(row).some(v=>clean(v)))errors.push("Individual Questions: Heading and Question Content are required.");continue;}
-   const h=clean(row.Heading).toUpperCase(),id=clean(row["Question ID"])||await reserveImportId(h);
-   if(seen.has(id))errors.push("Duplicate ID in workbook: "+id);seen.add(id);
-   const r=base(row,id,h,clean(row["Record Type"])||"single");r.category=clean(row.Category)||null;r.publicExam=clean(row["Public Exam"])||null;r.publicExamYear=clean(row["Exam Year"])||null;r.publicExamType=clean(row["Exam Name"])||null;r.publicExamQuestionNo=clean(row["Exam Question No."])||null;r.publicExamAsked=!!r.publicExam;r.imageUrl=clean(row["Image URL"])||null;planned.push(r);
+  const addRecord=(r,sheet,rowNo)=>{if(seen.has(r.id)){errors.push(`${sheet} row ${rowNo}: duplicate Question ID ${r.id}.`);return;}seen.add(r.id);planned.push(r);};
+  for(const [idx,row] of getRows("Individual Questions").entries()){
+   if(!clean(val(row,"Heading"))||!clean(val(row,"Question Content"))){if(Object.values(row).some(v=>clean(v)))errors.push(`Individual Questions row ${idx+2}: Heading and Question Content are required.`);continue;}
+   const h=clean(val(row,"Heading")).toUpperCase(),id=clean(val(row,"Question ID"))||await reserveImportId(h);
+   const r=base(row,id,h,clean(val(row,"Record Type"))||"single");r.category=clean(val(row,"Category"))||null;r.publicExam=clean(val(row,"Public Exam"))||null;r.publicExamYear=clean(val(row,"Exam Year"))||null;r.publicExamType=clean(val(row,"Exam Name"))||null;r.publicExamQuestionNo=clean(val(row,"Exam Question No."))||null;r.publicExamAsked=!!r.publicExam;r.imageUrl=clean(val(row,"Image URL"))||null;addRecord(r,"Individual Questions",idx+2);
   }
   const combinedRows=getRows("Parent + Child Questions");
   if(combinedRows.length){
-   for(const row of combinedRows){
-    const kind=clean(row["Record Type"]).toLowerCase();
+   let activeParent=null,childCounters=new Map();
+   for(const [idx,row] of combinedRows.entries()){
+    const rowNo=idx+2,kind=clean(val(row,"Record Type")).toLowerCase();
     if(["parent","poem","passage"].includes(kind)){
-     if(!clean(row.Heading)||!clean(row["Question Content"])||(!clean(row["Question ID"])&&!clean(row["Parent ID"]))) {if(Object.values(row).some(v=>clean(v)))errors.push("Parent + Child Questions: Parent rows need Heading, Question Content, and a Parent/Question ID so child rows can link to them.");continue;}
-     const h=clean(row.Heading).toUpperCase(),id=clean(row["Question ID"])||clean(row["Parent ID"]),type=kind;
-     if(seen.has(id))errors.push("Duplicate ID in workbook: "+id);seen.add(id);
-     planned.push(base({...row,"Parent Question / Common Instruction":row["Question Content"]},id,h,type));
+     const heading=clean(val(row,"Heading"));
+     const content=clean(val(row,"Question Content","Parent Question / Common Instruction"));
+     if(!heading||!content){if(Object.values(row).some(v=>clean(v)))errors.push(`Parent + Child Questions row ${rowNo}: parent needs Heading and Question Content.`);activeParent=null;continue;}
+     const h=(kind==="passage"?"I":kind==="poem"?"B":heading.toUpperCase()),givenId=clean(val(row,"Question ID","Parent ID")),id=givenId||await reserveImportId(h);
+     const parentRow={...row,"Sub heading":clean(val(row,"Sub heading"))||heading};const r=base(parentRow,id,h,kind,content);r.imageUrl=clean(val(row,"Image URL"))||null;
+     addRecord(r,"Parent + Child Questions",rowNo);parentsInFile.set(id,r);activeParent=id;childCounters.set(id,0);
     }else if(kind==="child"){
-     if(!clean(row["Parent ID"])||!clean(row.Heading)||!clean(row["Question Content"])) {if(Object.values(row).some(v=>clean(v)))errors.push("Parent + Child Questions: Child rows need Parent ID, Heading and Question Content.");continue;}
-     const h=clean(row.Heading).toUpperCase(),id=clean(row["Question ID"])||await reserveImportId(h);
-     if(seen.has(id))errors.push("Duplicate ID in workbook: "+id);seen.add(id);
-     const r=base({...row,"Child Question Content":row["Question Content"]},id,h,"child");r.parentId=clean(row["Parent ID"]);r.imageUrl=clean(row["Image URL"])||null;planned.push(r);
-    }else if(Object.values(row).some(v=>clean(v)))errors.push("Parent + Child Questions: Record Type must be parent, poem, passage or child.");
+     const content=clean(val(row,"Question Content","Child Question Content","Child Question"));
+     const parentId=clean(val(row,"Parent ID"))||activeParent;
+     if(!parentId||!content){if(Object.values(row).some(v=>clean(v)))errors.push(`Parent + Child Questions row ${rowNo}: child needs Question Content and a Parent ID, or must follow a parent row.`);continue;}
+     const parent=parentsInFile.get(parentId)||all.find(x=>x.id===parentId&&["parent","poem","passage"].includes(String(x.recordType||"").toLowerCase()));
+     if(!parent){errors.push(`Parent + Child Questions row ${rowNo}: parent ${parentId} does not exist in this workbook or current bank.`);continue;}
+     const h=clean(val(row,"Heading"))||parent.heading;
+     let id=clean(val(row,"Question ID","Child ID"));
+     if(!id){const n=(childCounters.get(parentId)||0)+1;childCounters.set(parentId,n);id=`${parentId}-C${String(n).padStart(3,"0")}`;}
+     const merged={...row,Lesson:clean(val(row,"Lesson"))||parent.lessonNo,Portion:clean(val(row,"Portion","Portion / Category"))||parent.portion,"Sub heading":clean(val(row,"Sub heading"))||parent.subheading,Marks:val(row,"Marks")||"",Source:clean(val(row,"Source"))||parent.source,Notes:clean(val(row,"Notes"))||parent.notes};
+     const r=base(merged,id,h.toUpperCase(),"child",content);r.parentId=parentId;r.imageUrl=clean(val(row,"Image URL"))||null;addRecord(r,"Parent + Child Questions",rowNo);
+    }else if(Object.values(row).some(v=>clean(v)))errors.push(`Parent + Child Questions row ${rowNo}: Record Type must be parent, poem, passage or child.`);
    }
   }else{
-   // Backward compatibility with older workbooks that used separate parent and child tabs.
-   for(const row of getRows("Parent Questions")){
-    if(!clean(row.Heading)||!clean(row["Parent Question / Common Instruction"])) {if(Object.values(row).some(v=>clean(v)))errors.push("Parent Questions: Heading and Parent Question are required.");continue;}
-    const h=clean(row.Heading).toUpperCase(),id=clean(row["Parent ID"])||await reserveImportId(h),type=clean(row["Record Type"])||"parent";
-    if(seen.has(id))errors.push("Duplicate ID in workbook: "+id);seen.add(id);planned.push(base(row,id,h,type));
+   for(const [idx,row] of getRows("Parent Questions").entries()){
+    if(!clean(row.Heading)||!clean(row["Parent Question / Common Instruction"])){if(Object.values(row).some(v=>clean(v)))errors.push(`Parent Questions row ${idx+2}: Heading and Parent Question are required.`);continue;}
+    const h=clean(row.Heading).toUpperCase(),id=clean(row["Parent ID"])||await reserveImportId(h),r=base(row,id,h,clean(row["Record Type"])||"parent");addRecord(r,"Parent Questions",idx+2);parentsInFile.set(id,r);
    }
-   for(const row of getRows("Child Questions")){
-    if(!clean(row["Parent ID"])||!clean(row.Heading)||!clean(row["Child Question Content"])) {if(Object.values(row).some(v=>clean(v)))errors.push("Child Questions: Parent ID, Heading and Child Question Content are required.");continue;}
-    const h=clean(row.Heading).toUpperCase(),id=clean(row["Child ID"])||await reserveImportId(h);
-    if(seen.has(id))errors.push("Duplicate ID in workbook: "+id);seen.add(id);
-    const r=base(row,id,h,"child");r.parentId=clean(row["Parent ID"]);r.imageUrl=clean(row["Image URL"])||null;planned.push(r);
+   for(const [idx,row] of getRows("Child Questions").entries()){
+    if(!clean(row["Parent ID"])||!clean(row.Heading)||!clean(row["Child Question Content"])){if(Object.values(row).some(v=>clean(v)))errors.push(`Child Questions row ${idx+2}: Parent ID, Heading and Child Question Content are required.`);continue;}
+    const h=clean(row.Heading).toUpperCase(),parentId=clean(row["Parent ID"]),id=clean(row["Child ID"])||`${parentId}-C001`,r=base(row,id,h,"child");r.parentId=parentId;addRecord(r,"Child Questions",idx+2);
    }
   }
-  const parentIds=new Set([...all.filter(r=>["parent","poem","passage"].includes(r.recordType)).map(r=>r.id),...planned.filter(r=>["parent","poem","passage"].includes(r.recordType)).map(r=>r.id)]);
+  const parentIds=new Set([...all.filter(r=>["parent","poem","passage"].includes(String(r.recordType||"").toLowerCase())).map(r=>r.id),...planned.filter(r=>["parent","poem","passage"].includes(r.recordType)).map(r=>r.id)]);
   for(const r of planned)if(r.recordType==="child"&&!parentIds.has(r.parentId))errors.push(`Child ${r.id}: parent ${r.parentId} is not present in the existing bank or this workbook.`);
-  if(errors.length)throw Error("Import validation failed:\n"+errors.slice(0,12).join("\n")+(errors.length>12?`\n…and ${errors.length-12} more errors.`:""));
+  if(errors.length)throw Error("Import validation failed. No records were written.\n"+errors.slice(0,15).join("\n")+(errors.length>15?`\n…and ${errors.length-15} more errors.`:""));
   if(!planned.length)throw Error("No importable rows found. Fill the relevant worksheet rows and try again.");
   const updates=planned.filter(r=>all.some(x=>x.id===r.id)).length,creates=planned.length-updates;
-  const preview=`Excel import preview:\n${planned.length} records\n${creates} new records\n${updates} existing IDs to update\n\nContinue? Existing IDs will be updated; blank IDs get new IDs.`;
+  const preview=`Excel import preview:\n${planned.length} records\n${creates} new records\n${updates} existing IDs to update\n\nParent IDs supplied in Excel will be preserved. Blank parent IDs are generated once; following child rows are linked to that parent and receive IDs such as <parent>-C001. Continue?`;
   if(!confirm(preview))return;
   for(const r of planned){const {id,...data}=r;const exists=all.some(x=>x.id===id);if(exists)await updateDoc(doc(col(),id),data);else await setDoc(doc(col(),id),{...data,createdAt:serverTimestamp()});}
-  await load();msg(`Excel import completed: ${creates} new, ${updates} updated. Child records retain their Parent IDs.`,"ok");
+  await load();msg(`Excel import completed: ${creates} new, ${updates} updated. Parent/child links and supplied IDs were preserved.`,"ok");
  }catch(err){alert(err.message||String(err));msg("Excel import stopped: "+(err.message||String(err)),"error");}
  finally{e.target.value="";}
 };
