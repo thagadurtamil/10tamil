@@ -1,10 +1,10 @@
 <!--
-Question Bank Manager version QBM-2026.12.11.20
+Question Bank Manager version QBM-2026.12.11.21
 Fixes Heading G classification as Language Exercise, prevents duplicate records when editing, and adds a visible version badge.
 Preserves existing Firebase records and question IDs. Editing a parent now retains each existing linked child ID.
 -->
 <!--
-QBM VERSION 2026.12.11.20
+QBM VERSION 2026.12.11.21
 BUG FIX — MOBILE EXCEL FILTER MENU:
 - Removed automatic search-field focus when a column filter opens, preventing
   Android's on-screen keyboard from immediately resizing the viewport.
@@ -49,7 +49,7 @@ body.dark #themeToggle{background:#29384d;color:#f8fafc;border:1px solid #52647c
 @media(max-width:480px){header .headrow{align-items:flex-start}#themeToggle{padding:8px 10px}}
 .exam-entry-inline{display:grid;grid-template-columns:1fr 1.25fr .7fr;gap:12px;align-items:start}.exam-entry-inline>.field{min-width:0}.exam-entry-inline .actions{display:flex;flex-wrap:wrap;gap:6px}.exam-entry-inline .actions button{padding:8px 10px;font-size:12px}@media(max-width:760px){.exam-entry-inline{grid-template-columns:1fr}}
 </style></head><body>
-<header><div class="headrow" style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap"><div><h1>பத்தாம் வகுப்பு தமிழ் – Question Bank Manager</h1><div>Stage 1 · Structured A–V bank · Firebase cloud storage</div></div><div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><span id="qbmVersion" style="display:inline-block;padding:6px 10px;border-radius:18px;background:#dbeafe;color:#17365d;border:1px solid #93c5fd;font-size:12px;font-weight:800;letter-spacing:.2px">QBM 2026.12.11.19</span><button type="button" id="themeToggle" class="secondary" aria-label="Switch to dark mode">🌙 Dark mode</button></div></div></header>
+<header><div class="headrow" style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap"><div><h1>பத்தாம் வகுப்பு தமிழ் – Question Bank Manager</h1><div>Stage 1 · Structured A–V bank · Firebase cloud storage</div></div><div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><span id="qbmVersion" style="display:inline-block;padding:6px 10px;border-radius:18px;background:#dbeafe;color:#17365d;border:1px solid #93c5fd;font-size:12px;font-weight:800;letter-spacing:.2px">QBM 2026.12.11.21</span><button type="button" id="themeToggle" class="secondary" aria-label="Switch to dark mode">🌙 Dark mode</button></div></div></header>
 <div id="toast" class="toast" role="alert" aria-live="assertive"></div><main><div id="status" class="status">Loading…</div>
 <section id="authPanel" class="card auth"><h2>Teacher Login</h2><p class="hint">Use the same Firebase account that you already created. Existing saved questions remain in the same Firestore collection.</p>
 <div class="field"><label>Email</label><input id="email" type="email" autocomplete="username"></div><div class="field"><label>Password</label><input id="password" type="password" autocomplete="current-password"></div>
@@ -710,15 +710,30 @@ function positionFilterMenu(){
  if(filterMenu.classList.contains("hidden")||!filterAnchorButton)return;
  const rect=filterAnchorButton.getBoundingClientRect();
  const vw=document.documentElement.clientWidth||window.innerWidth;
- const vh=window.visualViewport?Math.min(window.visualViewport.height,window.innerHeight):window.innerHeight;
- const width=Math.min(290,vw-24);
- const left=Math.min(Math.max(12,rect.right-width),vw-width-12);
+ const vh=window.innerHeight||document.documentElement.clientHeight;
+ // Keep the popup close to the tapped funnel. A narrower mobile menu avoids
+ // forcing every column's filter against the far edge of a small screen.
+ const width=Math.min(vw<520?190:290,vw-24);
+ const left=Math.max(12,Math.min(rect.left,vw-width-12));
  filterMenu.style.width=width+"px";
  filterMenu.style.left=left+"px";
- filterMenu.style.top="";filterMenu.style.bottom="";
- const menuHeight=Math.min(440,vh-24);
- if(rect.bottom+menuHeight<=vh-10)filterMenu.style.top=Math.max(12,rect.bottom+4)+"px";
- else filterMenu.style.top=Math.max(12,Math.min(rect.top-menuHeight-4,vh-menuHeight-12))+"px";
+ filterMenu.style.right="auto";
+ filterMenu.style.top="auto";filterMenu.style.bottom="auto";
+ // Fit the menu into the available space immediately above or below the
+ // anchor. Never clamp a full-height popup to the viewport top, which makes
+ // it look detached from the funnel on mobile.
+ const spaceBelow=Math.max(0,vh-rect.bottom-12);
+ const spaceAbove=Math.max(0,rect.top-12);
+ const placeBelow=spaceBelow>=Math.min(220,spaceAbove)||spaceBelow>=spaceAbove;
+ const available=Math.max(120,(placeBelow?spaceBelow:spaceAbove)-8);
+ filterMenu.style.maxHeight=Math.min(440,available)+"px";
+ // Measure after applying max-height so the selected edge touches the anchor.
+ const menuHeight=filterMenu.getBoundingClientRect().height;
+ if(placeBelow){
+   filterMenu.style.top=Math.max(8,Math.min(vh-menuHeight-8,rect.bottom+4))+"px";
+ }else{
+   filterMenu.style.top=Math.max(8,rect.top-menuHeight-4)+"px";
+ }
 }
 function openColumnFilter(key,button){
  openFilterColumn=key;filterAnchorButton=button;
