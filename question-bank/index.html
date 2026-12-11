@@ -1,7 +1,17 @@
 <!--
-Question Bank Manager version QBM-2026.12.11.18
+Question Bank Manager version QBM-2026.12.11.19
 Fixes Heading G classification as Language Exercise, prevents duplicate records when editing, and adds a visible version badge.
 Preserves existing Firebase records and question IDs. Editing a parent now retains each existing linked child ID.
+-->
+<!--
+QBM VERSION 2026.12.11.19
+BUG FIX — MOBILE EXCEL FILTER MENU:
+- Removed automatic search-field focus when a column filter opens, preventing
+  Android's on-screen keyboard from immediately resizing the viewport.
+- Viewport resize and visualViewport changes now reposition the open menu instead
+  of closing it. Table scrolling also repositions the menu while it remains open.
+- Outside-tap dismissal, Cancel, Apply, filtering logic and desktop behaviour retained.
+BASE: Version 2026.12.11.18.
 -->
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
@@ -39,7 +49,7 @@ body.dark #themeToggle{background:#29384d;color:#f8fafc;border:1px solid #52647c
 @media(max-width:480px){header .headrow{align-items:flex-start}#themeToggle{padding:8px 10px}}
 .exam-entry-inline{display:grid;grid-template-columns:1fr 1.25fr .7fr;gap:12px;align-items:start}.exam-entry-inline>.field{min-width:0}.exam-entry-inline .actions{display:flex;flex-wrap:wrap;gap:6px}.exam-entry-inline .actions button{padding:8px 10px;font-size:12px}@media(max-width:760px){.exam-entry-inline{grid-template-columns:1fr}}
 </style></head><body>
-<header><div class="headrow" style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap"><div><h1>பத்தாம் வகுப்பு தமிழ் – Question Bank Manager</h1><div>Stage 1 · Structured A–V bank · Firebase cloud storage</div></div><div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><span id="qbmVersion" style="display:inline-block;padding:6px 10px;border-radius:18px;background:#dbeafe;color:#17365d;border:1px solid #93c5fd;font-size:12px;font-weight:800;letter-spacing:.2px">QBM 2026.12.11.18</span><button type="button" id="themeToggle" class="secondary" aria-label="Switch to dark mode">🌙 Dark mode</button></div></div></header>
+<header><div class="headrow" style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap"><div><h1>பத்தாம் வகுப்பு தமிழ் – Question Bank Manager</h1><div>Stage 1 · Structured A–V bank · Firebase cloud storage</div></div><div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><span id="qbmVersion" style="display:inline-block;padding:6px 10px;border-radius:18px;background:#dbeafe;color:#17365d;border:1px solid #93c5fd;font-size:12px;font-weight:800;letter-spacing:.2px">QBM 2026.12.11.19</span><button type="button" id="themeToggle" class="secondary" aria-label="Switch to dark mode">🌙 Dark mode</button></div></div></header>
 <div id="toast" class="toast" role="alert" aria-live="assertive"></div><main><div id="status" class="status">Loading…</div>
 <section id="authPanel" class="card auth"><h2>Teacher Login</h2><p class="hint">Use the same Firebase account that you already created. Existing saved questions remain in the same Firestore collection.</p>
 <div class="field"><label>Email</label><input id="email" type="email" autocomplete="username"></div><div class="field"><label>Password</label><input id="password" type="password" autocomplete="current-password"></div>
@@ -694,7 +704,31 @@ function examFilterText(r){const h=questionExamHistory(r);return h.length?h.map(
 function columnValue(r,key){switch(key){case"id":return String(r.id||"—");case"heading":return headingName(r.heading);case"type":return String(r.recordType||"legacy");case"lesson":return String(r.lessonNo||"—");case"portion":return r.heading==="G"?"Language Exercise":String(r.portion||"—");case"marks":return String(r.marks??((r.recordType==="child"&&r.heading==="B"&&all.some(p=>p.id===r.parentId&&p.recordType==="poem"))?1:"—"));case"exam":return examFilterText(r);case"subheading":return SUBHEADING_HEADINGS.includes(r.heading)?String(r.subheading||"—"):"—";case"content":return `${r.content||r.question||""}${r.parentId?` Parent: ${r.parentId}`:""}`.trim()||"—";default:return"—";}}
 function filteredRows(){return all.filter(r=>{for(const [key,selected] of columnFilters){if(selected&&!selected.has(columnValue(r,key)))return false;}return true;}).sort((a,b)=>a.heading.localeCompare(b.heading)||(SUBHEADING_HEADINGS.includes(a.heading)?String(a.subheading||""):"").localeCompare((SUBHEADING_HEADINGS.includes(b.heading)?String(b.subheading||""):""),undefined,{numeric:true})||a.id.localeCompare(b.id,undefined,{numeric:true}));}
 function refreshFilterIcons(){document.querySelectorAll("th[data-filter-col]").forEach(th=>{const key=th.dataset.filterCol;let btn=th.querySelector(".th-filter-btn");if(!btn){btn=document.createElement("button");btn.type="button";btn.className="th-filter-btn";btn.title=`Filter ${columnTitles[key]}`;btn.setAttribute("aria-label",`Filter ${columnTitles[key]}`);btn.innerHTML=funnelSvg;th.appendChild(btn);btn.addEventListener("click",e=>{e.stopPropagation();openColumnFilter(key,btn);});}const active=columnFilters.has(key);btn.classList.toggle("active",active);btn.title=active?`${columnTitles[key]} filter active`:`Filter ${columnTitles[key]}`;});}
-function openColumnFilter(key,button){openFilterColumn=key;const vals=[...new Set(all.map(r=>columnValue(r,key)))].sort((a,b)=>a.localeCompare(b,undefined,{numeric:true,sensitivity:"base"}));filterMenu.dataset.values=JSON.stringify(vals);filterMenu.dataset.key=key;filterMenu.querySelector("#excelFilterSearch").value="";const current=columnFilters.get(key);filterMenu.dataset.pending=JSON.stringify(current?[...current]:vals);renderFilterOptions();filterMenu.classList.remove("hidden");const rect=button.getBoundingClientRect(),width=Math.min(290,window.innerWidth-24);let left=Math.min(Math.max(12,rect.right-width),window.innerWidth-width-12);filterMenu.style.left=left+"px";filterMenu.style.top="";filterMenu.style.bottom="";const menuHeight=Math.min(440,window.innerHeight-24);if(rect.bottom+menuHeight<=window.innerHeight-10)filterMenu.style.top=(rect.bottom+4)+"px";else filterMenu.style.bottom=(window.innerHeight-rect.top+4)+"px";filterMenu.querySelector("#excelFilterSearch").focus();}
+let filterAnchorButton=null;
+function positionFilterMenu(){
+ if(filterMenu.classList.contains("hidden")||!filterAnchorButton)return;
+ const rect=filterAnchorButton.getBoundingClientRect();
+ const vw=document.documentElement.clientWidth||window.innerWidth;
+ const vh=window.visualViewport?Math.min(window.visualViewport.height,window.innerHeight):window.innerHeight;
+ const width=Math.min(290,vw-24);
+ const left=Math.min(Math.max(12,rect.right-width),vw-width-12);
+ filterMenu.style.width=width+"px";
+ filterMenu.style.left=left+"px";
+ filterMenu.style.top="";filterMenu.style.bottom="";
+ const menuHeight=Math.min(440,vh-24);
+ if(rect.bottom+menuHeight<=vh-10)filterMenu.style.top=Math.max(12,rect.bottom+4)+"px";
+ else filterMenu.style.top=Math.max(12,Math.min(rect.top-menuHeight-4,vh-menuHeight-12))+"px";
+}
+function openColumnFilter(key,button){
+ openFilterColumn=key;filterAnchorButton=button;
+ const vals=[...new Set(all.map(r=>columnValue(r,key)))].sort((a,b)=>a.localeCompare(b,undefined,{numeric:true,sensitivity:"base"}));
+ filterMenu.dataset.values=JSON.stringify(vals);filterMenu.dataset.key=key;
+ filterMenu.querySelector("#excelFilterSearch").value="";
+ const current=columnFilters.get(key);filterMenu.dataset.pending=JSON.stringify(current?[...current]:vals);
+ renderFilterOptions();filterMenu.classList.remove("hidden");positionFilterMenu();
+ // Do not autofocus the search field: Android opens its keyboard and resizes
+ // the visual viewport, which previously caused the menu to disappear.
+}
 function renderFilterOptions(){const key=filterMenu.dataset.key,vals=JSON.parse(filterMenu.dataset.values||"[]"),pending=new Set(JSON.parse(filterMenu.dataset.pending||"[]")),term=filterMenu.querySelector("#excelFilterSearch").value.trim().toLocaleLowerCase(),shown=vals.filter(v=>String(v).toLocaleLowerCase().includes(term));filterMenu.querySelector("#excelFilterValues").innerHTML=shown.map((v,i)=>`<label class="excel-filter-option"><input type="checkbox" data-filter-value="${safe(v)}" ${pending.has(v)?"checked":""}><span>${safe(v)}</span></label>`).join("")||'<div class="hint" style="padding:10px">No matching values.</div>';filterMenu.querySelector("#excelFilterCount").textContent=`${shown.length} of ${vals.length} values`;}
 filterMenu.addEventListener("change",e=>{if(e.target.matches("[data-filter-value]")){const pending=new Set(JSON.parse(filterMenu.dataset.pending||"[]")),v=e.target.dataset.filterValue;e.target.checked?pending.add(v):pending.delete(v);filterMenu.dataset.pending=JSON.stringify([...pending]);}});
 filterMenu.querySelector("#excelFilterSearch").addEventListener("input",renderFilterOptions);
@@ -703,8 +737,10 @@ filterMenu.querySelector("#excelClearAll").addEventListener("click",()=>{filterM
 filterMenu.querySelector("#excelFilterCancel").addEventListener("click",()=>filterMenu.classList.add("hidden"));
 filterMenu.querySelector("#excelFilterApply").addEventListener("click",()=>{const key=filterMenu.dataset.key,selected=new Set(JSON.parse(filterMenu.dataset.pending||"[]")),allValues=JSON.parse(filterMenu.dataset.values||"[]");if(selected.size===allValues.length)columnFilters.delete(key);else columnFilters.set(key,selected);filterMenu.classList.add("hidden");render();});
 document.addEventListener("pointerdown",e=>{if(!filterMenu.classList.contains("hidden")&&!filterMenu.contains(e.target)&&!e.target.closest(".th-filter-btn"))filterMenu.classList.add("hidden");});
-window.addEventListener("resize",()=>filterMenu.classList.add("hidden"));
-document.querySelector(".tablewrap")?.addEventListener("scroll",()=>filterMenu.classList.add("hidden"));
+// Keep the menu open when Android's keyboard or browser chrome resizes the viewport.
+window.addEventListener("resize",positionFilterMenu,{passive:true});
+if(window.visualViewport){window.visualViewport.addEventListener("resize",positionFilterMenu,{passive:true});window.visualViewport.addEventListener("scroll",positionFilterMenu,{passive:true});}
+document.querySelector(".tablewrap")?.addEventListener("scroll",()=>{if(!filterMenu.classList.contains("hidden"))positionFilterMenu();},{passive:true});
 function render(){const rows=filteredRows();$("total").textContent=all.length;$("headCount").textContent=new Set(all.map(x=>x.heading)).size;$("legacyCount").textContent=all.filter(isLegacy).length;$("rows").innerHTML=rows.map(r=>`<tr><td><b>${safe(r.id)}</b></td><td>${safe(headingName(r.heading))}</td><td><span class="tag">${safe(r.recordType||"legacy")}</span></td><td>${safe(r.lessonNo||"—")}</td><td>${safe(r.heading==="G"?"Language Exercise":(r.portion||"—"))}</td><td>${safe(r.marks??((r.recordType==="child"&&r.heading==="B"&&all.some(p=>p.id===r.parentId&&p.recordType==="poem"))?1:"—"))}</td><td>${questionExamHistory(r).length?questionExamHistory(r).map(x=>`${safe(x.year)} · ${safe(x.examName)} · Q.${safe(x.questionNo||"—")}`).join("<br>"):(r.publicExam?safe(r.publicExam):"—")}</td><td>${safe(SUBHEADING_HEADINGS.includes(r.heading)?(r.subheading||"—"):"—")}</td><td class="qtext">${safe((r.content||r.question||"").slice(0,260))}${r.parentId?`<br><small>Parent: ${safe(r.parentId)}</small>`:""}</td><td><button class="secondary" data-edit="${safe(r.id)}">Edit</button> <button class="danger" data-del="${safe(r.id)}">Delete</button></td></tr>`).join("")||'<tr><td colspan="10" class="hint">No matching records. Clear one or more column filters.</td></tr>';$("rows").querySelectorAll("[data-edit]").forEach(b=>b.onclick=()=>edit(b.dataset.edit));$("rows").querySelectorAll("[data-del]").forEach(b=>b.onclick=()=>remove(b.dataset.del));const active=columnFilters.size;$("filterSummary").textContent=active?`${active} column filter(s) active · Showing ${rows.length} of ${all.length} records. Use the funnel icons to adjust filters.`:`Use the funnel icons in the column headings to filter records, just like Excel. You can select multiple values in each column.`;refreshFilterIcons();}
 
 function formatChoiceLines(options){const labels=["அ)","ஆ)","இ)","ஈ)"];return (Array.isArray(options)?options:[]).map((v,i)=>{let t=String(v??"").trim();return /^[அஆஇஈ]\s*[\)\.]/.test(t)?t:`${labels[i]||""} ${t}`.trim();}).join("\n");}
