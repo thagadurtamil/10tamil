@@ -1,17 +1,17 @@
 <!--
-Question Bank Manager version QBM-2026.12.11.19
+Question Bank Manager version QBM-2026.12.11.20
 Fixes Heading G classification as Language Exercise, prevents duplicate records when editing, and adds a visible version badge.
 Preserves existing Firebase records and question IDs. Editing a parent now retains each existing linked child ID.
 -->
 <!--
-QBM VERSION 2026.12.11.19
+QBM VERSION 2026.12.11.20
 BUG FIX — MOBILE EXCEL FILTER MENU:
 - Removed automatic search-field focus when a column filter opens, preventing
   Android's on-screen keyboard from immediately resizing the viewport.
 - Viewport resize and visualViewport changes now reposition the open menu instead
   of closing it. Table scrolling also repositions the menu while it remains open.
 - Outside-tap dismissal, Cancel, Apply, filtering logic and desktop behaviour retained.
-BASE: Version 2026.12.11.18.
+BASE: Version 2026.12.11.18; follow-up fix based on Version 19.
 -->
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
@@ -21,7 +21,7 @@ BASE: Version 2026.12.11.18.
 
 
 /* Excel-style column filters */
-th[data-filter-col]{position:relative;white-space:nowrap;padding-right:34px} .th-filter-btn{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:25px;height:25px;padding:3px;border:0;border-radius:5px;background:transparent;color:#64748b;display:inline-flex;align-items:center;justify-content:center}.th-filter-btn:hover{background:#dbeafe;color:#1d4ed8}.th-filter-btn.active{color:#2563eb;background:#dbeafe}.th-filter-btn svg{width:17px;height:17px;display:block}.excel-filter-menu{position:fixed;z-index:10000;width:min(290px,calc(100vw - 24px));max-height:min(440px,calc(100vh - 24px));overflow:hidden;background:#fff;color:#1e293b;border:1px solid #cbd5e1;border-radius:9px;box-shadow:0 12px 34px #0004;padding:10px;display:flex;flex-direction:column;gap:8px}.excel-filter-menu.hidden{display:none}.excel-filter-menu input[type=search]{padding:8px 9px;font-size:13px}.excel-filter-actions{display:flex;gap:7px;flex-wrap:wrap}.excel-filter-actions button{padding:7px 9px;font-size:12px}.excel-filter-values{overflow:auto;min-height:80px;max-height:230px;border-top:1px solid #e2e8f0;border-bottom:1px solid #e2e8f0;padding:5px 0}.excel-filter-option{display:flex;align-items:flex-start;gap:8px;padding:6px 4px;font-size:13px;font-weight:normal;line-height:1.35;cursor:pointer}.excel-filter-option:hover{background:#eff6ff}.excel-filter-option input{width:auto;margin:1px 0 0;accent-color:#2563eb}.excel-filter-footer{display:flex;justify-content:space-between;align-items:center;gap:8px}.excel-filter-footer button{padding:8px 12px}.excel-filter-footer .apply{background:#245a91;color:#fff}.excel-filter-footer .cancel{background:#e8eef5;color:#23384f}body.dark .th-filter-btn{color:#b7c6d9}body.dark .th-filter-btn:hover,body.dark .th-filter-btn.active{background:#263d57;color:#93c5fd}body.dark .excel-filter-menu{background:#1b2738;color:#e5edf7;border-color:#52647c;box-shadow:0 12px 34px #0009}body.dark .excel-filter-menu input{background:#111a29;color:#f1f5f9;border-color:#52647c}body.dark .excel-filter-values{border-color:#46556b}body.dark .excel-filter-option:hover{background:#263d57}body.dark .excel-filter-footer .cancel{background:#29384d;color:#e5edf7}
+th[data-filter-col]{position:relative;white-space:nowrap;padding-right:34px} .th-filter-btn{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:25px;height:25px;padding:3px;border:0;border-radius:5px;background:transparent;color:#64748b;display:inline-flex;align-items:center;justify-content:center}.th-filter-btn:hover{background:#dbeafe;color:#1d4ed8}.th-filter-btn.active{color:#2563eb;background:#dbeafe}.th-filter-btn svg{width:17px;height:17px;display:block}.excel-filter-menu{position:fixed;z-index:10000;width:min(290px,calc(100vw - 24px));max-height:min(440px,calc(100vh - 24px));overflow:hidden;background:#fff;color:#1e293b;border:1px solid #cbd5e1;border-radius:9px;box-shadow:0 12px 34px #0004;padding:10px;display:flex;flex-direction:column;gap:8px}.excel-filter-menu.hidden{display:none!important}.excel-filter-menu:not(.hidden){display:flex!important;visibility:visible!important;pointer-events:auto!important}.excel-filter-menu input[type=search]{padding:8px 9px;font-size:13px}.excel-filter-actions{display:flex;gap:7px;flex-wrap:wrap}.excel-filter-actions button{padding:7px 9px;font-size:12px}.excel-filter-values{overflow:auto;min-height:80px;max-height:230px;border-top:1px solid #e2e8f0;border-bottom:1px solid #e2e8f0;padding:5px 0}.excel-filter-option{display:flex;align-items:flex-start;gap:8px;padding:6px 4px;font-size:13px;font-weight:normal;line-height:1.35;cursor:pointer}.excel-filter-option:hover{background:#eff6ff}.excel-filter-option input{width:auto;margin:1px 0 0;accent-color:#2563eb}.excel-filter-footer{display:flex;justify-content:space-between;align-items:center;gap:8px}.excel-filter-footer button{padding:8px 12px}.excel-filter-footer .apply{background:#245a91;color:#fff}.excel-filter-footer .cancel{background:#e8eef5;color:#23384f}body.dark .th-filter-btn{color:#b7c6d9}body.dark .th-filter-btn:hover,body.dark .th-filter-btn.active{background:#263d57;color:#93c5fd}body.dark .excel-filter-menu{background:#1b2738;color:#e5edf7;border-color:#52647c;box-shadow:0 12px 34px #0009}body.dark .excel-filter-menu input{background:#111a29;color:#f1f5f9;border-color:#52647c}body.dark .excel-filter-values{border-color:#46556b}body.dark .excel-filter-option:hover{background:#263d57}body.dark .excel-filter-footer .cancel{background:#29384d;color:#e5edf7}
 
 /* Dark theme */
 body.dark{background:#0f1724;color:#e5edf7;color-scheme:dark}
@@ -703,8 +703,9 @@ const columnTitles={id:"ID",heading:"Heading",type:"Type",lesson:"Lesson",portio
 function examFilterText(r){const h=questionExamHistory(r);return h.length?h.map(x=>`${x.year} · ${x.examName} · Q.${x.questionNo||"—"}`).join(" | "):(r.publicExam||"—");}
 function columnValue(r,key){switch(key){case"id":return String(r.id||"—");case"heading":return headingName(r.heading);case"type":return String(r.recordType||"legacy");case"lesson":return String(r.lessonNo||"—");case"portion":return r.heading==="G"?"Language Exercise":String(r.portion||"—");case"marks":return String(r.marks??((r.recordType==="child"&&r.heading==="B"&&all.some(p=>p.id===r.parentId&&p.recordType==="poem"))?1:"—"));case"exam":return examFilterText(r);case"subheading":return SUBHEADING_HEADINGS.includes(r.heading)?String(r.subheading||"—"):"—";case"content":return `${r.content||r.question||""}${r.parentId?` Parent: ${r.parentId}`:""}`.trim()||"—";default:return"—";}}
 function filteredRows(){return all.filter(r=>{for(const [key,selected] of columnFilters){if(selected&&!selected.has(columnValue(r,key)))return false;}return true;}).sort((a,b)=>a.heading.localeCompare(b.heading)||(SUBHEADING_HEADINGS.includes(a.heading)?String(a.subheading||""):"").localeCompare((SUBHEADING_HEADINGS.includes(b.heading)?String(b.subheading||""):""),undefined,{numeric:true})||a.id.localeCompare(b.id,undefined,{numeric:true}));}
-function refreshFilterIcons(){document.querySelectorAll("th[data-filter-col]").forEach(th=>{const key=th.dataset.filterCol;let btn=th.querySelector(".th-filter-btn");if(!btn){btn=document.createElement("button");btn.type="button";btn.className="th-filter-btn";btn.title=`Filter ${columnTitles[key]}`;btn.setAttribute("aria-label",`Filter ${columnTitles[key]}`);btn.innerHTML=funnelSvg;th.appendChild(btn);btn.addEventListener("click",e=>{e.stopPropagation();openColumnFilter(key,btn);});}const active=columnFilters.has(key);btn.classList.toggle("active",active);btn.title=active?`${columnTitles[key]} filter active`:`Filter ${columnTitles[key]}`;});}
+function refreshFilterIcons(){document.querySelectorAll("th[data-filter-col]").forEach(th=>{const key=th.dataset.filterCol;let btn=th.querySelector(".th-filter-btn");if(!btn){btn=document.createElement("button");btn.type="button";btn.className="th-filter-btn";btn.title=`Filter ${columnTitles[key]}`;btn.setAttribute("aria-label",`Filter ${columnTitles[key]}`);btn.innerHTML=funnelSvg;th.appendChild(btn);btn.onclick=e=>{e.preventDefault();e.stopPropagation();openColumnFilter(key,btn);};}const active=columnFilters.has(key);btn.classList.toggle("active",active);btn.title=active?`${columnTitles[key]} filter active`:`Filter ${columnTitles[key]}`;});}
 let filterAnchorButton=null;
+function closeColumnFilter(){filterMenu.classList.add("hidden");filterMenu.style.display="none";}
 function positionFilterMenu(){
  if(filterMenu.classList.contains("hidden")||!filterAnchorButton)return;
  const rect=filterAnchorButton.getBoundingClientRect();
@@ -725,7 +726,7 @@ function openColumnFilter(key,button){
  filterMenu.dataset.values=JSON.stringify(vals);filterMenu.dataset.key=key;
  filterMenu.querySelector("#excelFilterSearch").value="";
  const current=columnFilters.get(key);filterMenu.dataset.pending=JSON.stringify(current?[...current]:vals);
- renderFilterOptions();filterMenu.classList.remove("hidden");positionFilterMenu();
+ renderFilterOptions();filterMenu.classList.remove("hidden");filterMenu.style.display="flex";filterMenu.style.visibility="visible";filterMenu.style.pointerEvents="auto";positionFilterMenu();requestAnimationFrame(positionFilterMenu);
  // Do not autofocus the search field: Android opens its keyboard and resizes
  // the visual viewport, which previously caused the menu to disappear.
 }
@@ -734,9 +735,10 @@ filterMenu.addEventListener("change",e=>{if(e.target.matches("[data-filter-value
 filterMenu.querySelector("#excelFilterSearch").addEventListener("input",renderFilterOptions);
 filterMenu.querySelector("#excelSelectAll").addEventListener("click",()=>{const vals=JSON.parse(filterMenu.dataset.values||"[]"),term=filterMenu.querySelector("#excelFilterSearch").value.trim().toLocaleLowerCase(),pending=new Set(JSON.parse(filterMenu.dataset.pending||"[]"));vals.filter(v=>String(v).toLocaleLowerCase().includes(term)).forEach(v=>pending.add(v));filterMenu.dataset.pending=JSON.stringify([...pending]);renderFilterOptions();});
 filterMenu.querySelector("#excelClearAll").addEventListener("click",()=>{filterMenu.dataset.pending=filterMenu.dataset.values||"[]";renderFilterOptions();});
-filterMenu.querySelector("#excelFilterCancel").addEventListener("click",()=>filterMenu.classList.add("hidden"));
-filterMenu.querySelector("#excelFilterApply").addEventListener("click",()=>{const key=filterMenu.dataset.key,selected=new Set(JSON.parse(filterMenu.dataset.pending||"[]")),allValues=JSON.parse(filterMenu.dataset.values||"[]");if(selected.size===allValues.length)columnFilters.delete(key);else columnFilters.set(key,selected);filterMenu.classList.add("hidden");render();});
-document.addEventListener("pointerdown",e=>{if(!filterMenu.classList.contains("hidden")&&!filterMenu.contains(e.target)&&!e.target.closest(".th-filter-btn"))filterMenu.classList.add("hidden");});
+filterMenu.querySelector("#excelFilterCancel").addEventListener("click",closeColumnFilter);
+filterMenu.querySelector("#excelFilterApply").addEventListener("click",()=>{const key=filterMenu.dataset.key,selected=new Set(JSON.parse(filterMenu.dataset.pending||"[]")),allValues=JSON.parse(filterMenu.dataset.values||"[]");if(selected.size===allValues.length)columnFilters.delete(key);else columnFilters.set(key,selected);closeColumnFilter();render();});
+document.addEventListener("pointerdown",e=>{if(!filterMenu.classList.contains("hidden")&&!filterMenu.contains(e.target)&&!e.target.closest(".th-filter-btn"))closeColumnFilter();});
+document.addEventListener("click",e=>{const btn=e.target.closest?.(".th-filter-btn");if(btn){e.preventDefault();e.stopPropagation();const th=btn.closest("th[data-filter-col]");if(th)openColumnFilter(th.dataset.filterCol,btn);}},{capture:true});
 // Keep the menu open when Android's keyboard or browser chrome resizes the viewport.
 window.addEventListener("resize",positionFilterMenu,{passive:true});
 if(window.visualViewport){window.visualViewport.addEventListener("resize",positionFilterMenu,{passive:true});window.visualViewport.addEventListener("scroll",positionFilterMenu,{passive:true});}
