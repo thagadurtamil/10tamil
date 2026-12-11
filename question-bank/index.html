@@ -1,10 +1,11 @@
 <!--
-Question Bank Manager version QBM-2026.12.11.27
+Question Bank Manager version QBM-2026.12.11.28
+Combines parent and child question import/export into one worksheet.
 Fixes Heading G classification as Language Exercise, prevents duplicate records when editing, and adds a visible version badge.
 Preserves existing Firebase records and question IDs. Editing a parent now retains each existing linked child ID.
 -->
 <!--
-QBM VERSION 2026.12.11.27
+QBM VERSION 2026.12.11.28
 BUG FIX — MOBILE EXCEL FILTER MENU:
 - Removed automatic search-field focus when a column filter opens, preventing
   Android's on-screen keyboard from immediately resizing the viewport.
@@ -49,7 +50,7 @@ body.dark #themeToggle{background:#29384d;color:#f8fafc;border:1px solid #52647c
 @media(max-width:480px){header .headrow{align-items:flex-start}#themeToggle{padding:8px 10px}}
 .exam-entry-inline{display:grid;grid-template-columns:1fr 1.25fr .7fr;gap:12px;align-items:start}.exam-entry-inline>.field{min-width:0}.exam-entry-inline .actions{display:flex;flex-wrap:wrap;gap:6px}.exam-entry-inline .actions button{padding:8px 10px;font-size:12px}@media(max-width:760px){.exam-entry-inline{grid-template-columns:1fr}}
 </style></head><body>
-<header><div class="headrow" style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap"><div><h1>பத்தாம் வகுப்பு தமிழ் – Question Bank Manager</h1><div>Stage 1 · Structured A–V bank · Firebase cloud storage</div></div><div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><span id="qbmVersion" style="display:inline-block;padding:6px 10px;border-radius:18px;background:#dbeafe;color:#17365d;border:1px solid #93c5fd;font-size:12px;font-weight:800;letter-spacing:.2px">QBM 2026.12.11.25</span><button type="button" id="themeToggle" class="secondary" aria-label="Switch to dark mode">🌙 Dark mode</button></div></div></header>
+<header><div class="headrow" style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap"><div><h1>பத்தாம் வகுப்பு தமிழ் – Question Bank Manager</h1><div>Stage 1 · Structured A–V bank · Firebase cloud storage</div></div><div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><span id="qbmVersion" style="display:inline-block;padding:6px 10px;border-radius:18px;background:#dbeafe;color:#17365d;border:1px solid #93c5fd;font-size:12px;font-weight:800;letter-spacing:.2px">QBM 2026.12.11.28</span><button type="button" id="themeToggle" class="secondary" aria-label="Switch to dark mode">🌙 Dark mode</button></div></div></header>
 <div id="toast" class="toast" role="alert" aria-live="assertive"></div><main><div id="status" class="status">Loading…</div>
 <section id="authPanel" class="card auth"><h2>Teacher Login</h2><p class="hint">Use the same Firebase account that you already created. Existing saved questions remain in the same Firestore collection.</p>
 <div class="field"><label>Email</label><input id="email" type="email" autocomplete="username"></div><div class="field"><label>Password</label><input id="password" type="password" autocomplete="current-password"></div>
@@ -856,8 +857,7 @@ $("downloadExcelTemplate").onclick=async()=>{
    return ws;
   };
   addTemplateSheet("Individual Questions",["Question ID (leave blank for new)","Heading (A–V)","Lesson","Portion / Category","Sub heading","Marks","Question Content (Tamil)","Options (one per line)","Correct Answer","Category","Public Exam","Exam Year","Exam Question No.","Source","Notes","Image URL"],[24,18,16,22,28,10,60,45,20,20,28,14,18,24,35,45],{B:headings,C:lessonValues,D:portionValues,F:marksValues});
-  addTemplateSheet("Parent Questions",["Parent ID (leave blank for new)","Heading (C/G/H or other)","Lesson","Portion / Category","Sub heading","Marks","Parent Question / Common Instruction (Tamil)","Source","Notes"],[24,22,16,22,28,10,60,24,35],{B:headings,C:lessonValues,D:portionValues,F:marksValues});
-  addTemplateSheet("Child Questions",["Child ID (leave blank for new)","Parent ID (required)","Heading (same as parent)","Lesson","Portion / Category","Sub heading","Marks","Child Question Content (Tamil)","Options (one per line)","Correct Answer","Source","Notes","Image URL"],[24,24,22,16,22,28,10,60,45,20,24,35,45],{C:headings,D:lessonValues,E:portionValues,G:marksValues});
+  addTemplateSheet("Parent + Child Questions",["Record Type (Parent / Child)","Parent ID (parent row: same as Question ID; child row: required)","Question ID (leave blank for new)","Heading (C/G/H or other)","Lesson","Portion / Category","Sub heading","Marks","Question Content (Tamil)","Options (one per line)","Correct Answer","Source","Notes","Image URL"],[20,34,24,22,16,22,28,10,60,45,20,24,35,45],{A:["parent","poem","passage","child"],D:headings,E:lessonValues,F:portionValues,H:marksValues});
   addTemplateSheet("Poem + Linked MCQs",["Poem Parent ID (leave blank for new)","Heading (B)","Lesson","Portion (Poem)","Poem Title / Sub heading","Poem Text (Tamil)","Source","Notes","MCQ 1 Question","MCQ 1 Option A","MCQ 1 Option B","MCQ 1 Option C","MCQ 1 Option D","MCQ 1 Answer","MCQ 2 Question","MCQ 2 Option A","MCQ 2 Option B","MCQ 2 Option C","MCQ 2 Option D","MCQ 2 Answer"],[26,16,16,18,28,60,24,35,45,25,25,25,25,18,45,25,25,25,25,18],{B:["B"],C:lessonValues,D:["Poem",...portionValues]});
   addTemplateSheet("Passage + Linked Questions",["Passage Parent ID (leave blank for new)","Heading (I)","Lesson","Portion","Sub heading","Passage Text (Tamil)","Source","Notes","Child 1 Question","Child 1 Marks","Child 2 Question","Child 2 Marks","Child 3 Question","Child 3 Marks","Child 4 Question","Child 4 Marks"],[28,16,16,20,28,60,24,35,48,14,48,14,48,14,48,14],{B:["I"],C:lessonValues,D:portionValues,J:marksValues,L:marksValues,N:marksValues,P:marksValues});
   addTemplateSheet("Image Prompts",["Question ID (leave blank for new)","Heading (Q)","Lesson","Portion","Sub heading","Marks","Image URL or Image Description","Common Instruction / Question (Tamil)","Source","Notes"],[24,16,16,20,28,10,50,60,24,35],{B:["Q"],C:lessonValues,D:portionValues,F:marksValues});
@@ -867,8 +867,7 @@ $("downloadExcelTemplate").onclick=async()=>{
 };
 const excelSheets={
  "Individual Questions":["Question ID","Heading","Record Type","Lesson","Portion","Sub heading","Marks","Question Content","Options (one per line)","Correct Answer","Category","Public Exam","Exam Year","Exam Name","Exam Question No.","Source","Notes","Image URL"],
- "Parent Questions":["Parent ID","Heading","Record Type","Lesson","Portion","Sub heading","Marks","Parent Question / Common Instruction","Source","Notes"],
- "Child Questions":["Child ID","Parent ID","Heading","Record Type","Lesson","Portion","Sub heading","Marks","Child Question Content","Options (one per line)","Correct Answer","Source","Notes","Image URL"],
+ "Parent + Child Questions":["Record Type","Parent ID","Question ID","Heading","Lesson","Portion","Sub heading","Marks","Question Content","Options (one per line)","Correct Answer","Source","Notes","Image URL"],
  "Poem + Linked MCQs":["Parent ID","Heading","Record Type","Lesson","Portion","Sub heading","Marks","Poem Text","Source","Notes","Child ID","Child Question","Option A","Option B","Option C","Option D","Correct Answer"],
  "Passage + Linked Questions":["Parent ID","Heading","Record Type","Lesson","Portion","Sub heading","Marks","Passage Text","Source","Notes","Child ID","Child Question","Child Marks"],
  "Image Prompts":["Question ID","Heading","Record Type","Lesson","Portion","Sub heading","Marks","Image URL","Question Content","Source","Notes"]
@@ -881,8 +880,10 @@ $("exportExcel").onclick=()=>{
  const add=(name,rows)=>{const ws=XLSX.utils.json_to_sheet(rows,{skipHeader:false});ws["!cols"]=excelSheets[name].map(h=>({wch:Math.min(48,Math.max(16,h.length+4))}));ws["!freeze"]={xSplit:0,ySplit:1};if(ws["!ref"])ws["!autofilter"]={ref:ws["!ref"]};applyTamilExcelFont(ws);XLSX.utils.book_append_sheet(wb,ws,name);};
  const singles=all.filter(r=>!["parent","child","poem","passage"].includes(String(r.recordType||"").toLowerCase()) && !(r.heading==="B"&&r.recordType==="poem") && !(r.heading==="I"&&r.recordType==="passage"));
  add("Individual Questions",singles.map(r=>({"Question ID":r.id,Heading:r.heading,"Record Type":r.recordType||"single",Lesson:r.lessonNo,Portion:r.portion,"Sub heading":r.subheading,Marks:r.marks,"Question Content":r.content||r.question,"Options (one per line)":excelCell(r.options),"Correct Answer":r.answer,Category:r.category,"Public Exam":r.publicExam,"Exam Year":r.publicExamYear,"Exam Name":r.publicExamType,"Exam Question No.":r.publicExamQuestionNo,Source:r.source,Notes:r.notes,"Image URL":r.imageUrl||""})));
- add("Parent Questions",all.filter(r=>["parent","poem","passage"].includes(String(r.recordType||"").toLowerCase())).map(r=>({"Parent ID":r.id,Heading:r.heading,"Record Type":r.recordType,Lesson:r.lessonNo,Portion:r.portion,"Sub heading":r.subheading,Marks:r.marks,"Parent Question / Common Instruction":r.content||r.question,Source:r.source,Notes:r.notes})));
- add("Child Questions",all.filter(r=>String(r.recordType||"").toLowerCase()==="child").map(r=>({"Child ID":r.id,"Parent ID":r.parentId,Heading:r.heading,"Record Type":r.recordType,Lesson:r.lessonNo,Portion:r.portion,"Sub heading":r.subheading,Marks:r.marks,"Child Question Content":r.content||r.question,"Options (one per line)":excelCell(r.options),"Correct Answer":r.answer,Source:r.source,Notes:r.notes,"Image URL":r.imageUrl||""})));
+ const parentChildRows=[];
+ all.filter(r=>["parent","poem","passage"].includes(String(r.recordType||"").toLowerCase())).forEach(r=>parentChildRows.push({"Record Type":r.recordType||"parent","Parent ID":r.id,"Question ID":r.id,Heading:r.heading,Lesson:r.lessonNo,Portion:r.portion,"Sub heading":r.subheading,Marks:r.marks,"Question Content":r.content||r.question,Source:r.source,Notes:r.notes}));
+ all.filter(r=>String(r.recordType||"").toLowerCase()==="child").forEach(r=>parentChildRows.push({"Record Type":"Child","Parent ID":r.parentId,"Question ID":r.id,Heading:r.heading,Lesson:r.lessonNo,Portion:r.portion,"Sub heading":r.subheading,Marks:r.marks,"Question Content":r.content||r.question,"Options (one per line)":excelCell(r.options),"Correct Answer":r.answer,Source:r.source,Notes:r.notes,"Image URL":r.imageUrl||""}));
+ add("Parent + Child Questions",parentChildRows);
  for(const name of ["Poem + Linked MCQs","Passage + Linked Questions","Image Prompts"]) add(name,[]);
  XLSX.writeFile(wb,"Tamil_Question_Bank_Export.xlsx");
  msg("Question bank exported with Tamil Unicode font formatting (Noto Sans Tamil). For best display, open in a spreadsheet app with Tamil font support.","ok");
@@ -905,17 +906,35 @@ $("importExcelFile").onchange=async e=>{
    if(seen.has(id))errors.push("Duplicate ID in workbook: "+id);seen.add(id);
    const r=base(row,id,h,clean(row["Record Type"])||"single");r.category=clean(row.Category)||null;r.publicExam=clean(row["Public Exam"])||null;r.publicExamYear=clean(row["Exam Year"])||null;r.publicExamType=clean(row["Exam Name"])||null;r.publicExamQuestionNo=clean(row["Exam Question No."])||null;r.publicExamAsked=!!r.publicExam;r.imageUrl=clean(row["Image URL"])||null;planned.push(r);
   }
-  for(const row of getRows("Parent Questions")){
-   if(!clean(row.Heading)||!clean(row["Parent Question / Common Instruction"])) {if(Object.values(row).some(v=>clean(v)))errors.push("Parent Questions: Heading and Parent Question are required.");continue;}
-   const h=clean(row.Heading).toUpperCase(),id=clean(row["Parent ID"])||await reserveImportId(h),type=clean(row["Record Type"])||"parent";
-   if(seen.has(id))errors.push("Duplicate ID in workbook: "+id);seen.add(id);
-   planned.push(base(row,id,h,type));
-  }
-  for(const row of getRows("Child Questions")){
-   if(!clean(row["Parent ID"])||!clean(row.Heading)||!clean(row["Child Question Content"])) {if(Object.values(row).some(v=>clean(v)))errors.push("Child Questions: Parent ID, Heading and Child Question Content are required.");continue;}
-   const h=clean(row.Heading).toUpperCase(),id=clean(row["Child ID"])||await reserveImportId(h);
-   if(seen.has(id))errors.push("Duplicate ID in workbook: "+id);seen.add(id);
-   const r=base(row,id,h,"child");r.parentId=clean(row["Parent ID"]);r.imageUrl=clean(row["Image URL"])||null;planned.push(r);
+  const combinedRows=getRows("Parent + Child Questions");
+  if(combinedRows.length){
+   for(const row of combinedRows){
+    const kind=clean(row["Record Type"]).toLowerCase();
+    if(["parent","poem","passage"].includes(kind)){
+     if(!clean(row.Heading)||!clean(row["Question Content"])||(!clean(row["Question ID"])&&!clean(row["Parent ID"]))) {if(Object.values(row).some(v=>clean(v)))errors.push("Parent + Child Questions: Parent rows need Heading, Question Content, and a Parent/Question ID so child rows can link to them.");continue;}
+     const h=clean(row.Heading).toUpperCase(),id=clean(row["Question ID"])||clean(row["Parent ID"]),type=kind;
+     if(seen.has(id))errors.push("Duplicate ID in workbook: "+id);seen.add(id);
+     planned.push(base({...row,"Parent Question / Common Instruction":row["Question Content"]},id,h,type));
+    }else if(kind==="child"){
+     if(!clean(row["Parent ID"])||!clean(row.Heading)||!clean(row["Question Content"])) {if(Object.values(row).some(v=>clean(v)))errors.push("Parent + Child Questions: Child rows need Parent ID, Heading and Question Content.");continue;}
+     const h=clean(row.Heading).toUpperCase(),id=clean(row["Question ID"])||await reserveImportId(h);
+     if(seen.has(id))errors.push("Duplicate ID in workbook: "+id);seen.add(id);
+     const r=base({...row,"Child Question Content":row["Question Content"]},id,h,"child");r.parentId=clean(row["Parent ID"]);r.imageUrl=clean(row["Image URL"])||null;planned.push(r);
+    }else if(Object.values(row).some(v=>clean(v)))errors.push("Parent + Child Questions: Record Type must be parent, poem, passage or child.");
+   }
+  }else{
+   // Backward compatibility with older workbooks that used separate parent and child tabs.
+   for(const row of getRows("Parent Questions")){
+    if(!clean(row.Heading)||!clean(row["Parent Question / Common Instruction"])) {if(Object.values(row).some(v=>clean(v)))errors.push("Parent Questions: Heading and Parent Question are required.");continue;}
+    const h=clean(row.Heading).toUpperCase(),id=clean(row["Parent ID"])||await reserveImportId(h),type=clean(row["Record Type"])||"parent";
+    if(seen.has(id))errors.push("Duplicate ID in workbook: "+id);seen.add(id);planned.push(base(row,id,h,type));
+   }
+   for(const row of getRows("Child Questions")){
+    if(!clean(row["Parent ID"])||!clean(row.Heading)||!clean(row["Child Question Content"])) {if(Object.values(row).some(v=>clean(v)))errors.push("Child Questions: Parent ID, Heading and Child Question Content are required.");continue;}
+    const h=clean(row.Heading).toUpperCase(),id=clean(row["Child ID"])||await reserveImportId(h);
+    if(seen.has(id))errors.push("Duplicate ID in workbook: "+id);seen.add(id);
+    const r=base(row,id,h,"child");r.parentId=clean(row["Parent ID"]);r.imageUrl=clean(row["Image URL"])||null;planned.push(r);
+   }
   }
   const parentIds=new Set([...all.filter(r=>["parent","poem","passage"].includes(r.recordType)).map(r=>r.id),...planned.filter(r=>["parent","poem","passage"].includes(r.recordType)).map(r=>r.id)]);
   for(const r of planned)if(r.recordType==="child"&&!parentIds.has(r.parentId))errors.push(`Child ${r.id}: parent ${r.parentId} is not present in the existing bank or this workbook.`);
