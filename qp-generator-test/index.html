@@ -2818,7 +2818,7 @@ body.dark #setupCard {
   }
 }
 </style>
-<!-- VERSION 2026.12.12.184: Teacher bulk-paper reuse confirmation; preserve student Set A/B/C/D workflow. Based on Version 2026.12.12.183. -->
+<!-- VERSION 2026.12.12.186: Put single-paper-on-Cancel notice in first confirmation; remove second confirmation. Preserve student Set A/B/C/D workflow. -->
 <!-- VERSION 2026.12.10.158: Universal Either/Or Choose lists include both selected alternatives; the non-current selected alternative is visible, faded, and disabled. Based on Version 2026.12.10.156. -->
 <!-- VERSION 2026.12.10.161: When a question is locked, all floating-toolbar tools except Unlock and Close are visibly faded and disabled, including More tools. The lock button keeps a consistent blue appearance; the unlocked state is identified by its unlock icon/label. Locked questions cannot be edited, replaced, moved, or changed through toolbar tools. Existing shuffle lock exclusions are preserved. Based on Version 2026.12.10.158. -->
 <style id="inline-allocation-entry-style">
@@ -4745,8 +4745,8 @@ function generateTeacherBulkPapers(allowReuse=false){
   paperSlots=originalStandard;customSlots=originalCustom;$('paper').innerHTML=originalPaperHtml;$('paper').classList.toggle('multi-set-mode',originalMulti);
   if(!allowReuse && paperIndex>0){
    const question=uiLanguage==='en'
-    ?`The question bank does not have enough unused questions to create all ${count} different papers.\n\nSelect OK to generate all ${count} papers allowing repeated questions where necessary.\nSelect Cancel to keep only the current single question paper.`
-    :`${count} தனித்தனி வினாத்தாள்களையும் மீள்பயன்பாடின்றி உருவாக்க வினா வங்கியில் போதுமான வினாக்கள் இல்லை.\n\nதேவையான இடங்களில் வினாக்களை மீண்டும் பயன்படுத்தி ${count} வினாத்தாள்களை உருவாக்க OK அழுத்தவும்.\nCancel அழுத்தினால் தற்போது உள்ள ஒரே வினாத்தாள் மட்டும் இருக்கும்.`;
+    ?`The question bank does not have enough unused questions to create all ${count} different papers.\n\nSelect OK to generate all ${count} papers, allowing repeated questions where necessary.\n\nSelect Cancel to generate/keep only the current single question paper. No additional papers will be created.`
+    :`${count} தனித்தனி வினாத்தாள்களையும் மீள்பயன்பாடின்றி உருவாக்க வினா வங்கியில் போதுமான வினாக்கள் இல்லை.\n\nதேவையான இடங்களில் வினாக்களை மீண்டும் பயன்படுத்தி ${count} வினாத்தாள்களை உருவாக்க OK அழுத்தவும்.\n\nCancel அழுத்தினால் தற்போது உள்ள ஒரே வினாத்தாள் மட்டுமே உருவாக்கப்படும்/வைக்கப்படும். கூடுதல் வினாத்தாள்கள் உருவாக்கப்படாது.`;
    if(window.confirm(question))return generateTeacherBulkPapers(true);
    $('genStatus').classList.remove('hidden','error');
    $('genStatus').textContent=uiLanguage==='en'?'Kept the current single question paper. No additional papers were generated.':'தற்போதைய ஒரே வினாத்தாள் மட்டும் வைக்கப்பட்டது. கூடுதல் வினாத்தாள்கள் உருவாக்கப்படவில்லை.';
@@ -5863,7 +5863,7 @@ UI UPDATE:
 #appVersionBadge .version-number{font-weight:800}
 @media print{#appVersionBadge{display:none!important}}
 </style>
-<span id="appVersionBadge" aria-label="Version 2026.12.12.184"><span>Version</span><span class="version-number">2026.12.12.184</span></span>
+<span id="appVersionBadge" aria-label="Version 2026.12.12.185"><span>Version</span><span class="version-number">2026.12.12.185</span></span>
 </body></html>
 
 <!-- 2026.12.06.14 | BUG FIX CONFIRMED: Dark-mode Class/Subject selector container now follows dark theme. -->
