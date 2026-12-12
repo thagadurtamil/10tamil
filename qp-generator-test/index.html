@@ -198,6 +198,7 @@ UI FIX:
 - Preserved the existing checkbox, edit-lock behaviour, language switching and regenerate action.
 Visible headline version badge: 2026.12.08.96.
 -->
+<!-- VERSION 2026.12.12.171: Q29 passage parent records are now recognised by the shared parent/child generation and Swap/Choose candidate paths. Includes recordType="passage" alongside parent and poem; no Firebase records, IDs, child links, lesson filters, or other question logic changed. Based on uploaded TQPG source index(20261212-001725).html (Version 2026.12.11.170). -->
 <!-- VERSION 2026.12.10.150: Q24–Q27 grammar parent/child Swap and Choose now use the same parent-preserving targeting as Q12–Q15 and Q29. Parent swaps target the parent; child swaps replace only the selected child. Based on Version 2026.12.10.149. -->
 <!-- VERSION 2026.12.10.151: Q24–Q27 Swap/Choose now expose all headings and child questions in the combined G section; selecting a child from another subheading switches the complete parent-child group. Based on 2026.12.10.150. -->
 <!-- VERSION 2026.12.10.152: Q24–Q27 parent Swap/Choose shows all headings; child Swap/Choose is restricted to children of the currently selected parent heading. Based on 2026.12.10.151. -->
@@ -361,7 +362,7 @@ Visible headline version badge: 2026.12.08.96.
   PRESERVED: Home + Hamburger menu, question bank, paper generation, language/theme,
              print/PDF controls, Firebase configuration, and existing functionality.
 -->
-<meta name="generator-version" content="2026.12.11.170">
+<meta name="generator-version" content="2026.12.12.171">
 <!-- CHANGELOG 2026.12.06.17
 BUG FIX — MOBILE HAMBURGER MENU INTERACTION: The dropdown now escapes the horizontally
   scrolling navigation container, is positioned within the visible viewport, and
@@ -3359,7 +3360,7 @@ function grammarParentHasEligibleChildren(parent){
 }
 function pool(h){return filteredRecords(records.filter(r=>heading(r)===h))}
 function singles(h){return pool(h).filter(r=>type(r)==='single'||(type(r)==='parent'&&!childrenOf(r).length))}
-function parents(h){return pool(h).filter(r=>(type(r)==='parent'||type(r)==='poem')&&!r.parentId&&childrenOf(r).length)}
+function parents(h){return pool(h).filter(r=>(type(r)==='parent'||type(r)==='poem'||type(r)==='passage')&&!r.parentId&&childrenOf(r).length)}
 function questionFingerprint(r){return String(text(r)||'').replace(/<[^>]*>/g,' ').replace(/&nbsp;/gi,' ').replace(/[\s\u200b]+/g,' ').replace(/[.,;:!?\u0964\u0965]/g,'').trim().toLocaleLowerCase();}
 function availableRecords(arr,used){return arr.filter(r=>!used.ids.has(String(r.id))&&!used.texts.has(questionFingerprint(r)));}
 function reserveRecord(r,used){if(!r)return;used.ids.add(String(r.id));const fp=questionFingerprint(r);if(fp)used.texts.add(fp);}
@@ -3442,7 +3443,7 @@ function candidateRecords(slot,index=0){
   // In customised papers this check must run before customCandidates(),
   // which intentionally includes parent records for whole-question swaps.
   if(slot.mode==='parent'){
-    if(index===-1) return pool(slot.h).filter(r=>!r.parentId&&(type(r)==='poem'||type(r)==='parent')&&childrenOf(r).length);
+    if(index===-1) return pool(slot.h).filter(r=>!r.parentId&&(type(r)==='poem'||type(r)==='parent'||type(r)==='passage')&&childrenOf(r).length);
     const current=selectedRecord(slot,index);
     const parentId=String(current?.parentId??slot.items[0]?.record?.id??'');
     const parent=records.find(r=>String(r.id??'')===parentId);
@@ -3451,7 +3452,7 @@ function candidateRecords(slot,index=0){
   // Shared poem slots: index -1 replaces the parent; child indices replace
   // only a child belonging to the currently selected parent poem.
   if(slot.mode==='shared' && slot.items[0]?.children?.length){
-    if(index===-1) return pool(slot.h).filter(r=>!r.parentId&&(type(r)==='poem'||type(r)==='parent')&&childrenOf(r).length);
+    if(index===-1) return pool(slot.h).filter(r=>!r.parentId&&(type(r)==='poem'||type(r)==='parent'||type(r)==='passage')&&childrenOf(r).length);
     const current=selectedRecord(slot,index);
     const parentId=String(current?.parentId??slot.items[0]?.record?.id??'');
     const parent=records.find(r=>String(r.id??'')===parentId);
@@ -3479,7 +3480,7 @@ function candidateRecords(slot,index=0){
   if(slot.mode==='parent'){const parentId=slot.items[0]?.record?.parentId||slot.items[0]?.record?.id;const parent=records.find(r=>r.id===parentId)||parents(slot.h)[0];return parent?childrenOf(parent):pool(slot.h).filter(r=>type(r)==='child');}
   const eligible=pool(slot.h).filter(r=>
     type(r)==='single' ||
-    ((type(r)==='parent'||type(r)==='poem') && childrenOf(r).length)
+    ((type(r)==='parent'||type(r)==='poem'||type(r)==='passage') && childrenOf(r).length)
   );
   return eligible;
 }
@@ -3605,7 +3606,7 @@ function applySelection(n,index,id,isCustom=false){
     kids[index]=item(chosen);
     slot.items=[item(parent,{children:kids})];
     slot.used=[parent.id,...kids.map(x=>x.record.id)];
-  }else if(slot.mode==='parent' && isCustom && !chosen.parentId && (type(chosen)==='parent'||type(chosen)==='poem')){
+  }else if(slot.mode==='parent' && isCustom && !chosen.parentId && (type(chosen)==='parent'||type(chosen)==='poem'||type(chosen)==='passage')){
     const oldChildren=slot.items[0]?.children||[];
     const count=Math.max(1,oldChildren.length);
     const kids=shuffle(childrenOf(chosen)).slice(0,count);
@@ -3617,7 +3618,7 @@ function applySelection(n,index,id,isCustom=false){
     slot.mode='single';
   }else if(slot.mode==='shared' && index===-1){
     // Replace the complete parent poem and select children only from that poem.
-    if(type(chosen)!=='poem'&&type(chosen)!=='parent'){
+    if(type(chosen)!=='poem'&&type(chosen)!=='parent'&&type(chosen)!=='passage'){
       alert('மாற்றுப் பாடல் பதிவைத் தேர்ந்தெடுக்கவும்.');renderPaper();return;
     }
     const count=slot.h==='B'?4:(slot.n===16?2:(isLanguagePlaySlot(slot)?grammarChildCount(chosen,2):Math.max(1,slot.items[0]?.children?.length||3)));
@@ -3638,7 +3639,7 @@ function applySelection(n,index,id,isCustom=false){
     slot.items=[item(parent,{children:kids})];
     slot.used=[parent.id,...kids.map(x=>x.record.id)];
   }else{
-    if(type(chosen)==='parent'||type(chosen)==='poem'){
+    if(type(chosen)==='parent'||type(chosen)==='poem'||type(chosen)==='passage'){
       const ch=childrenOf(chosen);
       if(slot.mode==='shared'||slot.mode==='parent'||slot.mode==='grammar'){
         const count=slot.mode==='shared'?(slot.h==='B'?4:(slot.n===16?2:(isLanguagePlaySlot(slot)?grammarChildCount(chosen,2):3))):slot.mode==='grammar'?2:2;
