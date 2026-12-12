@@ -2819,7 +2819,7 @@ body.dark #setupCard {
 }
 </style>
 <!-- VERSION 2026.12.12.186: Put single-paper-on-Cancel notice in first confirmation; remove second confirmation. Preserve student Set A/B/C/D workflow. -->
-<!-- VERSION 2026.12.12.192: Parent-child duplicate prevention is child-level across teacher bulk papers. Shared parent instructions may recur with different children; previously used child IDs are excluded. Custom parent-child generation now also selects only unused child records across the batch. -->
+<!-- VERSION 2026.12.12.193: Parent-child duplicate prevention is child-level across teacher bulk papers. Shared parent instructions may recur with different children; previously used child IDs are excluded. Custom parent-child generation now also selects only unused child records across the batch. -->
 <!-- VERSION 2026.12.10.158: Universal Either/Or Choose lists include both selected alternatives; the non-current selected alternative is visible, faded, and disabled. Based on Version 2026.12.10.156. -->
 <!-- VERSION 2026.12.10.161: When a question is locked, all floating-toolbar tools except Unlock and Close are visibly faded and disabled, including More tools. The lock button keeps a consistent blue appearance; the unlocked state is identified by its unlock icon/label. Locked questions cannot be edited, replaced, moved, or changed through toolbar tools. Existing shuffle lock exclusions are preserved. Based on Version 2026.12.10.158. -->
 <style id="inline-allocation-entry-style">
@@ -3942,6 +3942,29 @@ function generateCustom(lockedSnapshots=[],excludedIds=[]){
  customDurationMinutes=selectedCustomDuration();if(customDurationMinutes<=0)throw new Error('சரியான தேர்வு நேரத்தை உள்ளிடவும்.');
  renderCustomPaper();
 }
+
+// Q41 appendix: the selected Q41 record determines which repository PDF is attached.
+// QBM will populate q41FormCategory (1-4). Aliases are accepted for compatibility.
+function q41FormCategoryFromRecord(r){
+ const raw=r?.q41FormCategory??r?.formCategory??r?.q41FormType??r?.attachedFormCategory??'';
+ const n=String(raw).match(/[1-4]/);
+ return n?n[0]:'';
+}
+function q41AppendixHtml(slots){
+ const slot=(slots||[]).find(x=>Number(x.n)===41);
+ const record=slot?.items?.[0]?.record;
+ const category=q41FormCategoryFromRecord(record);
+ if(!category)return '';
+ const url=`forms/q41-form-${category}.pdf`;
+ const title=uiLanguage==='en'?`Q41 – Form ${category}`:`வினா 41 – படிவம் ${category}`;
+ return `<section class="q41-form-appendix" data-q41-form-category="${category}">
+   <div class="q41-form-title">${esc(title)}</div>
+   <object class="q41-form-pdf" data="${url}" type="application/pdf">
+    <p>PDF form could not be displayed. <a href="${url}" target="_blank" rel="noopener">Open the form</a>.</p>
+   </object>
+  </section>`;
+}
+
 function renderCustomPaper(){
  $('paper').classList.remove('multi-set-mode');
  const school=esc($('school').value),exam=esc($('exam').value),target=customAnswerableMarks(),mins=customDurationMinutes,h=Math.floor(mins/60),m=mins%60,duration=(h?`${h} மணி `:'')+(m?`${m} நிமிடம்`:'')||'0 நிமிடம்';
@@ -3951,6 +3974,7 @@ function renderCustomPaper(){
   html+=`<div class="instruction custom-instruction"><span class="instruction-text">எவையேனும் ${row.answer} வினாக்களுக்கு மட்டும் விடையளிக்கவும்.</span><span class="instruction-marks">(${row.answer} × ${row.mark} = ${row.answer*row.mark})</span></div>`;
   for(const slot of customSlots.filter(x=>x.key===row.key)) html+=renderSlotHtml(slot);
  }
+ html+=q41AppendixHtml(customSlots);
  html+='<div class="smallnote">தமிழ் வினாத்தாள் உருவாக்கி - Tamil Question Paper Generator</div>';
  $('paper').innerHTML=html;
  fitPaperColumnLayouts();
@@ -4045,7 +4069,7 @@ const titles={I:'பகுதி – I (மதிப்பெண்கள் –
 for(const s of paperSlots){let sec=sectionFor(s.n);if(sec==='II'&&s.n===22)html+=instructionHtml('<b>பிரிவு – 2:</b> எவையேனும் ஐந்து வினாக்களுக்கு மட்டும் விடையளிக்கவும். (5 × 2 = 10)');if(sec==='III'&&s.n===32)html+=instructionHtml('<b>பிரிவு – 2:</b> எவையேனும் இரண்டு வினாக்களுக்கு மட்டும் விடையளிக்கவும். 34-ஆவது வினாவிற்குக் கட்டாயமாக விடையளிக்கவும். (2 × 3 = 6)');if(sec==='III'&&s.n===35)html+=instructionHtml('<b>பிரிவு – 3:</b> எவையேனும் இரண்டு வினாக்களுக்கு மட்டும் விடையளிக்கவும். (2 × 3 = 6)');if(sec!==current){current=sec;html+=`<div class="part">${titles[sec]}</div>`;if(sec==='I')html+=instructionHtml('சரியான விடையைத் தேர்ந்தெடுத்து எழுதுக. (15 × 1 = 15)');if(sec==='II')html+=instructionHtml('<b>பிரிவு – 1:</b> எவையேனும் நான்கு வினாக்களுக்கு மட்டும் விடையளிக்கவும். 21-ஆவது வினாவிற்குக் கட்டாயமாக விடையளிக்கவும். (4 × 2 = 8)');if(sec==='III')html+=instructionHtml('<b>பிரிவு – 1:</b> எவையேனும் இரண்டு வினாக்களுக்கு மட்டும் விடையளிக்கவும். (2 × 3 = 6)'); if(sec==='IV')html+=instructionHtml('அனைத்து வினாக்களுக்கும் விடையளிக்கவும். (5 × 5 = 25)');if(sec==='V')html+=instructionHtml('அனைத்து வினாக்களுக்கும் விடையளிக்கவும். (3 × 8 = 24)')}
 html+=renderSlotHtml(s);
 }
-html+='<div class="smallnote">தமிழ் வினாத்தாள் உருவாக்கி - Tamil Question Paper Generator</div>';$('paper').innerHTML=html;
+html+=q41AppendixHtml(paperSlots);html+='<div class="smallnote">தமிழ் வினாத்தாள் உருவாக்கி - Tamil Question Paper Generator</div>';$('paper').innerHTML=html;
 fitPaperColumnLayouts();
 bindPaperSelectors(false)}
 function swap(n){let s=paperSlots.find(x=>x.n===n);if(!s)return;let old=new Set(paperSlots.filter(x=>x!==s).flatMap(x=>x.used));let replacements=s.mode==='splitChoice'?[pickOne(s42Pool(0).filter(x=>!old.has(x.id))),pickOne(s42Pool(1).filter(x=>!old.has(x.id)))].filter(Boolean):s.mode==='choice'?shuffle(singles(s.h).filter(x=>!old.has(x.id))).slice(0,2):s.mode==='parent'?[]:shuffle(singles(s.h).filter(x=>!old.has(x.id))).slice(0,1);
@@ -4060,7 +4084,7 @@ async function loadSavedLessonOptions(uid){
 }
 async function loadBank(uid){try{const snap=await getDocs(collection(db,'users',uid,'questions'));records=snap.docs.map(d=>({id:d.id,...d.data()}));await loadSavedLessonOptions(uid);showBank();$('publish').classList.toggle('hidden',uid!==TEACHER_UID);status('ஆசிரியர் வினா வங்கி ஏற்றப்பட்டது. '+records.length+' பதிவுகள்.');}catch(e){status('ஆசிரியர் வினா வங்கியை வாசிக்க முடியவில்லை: '+e.message,true)}}
 async function loadPublicBank(){try{const snap=await getDocs(collection(db,'publicQuestions'));const docs=snap.docs;const lessonMeta=docs.find(d=>d.id==='_metadata_lessons');savedLessonOptions=lessonMeta&&Array.isArray(lessonMeta.data().values)?lessonMeta.data().values.map(v=>String(v??'').trim()).filter(Boolean):[];records=docs.filter(d=>d.id!=='_metadata_lessons').map(d=>({id:d.id,...d.data()}));showBank();$('publish').classList.add('hidden');status(records.length?'':'பொது வினா வங்கி இன்னும் வெளியிடப்படவில்லை. ஆசிரியர் உள்நுழைந்து வெளியிட வேண்டும்.',!records.length);}catch(e){status('பொது வினா வங்கியை வாசிக்க முடியவில்லை. Firebase விதிகளில் publicQuestions வாசிப்பு அனுமதி உள்ளதா எனச் சரிபார்க்கவும். '+e.message,true)}}
-function publicProjection(r){const out={};for(const k of ['content','question','text','heading','marks','lessonNo','portion','options','choices','recordType','parentId','children','imageData','imageUrl','imageURL','mediaUrl','downloadURL','image','url','src','tableHtml','tableHTML','htmlTable','tableData','table','rows','tableRows','publicExamAsked','publicExamYear','publicExamType','publicExamName','publicExamHistory'])if(r[k]!==undefined)out[k]=r[k];return out;}
+function publicProjection(r){const out={};for(const k of ['content','question','text','heading','marks','lessonNo','portion','options','choices','recordType','parentId','children','imageData','imageUrl','imageURL','mediaUrl','downloadURL','image','url','src','tableHtml','tableHTML','htmlTable','tableData','table','rows','tableRows','publicExamAsked','publicExamYear','publicExamType','publicExamName','publicExamHistory','q41FormCategory','formCategory','q41FormType','attachedFormCategory'])if(r[k]!==undefined)out[k]=r[k];return out;}
 async function publishPublicBank(){if(!currentUser||currentUser.uid!==TEACHER_UID){status('இந்த ஆசிரியர் கணக்கிற்கு வெளியிட அனுமதி இல்லை.',true);return;}try{$('publish').disabled=true;status('பொது வினா வங்கியைப் பாதுகாப்பாக வெளியிடுகிறது…');for(let i=0;i<records.length;i+=400){const batch=writeBatch(db);for(const r of records.slice(i,i+400))batch.set(doc(db,'publicQuestions',r.id),publicProjection(r));await batch.commit();}status('வெற்றிகரமாக வெளியிடப்பட்டது. '+records.length+' பதிவுகள். answer, notes, importedAt போன்ற புலங்கள் வெளியிடப்படவில்லை.');}catch(e){status('வெளியிட முடியவில்லை: '+e.message,true)}finally{$('publish').disabled=false;}}
 
 // Public Exam ON/OFF filter: shared by standard/custom generation and manual selection.
@@ -5915,8 +5939,16 @@ UI UPDATE:
 #appVersionBadge{position:fixed;left:8px;bottom:8px;z-index:12000;display:inline-flex;align-items:center;gap:4px;padding:4px 7px;border:1px solid rgba(245,207,99,.75);border-radius:7px;background:rgba(2,22,52,.88);color:#fff;font:700 9px/1.2 Arial,sans-serif;white-space:nowrap;box-shadow:0 2px 8px rgba(0,0,0,.22)}
 #appVersionBadge .version-number{font-weight:800}
 @media print{#appVersionBadge{display:none!important}}
+
+.q41-form-appendix{break-before:page;page-break-before:always;width:100%;margin:0;padding:0}
+.q41-form-title{font-weight:700;text-align:center;margin:0 0 8mm 0;font-size:14pt}
+.q41-form-pdf{display:block;width:100%;height:255mm;border:0}
+@media print{
+ .q41-form-appendix{break-before:page!important;page-break-before:always!important}
+ .q41-form-pdf{height:255mm!important;width:100%!important}
+}
 </style>
-<span id="appVersionBadge" aria-label="Version 2026.12.12.192"><span>Version</span><span class="version-number">2026.12.12.192</span></span>
+<span id="appVersionBadge" aria-label="Version 2026.12.12.193"><span>Version</span><span class="version-number">2026.12.12.193</span></span>
 </body></html>
 
 <!-- 2026.12.06.14 | BUG FIX CONFIRMED: Dark-mode Class/Subject selector container now follows dark theme. -->
