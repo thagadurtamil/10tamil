@@ -363,7 +363,7 @@ Visible headline version badge: 2026.12.08.96.
   PRESERVED: Home + Hamburger menu, question bank, paper generation, language/theme,
              print/PDF controls, Firebase configuration, and existing functionality.
 -->
-<meta name="generator-version" content="2026.12.12.178">
+<meta name="generator-version" content="2026.12.12.179">
 <!-- CHANGELOG 2026.12.06.17
 BUG FIX — MOBILE HAMBURGER MENU INTERACTION: The dropdown now escapes the horizontally
   scrolling navigation container, is positioned within the visible viewport, and
@@ -2818,15 +2818,18 @@ body.dark #setupCard {
   }
 }
 </style>
+<!-- VERSION 2026.12.12.179: Allocation inputs compacted to two digits; filter item labels remain on one line. Based on Version 2026.12.12.179. -->
 <!-- VERSION 2026.12.10.158: Universal Either/Or Choose lists include both selected alternatives; the non-current selected alternative is visible, faded, and disabled. Based on Version 2026.12.10.156. -->
 <!-- VERSION 2026.12.10.161: When a question is locked, all floating-toolbar tools except Unlock and Close are visibly faded and disabled, including More tools. The lock button keeps a consistent blue appearance; the unlocked state is identified by its unlock icon/label. Locked questions cannot be edited, replaced, moved, or changed through toolbar tools. Existing shuffle lock exclusions are preserved. Based on Version 2026.12.10.158. -->
 <style id="inline-allocation-entry-style">
-.allocation-filter-row{display:grid!important;grid-template-columns:minmax(0,1fr) 104px!important;gap:10px;align-items:center!important;padding:8px 10px!important}
-.allocation-filter-choice{display:flex;gap:10px;align-items:center;min-width:0;cursor:pointer}
-.allocation-filter-choice span{overflow-wrap:anywhere;line-height:1.35}
-.allocation-inline-input{width:100%;min-width:0;box-sizing:border-box;padding:9px 7px;border:1px solid #8db9e8;border-radius:8px;background:#fff;color:#172033;font-size:16px;text-align:center}
+/* Compact two-digit allocation inputs; keep each filter option on one line. */
+.allocation-filter-row{display:grid!important;grid-template-columns:minmax(0,1fr) 52px!important;gap:8px;align-items:center!important;padding:7px 9px!important}
+.allocation-filter-choice{display:flex;flex-wrap:nowrap;gap:8px;align-items:center;min-width:0;cursor:pointer;white-space:nowrap}
+.allocation-filter-choice input[type="checkbox"]{flex:0 0 auto}
+.allocation-filter-choice span{display:block;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:1.25}
+.allocation-inline-input{display:block;width:52px!important;min-width:52px!important;max-width:52px!important;box-sizing:border-box;padding:6px 3px;border:1px solid #8db9e8;border-radius:7px;background:#fff;color:#172033;font-size:15px;text-align:center}
 .allocation-inline-total{padding:10px;text-align:right;font-weight:600;border-top:1px solid rgba(148,163,184,.35)}
-@media(max-width:420px){.allocation-filter-row{grid-template-columns:minmax(0,1fr) 88px!important;gap:6px}}
+@media(max-width:420px){.allocation-filter-row{grid-template-columns:minmax(0,1fr) 48px!important;gap:6px}.allocation-inline-input{width:48px!important;min-width:48px!important;max-width:48px!important}}
 </style>
 </head><!-- CHANGELOG 2026.12.06.18
 BUG FIX — MOBILE MENU TAP:
@@ -3769,10 +3772,10 @@ function renderMultiFilterList(containerId,values,selectedValues){
  box.innerHTML=values.map(v=>{
   const label=containerId==='filterHeadingList'?`${v} – ${QUESTION_HEADING_NAMES[v]||'தலைப்பு பெயர் கிடைக்கவில்லை'}`:v;
   const value=String(v),prior=saved[value]??'0';
-  return `<div class="multi-filter-option allocation-filter-row"><label class="allocation-filter-choice"><input type="checkbox" value="${esc(value)}" ${selectedValues.includes(value)?'checked':''}><span>${esc(label)}</span></label><input class="allocation-inline-input" type="number" min="0" step="1" inputmode="numeric" data-allocation-key="${key}" data-allocation-value="${esc(value)}" value="${esc(prior)}" aria-label="${esc(label)} allocation marks" placeholder="Marks"></div>`;
+  return `<div class="multi-filter-option allocation-filter-row"><label class="allocation-filter-choice"><input type="checkbox" value="${esc(value)}" ${selectedValues.includes(value)?'checked':''}><span>${esc(label)}</span></label><input class="allocation-inline-input" type="number" min="0" max="99" step="1" inputmode="numeric" data-allocation-key="${key}" data-allocation-value="${esc(value)}" value="${esc(prior)}" aria-label="${esc(label)} allocation marks" placeholder="Marks"></div>`;
  }).join('');
  box.style.gridTemplateColumns='minmax(0,1fr)';
- box.querySelectorAll('input[data-allocation-key]').forEach(x=>x.addEventListener('input',updateCustomAllocationTotals));
+ box.querySelectorAll('input[data-allocation-key]').forEach(x=>x.addEventListener('input',()=>{if(x.value.length>2)x.value=x.value.slice(0,2);if(Number(x.value)>99)x.value='99';updateCustomAllocationTotals();}));
  const total=document.createElement('div');total.className='allocation-inline-total';total.innerHTML=`Marks total: <b data-allocation-total="${key}">0</b>`;box.appendChild(total);
  updateCustomAllocationTotals();
 }
@@ -4444,7 +4447,7 @@ $('pattern').addEventListener('change',()=>{
  clearGeneratedPaper();updateCustomSummary();
 });
 
-/* VERSION 2026.12.12.178 — Inline mark-entry boxes beside every Lesson, Portion, Heading and Category option. */
+/* VERSION 2026.12.12.179 — Compact inline mark-entry boxes beside every Lesson, Portion, Heading and Category option. */
 (function setupCustomPatternFirst(){
  const fields=document.getElementById('customModeFields');
  const filters=document.getElementById('customQuestionFilters');
@@ -4499,7 +4502,7 @@ function renderCustomAllocations(){
  // Preserve entered values when a filter is changed and the rows are rebuilt.
  const saved={};host.querySelectorAll('input[data-allocation-key]').forEach(x=>{saved[`${x.dataset.allocationKey}::${x.dataset.allocationValue}`]=x.value;});
  const dims=[['lesson','பாடம் / Lesson'],['portion','பகுதி / Portion'],['heading','வினா தலைப்பு / Heading'],['category','வினா வகை / Category']];
- host.innerHTML=dims.map(([key,label])=>{const values=allocationValuesForDimension(key);return `<section style="margin:12px 0;padding:12px;border:1px solid #8db9e8;border-radius:10px;background:rgba(255,255,255,.035)"><h4 style="margin:0 0 10px">${label}</h4>${values.length?values.map(v=>{const token=`${key}::${v}`;return `<label style="display:grid;grid-template-columns:minmax(0,1fr) minmax(100px,120px);gap:12px;align-items:center;margin:8px 0;padding:7px 0;border-bottom:1px solid rgba(148,163,184,.25)"><span style="font-weight:600;overflow-wrap:anywhere">${escapeHtml(String(v))}</span><input type="number" min="0" step="1" inputmode="numeric" data-allocation-key="${key}" data-allocation-value="${escapeHtml(String(v))}" value="${escapeHtml(saved[token]||'')}" placeholder="Marks" aria-label="${escapeHtml(label+' '+v)} allocation marks" style="width:100%;min-width:0;box-sizing:border-box;padding:10px 8px;border:1px solid #8db9e8;border-radius:8px;background:#fff;color:#172033;font-size:16px"></label>`;}).join(''):'<p class="muted">இந்தப் பிரிவில் வினா வங்கி மதிப்புகள் இல்லை.</p>'}<p style="text-align:right;margin:10px 0 0">மொத்தம் / Total: <b data-allocation-total="${key}">0</b></p></section>`}).join('');
+ host.innerHTML=dims.map(([key,label])=>{const values=allocationValuesForDimension(key);return `<section style="margin:12px 0;padding:12px;border:1px solid #8db9e8;border-radius:10px;background:rgba(255,255,255,.035)"><h4 style="margin:0 0 10px">${label}</h4>${values.length?values.map(v=>{const token=`${key}::${v}`;return `<label style="display:grid;grid-template-columns:minmax(0,1fr) minmax(100px,120px);gap:12px;align-items:center;margin:8px 0;padding:7px 0;border-bottom:1px solid rgba(148,163,184,.25)"><span style="font-weight:600;overflow-wrap:anywhere">${escapeHtml(String(v))}</span><input type="number" min="0" max="99" step="1" inputmode="numeric" data-allocation-key="${key}" data-allocation-value="${escapeHtml(String(v))}" value="${escapeHtml(saved[token]||'')}" placeholder="Marks" aria-label="${escapeHtml(label+' '+v)} allocation marks" style="width:100%;min-width:0;box-sizing:border-box;padding:10px 8px;border:1px solid #8db9e8;border-radius:8px;background:#fff;color:#172033;font-size:16px"></label>`;}).join(''):'<p class="muted">இந்தப் பிரிவில் வினா வங்கி மதிப்புகள் இல்லை.</p>'}<p style="text-align:right;margin:10px 0 0">மொத்தம் / Total: <b data-allocation-total="${key}">0</b></p></section>`}).join('');
  host.querySelectorAll('input[data-allocation-key]').forEach(x=>x.addEventListener('input',updateCustomAllocationTotals));updateCustomAllocationTotals();
 }
 function updateCustomAllocationTotals(){
@@ -5766,7 +5769,7 @@ UI UPDATE:
 #appVersionBadge .version-number{font-weight:800}
 @media print{#appVersionBadge{display:none!important}}
 </style>
-<span id="appVersionBadge" aria-label="Version 2026.12.12.178"><span>Version</span><span class="version-number">2026.12.12.178</span></span>
+<span id="appVersionBadge" aria-label="Version 2026.12.12.179"><span>Version</span><span class="version-number">2026.12.12.178</span></span>
 </body></html>
 
 <!-- 2026.12.06.14 | BUG FIX CONFIRMED: Dark-mode Class/Subject selector container now follows dark theme. -->
