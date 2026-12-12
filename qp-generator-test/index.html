@@ -198,7 +198,7 @@ UI FIX:
 - Preserved the existing checkbox, edit-lock behaviour, language switching and regenerate action.
 Visible headline version badge: 2026.12.08.96.
 -->
-<!-- VERSION 2026.12.12.174: Heading Q Q40 now recognises QBM recordType="image" entries as individual visual-question candidates, so generated Q40 can select Q-001, Q-002, etc. and render the attached imageData. No QBM IDs or Firebase records changed. Based on working Version 2026.12.12.171. -->
+<!-- VERSION 2026.12.12.202: Heading Q Q40 now recognises QBM recordType="image" entries as individual visual-question candidates, so generated Q40 can select Q-001, Q-002, etc. and render the attached imageData. No QBM IDs or Firebase records changed. Based on working Version 2026.12.12.171. -->
 <!-- VERSION 2026.12.12.171: Q29 passage parent records are now recognised by the shared parent/child generation and Swap/Choose candidate paths. Includes recordType="passage" alongside parent and poem; no Firebase records, IDs, child links, lesson filters, or other question logic changed. Based on uploaded TQPG source index(20261212-001725).html (Version 2026.12.11.170). -->
 <!-- VERSION 2026.12.10.150: Q24–Q27 grammar parent/child Swap and Choose now use the same parent-preserving targeting as Q12–Q15 and Q29. Parent swaps target the parent; child swaps replace only the selected child. Based on Version 2026.12.10.149. -->
 <!-- VERSION 2026.12.10.151: Q24–Q27 Swap/Choose now expose all headings and child questions in the combined G section; selecting a child from another subheading switches the complete parent-child group. Based on 2026.12.10.150. -->
@@ -206,8 +206,7 @@ Visible headline version badge: 2026.12.08.96.
 <!-- VERSION 2026.12.10.153: Q24–Q27 parent Swap/Choose control now passes target index -1; parent alternatives are limited to parent groups with children. Child alternatives remain scoped to current parent. -->
 <!-- VERSION 2026.12.10.154: Q24-Q27 now use the same shared parent/child slot mode and Swap/Choose target handling as Q29; only question numbers and G heading differ. Parent candidates use parents('G'). -->
 <!-- VERSION 2026.12.10.155: Q28 parent-level Swap/Choose control hidden; child-level controls remain and use existing parent-scoped Swap/Choose logic. Based on confirmed working 2026.12.10.154. -->
-<!-- VERSION 2026.12.12.201: Custom paper uses the singular instruction “கீழ்க்காணும் வினாவிற்கு விடையளி.” when exactly one question is answerable; zero-answer rows do not display an answer instruction. Based on approved baseline 2026.12.12.194. -->
-<!-- VERSION 2026.12.12.201 update: Includes the complete .200 customised parent-reuse logic (same parent may be selected again with fresh, globally non-repeating child IDs), plus exclusion of legacy parent IDs Q24-P001 through Q24-P031 from Customised Question Paper candidates only. Standard preset generation and Firebase records remain unchanged. -->
+<!-- VERSION 2026.12.12.200: Custom paper uses the singular instruction “கீழ்க்காணும் வினாவிற்கு விடையளி.” when exactly one question is answerable; zero-answer rows do not display an answer instruction. Based on approved baseline 2026.12.12.194. -->
 <!-- VERSION 2026.12.10.161: Q28 slot explicitly uses parent mode so child Swap/Choose controls render and use parent-scoped child alternatives; parent heading Swap/Choose remains hidden. Based on confirmed 2026.12.10.154. -->
 <!doctype html>
 <!-- VERSION 2026.12.10.149: Clicking any MCQ choice now selects its associated question row for the floating toolbar. Parent/child targeting and toolbar actions are otherwise unchanged. Based on confirmed working Version 146. -->
@@ -3841,8 +3840,9 @@ function refreshCustomQuestionFilters(){
  configs.forEach(c=>renderMultiFilterList(c.list,c.values,c.old.filter(v=>c.values.includes(v))));
  updateFilterCounts();
 }
-// Keep legacy Q24 parent records in Firebase, but exclude them from
-// Customised Question Paper candidate selection only.
+function isCustomParentRecord(r){
+ return !r?.parentId && ['parent','poem','passage'].includes(type(r)) && childrenOf(r).length>0;
+}
 const CUSTOM_EXCLUDED_LEGACY_PARENT_IDS = new Set([
  'Q24-P001','Q24-P002','Q24-P003','Q24-P004','Q24-P005','Q24-P006',
  'Q24-P007','Q24-P008','Q24-P009','Q24-P010','Q24-P011','Q24-P012',
@@ -3862,7 +3862,7 @@ function customCandidates(mark){
   if(chosenLessons.length&&!chosenLessons.includes(lesson))return false;
   if(chosenPortions.length&&!chosenPortions.includes(portion))return false;
   if(chosenCategories.length&&!chosenCategories.includes(category))return false;
-  return type(r)==='single'||(type(r)==='parent'&&childrenOf(r).length>0);
+  return type(r)==='single'||isCustomParentRecord(r);
  });
 }
 function customConfig(){return [1,2,3,5,8].map(key=>({key,mark:key===1?1:Math.max(1,Math.floor(Number($('customMark'+key).value)||key)),generate:Math.max(0,Math.floor(Number($('customGenerate'+key).value)||0)),answer:Math.max(0,Math.floor(Number($('customAnswer'+key).value)||0))}))}
@@ -3952,14 +3952,14 @@ function generateCustom(lockedSnapshots=[],excludedIds=[]){
   const pool=shuffle(customCandidates(row.mark).filter(r=>
    !blockedIds.has(String(r.id)) && !blockedIds.has(imageIdentity(r)) &&
    !lockedFingerprints.has(questionFingerprint(r)) &&
-   (type(r)!=='parent' || childrenOf(r).filter(ch=>!usedCustomChildIds.has(String(ch.id))&&(!imageIdentity(ch)||!usedCustomChildImages.has(imageIdentity(ch)))).length>=2)
+   (!isCustomParentRecord(r) || childrenOf(r).filter(ch=>!usedCustomChildIds.has(String(ch.id))&&(!imageIdentity(ch)||!usedCustomChildImages.has(imageIdentity(ch)))).length>=2)
   ));
   // First use each eligible bank record at most once. If the requested count
   // is still short, only parent records may be reused, with a fresh pair of
   // child questions each time.
   const firstPassCount=Math.min(row.generate,pool.length);
   const chosen=selectCustomRecordsWithHeadingDiversity(pool,firstPassCount,customHeadingCounts);
-  const remainingParents=shuffle(customCandidates(row.mark).filter(r=>type(r)==='parent'&&!blockedIds.has(String(r.id))&&!lockedFingerprints.has(questionFingerprint(r))));
+  const remainingParents=shuffle(customCandidates(row.mark).filter(r=>isCustomParentRecord(r)&&!blockedIds.has(String(r.id))&&!lockedFingerprints.has(questionFingerprint(r))));
   while(chosen.length<row.generate){
    const reusable=shuffle(remainingParents.filter(parent=>{const alreadyChosen=chosen.filter(r=>String(r.id)===String(parent.id)).length;const freshKids=childrenOf(parent).filter(ch=>!usedCustomChildIds.has(String(ch.id))&&(!imageIdentity(ch)||!usedCustomChildImages.has(imageIdentity(ch))));return freshKids.length>=2*(alreadyChosen+1);}));
    if(!reusable.length)break;
@@ -3970,7 +3970,7 @@ function generateCustom(lockedSnapshots=[],excludedIds=[]){
    throw new Error(`${row.mark} மதிப்பெண் வினாக்கள் ${row.generate} தேவை; தனித்தனி வினாக்கள் மற்றும் மீண்டும் பயன்படுத்தக்கூடிய parent-களின் தனித்தனி child வினாக்கள் மூலம் ${chosen.length} மட்டுமே உருவாக்க முடியும். எந்த child வினாவும் மீண்டும் பயன்படுத்தப்படவில்லை. (மேலும் ${row.generate-chosen.length} வினாக்கள் தேவை.)`);
   }
   for(const record of chosen){
-   const h=heading(record);const slotMode=type(record)==='parent'?'parent':'single';
+   const h=heading(record);const slotMode=isCustomParentRecord(record)?'parent':'single';
    const slot=makeSlot(n++,h,row.mark,record.id,slotMode);slot.custom=true;slot.mark=row.mark;slot.key=row.key;
    if(slotMode==='parent'){
     const kids=shuffle(childrenOf(record).filter(child=>!usedCustomChildIds.has(String(child.id))&&(!imageIdentity(child)||!usedCustomChildImages.has(imageIdentity(child)))&&!blockedIds.has(String(child.id))&&!blockedIds.has(imageIdentity(child))));
@@ -6063,7 +6063,7 @@ UI UPDATE:
  .q41-pdf-page img{max-height:270mm!important}
 }
 </style>
-<span id="appVersionBadge" aria-label="Version 2026.12.12.201"><span>Version</span><span class="version-number">2026.12.12.201</span></span>
+<span id="appVersionBadge" aria-label="Version 2026.12.12.202"><span>Version</span><span class="version-number">2026.12.12.202</span></span>
 </body></html>
 
 <!-- 2026.12.06.14 | BUG FIX CONFIRMED: Dark-mode Class/Subject selector container now follows dark theme. -->
@@ -6073,3 +6073,11 @@ UI UPDATE:
 <!-- CHANGELOG 2026.12.07.46: Added hover tooltips explaining the purpose of all existing and dynamically-created buttons. Preserves Version 43 blueprint/shuffle logic and Version 44 Regenerate placement. -->
 
 <!-- CHANGELOG 2026.12.07.46: Kept button hover tooltips and removed on-page explanatory helper text around paper editing, fixed-position selection, and set generation controls. -->
+
+<!-- VERSION 2026.12.12.202:
+Cumulative from approved .199 and .200 parent-reuse behaviour.
+Customised Question Paper now excludes only legacy parent IDs Q24-P001 to Q24-P031.
+Current heading-alphabet parent records of type parent, poem, and passage are eligible
+when they have linked children. Same parent reuse uses fresh child IDs tracked across
+the entire customised paper. Standard preset generation is not changed.
+-->
