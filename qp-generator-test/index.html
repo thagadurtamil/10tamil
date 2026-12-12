@@ -363,7 +363,7 @@ Visible headline version badge: 2026.12.08.96.
   PRESERVED: Home + Hamburger menu, question bank, paper generation, language/theme,
              print/PDF controls, Firebase configuration, and existing functionality.
 -->
-<meta name="generator-version" content="2026.12.12.181">
+<meta name="generator-version" content="2026.12.12.182">
 <!-- CHANGELOG 2026.12.06.17
 BUG FIX — MOBILE HAMBURGER MENU INTERACTION: The dropdown now escapes the horizontally
   scrolling navigation container, is positioned within the visible viewport, and
@@ -2818,7 +2818,7 @@ body.dark #setupCard {
   }
 }
 </style>
-<!-- VERSION 2026.12.12.181: Allocation inputs compacted to two digits; filter item labels remain on one line. Based on Version 2026.12.12.181. -->
+<!-- VERSION 2026.12.12.182: Question renumbering after Up/Down movement. Based on Version 2026.12.12.181. -->
 <!-- VERSION 2026.12.10.158: Universal Either/Or Choose lists include both selected alternatives; the non-current selected alternative is visible, faded, and disabled. Based on Version 2026.12.10.156. -->
 <!-- VERSION 2026.12.10.161: When a question is locked, all floating-toolbar tools except Unlock and Close are visibly faded and disabled, including More tools. The lock button keeps a consistent blue appearance; the unlocked state is identified by its unlock icon/label. Locked questions cannot be edited, replaced, moved, or changed through toolbar tools. Existing shuffle lock exclusions are preserved. Based on Version 2026.12.10.158. -->
 <style id="inline-allocation-entry-style">
@@ -4447,7 +4447,7 @@ $('pattern').addEventListener('change',()=>{
  clearGeneratedPaper();updateCustomSummary();
 });
 
-/* VERSION 2026.12.12.181 — Compact inline mark-entry boxes beside every Lesson, Portion, Heading and Category option. */
+/* VERSION 2026.12.12.182 — Question renumbering after Up/Down movement. */
 (function setupCustomPatternFirst(){
  const fields=document.getElementById('customModeFields');
  const filters=document.getElementById('customQuestionFilters');
@@ -4956,24 +4956,25 @@ function getParentChildGroup(){
   }
   document.getElementById('fqEditNote').textContent=uiLanguage==='en'?'Changes apply only to this generated paper. The Firebase question bank is not modified.':'இந்த மாற்றம் தற்போதைய வினாத்தாளில் மட்டும் சேமிக்கப்படும். Firebase வினா வங்கி மாற்றப்படாது.';editPanel.querySelector('[data-fq-autofit]').textContent=uiLanguage==='en'?'Auto-fit':'தானாகப் பொருத்து';editPanel.style.display='block';(parentChild?childFields.querySelector('textarea'):mainField).focus();
  }
- // Recalculate displayed question numbers after an Up/Down move. Preserve any
- // numbered child prompts inside a parent/shared question by applying the same offset.
+ // Recalculate visible question numbers in document order after an Up/Down move.
+ // A rendered .paperq can contain more than one numbered prompt (for example,
+ // a shared poem block containing Q12-Q15), so count every numeric label rather
+ // than assuming one question per .paperq element. Section headings/instructions
+ // are not numbered and remain untouched.
  function renumberMovedQuestions(){
+  let nextNumber=1;
   const blocks=[...paper.querySelectorAll(':scope > .paperq')];
-  blocks.forEach((block,index)=>{
+  blocks.forEach(block=>{
    const numberSpans=[...block.querySelectorAll('.question-number')];
-   const first=numberSpans.find(el=>/^\s*\d+/.test(el.textContent||''));
-   if(!first)return;
-   const match=(first.textContent||'').match(/^(\s*)(\d+)(.*)$/);
-   if(!match)return;
-   const offset=(index+1)-Number(match[2]);
-   if(!offset)return;
    numberSpans.forEach(el=>{
-    const m=(el.textContent||'').match(/^(\s*)(\d+)(.*)$/);
-    if(m)el.textContent=m[1]+(Number(m[2])+offset)+m[3];
+    const match=(el.textContent||'').match(/^(\s*)(\d+)(.*)$/);
+    if(!match)return;
+    el.textContent=match[1]+nextNumber+match[3];
+    nextNumber++;
    });
   });
  }
+
 
  let imageEditState=null;
  function imageFrame(img){
@@ -5791,7 +5792,7 @@ UI UPDATE:
 #appVersionBadge .version-number{font-weight:800}
 @media print{#appVersionBadge{display:none!important}}
 </style>
-<span id="appVersionBadge" aria-label="Version 2026.12.12.181"><span>Version</span><span class="version-number">2026.12.12.178</span></span>
+<span id="appVersionBadge" aria-label="Version 2026.12.12.182"><span>Version</span><span class="version-number">2026.12.12.182</span></span>
 </body></html>
 
 <!-- 2026.12.06.14 | BUG FIX CONFIRMED: Dark-mode Class/Subject selector container now follows dark theme. -->
