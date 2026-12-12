@@ -2819,6 +2819,7 @@ body.dark #setupCard {
 }
 </style>
 <!-- VERSION 2026.12.12.186: Put single-paper-on-Cancel notice in first confirmation; remove second confirmation. Preserve student Set A/B/C/D workflow. -->
+<!-- VERSION 2026.12.12.187: Treat independent image-question records as unique by record ID, not repeated prompt text, so visually distinct image records remain eligible across bulk paper generation. Correct visible version badge. -->
 <!-- VERSION 2026.12.10.158: Universal Either/Or Choose lists include both selected alternatives; the non-current selected alternative is visible, faded, and disabled. Based on Version 2026.12.10.156. -->
 <!-- VERSION 2026.12.10.161: When a question is locked, all floating-toolbar tools except Unlock and Close are visibly faded and disabled, including More tools. The lock button keeps a consistent blue appearance; the unlocked state is identified by its unlock icon/label. Locked questions cannot be edited, replaced, moved, or changed through toolbar tools. Existing shuffle lock exclusions are preserved. Based on Version 2026.12.10.158. -->
 <style id="inline-allocation-entry-style">
@@ -3389,7 +3390,7 @@ function grammarParentHasEligibleChildren(parent){
 function pool(h){return filteredRecords(records.filter(r=>heading(r)===h))}
 function singles(h){return pool(h).filter(r=>type(r)==='single'||type(r)==='image'||(type(r)==='parent'&&!childrenOf(r).length))}
 function parents(h){return pool(h).filter(r=>(type(r)==='parent'||type(r)==='poem'||type(r)==='passage')&&!r.parentId&&childrenOf(r).length)}
-function questionFingerprint(r){return String(text(r)||'').replace(/<[^>]*>/g,' ').replace(/&nbsp;/gi,' ').replace(/[\s\u200b]+/g,' ').replace(/[.,;:!?\u0964\u0965]/g,'').trim().toLocaleLowerCase();}
+function questionFingerprint(r){if(type(r)==='image')return '';return String(text(r)||'').replace(/<[^>]*>/g,' ').replace(/&nbsp;/gi,' ').replace(/[\s\u200b]+/g,' ').replace(/[.,;:!?\u0964\u0965]/g,'').trim().toLocaleLowerCase();}
 function availableRecords(arr,used){return arr.filter(r=>!used.ids.has(String(r.id))&&!used.texts.has(questionFingerprint(r)));}
 function reserveRecord(r,used){if(!r)return;used.ids.add(String(r.id));const fp=questionFingerprint(r);if(fp)used.texts.add(fp);}
 function pickOne(arr,used={ids:new Set(),texts:new Set()}){const a=shuffle(availableRecords(arr,used));const r=a[0]||null;if(r)reserveRecord(r,used);return r}
@@ -5863,7 +5864,7 @@ UI UPDATE:
 #appVersionBadge .version-number{font-weight:800}
 @media print{#appVersionBadge{display:none!important}}
 </style>
-<span id="appVersionBadge" aria-label="Version 2026.12.12.185"><span>Version</span><span class="version-number">2026.12.12.185</span></span>
+<span id="appVersionBadge" aria-label="Version 2026.12.12.187"><span>Version</span><span class="version-number">2026.12.12.187</span></span>
 </body></html>
 
 <!-- 2026.12.06.14 | BUG FIX CONFIRMED: Dark-mode Class/Subject selector container now follows dark theme. -->
