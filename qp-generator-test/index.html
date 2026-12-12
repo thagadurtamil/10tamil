@@ -363,7 +363,7 @@ Visible headline version badge: 2026.12.08.96.
   PRESERVED: Home + Hamburger menu, question bank, paper generation, language/theme,
              print/PDF controls, Firebase configuration, and existing functionality.
 -->
-<meta name="generator-version" content="2026.12.12.174">
+<meta name="generator-version" content="2026.12.12.177">
 <!-- CHANGELOG 2026.12.06.17
 BUG FIX — MOBILE HAMBURGER MENU INTERACTION: The dropdown now escapes the horizontally
   scrolling navigation container, is positioned within the visible viewport, and
@@ -4431,7 +4431,7 @@ $('pattern').addEventListener('change',()=>{
  clearGeneratedPaper();updateCustomSummary();
 });
 
-/* VERSION 2026.12.12.176 — Custom Generator workflow: confirm the marks pattern before showing filters. */
+/* VERSION 2026.12.12.177 — Individual editable allocation marks for each selected Lesson, Portion, Heading and Category value. */
 (function setupCustomPatternFirst(){
  const fields=document.getElementById('customModeFields');
  const filters=document.getElementById('customQuestionFilters');
@@ -4484,8 +4484,10 @@ function allocationValuesForDimension(key){
 }
 function renderCustomAllocations(){
  const host=$('customAllocationSections');if(!host)return;
+ // Preserve entered values when a filter is changed and the rows are rebuilt.
+ const saved={};host.querySelectorAll('input[data-allocation-key]').forEach(x=>{saved[`${x.dataset.allocationKey}::${x.dataset.allocationValue}`]=x.value;});
  const dims=[['lesson','பாடம் / Lesson'],['portion','பகுதி / Portion'],['heading','வினா தலைப்பு / Heading'],['category','வினா வகை / Category']];
- host.innerHTML=dims.map(([key,label])=>{const values=allocationValuesForDimension(key);return `<section style="margin:12px 0;padding:10px;border:1px solid #cbd5e1;border-radius:9px"><h4 style="margin:0 0 8px">${label}</h4>${values.length?values.map(v=>`<label style="display:grid;grid-template-columns:minmax(0,1fr) minmax(90px,120px);gap:10px;align-items:center;margin:7px 0"><span>${escapeHtml(String(v))}</span><input type="number" min="0" step="1" inputmode="numeric" data-allocation-key="${key}" placeholder="Marks" aria-label="${escapeHtml(label+' '+v)} allocation marks"></label>`).join(''):'<p class="muted">இந்தப் பிரிவில் வினா வங்கி மதிப்புகள் இல்லை.</p>'}<p style="text-align:right;margin:8px 0 0">மொத்தம் / Total: <b data-allocation-total="${key}">0</b></p></section>`}).join('');
+ host.innerHTML=dims.map(([key,label])=>{const values=allocationValuesForDimension(key);return `<section style="margin:12px 0;padding:12px;border:1px solid #8db9e8;border-radius:10px;background:rgba(255,255,255,.035)"><h4 style="margin:0 0 10px">${label}</h4>${values.length?values.map(v=>{const token=`${key}::${v}`;return `<label style="display:grid;grid-template-columns:minmax(0,1fr) minmax(100px,120px);gap:12px;align-items:center;margin:8px 0;padding:7px 0;border-bottom:1px solid rgba(148,163,184,.25)"><span style="font-weight:600;overflow-wrap:anywhere">${escapeHtml(String(v))}</span><input type="number" min="0" step="1" inputmode="numeric" data-allocation-key="${key}" data-allocation-value="${escapeHtml(String(v))}" value="${escapeHtml(saved[token]||'')}" placeholder="Marks" aria-label="${escapeHtml(label+' '+v)} allocation marks" style="width:100%;min-width:0;box-sizing:border-box;padding:10px 8px;border:1px solid #8db9e8;border-radius:8px;background:#fff;color:#172033;font-size:16px"></label>`;}).join(''):'<p class="muted">இந்தப் பிரிவில் வினா வங்கி மதிப்புகள் இல்லை.</p>'}<p style="text-align:right;margin:10px 0 0">மொத்தம் / Total: <b data-allocation-total="${key}">0</b></p></section>`}).join('');
  host.querySelectorAll('input[data-allocation-key]').forEach(x=>x.addEventListener('input',updateCustomAllocationTotals));updateCustomAllocationTotals();
 }
 function updateCustomAllocationTotals(){
@@ -5752,7 +5754,7 @@ UI UPDATE:
 #appVersionBadge .version-number{font-weight:800}
 @media print{#appVersionBadge{display:none!important}}
 </style>
-<span id="appVersionBadge" aria-label="Version 2026.12.12.174"><span>Version</span><span class="version-number">2026.12.12.174</span></span>
+<span id="appVersionBadge" aria-label="Version 2026.12.12.177"><span>Version</span><span class="version-number">2026.12.12.177</span></span>
 </body></html>
 
 <!-- 2026.12.06.14 | BUG FIX CONFIRMED: Dark-mode Class/Subject selector container now follows dark theme. -->
