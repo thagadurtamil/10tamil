@@ -3857,6 +3857,7 @@ function selectCustomRecordsWithHeadingDiversity(candidates,count,headingCounts)
  return shuffle([...diversified,...mcqs.slice(0,count)]);
 }
 function generateCustom(lockedSnapshots=[]){
+ validateCustomAllocation();
  const lockedIds=lockedSlotRecordIds(lockedSnapshots);
  const lockedFingerprints=new Set((lockedSnapshots||[]).flatMap(slot=>(slot.items||[]).flatMap(it=>[it.record,...(it.children||[]).map(ch=>ch.record)].filter(Boolean).map(questionFingerprint))));
  const rows=customConfig();for(const r of rows){if(r.answer>r.generate)throw new Error(`${r.mark} மதிப்பெண் வகையில் விடையளிக்க வேண்டிய எண்ணிக்கை, உருவாக்கப்படும் வினாக்களின் எண்ணிக்கையை விட அதிகம்.`)}
@@ -4430,7 +4431,7 @@ $('pattern').addEventListener('change',()=>{
  clearGeneratedPaper();updateCustomSummary();
 });
 
-/* VERSION 2026.12.12.175 — Custom Generator workflow: confirm the marks pattern before showing filters. */
+/* VERSION 2026.12.12.176 — Custom Generator workflow: confirm the marks pattern before showing filters. */
 (function setupCustomPatternFirst(){
  const fields=document.getElementById('customModeFields');
  const filters=document.getElementById('customQuestionFilters');
@@ -4451,10 +4452,15 @@ $('pattern').addEventListener('change',()=>{
  note.textContent=uiLanguage==='en'?'Pattern confirmed. You can now apply filters.':'முறை உறுதிசெய்யப்பட்டது. இப்போது வடிகட்டிகளைப் பயன்படுத்தலாம்.';
  note.hidden=true;confirm.insertAdjacentElement('afterend',note);
  filters.hidden=true;
- const invalidate=()=>{filters.hidden=true;note.hidden=true;confirm.hidden=false;};
+ const allocation=document.createElement('div');allocation.id='customAllocationPanel';allocation.hidden=true;
+ allocation.style.cssText='margin:14px 0;padding:14px;border:1px solid #8db9e8;border-radius:12px;background:var(--card-bg,#f7f9fc)';
+ allocation.innerHTML='<h3 style="margin:0 0 6px">மதிப்பெண் ஒதுக்கீடு / Marks Allocation</h3><p class="muted">ஒவ்வொரு பிரிவிலும் உருவாக்கப்படும் அனைத்து வினாக்களின் மொத்த மதிப்பெண்ணுக்கு இணையாக ஒதுக்கீடு செய்யவும்.</p><div id="customAllocationSections"></div><p id="customAllocationStatus" class="status" aria-live="polite">ஒதுக்கீட்டு மதிப்பெண்களை உள்ளிடவும்.</p>';
+ filters.insertAdjacentElement('afterend',allocation);
+ const invalidate=()=>{filters.hidden=true;note.hidden=true;confirm.hidden=false;allocation.hidden=true;};
  confirm.addEventListener('click',()=>{
   if(!customQuestionTotal()){alert(uiLanguage==='en'?'Enter the number of questions in the pattern table first.':'முதலில் வினா தேர்வு அட்டவணையில் வினாக்களின் எண்ணிக்கையை உள்ளிடவும்.');return;}
-  updateCustomSummary();filters.hidden=false;note.hidden=false;confirm.hidden=true;
+  updateCustomSummary();filters.hidden=false;note.hidden=false;confirm.hidden=true;allocation.hidden=false;
+  renderCustomAllocations();
   filters.scrollIntoView({behavior:'smooth',block:'nearest'});
  });
  ['customGenerate1','customGenerate2','customGenerate3','customGenerate5','customGenerate8','customMark2','customMark3','customMark5','customMark8'].forEach(id=>document.getElementById(id)?.addEventListener('input',invalidate));
@@ -4469,6 +4475,26 @@ document.querySelectorAll('[data-edit-mark]:not([data-edit-mark="1"])').forEach(
  if(!field.classList.contains('hidden')){field.focus();field.select();}
 });
 [2,3,5,8].forEach(key=>$('customMark'+key).addEventListener('input',()=>{$('markLabel'+key).textContent=$('customMark'+key).value||key;updateCustomSummary();}));
+
+function allocationValuesForDimension(key){
+ const chosen={lesson:selectedLessonFilter(),portion:selectedPortionFilter(),heading:selectedHeadingFilter(),category:selectedCategoryFilter()}[key]||[];
+ const vals=records.map(r=>String(key==='lesson'?(r.lessonNo??''):key==='portion'?(r.portion??''):key==='heading'?(heading(r)||''):(r.category??'')).trim()).filter(Boolean);
+ const all=[...new Set(vals)].sort((a,b)=>a.localeCompare(b,undefined,{numeric:true}));
+ return chosen.length?chosen.filter(v=>all.includes(v)):all;
+}
+function renderCustomAllocations(){
+ const host=$('customAllocationSections');if(!host)return;
+ const dims=[['lesson','பாடம் / Lesson'],['portion','பகுதி / Portion'],['heading','வினா தலைப்பு / Heading'],['category','வினா வகை / Category']];
+ host.innerHTML=dims.map(([key,label])=>{const values=allocationValuesForDimension(key);return `<section style="margin:12px 0;padding:10px;border:1px solid #cbd5e1;border-radius:9px"><h4 style="margin:0 0 8px">${label}</h4>${values.length?values.map(v=>`<label style="display:grid;grid-template-columns:minmax(0,1fr) minmax(90px,120px);gap:10px;align-items:center;margin:7px 0"><span>${escapeHtml(String(v))}</span><input type="number" min="0" step="1" inputmode="numeric" data-allocation-key="${key}" placeholder="Marks" aria-label="${escapeHtml(label+' '+v)} allocation marks"></label>`).join(''):'<p class="muted">இந்தப் பிரிவில் வினா வங்கி மதிப்புகள் இல்லை.</p>'}<p style="text-align:right;margin:8px 0 0">மொத்தம் / Total: <b data-allocation-total="${key}">0</b></p></section>`}).join('');
+ host.querySelectorAll('input[data-allocation-key]').forEach(x=>x.addEventListener('input',updateCustomAllocationTotals));updateCustomAllocationTotals();
+}
+function updateCustomAllocationTotals(){
+ const total=customTotalMarks();let valid=true;
+ ['lesson','portion','heading','category'].forEach(key=>{const inputs=[...document.querySelectorAll(`[data-allocation-key="${key}"]`)];const sum=inputs.reduce((a,x)=>a+Math.max(0,Number(x.value)||0),0);const out=document.querySelector(`[data-allocation-total="${key}"]`);if(out)out.textContent=sum;if(!inputs.length||inputs.some(x=>x.value.trim()==='')||sum!==total)valid=false;});
+ const status=$('customAllocationStatus');if(status){status.textContent=valid?`நான்கு ஒதுக்கீடுகளும் ${total} மதிப்பெண்களுடன் பொருந்துகின்றன.`:`ஒவ்வொரு பிரிவிலும் மதிப்பெண்களை நிரப்பி, மொத்தத்தை ${total} ஆக அமைக்கவும்.`;status.classList.toggle('error',!valid);}return valid;
+}
+function validateCustomAllocation(){if($('pattern').value==='100'||$('customAllocationPanel')?.hidden)return true;if(updateCustomAllocationTotals())return true;throw new Error('Lesson, Portion, Heading, Category ஆகிய நான்கு ஒதுக்கீடுகளிலும் மதிப்பெண்களை நிரப்பி, ஒவ்வொன்றின் மொத்தத்தையும் உருவாக்கப்படும் வினாக்களின் மொத்த மதிப்பெண்ணுடன் பொருத்தவும்.');}
+document.getElementById('customQuestionFilters')?.addEventListener('change',()=>{if(!$('customAllocationPanel')?.hidden)renderCustomAllocations();});
 function clonePaperSlots(slots){return JSON.parse(JSON.stringify(slots));}
 function currentSlots(){return $('pattern').value==='100'?paperSlots:customSlots;}
 function sectionKeyForSlot(slot){
