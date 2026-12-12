@@ -2819,7 +2819,7 @@ body.dark #setupCard {
 }
 </style>
 <!-- VERSION 2026.12.12.186: Put single-paper-on-Cancel notice in first confirmation; remove second confirmation. Preserve student Set A/B/C/D workflow. -->
-<!-- VERSION 2026.12.12.193: Parent-child duplicate prevention is child-level across teacher bulk papers. Shared parent instructions may recur with different children; previously used child IDs are excluded. Custom parent-child generation now also selects only unused child records across the batch. -->
+<!-- VERSION 2026.12.12.194: Parent-child duplicate prevention is child-level across teacher bulk papers. Shared parent instructions may recur with different children; previously used child IDs are excluded. Custom parent-child generation now also selects only unused child records across the batch. -->
 <!-- VERSION 2026.12.10.158: Universal Either/Or Choose lists include both selected alternatives; the non-current selected alternative is visible, faded, and disabled. Based on Version 2026.12.10.156. -->
 <!-- VERSION 2026.12.10.161: When a question is locked, all floating-toolbar tools except Unlock and Close are visibly faded and disabled, including More tools. The lock button keeps a consistent blue appearance; the unlocked state is identified by its unlock icon/label. Locked questions cannot be edited, replaced, moved, or changed through toolbar tools. Existing shuffle lock exclusions are preserved. Based on Version 2026.12.10.158. -->
 <style id="inline-allocation-entry-style">
@@ -3957,11 +3957,8 @@ function q41AppendixHtml(slots){
  if(!category)return '';
  const url=`forms/q41-form-${category}.pdf`;
  const title=uiLanguage==='en'?`Q41 – Form ${category}`:`வினா 41 – படிவம் ${category}`;
- return `<section class="q41-form-appendix" data-q41-form-category="${category}">
-   <div class="q41-form-title">${esc(title)}</div>
-   <object class="q41-form-pdf" data="${url}" type="application/pdf">
-    <p>PDF form could not be displayed. <a href="${url}" target="_blank" rel="noopener">Open the form</a>.</p>
-   </object>
+ return `<section class="q41-form-appendix" data-q41-form-category="${category}" data-q41-pdf-url="${url}" aria-label="${esc(title)}">
+   <div class="q41-form-pages"><p class="q41-form-loading">${uiLanguage==='en'?'Preparing attached PDF form…':'இணைக்கப்பட்ட PDF படிவம் தயாராகிறது…'}</p></div>
   </section>`;
 }
 
@@ -4866,7 +4863,58 @@ updateDatasetAvailability();
 $('generate').onclick=()=>{if(!selectedDatasetSupported()){updateDatasetAvailability();return;}const missingDetails=[];const isEnglish=uiLanguage==='en';if(!$('school').value.trim())missingDetails.push(isEnglish?'School Name':'பள்ளியின் பெயர்');if(!$('exam').value.trim())missingDetails.push(isEnglish?'Exam Name':'தேர்வின் பெயர்');if(missingDetails.length){const promptText=isEnglish?`${missingDetails.join(' and ')} ${missingDetails.length===1?'is':'are'} not entered. Do you want to generate the question paper without ${missingDetails.length===1?'this detail':'these details'}?`:`${missingDetails.join(' மற்றும் ')} குறிப்பிடப்படவில்லை. இவை இல்லாமலேயே வினாத்தாளை உருவாக்க விரும்புகிறீர்களா?`;const proceed=window.confirm(promptText);if(!proceed){$('genStatus').classList.remove('hidden','error');$('genStatus').textContent=isEnglish?'Question paper was not generated. Enter the School Name and Exam Name, then try again.':'வினாத்தாள் உருவாக்கப்படவில்லை. பள்ளியின் பெயர் மற்றும் தேர்வின் பெயரை உள்ளிட்டு மீண்டும் Generate செய்யவும்.';$('genStatus').scrollIntoView({behavior:'smooth',block:'center'});return;}}$('genStatus').classList.remove('hidden','error');try{if($('pattern').value!=='100'){const lockedCustom=lockedSlotSnapshots(customSlots,true);generateCustom(lockedCustom);$('genStatus').textContent=`வினாத்தாள் உருவாக்கப்பட்டது. ${customSlots.length} வினாக்கள் · உருவாக்கப்பட்ட வினாக்களின் மொத்தம் ${customTotalMarks()} மதிப்பெண்கள்.`;}else{const lockedStandard=lockedSlotSnapshots(paperSlots,false);paperSlots=buildPaper(lockedStandard);let err=validate();if(err)throw new Error(err+'\nசில தலைப்புகளில் பதிவுகள் இல்லையோ அல்லது அவை வேறு recordType-இல் உள்ளனவோ இருக்கலாம். வினா வங்கி மாற்றப்படவில்லை.');$('genStatus').textContent='45 வினா எண்களுக்கான தேர்வு உருவாக்கப்பட்டது. பகுதி II மற்றும் III-இல் தேர்வு விதிகள் அச்சிடப்பட்டுள்ளன.';}rememberOriginalPaperOrder();buildPaperSectionChoices();$('paperSetCount').value='2';$('paperEditor').classList.add('hidden');$('openPaperSets').classList.remove('hidden');$('previewCard').classList.remove('hidden');$('paper').classList.remove('multi-set-mode','manual-selection-enabled');$('manualMaster').classList.add('hidden');renderCurrentPaper();addSingleSetExamNumberHeader();$('previewCard').scrollIntoView({behavior:'smooth'});}catch(e){$('genStatus').textContent=e.message;$('genStatus').classList.add('error');}};$('regenerate').onclick=()=>$('generate').click();
 
 const originalDocumentTitle=document.title;
-$('print').onclick=()=>{fitPaperColumnLayouts();activatePaperPrintMode();const examName=$('exam').value.trim()||'வினாத்தாள்';document.title=`பத்தாம் வகுப்பு - தமிழ் - ${examName}`;window.print();};
+let q41PdfJsPromise=null;
+function loadQ41PdfJs(){
+ if(window.pdfjsLib)return Promise.resolve(window.pdfjsLib);
+ if(q41PdfJsPromise)return q41PdfJsPromise;
+ q41PdfJsPromise=new Promise((resolve,reject)=>{
+  const script=document.createElement('script');
+  script.src='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js';
+  script.onload=()=>{if(!window.pdfjsLib){reject(new Error('PDF rendering library did not initialise.'));return;}window.pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';resolve(window.pdfjsLib);};
+  script.onerror=()=>reject(new Error('Could not load the PDF rendering library. Check your internet connection and try again.'));
+  document.head.appendChild(script);
+ });
+ return q41PdfJsPromise;
+}
+async function prepareQ41PdfAppendices(){
+ const appendices=[...document.querySelectorAll('#paper .q41-form-appendix[data-q41-pdf-url]')];
+ if(!appendices.length)return;
+ const pdfjs=await loadQ41PdfJs();
+ for(const appendix of appendices){
+  const holder=appendix.querySelector('.q41-form-pages');
+  if(appendix.dataset.q41Rendered==='true')continue;
+  const url=appendix.dataset.q41PdfUrl;
+  const pdf=await pdfjs.getDocument({url,withCredentials:false}).promise;
+  const fragment=document.createDocumentFragment();
+  for(let pageNo=1;pageNo<=pdf.numPages;pageNo++){
+   const page=await pdf.getPage(pageNo);
+   const viewport=page.getViewport({scale:1.65});
+   const canvas=document.createElement('canvas');
+   const context=canvas.getContext('2d',{alpha:false});
+   canvas.width=Math.ceil(viewport.width);canvas.height=Math.ceil(viewport.height);
+   await page.render({canvasContext:context,viewport}).promise;
+   const pageWrap=document.createElement('div');pageWrap.className='q41-pdf-page';
+   const img=document.createElement('img');img.alt=`Q41 attached form page ${pageNo}`;img.src=canvas.toDataURL('image/jpeg',0.94);img.style.width='100%';img.style.height='auto';
+   pageWrap.appendChild(img);fragment.appendChild(pageWrap);
+   canvas.width=canvas.height=1;
+  }
+  holder.replaceChildren(fragment);appendix.dataset.q41Rendered='true';
+ }
+}
+$('print').onclick=async()=>{
+ const button=$('print');if(button.dataset.q41Printing==='true')return;
+ button.dataset.q41Printing='true';const oldText=button.textContent;
+ try{
+  if(document.querySelector('#paper .q41-form-appendix')){
+   button.textContent=uiLanguage==='en'?'Preparing PDF forms…':'PDF படிவங்கள் தயாராகின்றன…';
+   await prepareQ41PdfAppendices();
+  }
+  fitPaperColumnLayouts();activatePaperPrintMode();const examName=$('exam').value.trim()||'வினாத்தாள்';document.title=`பத்தாம் வகுப்பு - தமிழ் - ${examName}`;window.print();
+ }catch(error){
+  console.error('Q41 PDF preparation failed:',error);
+  alert((uiLanguage==='en'?'The attached Q41 PDF could not be prepared for printing. ':'Q41 PDF படிவத்தை அச்சிடத் தயாரிக்க முடியவில்லை. ')+error.message+'\n'+(uiLanguage==='en'?'Please check the PDF links and internet connection.':'PDF இணைப்புகள் மற்றும் இணைய இணைப்பைச் சரிபார்க்கவும்.'));
+ }finally{button.dataset.q41Printing='false';button.textContent=oldText;}
+};
 window.addEventListener('afterprint',()=>{restorePaperPreviewMode();document.title=originalDocumentTitle});
 
 /* VERSION 2026.12.10.135: Ensure poem child pickers resolve before custom-paper candidate rules, preventing parent poem records from appearing when manually choosing a child question. Parent poem selection and child replacement remain separate. */
@@ -5941,14 +5989,19 @@ UI UPDATE:
 @media print{#appVersionBadge{display:none!important}}
 
 .q41-form-appendix{break-before:page;page-break-before:always;width:100%;margin:0;padding:0}
-.q41-form-title{font-weight:700;text-align:center;margin:0 0 8mm 0;font-size:14pt}
-.q41-form-pdf{display:block;width:100%;height:255mm;border:0}
+.q41-form-pages{width:100%;margin:0;padding:0}
+.q41-form-loading{padding:12px;text-align:center;color:#555}
+.q41-pdf-page{width:100%;margin:0 auto;padding:0;break-after:page;page-break-after:always;break-inside:avoid;page-break-inside:avoid}
+.q41-pdf-page:last-child{break-after:auto;page-break-after:auto}
+.q41-pdf-page img{display:block;width:100%;height:auto;max-height:270mm;object-fit:contain}
 @media print{
  .q41-form-appendix{break-before:page!important;page-break-before:always!important}
- .q41-form-pdf{height:255mm!important;width:100%!important}
+ .q41-pdf-page{break-after:page!important;page-break-after:always!important}
+ .q41-pdf-page:last-child{break-after:auto!important;page-break-after:auto!important}
+ .q41-pdf-page img{max-height:270mm!important}
 }
 </style>
-<span id="appVersionBadge" aria-label="Version 2026.12.12.193"><span>Version</span><span class="version-number">2026.12.12.193</span></span>
+<span id="appVersionBadge" aria-label="Version 2026.12.12.194"><span>Version</span><span class="version-number">2026.12.12.194</span></span>
 </body></html>
 
 <!-- 2026.12.06.14 | BUG FIX CONFIRMED: Dark-mode Class/Subject selector container now follows dark theme. -->
