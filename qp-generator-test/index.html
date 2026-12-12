@@ -206,7 +206,7 @@ Visible headline version badge: 2026.12.08.96.
 <!-- VERSION 2026.12.10.153: Q24–Q27 parent Swap/Choose control now passes target index -1; parent alternatives are limited to parent groups with children. Child alternatives remain scoped to current parent. -->
 <!-- VERSION 2026.12.10.154: Q24-Q27 now use the same shared parent/child slot mode and Swap/Choose target handling as Q29; only question numbers and G heading differ. Parent candidates use parents('G'). -->
 <!-- VERSION 2026.12.10.155: Q28 parent-level Swap/Choose control hidden; child-level controls remain and use existing parent-scoped Swap/Choose logic. Based on confirmed working 2026.12.10.154. -->
-<!-- VERSION 2026.12.12.195: Custom paper uses the singular instruction “கீழ்க்காணும் வினாவிற்கு விடையளி.” when exactly one question is answerable; zero-answer rows do not display an answer instruction. Based on approved baseline 2026.12.12.194. -->
+<!-- VERSION 2026.12.12.196: Custom paper uses the singular instruction “கீழ்க்காணும் வினாவிற்கு விடையளி.” when exactly one question is answerable; zero-answer rows do not display an answer instruction. Based on approved baseline 2026.12.12.194. -->
 <!-- VERSION 2026.12.10.161: Q28 slot explicitly uses parent mode so child Swap/Choose controls render and use parent-scoped child alternatives; parent heading Swap/Choose remains hidden. Based on confirmed 2026.12.10.154. -->
 <!doctype html>
 <!-- VERSION 2026.12.10.149: Clicking any MCQ choice now selects its associated question row for the floating toolbar. Parent/child targeting and toolbar actions are otherwise unchanged. Based on confirmed working Version 146. -->
@@ -3972,7 +3972,7 @@ function renderCustomPaper(){
  for(const row of customRows){
   if(!row.generate)continue;
   if(row.answer>0){
-   const instructionText=totalAnswerableQuestions===1
+   const instructionText=Number(row.answer)===1
     ? 'கீழ்க்காணும் வினாவிற்கு விடையளி.'
     : `எவையேனும் ${row.answer} வினாக்களுக்கு மட்டும் விடையளிக்கவும்.`;
    html+=`<div class="instruction custom-instruction"><span class="instruction-text">${instructionText}</span><span class="instruction-marks">(${row.answer} × ${row.mark} = ${row.answer*row.mark})</span></div>`;
@@ -6009,7 +6009,7 @@ UI UPDATE:
  .q41-pdf-page img{max-height:270mm!important}
 }
 </style>
-<span id="appVersionBadge" aria-label="Version 2026.12.12.195"><span>Version</span><span class="version-number">2026.12.12.195</span></span>
+<span id="appVersionBadge" aria-label="Version 2026.12.12.196"><span>Version</span><span class="version-number">2026.12.12.195</span></span>
 </body></html>
 
 <!-- 2026.12.06.14 | BUG FIX CONFIRMED: Dark-mode Class/Subject selector container now follows dark theme. -->
