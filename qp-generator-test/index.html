@@ -206,7 +206,7 @@ Visible headline version badge: 2026.12.08.96.
 <!-- VERSION 2026.12.10.153: Q24–Q27 parent Swap/Choose control now passes target index -1; parent alternatives are limited to parent groups with children. Child alternatives remain scoped to current parent. -->
 <!-- VERSION 2026.12.10.154: Q24-Q27 now use the same shared parent/child slot mode and Swap/Choose target handling as Q29; only question numbers and G heading differ. Parent candidates use parents('G'). -->
 <!-- VERSION 2026.12.10.155: Q28 parent-level Swap/Choose control hidden; child-level controls remain and use existing parent-scoped Swap/Choose logic. Based on confirmed working 2026.12.10.154. -->
-<!-- VERSION 2026.12.12.199: Custom paper uses the singular instruction “கீழ்க்காணும் வினாவிற்கு விடையளி.” when exactly one question is answerable; zero-answer rows do not display an answer instruction. Based on approved baseline 2026.12.12.194. -->
+<!-- VERSION 2026.12.12.200: Custom paper uses the singular instruction “கீழ்க்காணும் வினாவிற்கு விடையளி.” when exactly one question is answerable; zero-answer rows do not display an answer instruction. Based on approved baseline 2026.12.12.194. -->
 <!-- VERSION 2026.12.10.161: Q28 slot explicitly uses parent mode so child Swap/Choose controls render and use parent-scoped child alternatives; parent heading Swap/Choose remains hidden. Based on confirmed 2026.12.10.154. -->
 <!doctype html>
 <!-- VERSION 2026.12.10.149: Clicking any MCQ choice now selects its associated question row for the floating toolbar. Parent/child targeting and toolbar actions are otherwise unchanged. Based on confirmed working Version 146. -->
@@ -3930,21 +3930,42 @@ function generateCustom(lockedSnapshots=[],excludedIds=[]){
  if(actual!==target)throw new Error(`தேர்ந்தெடுத்த மொத்த மதிப்பெண் ${target}; அட்டவணையின் அடிப்படையில் கிடைப்பது ${actual}. விடை எண்ணிக்கைகளை மாற்றவும்.`);
  if(!customQuestionTotal())throw new Error('குறைந்தது ஒரு வினாவையாவது உருவாக்கத் தேர்ந்தெடுக்கவும்.');
  customSlots=[];let n=1;const customHeadingCounts=new Map();
+ // Child IDs are tracked across the complete customised paper, not per parent
+ // or per marks row. A parent may be reused, but none of its children may repeat.
+ const usedCustomChildIds=new Set([...(excludedIds||[]).map(String),...lockedIds]);
+ const usedCustomChildImages=new Set();
  for(const row of rows){
   if(row.generate===0)continue;
-  const blockedIds=new Set([...(excludedIds||[]).map(String),...lockedIds]);const pool=shuffle(customCandidates(row.mark).filter(r=>!blockedIds.has(String(r.id))&&!blockedIds.has(imageIdentity(r))&&!lockedFingerprints.has(questionFingerprint(r))));
-  if(row.generate>pool.length)throw new Error(`${row.mark} மதிப்பெண் (வினா வங்கி வகை ${row.key}) வினாக்கள் ${row.generate} தேவை; வினா வங்கியில் ${pool.length} மட்டுமே உள்ளன. பதிவுகளில் marks புலத்தைச் சரிபார்க்கவும்.`);
-  const chosen=selectCustomRecordsWithHeadingDiversity(pool,row.generate,customHeadingCounts);
+  const blockedIds=new Set([...(excludedIds||[]).map(String),...lockedIds]);
+  const pool=shuffle(customCandidates(row.mark).filter(r=>
+   !blockedIds.has(String(r.id)) && !blockedIds.has(imageIdentity(r)) &&
+   !lockedFingerprints.has(questionFingerprint(r)) &&
+   (type(r)!=='parent' || childrenOf(r).filter(ch=>!usedCustomChildIds.has(String(ch.id))&&(!imageIdentity(ch)||!usedCustomChildImages.has(imageIdentity(ch)))).length>=2)
+  ));
+  // First use each eligible bank record at most once. If the requested count
+  // is still short, only parent records may be reused, with a fresh pair of
+  // child questions each time.
+  const firstPassCount=Math.min(row.generate,pool.length);
+  const chosen=selectCustomRecordsWithHeadingDiversity(pool,firstPassCount,customHeadingCounts);
+  const remainingParents=shuffle(customCandidates(row.mark).filter(r=>type(r)==='parent'&&!blockedIds.has(String(r.id))&&!lockedFingerprints.has(questionFingerprint(r))));
+  while(chosen.length<row.generate){
+   const reusable=shuffle(remainingParents.filter(parent=>{const alreadyChosen=chosen.filter(r=>String(r.id)===String(parent.id)).length;const freshKids=childrenOf(parent).filter(ch=>!usedCustomChildIds.has(String(ch.id))&&(!imageIdentity(ch)||!usedCustomChildImages.has(imageIdentity(ch))));return freshKids.length>=2*(alreadyChosen+1);}));
+   if(!reusable.length)break;
+   chosen.push(reusable[0]);
+  }
+  if(chosen.length<row.generate){
+   const availableChildren=remainingParents.reduce((sum,parent)=>sum+Math.floor(childrenOf(parent).filter(ch=>!usedCustomChildIds.has(String(ch.id))&&(!imageIdentity(ch)||!usedCustomChildImages.has(imageIdentity(ch)))).length/2),0);
+   throw new Error(`${row.mark} மதிப்பெண் வினாக்கள் ${row.generate} தேவை; தனித்தனி வினாக்கள் மற்றும் மீண்டும் பயன்படுத்தக்கூடிய parent-களின் தனித்தனி child வினாக்கள் மூலம் ${chosen.length} மட்டுமே உருவாக்க முடியும். எந்த child வினாவும் மீண்டும் பயன்படுத்தப்படவில்லை. (மேலும் ${row.generate-chosen.length} வினாக்கள் தேவை.)`);
+  }
   for(const record of chosen){
    const h=heading(record);const slotMode=type(record)==='parent'?'parent':'single';
    const slot=makeSlot(n++,h,row.mark,record.id,slotMode);slot.custom=true;slot.mark=row.mark;slot.key=row.key;
    if(slotMode==='parent'){
-    // Reuse the parent instruction when needed, but never reuse a child
-    // question already allocated to an earlier paper in this bulk batch.
-    const blocked=new Set([...(excludedIds||[]).map(String),...lockedIds]);
-    const kids=shuffle(childrenOf(record).filter(child=>!blocked.has(String(child.id))&&!blocked.has(imageIdentity(child))));
-    if(kids.length<2)throw new Error(`${record.id}: 2 தனி துணை வினாக்கள் தேவை; மீதமுள்ளவை ${kids.length} மட்டுமே.`);
-    const chosenKids=kids.slice(0,2);slot.items=[item(record,{children:chosenKids.map(item)})];slot.used=[record.id,...chosenKids.map(x=>x.id)];
+    const kids=shuffle(childrenOf(record).filter(child=>!usedCustomChildIds.has(String(child.id))&&(!imageIdentity(child)||!usedCustomChildImages.has(imageIdentity(child)))&&!blockedIds.has(String(child.id))&&!blockedIds.has(imageIdentity(child))));
+    if(kids.length<2)throw new Error(`${record.id}: மீண்டும் பயன்படுத்தாத 2 child வினாக்கள் கிடைக்கவில்லை. எந்த child வினாவும் மீண்டும் பயன்படுத்தப்படாது.`);
+    const chosenKids=kids.slice(0,2);
+    chosenKids.forEach(child=>{usedCustomChildIds.add(String(child.id));const imageKey=imageIdentity(child);if(imageKey)usedCustomChildImages.add(imageKey);});
+    slot.items=[item(record,{children:chosenKids.map(item)})];slot.used=[record.id,...chosenKids.map(x=>x.id)];
    }
    else{slot.items=[item(record)];slot.used=[record.id];}
    customSlots.push(slot);
@@ -6030,7 +6051,7 @@ UI UPDATE:
  .q41-pdf-page img{max-height:270mm!important}
 }
 </style>
-<span id="appVersionBadge" aria-label="Version 2026.12.12.199"><span>Version</span><span class="version-number">2026.12.12.195</span></span>
+<span id="appVersionBadge" aria-label="Version 2026.12.12.200"><span>Version</span><span class="version-number">2026.12.12.195</span></span>
 </body></html>
 
 <!-- 2026.12.06.14 | BUG FIX CONFIRMED: Dark-mode Class/Subject selector container now follows dark theme. -->
