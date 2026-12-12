@@ -2819,7 +2819,7 @@ body.dark #setupCard {
 }
 </style>
 <!-- VERSION 2026.12.12.186: Put single-paper-on-Cancel notice in first confirmation; remove second confirmation. Preserve student Set A/B/C/D workflow. -->
-<!-- VERSION 2026.12.12.189: Parent-child duplicate prevention is child-level across teacher bulk papers. Shared parent instructions may recur with different children; previously used child IDs are excluded. Custom parent-child generation now also selects only unused child records across the batch. -->
+<!-- VERSION 2026.12.12.191: Parent-child duplicate prevention is child-level across teacher bulk papers. Shared parent instructions may recur with different children; previously used child IDs are excluded. Custom parent-child generation now also selects only unused child records across the batch. -->
 <!-- VERSION 2026.12.10.158: Universal Either/Or Choose lists include both selected alternatives; the non-current selected alternative is visible, faded, and disabled. Based on Version 2026.12.10.156. -->
 <!-- VERSION 2026.12.10.161: When a question is locked, all floating-toolbar tools except Unlock and Close are visibly faded and disabled, including More tools. The lock button keeps a consistent blue appearance; the unlocked state is identified by its unlock icon/label. Locked questions cannot be edited, replaced, moved, or changed through toolbar tools. Existing shuffle lock exclusions are preserved. Based on Version 2026.12.10.158. -->
 <style id="inline-allocation-entry-style">
@@ -3391,11 +3391,11 @@ function pool(h){return filteredRecords(records.filter(r=>heading(r)===h))}
 function singles(h){return pool(h).filter(r=>type(r)==='single'||type(r)==='image'||(type(r)==='parent'&&!childrenOf(r).length))}
 function parents(h){return pool(h).filter(r=>(type(r)==='parent'||type(r)==='poem'||type(r)==='passage')&&!r.parentId&&childrenOf(r).length)}
 function questionFingerprint(r){
- // Image-based records may share the same instruction text (for example,
- // 'காட்சியைக் கண்டு கவினுற எழுதுக.') while containing different images.
- // Treat each image-bearing record as unique by its Question Bank record ID;
- // cross-paper exclusion is handled by the ID set, not by shared prompt text.
- if(type(r)==='image'||mediaUrl(r))return '';
+ // Parent-child records are distinct question units by child record ID.
+ // Their wording may be identical (or inherit a shared parent instruction),
+ // but a different child ID represents a different child question. Never
+ // collapse child records by their text fingerprint.
+ if(type(r)==='child'||type(r)==='image'||mediaUrl(r))return '';
  return String(text(r)||'').replace(/<[^>]*>/g,' ').replace(/&nbsp;/gi,' ').replace(/[\s\u200b]+/g,' ').replace(/[.,;:!?\u0964\u0965]/g,'').trim().toLocaleLowerCase();
 }
 function availableRecords(arr,used){return arr.filter(r=>!used.ids.has(String(r.id))&&!used.texts.has(questionFingerprint(r)));}
@@ -3737,7 +3737,13 @@ function numberedParentLine(slot,content,index=0){
 }
 
 function grammarSlots(used){let out=[];for(let i=0;i<4;i++){let s=makeSlot(24+i,'G',2,'இலக்கணம்','parent');let eligibleParents=parents('G').filter(p=>availableRecords(lessonFilteredGrammarChildren(p),used).length>0);let p=pickOne(eligibleParents,used);if(p){let available=shuffle(availableRecords(lessonFilteredGrammarChildren(p),used));let required=Math.min(grammarChildCount(p,2),available.length);let ch=available.slice(0,required);if(required>0&&ch.length===required){reserveItemTree(p,ch,used);s.items=[item(p,{children:ch.map(item)})];s.used=[p.id,...ch.map(x=>x.id)];}}if(!s.items.length){let a=pickOne(singles('G'),used);if(a){s.items=[item(a)];s.used=[a.id]}}out.push(s)}return out}
-function buildPaper(lockedSnapshots=[],excludedIds=[]){let out=[];const used={ids:new Set(),texts:new Set()};const lockedIds=lockedSlotRecordIds(lockedSnapshots);const blockedIds=new Set([...(excludedIds||[]).map(String),...lockedIds]);records.filter(r=>blockedIds.has(String(r.id))).forEach(r=>reserveRecord(r,used));
+function buildPaper(lockedSnapshots=[],excludedIds=[]){let out=[];const used={ids:new Set(),texts:new Set()};const lockedIds=lockedSlotRecordIds(lockedSnapshots);const blockedIds=new Set([...(excludedIds||[]).map(String),...lockedIds]);
+// Seed every excluded ID directly. Child records may exist only inside a
+// parent's embedded children[] array and therefore may not appear in records.
+// Filtering records[] alone silently loses those IDs and allows the same image
+// child to be selected again in the next teacher paper.
+blockedIds.forEach(id=>used.ids.add(String(id)));
+records.filter(r=>blockedIds.has(String(r.id))).forEach(r=>reserveRecord(r,used));
 // Part I: Q1-11 from A; poem-based questions are numbered dynamically from the B slot.
 for(let n=1;n<=11;n++){let s=makeSlot(n,'A',1,n,'single');fillSingle(s,used);out.push(s)}
 let b=makeSlot(12,'B',1,'பாடல் அடிப்படையிலான வினாக்கள்','shared',{count:4});fillShared(b,4,used);out.push(b);
@@ -5890,7 +5896,7 @@ UI UPDATE:
 #appVersionBadge .version-number{font-weight:800}
 @media print{#appVersionBadge{display:none!important}}
 </style>
-<span id="appVersionBadge" aria-label="Version 2026.12.12.189"><span>Version</span><span class="version-number">2026.12.12.189</span></span>
+<span id="appVersionBadge" aria-label="Version 2026.12.12.191"><span>Version</span><span class="version-number">2026.12.12.191</span></span>
 </body></html>
 
 <!-- 2026.12.06.14 | BUG FIX CONFIRMED: Dark-mode Class/Subject selector container now follows dark theme. -->
