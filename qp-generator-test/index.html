@@ -198,7 +198,7 @@ UI FIX:
 - Preserved the existing checkbox, edit-lock behaviour, language switching and regenerate action.
 Visible headline version badge: 2026.12.08.96.
 -->
-<!-- VERSION 2026.12.12.202: Heading Q Q40 now recognises QBM recordType="image" entries as individual visual-question candidates, so generated Q40 can select Q-001, Q-002, etc. and render the attached imageData. No QBM IDs or Firebase records changed. Based on working Version 2026.12.12.171. -->
+<!-- VERSION 2026.12.12.204: Heading Q Q40 now recognises QBM recordType="image" entries as individual visual-question candidates, so generated Q40 can select Q-001, Q-002, etc. and render the attached imageData. No QBM IDs or Firebase records changed. Based on working Version 2026.12.12.171. -->
 <!-- VERSION 2026.12.12.171: Q29 passage parent records are now recognised by the shared parent/child generation and Swap/Choose candidate paths. Includes recordType="passage" alongside parent and poem; no Firebase records, IDs, child links, lesson filters, or other question logic changed. Based on uploaded TQPG source index(20261212-001725).html (Version 2026.12.11.170). -->
 <!-- VERSION 2026.12.10.150: Q24–Q27 grammar parent/child Swap and Choose now use the same parent-preserving targeting as Q12–Q15 and Q29. Parent swaps target the parent; child swaps replace only the selected child. Based on Version 2026.12.10.149. -->
 <!-- VERSION 2026.12.10.151: Q24–Q27 Swap/Choose now expose all headings and child questions in the combined G section; selecting a child from another subheading switches the complete parent-child group. Based on 2026.12.10.150. -->
@@ -3851,18 +3851,29 @@ const CUSTOM_EXCLUDED_LEGACY_PARENT_IDS = new Set([
  'Q24-P025','Q24-P026','Q24-P027','Q24-P028','Q24-P029','Q24-P030',
  'Q24-P031'
 ]);
+function customChildMatchesFilters(ch){
+ const chosenLessons=selectedLessonFilter(),chosenPortions=selectedPortionFilter(),chosenCategories=selectedCategoryFilter();
+ const lesson=String(ch.lessonNo??'').trim(),portion=String(ch.portion??'').trim(),category=String(ch.category??'').trim();
+ if(chosenLessons.length&&!chosenLessons.includes(lesson))return false;
+ if(chosenPortions.length&&!chosenPortions.includes(portion))return false;
+ if(chosenCategories.length&&!chosenCategories.includes(category))return false;
+ return true;
+}
+function customEligibleChildren(parent){
+ // Apply public-exam eligibility and Lesson/Portion/Category filters to each
+ // child record. The parent supplies the heading and mark allocation only.
+ return filteredRecords(childrenOf(parent),parent).filter(customChildMatchesFilters);
+}
 function customCandidates(mark){
- const chosenHeadings=selectedHeadingFilter(),chosenLessons=selectedLessonFilter(),chosenPortions=selectedPortionFilter(),chosenCategories=selectedCategoryFilter();
+ const chosenHeadings=selectedHeadingFilter();
  return filteredRecords(records).filter(r=>{
   if(CUSTOM_EXCLUDED_LEGACY_PARENT_IDS.has(String(r.id||''))) return false;
   if(markValue(r)!==Number(mark) || r.parentId || type(r)==='child') return false;
   const h=String(heading(r)||'').trim().toUpperCase();
-  const lesson=String(r.lessonNo??'').trim(),portion=String(r.portion??'').trim(),category=String(r.category??'').trim();
   if(chosenHeadings.length&&!chosenHeadings.includes(h))return false;
-  if(chosenLessons.length&&!chosenLessons.includes(lesson))return false;
-  if(chosenPortions.length&&!chosenPortions.includes(portion))return false;
-  if(chosenCategories.length&&!chosenCategories.includes(category))return false;
-  return type(r)==='single'||isCustomParentRecord(r);
+  if(isCustomParentRecord(r))return customEligibleChildren(r).length>0;
+  if(type(r)!=='single')return false;
+  return customChildMatchesFilters(r);
  });
 }
 function customConfig(){return [1,2,3,5,8].map(key=>({key,mark:key===1?1:Math.max(1,Math.floor(Number($('customMark'+key).value)||key)),generate:Math.max(0,Math.floor(Number($('customGenerate'+key).value)||0)),answer:Math.max(0,Math.floor(Number($('customAnswer'+key).value)||0))}))}
@@ -3952,7 +3963,7 @@ function generateCustom(lockedSnapshots=[],excludedIds=[]){
   const pool=shuffle(customCandidates(row.mark).filter(r=>
    !blockedIds.has(String(r.id)) && !blockedIds.has(imageIdentity(r)) &&
    !lockedFingerprints.has(questionFingerprint(r)) &&
-   (!isCustomParentRecord(r) || childrenOf(r).filter(ch=>!usedCustomChildIds.has(String(ch.id))&&(!imageIdentity(ch)||!usedCustomChildImages.has(imageIdentity(ch)))).length>=2)
+   (!isCustomParentRecord(r) || customEligibleChildren(r).some(ch=>!usedCustomChildIds.has(String(ch.id))&&(!imageIdentity(ch)||!usedCustomChildImages.has(imageIdentity(ch)))))
   ));
   // First use each eligible bank record at most once. If the requested count
   // is still short, only parent records may be reused, with a fresh pair of
@@ -3961,21 +3972,23 @@ function generateCustom(lockedSnapshots=[],excludedIds=[]){
   const chosen=selectCustomRecordsWithHeadingDiversity(pool,firstPassCount,customHeadingCounts);
   const remainingParents=shuffle(customCandidates(row.mark).filter(r=>isCustomParentRecord(r)&&!blockedIds.has(String(r.id))&&!lockedFingerprints.has(questionFingerprint(r))));
   while(chosen.length<row.generate){
-   const reusable=shuffle(remainingParents.filter(parent=>{const alreadyChosen=chosen.filter(r=>String(r.id)===String(parent.id)).length;const freshKids=childrenOf(parent).filter(ch=>!usedCustomChildIds.has(String(ch.id))&&(!imageIdentity(ch)||!usedCustomChildImages.has(imageIdentity(ch))));return freshKids.length>=2*(alreadyChosen+1);}));
+   const reusable=shuffle(remainingParents.filter(parent=>{const alreadyChosen=chosen.filter(r=>String(r.id)===String(parent.id)).length;const allKids=customEligibleChildren(parent);const freshKids=allKids.filter(ch=>!usedCustomChildIds.has(String(ch.id))&&(!imageIdentity(ch)||!usedCustomChildImages.has(imageIdentity(ch))));const childrenPerUse=Math.min(2,allKids.length);return childrenPerUse>0&&freshKids.length>=childrenPerUse*(alreadyChosen+1);}));
    if(!reusable.length)break;
    chosen.push(reusable[0]);
   }
   if(chosen.length<row.generate){
-   const availableChildren=remainingParents.reduce((sum,parent)=>sum+Math.floor(childrenOf(parent).filter(ch=>!usedCustomChildIds.has(String(ch.id))&&(!imageIdentity(ch)||!usedCustomChildImages.has(imageIdentity(ch)))).length/2),0);
+   const availableChildren=remainingParents.reduce((sum,parent)=>{const allKids=customEligibleChildren(parent);const freshKids=allKids.filter(ch=>!usedCustomChildIds.has(String(ch.id))&&(!imageIdentity(ch)||!usedCustomChildImages.has(imageIdentity(ch))));const childrenPerUse=Math.min(2,allKids.length);return sum+(childrenPerUse?Math.floor(freshKids.length/childrenPerUse):0);},0);
    throw new Error(`${row.mark} மதிப்பெண் வினாக்கள் ${row.generate} தேவை; தனித்தனி வினாக்கள் மற்றும் மீண்டும் பயன்படுத்தக்கூடிய parent-களின் தனித்தனி child வினாக்கள் மூலம் ${chosen.length} மட்டுமே உருவாக்க முடியும். எந்த child வினாவும் மீண்டும் பயன்படுத்தப்படவில்லை. (மேலும் ${row.generate-chosen.length} வினாக்கள் தேவை.)`);
   }
   for(const record of chosen){
    const h=heading(record);const slotMode=isCustomParentRecord(record)?'parent':'single';
    const slot=makeSlot(n++,h,row.mark,record.id,slotMode);slot.custom=true;slot.mark=row.mark;slot.key=row.key;
    if(slotMode==='parent'){
-    const kids=shuffle(childrenOf(record).filter(child=>!usedCustomChildIds.has(String(child.id))&&(!imageIdentity(child)||!usedCustomChildImages.has(imageIdentity(child)))&&!blockedIds.has(String(child.id))&&!blockedIds.has(imageIdentity(child))));
-    if(kids.length<2)throw new Error(`${record.id}: மீண்டும் பயன்படுத்தாத 2 child வினாக்கள் கிடைக்கவில்லை. எந்த child வினாவும் மீண்டும் பயன்படுத்தப்படாது.`);
-    const chosenKids=kids.slice(0,2);
+    const kids=shuffle(customEligibleChildren(record).filter(child=>!usedCustomChildIds.has(String(child.id))&&(!imageIdentity(child)||!usedCustomChildImages.has(imageIdentity(child)))&&!blockedIds.has(String(child.id))&&!blockedIds.has(imageIdentity(child))));
+    if(!kids.length)throw new Error(`${record.id}: மீண்டும் பயன்படுத்தாத child வினா கிடைக்கவில்லை. எந்த child வினாவும் மீண்டும் பயன்படுத்தப்படாது.`);
+    // Use up to two children per parent occurrence; a parent with only one
+    // eligible child remains valid and contributes that one child.
+    const chosenKids=kids.slice(0,Math.min(2,kids.length));
     chosenKids.forEach(child=>{usedCustomChildIds.add(String(child.id));const imageKey=imageIdentity(child);if(imageKey)usedCustomChildImages.add(imageKey);});
     slot.items=[item(record,{children:chosenKids.map(item)})];slot.used=[record.id,...chosenKids.map(x=>x.id)];
    }
@@ -6063,7 +6076,7 @@ UI UPDATE:
  .q41-pdf-page img{max-height:270mm!important}
 }
 </style>
-<span id="appVersionBadge" aria-label="Version 2026.12.12.202"><span>Version</span><span class="version-number">2026.12.12.202</span></span>
+<span id="appVersionBadge" aria-label="Version 2026.12.12.204"><span>Version</span><span class="version-number">2026.12.12.204</span></span>
 </body></html>
 
 <!-- 2026.12.06.14 | BUG FIX CONFIRMED: Dark-mode Class/Subject selector container now follows dark theme. -->
@@ -6074,7 +6087,7 @@ UI UPDATE:
 
 <!-- CHANGELOG 2026.12.07.46: Kept button hover tooltips and removed on-page explanatory helper text around paper editing, fixed-position selection, and set generation controls. -->
 
-<!-- VERSION 2026.12.12.202:
+<!-- VERSION 2026.12.12.204:
 Cumulative from approved .199 and .200 parent-reuse behaviour.
 Customised Question Paper now excludes only legacy parent IDs Q24-P001 to Q24-P031.
 Current heading-alphabet parent records of type parent, poem, and passage are eligible
