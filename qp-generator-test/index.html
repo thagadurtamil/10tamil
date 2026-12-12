@@ -2818,7 +2818,7 @@ body.dark #setupCard {
   }
 }
 </style>
-<!-- VERSION 2026.12.12.183: Question renumbering after Up/Down movement. Based on Version 2026.12.12.181. -->
+<!-- VERSION 2026.12.12.184: Teacher bulk-paper reuse confirmation; preserve student Set A/B/C/D workflow. Based on Version 2026.12.12.183. -->
 <!-- VERSION 2026.12.10.158: Universal Either/Or Choose lists include both selected alternatives; the non-current selected alternative is visible, faded, and disabled. Based on Version 2026.12.10.156. -->
 <!-- VERSION 2026.12.10.161: When a question is locked, all floating-toolbar tools except Unlock and Close are visibly faded and disabled, including More tools. The lock button keeps a consistent blue appearance; the unlocked state is identified by its unlock icon/label. Locked questions cannot be edited, replaced, moved, or changed through toolbar tools. Existing shuffle lock exclusions are preserved. Based on Version 2026.12.10.158. -->
 <style id="inline-allocation-entry-style">
@@ -4699,22 +4699,25 @@ function collectPaperRecordIds(slots){
  });
  return ids;
 }
-function generateTeacherBulkPapers(){
+function generateTeacherBulkPapers(allowReuse=false){
  const count=Math.floor(Number($('teacherPaperCount').value));
  if(!Number.isInteger(count)||count<1||count>50)throw new Error(uiLanguage==='en'?'Enter a whole number from 1 to 50.':'1 முதல் 50 வரை முழு எண்ணை உள்ளிடவும்.');
  const isCustom=$('pattern').value!=='100';
  const originalStandard=clonePaperSlots(paperSlots),originalCustom=clonePaperSlots(customSlots);
  const originalPaperHtml=$('paper').innerHTML,originalMulti=$('paper').classList.contains('multi-set-mode');
- const excluded=new Set(),rendered=[],reuseWarnings=[];
+ const excluded=new Set(),rendered=[],reuseWarnings=[];let paperIndex=0;
  try{
   for(let i=0;i<count;i++){
+   paperIndex=i;
    if(i===0){
     // Use the already-generated paper as the first teacher paper.
     if(isCustom){customSlots=clonePaperSlots(originalCustom);paperSlots=[];}else{paperSlots=clonePaperSlots(originalStandard);customSlots=[];}
    }else if(isCustom){
-    generateCustom([], [...excluded]);
+    // First pass excludes all earlier papers. If the bank is insufficient,
+    // the teacher may explicitly approve a second pass that permits reuse.
+    generateCustom([], allowReuse?[]:[...excluded]);
    }else{
-    paperSlots=buildPaper([], [...excluded]);
+    paperSlots=buildPaper([], allowReuse?[]:[...excluded]);
     const err=validate();if(err)throw new Error(`Paper ${i+1}: ${err}`);
    }
    const currentSlots=isCustom?customSlots:paperSlots;
@@ -4740,6 +4743,15 @@ function generateTeacherBulkPapers(){
   $('paper').scrollIntoView({behavior:'smooth',block:'start'});
  }catch(err){
   paperSlots=originalStandard;customSlots=originalCustom;$('paper').innerHTML=originalPaperHtml;$('paper').classList.toggle('multi-set-mode',originalMulti);
+  if(!allowReuse && paperIndex>0){
+   const question=uiLanguage==='en'
+    ?`The question bank does not have enough unused questions to create all ${count} different papers.\n\nSelect OK to generate all ${count} papers allowing repeated questions where necessary.\nSelect Cancel to keep only the current single question paper.`
+    :`${count} தனித்தனி வினாத்தாள்களையும் மீள்பயன்பாடின்றி உருவாக்க வினா வங்கியில் போதுமான வினாக்கள் இல்லை.\n\nதேவையான இடங்களில் வினாக்களை மீண்டும் பயன்படுத்தி ${count} வினாத்தாள்களை உருவாக்க OK அழுத்தவும்.\nCancel அழுத்தினால் தற்போது உள்ள ஒரே வினாத்தாள் மட்டும் இருக்கும்.`;
+   if(window.confirm(question))return generateTeacherBulkPapers(true);
+   $('genStatus').classList.remove('hidden','error');
+   $('genStatus').textContent=uiLanguage==='en'?'Kept the current single question paper. No additional papers were generated.':'தற்போதைய ஒரே வினாத்தாள் மட்டும் வைக்கப்பட்டது. கூடுதல் வினாத்தாள்கள் உருவாக்கப்படவில்லை.';
+   return;
+  }
   throw err;
  }
 }
@@ -5851,7 +5863,7 @@ UI UPDATE:
 #appVersionBadge .version-number{font-weight:800}
 @media print{#appVersionBadge{display:none!important}}
 </style>
-<span id="appVersionBadge" aria-label="Version 2026.12.12.183"><span>Version</span><span class="version-number">2026.12.12.183</span></span>
+<span id="appVersionBadge" aria-label="Version 2026.12.12.184"><span>Version</span><span class="version-number">2026.12.12.184</span></span>
 </body></html>
 
 <!-- 2026.12.06.14 | BUG FIX CONFIRMED: Dark-mode Class/Subject selector container now follows dark theme. -->
