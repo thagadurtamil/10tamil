@@ -363,7 +363,7 @@ Visible headline version badge: 2026.12.08.96.
   PRESERVED: Home + Hamburger menu, question bank, paper generation, language/theme,
              print/PDF controls, Firebase configuration, and existing functionality.
 -->
-<meta name="generator-version" content="2026.12.12.179">
+<meta name="generator-version" content="2026.12.12.180">
 <!-- CHANGELOG 2026.12.06.17
 BUG FIX — MOBILE HAMBURGER MENU INTERACTION: The dropdown now escapes the horizontally
   scrolling navigation container, is positioned within the visible viewport, and
@@ -2818,7 +2818,7 @@ body.dark #setupCard {
   }
 }
 </style>
-<!-- VERSION 2026.12.12.179: Allocation inputs compacted to two digits; filter item labels remain on one line. Based on Version 2026.12.12.179. -->
+<!-- VERSION 2026.12.12.180: Allocation inputs compacted to two digits; filter item labels remain on one line. Based on Version 2026.12.12.180. -->
 <!-- VERSION 2026.12.10.158: Universal Either/Or Choose lists include both selected alternatives; the non-current selected alternative is visible, faded, and disabled. Based on Version 2026.12.10.156. -->
 <!-- VERSION 2026.12.10.161: When a question is locked, all floating-toolbar tools except Unlock and Close are visibly faded and disabled, including More tools. The lock button keeps a consistent blue appearance; the unlocked state is identified by its unlock icon/label. Locked questions cannot be edited, replaced, moved, or changed through toolbar tools. Existing shuffle lock exclusions are preserved. Based on Version 2026.12.10.158. -->
 <style id="inline-allocation-entry-style">
@@ -4447,7 +4447,7 @@ $('pattern').addEventListener('change',()=>{
  clearGeneratedPaper();updateCustomSummary();
 });
 
-/* VERSION 2026.12.12.179 — Compact inline mark-entry boxes beside every Lesson, Portion, Heading and Category option. */
+/* VERSION 2026.12.12.180 — Compact inline mark-entry boxes beside every Lesson, Portion, Heading and Category option. */
 (function setupCustomPatternFirst(){
  const fields=document.getElementById('customModeFields');
  const filters=document.getElementById('customQuestionFilters');
@@ -4506,11 +4506,24 @@ function renderCustomAllocations(){
  host.querySelectorAll('input[data-allocation-key]').forEach(x=>x.addEventListener('input',updateCustomAllocationTotals));updateCustomAllocationTotals();
 }
 function updateCustomAllocationTotals(){
- const total=customTotalMarks();let valid=true;
- ['lesson','portion','heading','category'].forEach(key=>{const inputs=[...document.querySelectorAll(`[data-allocation-key="${key}"]`)];const sum=inputs.reduce((a,x)=>a+Math.max(0,Number(x.value)||0),0);const out=document.querySelector(`[data-allocation-total="${key}"]`);if(out)out.textContent=sum;if(!inputs.length||inputs.some(x=>x.value.trim()==='')||sum!==total)valid=false;});
- const status=$('customAllocationStatus');if(status){status.textContent=valid?`நான்கு ஒதுக்கீடுகளும் ${total} மதிப்பெண்களுடன் பொருந்துகின்றன.`:`ஒவ்வொரு பிரிவிலும் மதிப்பெண்களை நிரப்பி, மொத்தத்தை ${total} ஆக அமைக்கவும்.`;status.classList.toggle('error',!valid);}return valid;
+ const total=customTotalMarks();let valid=true,hasAnyAllocation=false;
+ const sums={};
+ ['lesson','portion','heading','category'].forEach(key=>{
+  const inputs=[...document.querySelectorAll(`[data-allocation-key="${key}"]`)];
+  const sum=inputs.reduce((a,x)=>a+Math.max(0,Math.floor(Number(x.value)||0)),0);
+  sums[key]=sum;if(sum>0)hasAnyAllocation=true;
+  const out=document.querySelector(`[data-allocation-total="${key}"]`);if(out)out.textContent=sum;
+ });
+ // Allocation is optional: if every box is blank/zero, retain normal random generation.
+ if(hasAnyAllocation){['lesson','portion','heading','category'].forEach(key=>{if(sums[key]!==total)valid=false;});}
+ const status=$('customAllocationStatus');
+ if(status){
+  status.textContent=!hasAnyAllocation?'விருப்பத்தேர்வு: எல்லா மதிப்புகளும் 0 எனில் வினாக்கள் வழக்கம்போல் சீரற்ற முறையில் தேர்வு செய்யப்படும்.':valid?`நான்கு ஒதுக்கீடுகளும் ${total} மதிப்பெண்களுடன் பொருந்துகின்றன.`:`ஒதுக்கீடு பயன்படுத்தப்பட்டுள்ளது. Lesson, Portion, Heading, Category ஆகிய ஒவ்வொன்றின் மொத்தமும் ${total} ஆக இருக்க வேண்டும்.`;
+  status.classList.toggle('error',hasAnyAllocation&&!valid);
+ }
+ return valid;
 }
-function validateCustomAllocation(){if($('pattern').value==='100'||!document.getElementById('confirmCustomPattern')?.hidden)return true;if(updateCustomAllocationTotals())return true;throw new Error('Lesson, Portion, Heading, Category ஆகிய நான்கு ஒதுக்கீடுகளிலும் மதிப்பெண்களை நிரப்பி, ஒவ்வொன்றின் மொத்தத்தையும் உருவாக்கப்படும் வினாக்களின் மொத்த மதிப்பெண்ணுடன் பொருத்தவும்.');}
+function validateCustomAllocation(){if($('pattern').value==='100'||!document.getElementById('confirmCustomPattern')?.hidden)return true;if(updateCustomAllocationTotals())return true;throw new Error('நீங்கள் ஒதுக்கீட்டு மதிப்பெண்களை உள்ளிடத் தொடங்கியுள்ளீர்கள். Lesson, Portion, Heading, Category ஆகிய நான்கு பிரிவுகளிலும் தனித்தனியாக உருவாக்கப்படும் அனைத்து வினாக்களின் மொத்த மதிப்பெண்ணுக்கு இணையாக அமைக்கவும். அல்லது எல்லா ஒதுக்கீட்டு பெட்டிகளையும் 0 ஆக விட்டு சீரற்ற தேர்வைப் பயன்படுத்தவும்.');}
 document.getElementById('customQuestionFilters')?.addEventListener('change',()=>{if(!$('customAllocationPanel')?.hidden)renderCustomAllocations();});
 function clonePaperSlots(slots){return JSON.parse(JSON.stringify(slots));}
 function currentSlots(){return $('pattern').value==='100'?paperSlots:customSlots;}
@@ -5769,7 +5782,7 @@ UI UPDATE:
 #appVersionBadge .version-number{font-weight:800}
 @media print{#appVersionBadge{display:none!important}}
 </style>
-<span id="appVersionBadge" aria-label="Version 2026.12.12.179"><span>Version</span><span class="version-number">2026.12.12.178</span></span>
+<span id="appVersionBadge" aria-label="Version 2026.12.12.180"><span>Version</span><span class="version-number">2026.12.12.178</span></span>
 </body></html>
 
 <!-- 2026.12.06.14 | BUG FIX CONFIRMED: Dark-mode Class/Subject selector container now follows dark theme. -->
