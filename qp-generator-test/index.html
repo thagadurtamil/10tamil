@@ -2922,7 +2922,7 @@ MOBILE NAVIGATION:
 <p class="muted" style="margin:0">தேர்ந்தெடுத்த தலைப்பு, பாடம், பகுதி மற்றும் வினா வகை ஆகிய அனைத்தும் பொருந்தும் வினாக்கள் மட்டுமே தனிப்பயன் வினாத்தாளில் பயன்படுத்தப்படும். காலியாக உள்ள தேர்வு அனைத்தையும் குறிக்கும்.</p>
 </div>
 <p class="custom-table-title"><b><svg class="custom-table-title-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v16H4z"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>வினா தேர்வு அட்டவணை</b></p><table class="custom-table custom-selection-table"><colgroup><col class="marks-column"><col class="total-column"><col class="answer-column"></colgroup><thead><tr><th>மதிப்பெண்</th><th>மொத்த வினாக்கள்</th><th>விடையளிக்க வேண்டிய வினாக்கள்</th></tr></thead><tbody><tr><th class="marks-cell"><div class="marks-inline"><span id="markLabel1">1</span><button type="button" class="mark-edit noprint mark-edit-disabled" data-edit-mark="1" title="மதிப்பெண்ணை மாற்ற முடியாது" disabled aria-disabled="true">✎</button><input class="mark-value mark-value-fixed" type="number" id="customMark1" value="1" aria-label="மதிப்பெண் 1" disabled></div></th><td><input type="number" min="0" step="1" id="customGenerate1" value="8"></td><td><input type="number" min="0" step="1" id="customAnswer1" value="8"></td></tr><tr><th class="marks-cell"><div class="marks-inline"><span id="markLabel2">2</span><button type="button" class="mark-edit noprint" data-edit-mark="2" title="மதிப்பெண்ணை மாற்றுக">✎</button><input class="mark-value hidden" type="number" min="1" step="1" id="customMark2" value="2" aria-label="மதிப்பெண்"></div></th><td><input type="number" min="0" step="1" id="customGenerate2" value="7"></td><td><input type="number" min="0" step="1" id="customAnswer2" value="5"></td></tr><tr><th class="marks-cell"><div class="marks-inline"><span id="markLabel3">3</span><button type="button" class="mark-edit noprint" data-edit-mark="3" title="மதிப்பெண்ணை மாற்றுக">✎</button><input class="mark-value hidden" type="number" min="1" step="1" id="customMark3" value="3" aria-label="மதிப்பெண்"></div></th><td><input type="number" min="0" step="1" id="customGenerate3" value="5"></td><td><input type="number" min="0" step="1" id="customAnswer3" value="3"></td></tr><tr><th class="marks-cell"><div class="marks-inline"><span id="markLabel5">5</span><button type="button" class="mark-edit noprint" data-edit-mark="5" title="மதிப்பெண்ணை மாற்றுக">✎</button><input class="mark-value hidden" type="number" min="1" step="1" id="customMark5" value="5" aria-label="மதிப்பெண்"></div></th><td><input type="number" min="0" step="1" id="customGenerate5" value="4"></td><td><input type="number" min="0" step="1" id="customAnswer5" value="3"></td></tr><tr><th class="marks-cell"><div class="marks-inline"><span id="markLabel8">8</span><button type="button" class="mark-edit noprint" data-edit-mark="8" title="மதிப்பெண்ணை மாற்றுக">✎</button><input class="mark-value hidden" type="number" min="1" step="1" id="customMark8" value="8" aria-label="மதிப்பெண்"></div></th><td><input type="number" min="0" step="1" id="customGenerate8" value="2"></td><td><input type="number" min="0" step="1" id="customAnswer8" value="1"></td></tr></tbody></table>
-<div class="statrow" id="customTotalWrap"><div class="stat">கணக்கிடப்பட்ட மதிப்பெண்கள்: <b id="customCalculated">0</b></div><div class="stat">மொத்த வினாக்கள்: <b id="customQuestionCount">0</b></div></div>
+<div class="statrow" id="customTotalWrap"><div class="stat">உருவாக்கப்படும் வினாக்களின் மொத்த மதிப்பெண்கள்: <b id="customCalculated">0</b></div><div class="stat">மொத்த வினாக்கள்: <b id="customQuestionCount">0</b></div></div>
 </div>
 <p class="muted" id="standardHint">நிலையான முறை: 100 மதிப்பெண்கள் · 3 மணி நேரம் · 45 வினாக்கள். தேர்வு வினாக்கள் ஒவ்வொரு தலைப்பிலிருந்தும் சீரற்ற முறையில் எடுக்கப்படும்.</p>
 <button id="generate">வினாத்தாளை உருவாக்குக</button><div class="status hidden" id="genStatus"></div></section>
@@ -3805,14 +3805,15 @@ function customCandidates(mark){
  });
 }
 function customConfig(){return [1,2,3,5,8].map(key=>({key,mark:key===1?1:Math.max(1,Math.floor(Number($('customMark'+key).value)||key)),generate:Math.max(0,Math.floor(Number($('customGenerate'+key).value)||0)),answer:Math.max(0,Math.floor(Number($('customAnswer'+key).value)||0))}))}
-function customTotalMarks(){return customConfig().reduce((a,r)=>a+r.mark*r.answer,0)}
+function customTotalMarks(){return customConfig().reduce((a,r)=>a+r.mark*r.generate,0)}
+function customAnswerableMarks(){return customConfig().reduce((a,r)=>a+r.mark*r.answer,0)}
 function customQuestionTotal(){return customConfig().reduce((a,r)=>a+r.generate,0)}
 function updateCustomSummary(){
  if(!$('customCalculated'))return;
  const calculated=customTotalMarks();
- // Keep the hidden custom target synchronized with the current selection;
+ // Keep the hidden answerable-mark target synchronized with the current selection;
  // never retain a stale total from a previously selected marks pattern.
- $('customTotal').value=calculated;
+ $('customTotal').value=customAnswerableMarks();
  $('customCalculated').textContent=calculated;
  $('customQuestionCount').textContent=customQuestionTotal();
  $('customTotalWrap').classList.toggle('hidden',$('pattern').value==='100');
@@ -3859,7 +3860,7 @@ function generateCustom(lockedSnapshots=[]){
  const lockedIds=lockedSlotRecordIds(lockedSnapshots);
  const lockedFingerprints=new Set((lockedSnapshots||[]).flatMap(slot=>(slot.items||[]).flatMap(it=>[it.record,...(it.children||[]).map(ch=>ch.record)].filter(Boolean).map(questionFingerprint))));
  const rows=customConfig();for(const r of rows){if(r.answer>r.generate)throw new Error(`${r.mark} மதிப்பெண் வகையில் விடையளிக்க வேண்டிய எண்ணிக்கை, உருவாக்கப்படும் வினாக்களின் எண்ணிக்கையை விட அதிகம்.`)}
- const actual=customTotalMarks(),mode=$('pattern').value;
+ const actual=customAnswerableMarks(),mode=$('pattern').value;
  // For Custom, the table itself defines the target. For preset 50/25 modes,
  // validate against the currently selected preset rather than an old custom value.
  const target=mode==='custom'?actual:Number(mode);
@@ -3887,7 +3888,7 @@ function generateCustom(lockedSnapshots=[]){
 }
 function renderCustomPaper(){
  $('paper').classList.remove('multi-set-mode');
- const school=esc($('school').value),exam=esc($('exam').value),target=customTotalMarks(),mins=customDurationMinutes,h=Math.floor(mins/60),m=mins%60,duration=(h?`${h} மணி `:'')+(m?`${m} நிமிடம்`:'')||'0 நிமிடம்';
+ const school=esc($('school').value),exam=esc($('exam').value),target=customAnswerableMarks(),mins=customDurationMinutes,h=Math.floor(mins/60),m=mins%60,duration=(h?`${h} மணி `:'')+(m?`${m} நிமிடம்`:'')||'0 நிமிடம்';
  let html=`<div class="paperhead"><h2>${school}</h2><h2>பத்தாம் வகுப்பு – தமிழ்</h2><div><b>${exam}</b></div><div class="examline"><span>மதிப்பெண்கள்: ${target}</span><span>கால அளவு: ${duration}</span></div></div><div class="general-instructions"><b>அறிவுரைகள்:</b> ஒவ்வொரு மதிப்பெண் வகையிலும் குறிப்பிடப்பட்டுள்ள வினாக்களுக்கு மட்டும் விடையளிக்கவும்.</div>`;
  for(const row of customConfig()){
   if(!row.generate)continue;
@@ -4038,7 +4039,7 @@ const uiTamilToEnglish={
 'கால அளவு':'Duration','1½ மணி நேரம்':'1½ hours','1 மணி நேரம்':'1 hour','Custom – விருப்ப நேரம்':'Custom – Enter duration',
 'மணி':'Hours','நிமிடம்':'Minutes','வினா தேர்வு அட்டவணை':'Question Selection Table','மதிப்பெண்':'Marks',
 'மொத்த வினாக்கள்':'Total Questions','விடையளிக்க வேண்டிய வினாக்கள்':'Questions to Answer',
-'கணக்கிடப்பட்ட மதிப்பெண்கள்: ':'Calculated Marks: ','மொத்த வினாக்கள்: ':'Total Questions: ',
+'உருவாக்கப்படும் வினாக்களின் மொத்த மதிப்பெண்கள்: ':'Calculated Marks: ','மொத்த வினாக்கள்: ':'Total Questions: ',
 'நிலையான முறை: 100 மதிப்பெண்கள் · 3 மணி நேரம் · 45 வினாக்கள். தேர்வு வினாக்கள் ஒவ்வொரு தலைப்பிலிருந்தும் சீரற்ற முறையில் எடுக்கப்படும்.':'Standard pattern: 100 marks · 3 hours · 45 questions. Questions are selected randomly from each category.',
 'வினாத்தாளை உருவாக்குக':'Generate Question Paper','வினாத்தாள் முன்னோட்டம்':'Question Paper Preview',
 'மீண்டும் சீரமைக்க':'Regenerate','அச்சிடு / Print':'Print','பல வினாத்தாள் தொகுப்புகள் / Multiple Question Paper Sets':'Multiple Question Paper Sets','தொகுப்புகளின் எண்ணிக்கை / Number of sets:':'Number of sets:','எந்தப் பகுதிகளை வரிசை மாற்றம் செய்ய வேண்டும்? / Select sections to shuffle:':'Select sections to shuffle:','அனைத்தையும் தேர்வு செய்க / Select all':'Select all','தேர்வை நீக்குக / Clear all':'Clear all','தேர்ந்தெடுத்த தலைப்புகளுக்குள் மட்டுமே வினாக்களின் வரிசை மாற்றப்படும். தேர்வு செய்யாத தலைப்புகள் அதே வரிசையில் இருக்கும். / Only questions within ticked sections are shuffled. Unticked sections keep their original order.':'Only questions within ticked sections are shuffled. Unticked sections keep their original order.',
@@ -4054,7 +4055,7 @@ const uiTamilToEnglish={
 'ஆசிரியர் கருத்து':'Teacher Feedback','பெயர்':'Name','தொடர்பு எண்':'Contact Number','பதவி':'Designation','பிற பதவி':'Other Designation','பள்ளி':'School','நகரம்':'City','மாவட்டம்':'District','கருத்து':'Feedback','பரிந்துரை':'Suggestion','பிற':'Other','தேர்வு செய்க':'Select','மாவட்டத்தைத் தேர்வு செய்க':'Select District',
 'பட்டதாரி ஆசிரியர்':'Graduate Teacher','முதுகலை ஆசிரியர்':'Post Graduate Teacher','மற்றவை':'Other','WhatsApp மூலம் அனுப்புக':'Send via WhatsApp','WhatsApp திறந்ததும் செய்தியைச் சரிபார்த்து Send அழுத்தவும்.':'After WhatsApp opens, review the message and tap Send.',
 'பயனர் கையேடு':'User Manual','PDF பதிவிறக்கம்':'Download PDF','தொடங்குவதற்கு முன்':'Before You Start','பொதுவான அமைப்புகள்':'Common Setup','நிலையான 100 மதிப்பெண் வினாத்தாள்':'Standard 100-Mark Paper','தனிப்பயன் 50 மதிப்பெண் வினாத்தாள்':'Customised 50-Mark Paper','தனிப்பயன் 25 மதிப்பெண் வினாத்தாள்':'Customised 25-Mark Paper','முன்னோட்டம், மாற்று வினா, PDF மற்றும் Word':'Preview, Replacement, PDF and Word','பொதுவான பிழைகள் மற்றும் தீர்வுகள்':'Common Issues and Fixes','இறுதி சரிபார்ப்பு பட்டியல்':'Final Checklist',
-'வினா தேர்வு அட்டவணை':'Question Selection Table','மதிப்பெண்':'Marks','மொத்த வினாக்கள்':'Total Questions','விடையளிக்க வேண்டிய வினாக்கள்':'Questions to Answer','கணக்கிடப்பட்ட மதிப்பெண்கள்:':'Calculated Marks:','மொத்த வினாக்கள்:':'Total Questions:',
+'வினா தேர்வு அட்டவணை':'Question Selection Table','மதிப்பெண்':'Marks','மொத்த வினாக்கள்':'Total Questions','விடையளிக்க வேண்டிய வினாக்கள்':'Questions to Answer','உருவாக்கப்படும் வினாக்களின் மொத்த மதிப்பெண்கள்:':'Calculated Marks:','மொத்த வினாக்கள்:':'Total Questions:',
 'வினாத்தாளை உருவாக்குக':'Generate Question Paper','வினாத்தாள் முன்னோட்டம்':'Question Paper Preview','வினாத்தாள்':'Question Paper','பள்ளியின் பெயர்':'School Name','தேர்வின் பெயர்':'Exam Name','வினாத்தாள் முறை':'Question Paper Mode','தேர்வு நேரம்':'Exam Duration'
 };
 // Version 2026.12.06.31: correct direction for language-sensitive placeholders.
@@ -4102,7 +4103,7 @@ const uiExtraTamilToEnglish={
  'பாட விவரங்கள் பொது வினா வங்கியில் இல்லை. ஆசிரியர் வினா வங்கி மேலாளரில் பாடங்களைச் சேமித்து, “பொது வினா வங்கியைப் புதுப்பிக்க” என்பதை அழுத்தவும்.':'No lesson details are available in the public question bank. Save lessons in the Teacher Question Bank Manager and click “Publish Public Question Bank”.',
  'பகுதி / வகை விவரங்கள் பொது வினா வங்கியில் இல்லை. ஆசிரியர் வினா வங்கி மேலாளரில் வகைகளைச் சேமித்து, “பொது வினா வங்கியைப் புதுப்பிக்க” என்பதை அழுத்தவும்.':'No portion/category details are available in the public question bank. Save categories in the Teacher Question Bank Manager and click “Publish Public Question Bank”.',
  'Custom கால அளவு – மணி':'Custom Duration – Hours','விருப்ப மொத்த மதிப்பெண்கள்':'Custom Total Marks',
- 'வினா தேர்வு அட்டவணை':'Question Selection Table','கணக்கிடப்பட்ட மதிப்பெண்கள்:':'Calculated Marks:',
+ 'வினா தேர்வு அட்டவணை':'Question Selection Table','உருவாக்கப்படும் வினாக்களின் மொத்த மதிப்பெண்கள்:':'Calculated Marks:',
  'மொத்த வினாக்கள்:':'Total Questions:','தேர்ந்தெடுத்த பாடங்களில் ஏதேனும் ஒன்று மற்றும் தேர்ந்தெடுத்த பகுதிகளில் ஏதேனும் ஒன்று பொருந்தும் வினாக்கள் மட்டுமே தனிப்பயன் வினாத்தாளில் பயன்படுத்தப்படும்.':'Only questions matching at least one selected lesson and at least one selected portion will be used in the custom paper.',
  'ஆசிரியர் வினா வங்கியை ஏற்றுகிறது…':'Loading teacher question bank…','ஆசிரியர் வினா வங்கி ஏற்றப்பட்டது.':'Teacher question bank loaded.',
  'பொது வினா வங்கி ஏற்றப்பட்டது.':'Public question bank loaded.','பொது வினா வங்கி இன்னும் வெளியிடப்படவில்லை. ஆசிரியர் உள்நுழைந்து வெளியிட வேண்டும்.':'The public question bank has not been published yet. A teacher must sign in and publish it.',
@@ -4428,6 +4429,37 @@ $('pattern').addEventListener('change',()=>{
  if($('pattern').value==='100')$('duration').value='180';
  clearGeneratedPaper();updateCustomSummary();
 });
+
+/* VERSION 2026.12.12.175 — Custom Generator workflow: confirm the marks pattern before showing filters. */
+(function setupCustomPatternFirst(){
+ const fields=document.getElementById('customModeFields');
+ const filters=document.getElementById('customQuestionFilters');
+ const table=fields?.querySelector('.custom-selection-table');
+ const title=fields?.querySelector('.custom-table-title');
+ const summary=document.getElementById('customTotalWrap');
+ if(!fields||!filters||!table||!title||!summary||fields.dataset.patternFirst==='1')return;
+ fields.dataset.patternFirst='1';
+ // Keep the pattern table and its totals above every filter.
+ filters.remove();
+ summary.insertAdjacentElement('afterend',filters);
+ const confirm=document.createElement('button');
+ confirm.type='button';confirm.id='confirmCustomPattern';
+ confirm.textContent=uiLanguage==='en'?'Confirm pattern and show filters':'முறையை உறுதிசெய்து வடிகட்டிகளைத் திறக்க';
+ confirm.style.cssText='margin:10px 0;width:100%;';
+ summary.insertAdjacentElement('afterend',confirm);
+ const note=document.createElement('p');note.id='customPatternConfirmedNote';note.className='muted';
+ note.textContent=uiLanguage==='en'?'Pattern confirmed. You can now apply filters.':'முறை உறுதிசெய்யப்பட்டது. இப்போது வடிகட்டிகளைப் பயன்படுத்தலாம்.';
+ note.hidden=true;confirm.insertAdjacentElement('afterend',note);
+ filters.hidden=true;
+ const invalidate=()=>{filters.hidden=true;note.hidden=true;confirm.hidden=false;};
+ confirm.addEventListener('click',()=>{
+  if(!customQuestionTotal()){alert(uiLanguage==='en'?'Enter the number of questions in the pattern table first.':'முதலில் வினா தேர்வு அட்டவணையில் வினாக்களின் எண்ணிக்கையை உள்ளிடவும்.');return;}
+  updateCustomSummary();filters.hidden=false;note.hidden=false;confirm.hidden=true;
+  filters.scrollIntoView({behavior:'smooth',block:'nearest'});
+ });
+ ['customGenerate1','customGenerate2','customGenerate3','customGenerate5','customGenerate8','customMark2','customMark3','customMark5','customMark8'].forEach(id=>document.getElementById(id)?.addEventListener('input',invalidate));
+ document.getElementById('pattern')?.addEventListener('change',invalidate);
+})();
 ['customTotal','customHours','customMinutes',...[1,2,3,5,8].flatMap(m=>m===1?['customGenerate1','customAnswer1']:['customMark'+m,'customGenerate'+m,'customAnswer'+m])].forEach(id=>$(id).addEventListener('input',updateCustomSummary));
 if($('pattern').value==='100')$('duration').value='180';
 updateCustomSummary();
@@ -4618,7 +4650,7 @@ function updateDatasetAvailability(){
 $('appClassSelect').addEventListener('change',updateDatasetAvailability);
 $('appSubjectSelect').addEventListener('change',updateDatasetAvailability);
 updateDatasetAvailability();
-$('generate').onclick=()=>{if(!selectedDatasetSupported()){updateDatasetAvailability();return;}const missingDetails=[];const isEnglish=uiLanguage==='en';if(!$('school').value.trim())missingDetails.push(isEnglish?'School Name':'பள்ளியின் பெயர்');if(!$('exam').value.trim())missingDetails.push(isEnglish?'Exam Name':'தேர்வின் பெயர்');if(missingDetails.length){const promptText=isEnglish?`${missingDetails.join(' and ')} ${missingDetails.length===1?'is':'are'} not entered. Do you want to generate the question paper without ${missingDetails.length===1?'this detail':'these details'}?`:`${missingDetails.join(' மற்றும் ')} குறிப்பிடப்படவில்லை. இவை இல்லாமலேயே வினாத்தாளை உருவாக்க விரும்புகிறீர்களா?`;const proceed=window.confirm(promptText);if(!proceed){$('genStatus').classList.remove('hidden','error');$('genStatus').textContent=isEnglish?'Question paper was not generated. Enter the School Name and Exam Name, then try again.':'வினாத்தாள் உருவாக்கப்படவில்லை. பள்ளியின் பெயர் மற்றும் தேர்வின் பெயரை உள்ளிட்டு மீண்டும் Generate செய்யவும்.';$('genStatus').scrollIntoView({behavior:'smooth',block:'center'});return;}}$('genStatus').classList.remove('hidden','error');try{if($('pattern').value!=='100'){const lockedCustom=lockedSlotSnapshots(customSlots,true);generateCustom(lockedCustom);$('genStatus').textContent=`வினாத்தாள் உருவாக்கப்பட்டது. ${customSlots.length} வினாக்கள் · ${customTotalMarks()} மதிப்பெண்கள்.`;}else{const lockedStandard=lockedSlotSnapshots(paperSlots,false);paperSlots=buildPaper(lockedStandard);let err=validate();if(err)throw new Error(err+'\nசில தலைப்புகளில் பதிவுகள் இல்லையோ அல்லது அவை வேறு recordType-இல் உள்ளனவோ இருக்கலாம். வினா வங்கி மாற்றப்படவில்லை.');$('genStatus').textContent='45 வினா எண்களுக்கான தேர்வு உருவாக்கப்பட்டது. பகுதி II மற்றும் III-இல் தேர்வு விதிகள் அச்சிடப்பட்டுள்ளன.';}rememberOriginalPaperOrder();buildPaperSectionChoices();$('paperSetCount').value='2';$('paperEditor').classList.add('hidden');$('openPaperSets').classList.remove('hidden');$('previewCard').classList.remove('hidden');$('paper').classList.remove('multi-set-mode','manual-selection-enabled');$('manualMaster').classList.add('hidden');renderCurrentPaper();addSingleSetExamNumberHeader();$('previewCard').scrollIntoView({behavior:'smooth'});}catch(e){$('genStatus').textContent=e.message;$('genStatus').classList.add('error');}};$('regenerate').onclick=()=>$('generate').click();
+$('generate').onclick=()=>{if(!selectedDatasetSupported()){updateDatasetAvailability();return;}const missingDetails=[];const isEnglish=uiLanguage==='en';if(!$('school').value.trim())missingDetails.push(isEnglish?'School Name':'பள்ளியின் பெயர்');if(!$('exam').value.trim())missingDetails.push(isEnglish?'Exam Name':'தேர்வின் பெயர்');if(missingDetails.length){const promptText=isEnglish?`${missingDetails.join(' and ')} ${missingDetails.length===1?'is':'are'} not entered. Do you want to generate the question paper without ${missingDetails.length===1?'this detail':'these details'}?`:`${missingDetails.join(' மற்றும் ')} குறிப்பிடப்படவில்லை. இவை இல்லாமலேயே வினாத்தாளை உருவாக்க விரும்புகிறீர்களா?`;const proceed=window.confirm(promptText);if(!proceed){$('genStatus').classList.remove('hidden','error');$('genStatus').textContent=isEnglish?'Question paper was not generated. Enter the School Name and Exam Name, then try again.':'வினாத்தாள் உருவாக்கப்படவில்லை. பள்ளியின் பெயர் மற்றும் தேர்வின் பெயரை உள்ளிட்டு மீண்டும் Generate செய்யவும்.';$('genStatus').scrollIntoView({behavior:'smooth',block:'center'});return;}}$('genStatus').classList.remove('hidden','error');try{if($('pattern').value!=='100'){const lockedCustom=lockedSlotSnapshots(customSlots,true);generateCustom(lockedCustom);$('genStatus').textContent=`வினாத்தாள் உருவாக்கப்பட்டது. ${customSlots.length} வினாக்கள் · உருவாக்கப்பட்ட வினாக்களின் மொத்தம் ${customTotalMarks()} மதிப்பெண்கள்.`;}else{const lockedStandard=lockedSlotSnapshots(paperSlots,false);paperSlots=buildPaper(lockedStandard);let err=validate();if(err)throw new Error(err+'\nசில தலைப்புகளில் பதிவுகள் இல்லையோ அல்லது அவை வேறு recordType-இல் உள்ளனவோ இருக்கலாம். வினா வங்கி மாற்றப்படவில்லை.');$('genStatus').textContent='45 வினா எண்களுக்கான தேர்வு உருவாக்கப்பட்டது. பகுதி II மற்றும் III-இல் தேர்வு விதிகள் அச்சிடப்பட்டுள்ளன.';}rememberOriginalPaperOrder();buildPaperSectionChoices();$('paperSetCount').value='2';$('paperEditor').classList.add('hidden');$('openPaperSets').classList.remove('hidden');$('previewCard').classList.remove('hidden');$('paper').classList.remove('multi-set-mode','manual-selection-enabled');$('manualMaster').classList.add('hidden');renderCurrentPaper();addSingleSetExamNumberHeader();$('previewCard').scrollIntoView({behavior:'smooth'});}catch(e){$('genStatus').textContent=e.message;$('genStatus').classList.add('error');}};$('regenerate').onclick=()=>$('generate').click();
 
 const originalDocumentTitle=document.title;
 $('print').onclick=()=>{fitPaperColumnLayouts();activatePaperPrintMode();const examName=$('exam').value.trim()||'வினாத்தாள்';document.title=`பத்தாம் வகுப்பு - தமிழ் - ${examName}`;window.print();};
@@ -4737,7 +4769,7 @@ window.addEventListener('afterprint',()=>{restorePaperPreviewMode();document.tit
   const eitherOrSelectedIds=new Set(eitherOrSelected.map(x=>String(x.record.id)));
   const chooser=document.createElement('div');chooser.id='fqQuestionChooser';
   chooser.style.cssText='position:fixed;inset:0;z-index:10080;background:rgba(0,0,0,.62);display:block;overflow:hidden;padding:0;';
-  const card=document.createElement('div');card.style.cssText='position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(560px,calc(100% - 28px));max-height:min(78vh,720px);overflow:hidden;display:flex;flex-direction:column;background:var(--panel,#20242c);color:var(--text,#fff);border:1px solid var(--border,#555);border-radius:14px;box-shadow:0 16px 48px rgba(0,0,0,.4);';
+  const card=document.createElement('div');card.style.cssText='position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(560px,calc(100% - 28px));max-height:min(78vh,720px);overflow:hidden;overscroll-behavior:contain;display:flex;flex-direction:column;background:var(--panel,#20242c);color:var(--text,#fff);border:1px solid var(--border,#555);border-radius:14px;box-shadow:0 16px 48px rgba(0,0,0,.4);';
   chooser.appendChild(card);document.body.appendChild(chooser);
   // Center the chooser in the actually visible mobile viewport, not the
   // larger layout viewport. This accounts for browser address/tool bars,
@@ -4776,13 +4808,13 @@ window.addEventListener('afterprint',()=>{restorePaperPreviewMode();document.tit
     if(hasSubheadings && chosenSubheading!==null){list=groups.get(chosenSubheading)||[];title=chosenSubheading;showBack=true;}
     else if(hasSubheadings){
       const rows=[...groups.entries()].sort((a,b)=>a[0].localeCompare(b[0],'ta',{numeric:true})).map(([name,items])=>`<button type="button" data-subgroup="${esc(name)}" style="display:flex;justify-content:space-between;align-items:center;text-align:left;padding:12px;border:1px solid var(--border,#555);border-radius:9px;background:var(--card,#292e38);color:inherit;cursor:pointer;gap:12px"><span>${esc(name)}</span><small>${items.length} ${uiLanguage==='en'?'questions':'வினாக்கள்'}　›</small></button>`).join('');
-      card.innerHTML=`<div style="padding:15px 16px;border-bottom:1px solid var(--border,#555);display:flex;justify-content:space-between;align-items:center;gap:10px"><b>${headingName}</b><button type="button" data-close style="padding:6px 10px">✕</button></div><div style="padding:12px;display:grid;gap:8px;overflow:auto">${rows||`<p>${uiLanguage==='en'?'No alternatives available.':'மாற்று வினாக்கள் இல்லை.'}</p>`}</div>`;
+      card.innerHTML=`<div style="padding:15px 16px;border-bottom:1px solid var(--border,#555);display:flex;justify-content:space-between;align-items:center;gap:10px"><b>${headingName}</b><button type="button" data-close style="padding:6px 10px">✕</button></div><div style="padding:12px;display:grid;gap:8px;overflow:auto;overscroll-behavior:contain;touch-action:pan-y">${rows||`<p>${uiLanguage==='en'?'No alternatives available.':'மாற்று வினாக்கள் இல்லை.'}</p>`}</div>`;
       card.querySelector('[data-close]').onclick=close;
       card.querySelectorAll('[data-subgroup]').forEach(b=>b.onclick=()=>{chosenSubheading=b.dataset.subgroup;renderList();});
       return;
     }
     const rows=list.map(r=>{const id=String(r.id);const active=id===String(current?.id||'');const selectedOther=eitherOrSelectedIds.has(id)&&!active;const usedGrammarParent=blockedParentIds.has(id);const disabled=active||selectedOther||usedGrammarParent;const status=active?(uiLanguage==='en'?'Current':'தற்போதையது'):selectedOther?(uiLanguage==='en'?'Already selected':'ஏற்கனவே தேர்வு செய்யப்பட்டது'):usedGrammarParent?(uiLanguage==='en'?'Already used in another Q24-Q27 position':'மற்றொரு Q24-Q27 வினாவில் ஏற்கனவே பயன்படுத்தப்பட்டது'):'';return `<button type="button" data-question-id="${esc(r.id)}" ${disabled?'disabled':''} aria-disabled="${disabled?'true':'false'}" style="display:block;width:100%;text-align:left;padding:11px 12px;border:1px solid var(--border,#555);border-radius:9px;background:${disabled?'rgba(128,128,128,.12)':'var(--card,#292e38)'};color:inherit;cursor:${disabled?'not-allowed':'pointer'};opacity:${disabled?'.42':'1'};margin-bottom:7px"><b>${esc(r.id)}</b> – ${esc((text(r)||r.notes||'').replace(/\s+/g,' ').slice(0,180))}${status?` <small>(${status})</small>`:''}</button>`;}).join('');
-    card.innerHTML=`<div style="padding:15px 16px;border-bottom:1px solid var(--border,#555);display:flex;justify-content:space-between;align-items:center;gap:10px"><div style="display:flex;align-items:center;gap:10px">${showBack?'<button type="button" data-back style="padding:6px 10px">←</button>':''}<b>${esc(title)}</b></div><button type="button" data-close style="padding:6px 10px">✕</button></div><div style="padding:12px;overflow:auto">${rows||`<p>${uiLanguage==='en'?'No available alternatives.':'மாற்று வினாக்கள் இல்லை.'}</p>`}</div>`;
+    card.innerHTML=`<div style="padding:15px 16px;border-bottom:1px solid var(--border,#555);display:flex;justify-content:space-between;align-items:center;gap:10px"><div style="display:flex;align-items:center;gap:10px">${showBack?'<button type="button" data-back style="padding:6px 10px">←</button>':''}<b>${esc(title)}</b></div><button type="button" data-close style="padding:6px 10px">✕</button></div><div style="padding:12px;overflow:auto;overscroll-behavior:contain;touch-action:pan-y">${rows||`<p>${uiLanguage==='en'?'No available alternatives.':'மாற்று வினாக்கள் இல்லை.'}</p>`}</div>`;
     card.querySelector('[data-close]').onclick=close;
     card.querySelector('[data-back]')?.addEventListener('click',()=>{chosenSubheading=null;renderList();});
     card.querySelectorAll('[data-question-id]').forEach(b=>b.onclick=()=>{const id=b.dataset.questionId;close();applySelection(n,index,id,isCustom);});
