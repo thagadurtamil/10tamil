@@ -198,6 +198,7 @@ UI FIX:
 - Preserved the existing checkbox, edit-lock behaviour, language switching and regenerate action.
 Visible headline version badge: 2026.12.08.96.
 -->
+<!-- VERSION 2026.12.12.172: Heading Q Q40 now recognises QBM recordType="image" entries as individual visual-question candidates, so generated Q40 can select Q-001, Q-002, etc. and render the attached imageData. No QBM IDs or Firebase records changed. Based on working Version 2026.12.12.171. -->
 <!-- VERSION 2026.12.12.171: Q29 passage parent records are now recognised by the shared parent/child generation and Swap/Choose candidate paths. Includes recordType="passage" alongside parent and poem; no Firebase records, IDs, child links, lesson filters, or other question logic changed. Based on uploaded TQPG source index(20261212-001725).html (Version 2026.12.11.170). -->
 <!-- VERSION 2026.12.10.150: Q24–Q27 grammar parent/child Swap and Choose now use the same parent-preserving targeting as Q12–Q15 and Q29. Parent swaps target the parent; child swaps replace only the selected child. Based on Version 2026.12.10.149. -->
 <!-- VERSION 2026.12.10.151: Q24–Q27 Swap/Choose now expose all headings and child questions in the combined G section; selecting a child from another subheading switches the complete parent-child group. Based on 2026.12.10.150. -->
@@ -362,7 +363,7 @@ Visible headline version badge: 2026.12.08.96.
   PRESERVED: Home + Hamburger menu, question bank, paper generation, language/theme,
              print/PDF controls, Firebase configuration, and existing functionality.
 -->
-<meta name="generator-version" content="2026.12.12.171">
+<meta name="generator-version" content="2026.12.12.172">
 <!-- CHANGELOG 2026.12.06.17
 BUG FIX — MOBILE HAMBURGER MENU INTERACTION: The dropdown now escapes the horizontally
   scrolling navigation container, is positioned within the visible viewport, and
@@ -3359,7 +3360,7 @@ function grammarParentHasEligibleChildren(parent){
  return lessonFilteredGrammarChildren(parent).length>=1;
 }
 function pool(h){return filteredRecords(records.filter(r=>heading(r)===h))}
-function singles(h){return pool(h).filter(r=>type(r)==='single'||(type(r)==='parent'&&!childrenOf(r).length))}
+function singles(h){return pool(h).filter(r=>type(r)==='single'||type(r)==='image'||(type(r)==='parent'&&!childrenOf(r).length))}
 function parents(h){return pool(h).filter(r=>(type(r)==='parent'||type(r)==='poem'||type(r)==='passage')&&!r.parentId&&childrenOf(r).length)}
 function questionFingerprint(r){return String(text(r)||'').replace(/<[^>]*>/g,' ').replace(/&nbsp;/gi,' ').replace(/[\s\u200b]+/g,' ').replace(/[.,;:!?\u0964\u0965]/g,'').trim().toLocaleLowerCase();}
 function availableRecords(arr,used){return arr.filter(r=>!used.ids.has(String(r.id))&&!used.texts.has(questionFingerprint(r)));}
@@ -5674,7 +5675,7 @@ UI UPDATE:
 #appVersionBadge .version-number{font-weight:800}
 @media print{#appVersionBadge{display:none!important}}
 </style>
-<span id="appVersionBadge" aria-label="Version 2026.12.11.169"><span>Version</span><span class="version-number">2026.12.11.169</span></span>
+<span id="appVersionBadge" aria-label="Version 2026.12.12.172"><span>Version</span><span class="version-number">2026.12.12.172</span></span>
 </body></html>
 
 <!-- 2026.12.06.14 | BUG FIX CONFIRMED: Dark-mode Class/Subject selector container now follows dark theme. -->
