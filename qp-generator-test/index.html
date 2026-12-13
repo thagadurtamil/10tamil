@@ -1,12 +1,12 @@
 <!--
-VERSION 2026.12.13.226
+VERSION 2026.12.13.227
 BASE: Version 2026.12.13.225.
 CHANGE: Set the first-page top margin to 7 mm (matching the 7 mm bottom margin).
 A4 paginated sheets retain 7 mm top and bottom internal page padding.
 No other layout, question, Firebase, or Q41 form logic changed.
 -->
 <!--
-VERSION 2026.12.13.226
+VERSION 2026.12.13.227
 BASE: User-uploaded index(5).html.
 FIX: A4 pagination now treats division-heading as part of the pending flow group,
 so the division heading is moved together with its following instruction and
@@ -6537,7 +6537,7 @@ UI UPDATE:
   #paper.paper::before { position: absolute; top: 50%; }
 }
 
-/* v2026.12.13.226: final cascade override for legacy filter hiding rules */
+/* v2026.12.13.227: final cascade override for legacy filter hiding rules */
 /* v2026.12.13.213: keep part/division headings and instructions with the first question */
 @media print {
   #paper.paper .part,
@@ -6600,18 +6600,20 @@ UI UPDATE:
  #paper .paper-page{
   display:block!important;box-sizing:border-box!important;
   width:210mm!important;height:297mm!important;min-height:297mm!important;max-height:297mm!important;
-  margin:0!important;padding:7mm 13mm!important;border:0!important;box-shadow:none!important;
+  margin:0!important;padding:7mm 13mm 7mm!important;border:0!important;box-shadow:none!important;
   overflow:hidden!important;transform:none!important;flex:none!important;
   break-after:auto!important;page-break-after:auto!important;
  }
  /* Each fixed A4 sheet is already exactly one page tall.
     Let normal document flow place the next sheet on the next page.
     An additional forced break here can create an unwanted blank page. */
- #paper .paper-page + .paper-page{break-before:auto!important;page-break-before:auto!important}
+ /* v.210 margin behaviour: first page top 0mm; following pages top 7mm; bottom 7mm; sides 13mm. */
+ #paper .paper-page:first-child{padding:0mm 13mm 7mm!important}
+ #paper .paper-page + .paper-page{padding:7mm 13mm 7mm!important;break-before:auto!important;page-break-before:auto!important}
  #paper .paper-page-content{height:100%!important;max-height:100%!important;overflow:hidden!important}
 }
 </style>
-<span id="appVersionBadge" aria-label="Version 2026.12.13.226"><span>Version</span><span class="version-number">2026.12.13.226</span></span>
+<span id="appVersionBadge" aria-label="Version 2026.12.13.227"><span>Version</span><span class="version-number">2026.12.13.227</span></span>
 
 <script id="v20261213220-three-filter-columns">
 (function(){
