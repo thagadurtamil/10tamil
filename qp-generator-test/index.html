@@ -2943,6 +2943,188 @@ body.dark #setupCard {
 }
 </style>
 
+
+<style id="v20261213220-three-filter-columns">
+/* Three equal, always-visible filter panels revealed by the existing confirm button. */
+#customQuestionFilters {
+  display:grid !important;
+  grid-template-columns:repeat(3,minmax(0,1fr)) !important;
+  gap:12px !important;
+  align-items:stretch !important;
+  padding:12px !important;
+}
+#customQuestionFilters #filterMasterBar { display:none !important; }
+#customQuestionFilters .filter-panel {
+  display:flex;
+  flex-direction:column;
+  min-width:0;
+  padding:0 10px 10px;
+  border:1px solid #b9d2ef;
+  border-radius:12px;
+  background:var(--card-bg,#fff);
+  overflow:hidden;
+}
+#customQuestionFilters .filter-panel-header {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px;
+  min-height:46px;
+  margin:0 -10px 9px;
+  padding:8px 12px;
+  border-radius:10px 10px 0 0;
+  background:#1764a8;
+  color:#fff;
+  font-weight:700;
+}
+#customQuestionFilters .filter-panel-title {
+  min-width:0;
+  font-size:16px;
+  line-height:1.25;
+}
+#customQuestionFilters .filter-select-all {
+  display:inline-flex;
+  align-items:center;
+  gap:5px;
+  flex:0 0 auto;
+  margin:0 !important;
+  color:#fff !important;
+  font-size:13px;
+  font-weight:600;
+  white-space:nowrap;
+}
+#customQuestionFilters .filter-select-all input {
+  width:17px;
+  height:17px;
+  margin:0;
+  accent-color:#fff;
+}
+#customQuestionFilters .filter-panel-search {
+  width:100%;
+  min-height:39px;
+  margin:0 0 8px;
+  padding:7px 10px;
+  box-sizing:border-box;
+  border:1px solid #aebfd2;
+  border-radius:9px;
+  background:#fff;
+  color:#172b45;
+  font-size:14px;
+}
+#customQuestionFilters .filter-panel .multi-filter-list,
+#customQuestionFilters .filter-panel .multi-filter-list.filter-dropdown-options {
+  display:flex !important;
+  flex-direction:column !important;
+  gap:0 !important;
+  flex:0 0 auto;
+  height:200px !important;
+  min-height:200px !important;
+  max-height:200px !important;
+  overflow-y:auto !important;
+  overflow-x:hidden !important;
+  padding:3px 5px !important;
+  border:1px solid #d5e0ec !important;
+  border-radius:8px !important;
+  background:#fff !important;
+}
+#customQuestionFilters .filter-panel .multi-filter-option {
+  display:flex !important;
+  flex:0 0 39px;
+  min-height:39px;
+  align-items:center;
+  justify-content:space-between;
+  gap:6px;
+  padding:4px 3px !important;
+  border:0 !important;
+  border-bottom:1px solid #e2e8f0 !important;
+  border-radius:0 !important;
+  background:transparent !important;
+  color:var(--text,#172b45) !important;
+}
+#customQuestionFilters .filter-panel .allocation-filter-choice {
+  display:flex;
+  flex:1 1 auto;
+  align-items:center;
+  gap:7px;
+  min-width:0;
+  margin:0 !important;
+}
+#customQuestionFilters .filter-panel .allocation-filter-choice span {
+  overflow-wrap:anywhere;
+}
+#customQuestionFilters .filter-panel .allocation-inline-input {
+  flex:0 0 48px;
+  width:48px !important;
+  min-width:0 !important;
+  max-width:48px !important;
+}
+#customQuestionFilters .filter-panel .allocation-inline-total {
+  flex:0 0 auto;
+  padding:7px 3px;
+  font-size:12px;
+}
+#customQuestionFilters .filter-panel-footer {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:6px;
+  min-height:38px;
+  margin-top:8px;
+  padding:5px 9px;
+  border-radius:8px;
+  background:#e4f0ff;
+  color:#173f70;
+  font-size:12px;
+}
+#customQuestionFilters .filter-panel-footer button {
+  min-width:28px;
+  min-height:27px;
+  padding:2px 7px;
+  border:1px solid #c6d8ed;
+  border-radius:8px;
+  background:#fff;
+  color:#173f70;
+  font-size:17px;
+  line-height:1;
+}
+#customQuestionFilters .filter-panel .multi-filter-option.filter-search-hidden {
+  display:none !important;
+}
+#customQuestionFilters .filter-panel .filter-empty {
+  padding:10px;
+  font-size:13px;
+}
+#customQuestionFilters .filter-panel .multi-filter-list .allocation-inline-total {
+  order:9999;
+}
+body.dark #customQuestionFilters .filter-panel {
+  background:#17263b;
+  border-color:#45617f;
+}
+body.dark #customQuestionFilters .filter-panel .multi-filter-list {
+  background:#101c2d !important;
+  border-color:#45617f !important;
+}
+body.dark #customQuestionFilters .filter-panel .multi-filter-option {
+  color:#f1f5f9 !important;
+  border-bottom-color:#33465f !important;
+}
+body.dark #customQuestionFilters .filter-panel-footer {
+  background:#243b5a;
+  color:#e5efff;
+}
+@media(max-width:760px) {
+  #customQuestionFilters {
+    grid-template-columns:minmax(0,1fr) !important;
+  }
+  #customQuestionFilters .filter-panel .multi-filter-list {
+    height:200px !important;
+    min-height:200px !important;
+    max-height:200px !important;
+  }
+}
+</style>
+
 </head><!-- CHANGELOG 2026.12.06.18
 BUG FIX — MOBILE MENU TAP:
 The menu is moved temporarily to the document body when opened on mobile,
@@ -6317,7 +6499,7 @@ UI UPDATE:
   #paper.paper::before { position: absolute; top: 50%; }
 }
 
-/* v2026.12.13.219: summary cards and confirm-pattern button match approved visual */
+/* v2026.12.13.220: three equal filter columns; remove master switch and Question Category; show five rows */
 /* v2026.12.13.213: keep part/division headings and instructions with the first question */
 @media print {
   #paper.paper .part,
@@ -6391,7 +6573,128 @@ UI UPDATE:
  #paper .paper-page-content{height:100%!important;max-height:100%!important;overflow:hidden!important}
 }
 </style>
-<span id="appVersionBadge" aria-label="Version 2026.12.13.219"><span>Version</span><span class="version-number">2026.12.13.219</span></span>
+<span id="appVersionBadge" aria-label="Version 2026.12.13.220"><span>Version</span><span class="version-number">2026.12.13.220</span></span>
+
+<script id="v20261213220-three-filter-columns">
+(function(){
+  function setupThreeFilterColumns(){
+    const panel=document.getElementById('customQuestionFilters');
+    if(!panel || panel.dataset.threeColumnReady==='1') return;
+    panel.dataset.threeColumnReady='1';
+
+    // The master ON/OFF bar is no longer part of the filter workflow.
+    const masterBar=document.getElementById('filterMasterBar');
+    if(masterBar) masterBar.remove();
+
+    // Question Category is intentionally removed from the visible filters.
+    // Portion remains the combined Category / Portion filter.
+    const categoryList=document.getElementById('filterCategoryList');
+    const categoryField=categoryList?.closest('.field');
+    if(categoryField) categoryField.remove();
+
+    const configs=[
+      {key:'lesson',toggle:'lessonFilterToggle',list:'filterLessonList',count:'lessonDropdownCount',title:'Lesson'},
+      {key:'portion',toggle:'portionFilterToggle',list:'filterPortionList',count:'portionDropdownCount',title:'Category / Portion'},
+      {key:'heading',toggle:'headingFilterToggle',list:'filterHeadingList',count:'headingDropdownCount',title:'Heading'}
+    ];
+
+    configs.forEach(c=>{
+      const oldToggle=document.getElementById(c.toggle);
+      const list=document.getElementById(c.list);
+      const field=oldToggle?.closest('.field');
+      if(!field || !list) return;
+
+      const panelCard=document.createElement('section');
+      panelCard.className='filter-panel';
+      panelCard.dataset.filterKey=c.key;
+
+      const header=document.createElement('div');
+      header.className='filter-panel-header';
+      const title=document.createElement('span');
+      title.className='filter-panel-title';
+      title.textContent=c.title;
+      const selectLabel=document.createElement('label');
+      selectLabel.className='filter-select-all';
+      selectLabel.append(document.createTextNode('Select All '));
+      const selectAll=document.createElement('input');
+      selectAll.type='checkbox';
+      selectAll.className='filter-select-all-checkbox';
+      selectAll.setAttribute('aria-label','Select all '+c.title+' filters');
+      selectLabel.appendChild(selectAll);
+      header.append(title,selectLabel);
+
+      const search=document.createElement('input');
+      search.type='search';
+      search.className='filter-panel-search';
+      search.placeholder='Search '+c.title+'...';
+      search.setAttribute('aria-label','Search '+c.title+' filters');
+
+      const footer=document.createElement('div');
+      footer.className='filter-panel-footer';
+      const countText=document.createElement('span');
+      countText.className='filter-visible-count';
+      const previous=document.createElement('button');
+      previous.type='button';
+      previous.textContent='‹';
+      previous.disabled=true;
+      previous.setAttribute('aria-label','Previous five '+c.title+' items');
+      const next=document.createElement('button');
+      next.type='button';
+      next.textContent='›';
+      next.disabled=true;
+      next.setAttribute('aria-label','Next five '+c.title+' items');
+      footer.append(countText,previous,next);
+
+      oldToggle.hidden=true;
+      oldToggle.setAttribute('aria-expanded','true');
+      list.classList.add('filter-dropdown-open');
+      field.replaceChildren(panelCard);
+      panelCard.append(header,search,list,footer);
+
+      function rows(){
+        return [...list.querySelectorAll('.multi-filter-option')];
+      }
+      function updateVisible(){
+        const query=search.value.trim().toLocaleLowerCase();
+        const all=rows();
+        let matches=0;
+        all.forEach(row=>{
+          const match=!query || row.textContent.toLocaleLowerCase().includes(query);
+          row.classList.toggle('filter-search-hidden',!match);
+          if(match) matches++;
+        });
+        const visible=Math.min(5,matches);
+        countText.textContent='Showing 1 – '+visible+' of '+matches;
+        previous.disabled=true;
+        next.disabled=true;
+        selectAll.checked=all.length>0 && all.every(row=>row.querySelector('input[type="checkbox"]')?.checked);
+        selectAll.indeterminate=all.some(row=>row.querySelector('input[type="checkbox"]')?.checked) && !selectAll.checked;
+      }
+      search.addEventListener('input',updateVisible);
+      // Refresh the visible 1–5 count whenever Firebase records repopulate a list.
+      const listObserver=new MutationObserver(updateVisible);
+      listObserver.observe(list,{childList:true,subtree:true});
+      selectAll.addEventListener('change',()=>{
+        rows().forEach(row=>{
+          const cb=row.querySelector('input[type="checkbox"]');
+          if(cb) cb.checked=selectAll.checked;
+        });
+        list.dispatchEvent(new Event('change',{bubbles:true}));
+        updateVisible();
+      });
+      list.addEventListener('change',updateVisible);
+      updateVisible();
+    });
+
+    // Replace the old four-column filter-grid layout with three equal panels.
+    panel.style.gridTemplateColumns='repeat(3,minmax(0,1fr))';
+  }
+  if(document.readyState==='loading'){
+    document.addEventListener('DOMContentLoaded',setupThreeFilterColumns,{once:true});
+  }else setupThreeFilterColumns();
+})();
+</script>
+
 </body></html>
 
 <!-- 2026.12.06.14 | BUG FIX CONFIRMED: Dark-mode Class/Subject selector container now follows dark theme. -->
