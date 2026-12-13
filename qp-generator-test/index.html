@@ -6521,7 +6521,7 @@ UI UPDATE:
   #paper.paper::before { position: absolute; top: 50%; }
 }
 
-/* v2026.12.13.221: reveal filter panels after removing legacy master switch; override old hidden-field rule */
+/* v2026.12.13.222: final cascade override for legacy filter hiding rules */
 /* v2026.12.13.213: keep part/division headings and instructions with the first question */
 @media print {
   #paper.paper .part,
@@ -6595,7 +6595,7 @@ UI UPDATE:
  #paper .paper-page-content{height:100%!important;max-height:100%!important;overflow:hidden!important}
 }
 </style>
-<span id="appVersionBadge" aria-label="Version 2026.12.13.221"><span>Version</span><span class="version-number">2026.12.13.221</span></span>
+<span id="appVersionBadge" aria-label="Version 2026.12.13.222"><span>Version</span><span class="version-number">2026.12.13.222</span></span>
 
 <script id="v20261213220-three-filter-columns">
 (function(){
@@ -6716,6 +6716,46 @@ UI UPDATE:
   }else setupThreeFilterColumns();
 })();
 </script>
+
+
+<style id="v20261213222-final-filter-display-override">
+/* FINAL OVERRIDE: legacy v2026.12.07.69 rules hide direct filter .field nodes
+   when the removed master switch is absent. This rule must come after them. */
+html body #customQuestionFilters > .field,
+html body #customQuestionFilters:not(.filters-enabled) > .field {
+  display:flex !important;
+  visibility:visible !important;
+  opacity:1 !important;
+}
+html body #customQuestionFilters > .field > .filter-panel {
+  display:flex !important;
+  visibility:visible !important;
+  opacity:1 !important;
+}
+html body #customQuestionFilters .filter-panel .multi-filter-list,
+html body #customQuestionFilters .filter-panel .multi-filter-list.filter-dropdown-options {
+  display:flex !important;
+  visibility:visible !important;
+  opacity:1 !important;
+  height:200px !important;
+  min-height:200px !important;
+  max-height:200px !important;
+  overflow-y:auto !important;
+}
+/* Preserve the intended hidden-before-confirm behaviour. */
+html body #customQuestionFilters[hidden] {
+  display:none !important;
+}
+html body #customQuestionFilters:not([hidden]) {
+  display:grid !important;
+  grid-template-columns:repeat(3,minmax(0,1fr)) !important;
+}
+@media(max-width:760px) {
+  html body #customQuestionFilters:not([hidden]) {
+    grid-template-columns:minmax(0,1fr) !important;
+  }
+}
+</style>
 
 </body></html>
 
