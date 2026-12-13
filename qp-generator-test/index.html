@@ -206,7 +206,7 @@ Visible headline version badge: 2026.12.08.96.
 <!-- VERSION 2026.12.10.153: Q24–Q27 parent Swap/Choose control now passes target index -1; parent alternatives are limited to parent groups with children. Child alternatives remain scoped to current parent. -->
 <!-- VERSION 2026.12.10.154: Q24-Q27 now use the same shared parent/child slot mode and Swap/Choose target handling as Q29; only question numbers and G heading differ. Parent candidates use parents('G'). -->
 <!-- VERSION 2026.12.10.155: Q28 parent-level Swap/Choose control hidden; child-level controls remain and use existing parent-scoped Swap/Choose logic. Based on confirmed working 2026.12.10.154. -->
-<!-- VERSION 2026.12.13.203: Custom paper uses the singular instruction “கீழ்க்காணும் வினாவிற்கு விடையளி.” when exactly one question is answerable; zero-answer rows do not display an answer instruction. Based on approved baseline 2026.12.12.194. -->
+<!-- VERSION 2026.12.13.204: Custom paper uses the singular instruction “கீழ்க்காணும் வினாவிற்கு விடையளி.” when exactly one question is answerable; zero-answer rows do not display an answer instruction. Based on approved baseline 2026.12.12.194. -->
 <!-- VERSION 2026.12.10.161: Q28 slot explicitly uses parent mode so child Swap/Choose controls render and use parent-scoped child alternatives; parent heading Swap/Choose remains hidden. Based on confirmed 2026.12.10.154. -->
 <!doctype html>
 <!-- VERSION 2026.12.10.149: Clicking any MCQ choice now selects its associated question row for the floating toolbar. Parent/child targeting and toolbar actions are otherwise unchanged. Based on confirmed working Version 146. -->
@@ -843,6 +843,23 @@ body.dark .manual-master{background:#2563eb;color:#fff}
 body:not(.dark) .manual-master{background:#1d4ed8;color:#fff}
 @media(max-width:650px){.set-builder{padding:10px}}
 @media print{.multi-paper-set:not(:first-child){break-before:page;page-break-before:always}.paper-set-label{break-after:avoid-page}}
+
+/* VERSION 2026.12.13.204 — measured A4 print pages, independently numbered per paper. */
+@media print {
+  @page { size: A4 portrait; margin: 0; }
+  html, body { margin:0!important; padding:0!important; background:#fff!important; }
+  #paper.a4-paginated { display:block!important; width:210mm!important; max-width:none!important; margin:0!important; padding:0!important; border:0!important; }
+  #paper .a4-print-paper { display:block!important; width:210mm!important; margin:0!important; padding:0!important; }
+  #paper .a4-print-page { position:relative!important; box-sizing:border-box!important; display:block!important; width:210mm!important; height:297mm!important; min-height:297mm!important; max-height:297mm!important; overflow:hidden!important; padding:12mm 13mm 17mm!important; margin:0!important; border:0!important; break-after:page!important; page-break-after:always!important; background:#fff!important; }
+  #paper .a4-print-page:last-child { break-after:auto!important; page-break-after:auto!important; }
+  #paper .a4-print-content { display:block!important; width:100%!important; height:268mm!important; max-height:268mm!important; overflow:hidden!important; max-width:none!important; margin:0!important; padding:0!important; }
+  #paper .a4-page-number { position:absolute!important; left:13mm!important; right:13mm!important; bottom:6mm!important; height:5mm!important; text-align:center!important; font:9pt Arial,sans-serif!important; color:#111!important; }
+  #paper .a4-print-page .paper-set-topline { margin-top:0!important; }
+  #paper .a4-print-page .paperq { break-inside:avoid!important; page-break-inside:avoid!important; }
+  #paper .a4-print-page .q41-pdf-page { break-inside:avoid!important; page-break-inside:avoid!important; margin:0!important; padding:0!important; }
+  #paper .a4-print-page .q41-pdf-page img { display:block!important; width:100%!important; max-height:265mm!important; object-fit:contain!important; }
+}
+
 /* Dark theme: keep the multiple-set controls readable on dark cards */
 body.dark .set-builder{background:#111827!important;border-color:#475569!important;color:#f8fafc!important}
 body.dark .set-builder h3,body.dark .set-builder b,body.dark .set-builder label,body.dark .set-builder p{color:#f1f5f9!important}
@@ -4924,6 +4941,62 @@ async function prepareQ41PdfAppendices(){
   holder.replaceChildren(fragment);appendix.dataset.q41Rendered='true';
  }
 }
+
+/* VERSION 2026.12.13.204: Convert each teacher/set paper into measured A4 page boxes.
+   Each paper gets its own page counter; Q41 appendix PDF pages are atomic pages. */
+let a4PrintRestoreHtml=null;
+function a4PrintBlocks(paperNode){
+ const blocks=[];
+ [...paperNode.children].forEach(node=>{
+  if(node.classList?.contains('q41-form-appendix')){
+   const pages=[...node.querySelectorAll('.q41-pdf-page')];
+   if(pages.length){pages.forEach(pg=>blocks.push(pg.cloneNode(true)));}
+   else blocks.push(node.cloneNode(true));
+  }else blocks.push(node.cloneNode(true));
+ });
+ return blocks;
+}
+function paginateOneTeacherPaper(paperNode){
+ const paperWrap=document.createElement('section');paperWrap.className='a4-print-paper';
+ const blocks=a4PrintBlocks(paperNode);let page=null,content=null,pageNo=0;
+ const startPage=()=>{
+  pageNo++;page=document.createElement('div');page.className='a4-print-page';
+  content=document.createElement('div');content.className='a4-print-content';
+  page.appendChild(content);
+  const footer=document.createElement('div');footer.className='a4-page-number';footer.textContent=String(pageNo);page.appendChild(footer);
+  paperWrap.appendChild(page);
+ };
+ startPage();
+ blocks.forEach(block=>{
+  // Form scans are already single-page images: always start them on a fresh page.
+  const isFormPage=block.classList?.contains('q41-pdf-page');
+  if(isFormPage && content.children.length)startPage();
+  content.appendChild(block);
+  const over=content.scrollHeight>content.clientHeight+2;
+  if(over && content.children.length>1){
+   content.removeChild(block);startPage();content.appendChild(block);
+  }
+  if(isFormPage)startPage();
+ });
+ if(page && !content.children.length && pageNo>1)page.remove();
+ return paperWrap;
+}
+function prepareA4IndependentPrintPages(){
+ const paper=$('paper');if(!paper||paper.dataset.a4Paginated==='true')return;
+ a4PrintRestoreHtml=paper.innerHTML;
+ const sourceSets=[...paper.querySelectorAll(':scope > .multi-paper-set')];
+ const paperNodes=sourceSets.length?sourceSets:[paper];
+ const fragment=document.createDocumentFragment();
+ paperNodes.forEach(node=>fragment.appendChild(paginateOneTeacherPaper(node)));
+ paper.replaceChildren(fragment);paper.classList.add('a4-paginated');paper.dataset.a4Paginated='true';
+}
+function restoreA4IndependentPrintPages(){
+ const paper=$('paper');if(!paper||paper.dataset.a4Paginated!=='true')return;
+ if(a4PrintRestoreHtml!==null)paper.innerHTML=a4PrintRestoreHtml;
+ paper.classList.remove('a4-paginated');delete paper.dataset.a4Paginated;a4PrintRestoreHtml=null;
+ fitPaperColumnLayouts();bindPaperSelectors(false);bindPaperSelectors(true);
+}
+
 $('print').onclick=async()=>{
  const button=$('print');if(button.dataset.q41Printing==='true')return;
  button.dataset.q41Printing='true';const oldText=button.textContent;
@@ -4932,13 +5005,13 @@ $('print').onclick=async()=>{
    button.textContent=uiLanguage==='en'?'Preparing PDF forms…':'PDF படிவங்கள் தயாராகின்றன…';
    await prepareQ41PdfAppendices();
   }
-  fitPaperColumnLayouts();activatePaperPrintMode();const examName=$('exam').value.trim()||'வினாத்தாள்';document.title=`பத்தாம் வகுப்பு - தமிழ் - ${examName}`;window.print();
+  fitPaperColumnLayouts();prepareA4IndependentPrintPages();activatePaperPrintMode();const examName=$('exam').value.trim()||'வினாத்தாள்';document.title=`பத்தாம் வகுப்பு - தமிழ் - ${examName}`;window.print();
  }catch(error){
   console.error('Q41 PDF preparation failed:',error);
   alert((uiLanguage==='en'?'The attached Q41 PDF could not be prepared for printing. ':'Q41 PDF படிவத்தை அச்சிடத் தயாரிக்க முடியவில்லை. ')+error.message+'\n'+(uiLanguage==='en'?'Please check the PDF links and internet connection.':'PDF இணைப்புகள் மற்றும் இணைய இணைப்பைச் சரிபார்க்கவும்.'));
  }finally{button.dataset.q41Printing='false';button.textContent=oldText;}
 };
-window.addEventListener('afterprint',()=>{restorePaperPreviewMode();document.title=originalDocumentTitle});
+window.addEventListener('afterprint',()=>{restoreA4IndependentPrintPages();restorePaperPreviewMode();document.title=originalDocumentTitle});
 
 /* VERSION 2026.12.10.135: Ensure poem child pickers resolve before custom-paper candidate rules, preventing parent poem records from appearing when manually choosing a child question. Parent poem selection and child replacement remain separate. */
 /* VERSION 2026.12.05.13 — confirmed heading-diversity rule based on confirmed 2026.12.05.12:
@@ -6050,22 +6123,8 @@ UI UPDATE:
  .q41-pdf-page:last-child{break-after:auto!important;page-break-after:auto!important}
  .q41-pdf-page img{max-height:270mm!important}
 }
-
-/* VERSION 2026.12.13.203 — print page numbers only; based on approved .200. */
-@media print {
-  @page {
-    margin-bottom: 18mm;
-    @bottom-center {
-      content: counter(page);
-      font-family: 'TAU Marutham', 'Latha', 'Noto Sans Tamil', sans-serif;
-      font-size: 9pt;
-      color: #111;
-    }
-  }
-}
-
 </style>
-<span id="appVersionBadge" aria-label="Version 2026.12.13.203"><span>Version</span><span class="version-number">2026.12.13.203</span></span>
+<span id="appVersionBadge" aria-label="Version 2026.12.13.204"><span>Version</span><span class="version-number">2026.12.13.204</span></span>
 </body></html>
 
 <!-- 2026.12.06.14 | BUG FIX CONFIRMED: Dark-mode Class/Subject selector container now follows dark theme. -->
