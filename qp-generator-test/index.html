@@ -2833,6 +2833,45 @@ body.dark #setupCard {
 .allocation-inline-total{padding:10px;text-align:right;font-weight:600;border-top:1px solid rgba(148,163,184,.35)}
 @media(max-width:420px){.allocation-filter-row{grid-template-columns:minmax(0,1fr) 48px!important;gap:6px}.allocation-inline-input{width:48px!important;min-width:48px!important;max-width:48px!important}}
 </style>
+
+<style id="a4-pagination-styles">
+/* VERSION 2026.12.13.205 — measured A4 page layout */
+#paper.paper.a4-paginated{
+  display:flex!important;flex-direction:column;align-items:center;gap:16px;
+  width:100%!important;max-width:none!important;margin:12px auto!important;
+  padding:0!important;border:0!important;background:transparent!important;overflow:visible!important;
+}
+#paper .paper-page-stack{width:210mm;display:flex;flex-direction:column;align-items:center;gap:16px}
+#paper .paper-page{
+  box-sizing:border-box;width:210mm;height:297mm;min-height:297mm;max-height:297mm;
+  padding:12mm 13mm;background:#fff;color:#111;border:1px solid #d1d5db;
+  box-shadow:0 2px 10px rgba(0,0,0,.16);position:relative;overflow:hidden;
+  flex:0 0 297mm;page-break-after:always;break-after:page;
+  font-family:'TAU Marutham','Latha','Noto Sans Tamil',sans-serif;
+}
+#paper .paper-page:last-child{page-break-after:auto;break-after:auto}
+#paper .paper-page-content{width:100%;height:100%;max-height:100%;overflow:hidden;box-sizing:border-box}
+#paper .paper-page .paperhead{margin-top:0}
+#paper .paper-page .paperq{break-inside:avoid;page-break-inside:avoid}
+#paper .paper-page .q41-pdf-page{height:100%;display:flex;align-items:center;justify-content:center;break-inside:avoid}
+#paper .paper-page .q41-pdf-page img{max-width:100%;max-height:100%;width:auto!important;height:auto!important;object-fit:contain}
+@media(max-width:850px){
+ #paper.paper.a4-paginated .paper-page{transform-origin:top center;transform:scale(.72);margin-bottom:calc(-297mm * .28)}
+ #paper.paper.a4-paginated .paper-page-stack{width:210mm}
+}
+@media print{
+ @page{size:A4 portrait;margin:0}
+ #paper.paper.a4-paginated{display:block!important;width:210mm!important;margin:0!important;padding:0!important;gap:0!important}
+ #paper .paper-page-stack{width:210mm!important;display:block!important;gap:0!important}
+ #paper .paper-page{
+  width:210mm!important;height:297mm!important;min-height:297mm!important;max-height:297mm!important;
+  margin:0!important;padding:12mm 13mm!important;border:0!important;box-shadow:none!important;
+  overflow:hidden!important;transform:none!important;page-break-after:always!important;break-after:page!important;
+ }
+ #paper .paper-page:last-child{page-break-after:auto!important;break-after:auto!important}
+ #paper .paper-page-content{height:100%!important;max-height:100%!important;overflow:hidden!important}
+}
+</style>
 </head><!-- CHANGELOG 2026.12.06.18
 BUG FIX — MOBILE MENU TAP:
 The menu is moved temporarily to the document body when opened on mobile,
@@ -6176,42 +6215,3 @@ UI UPDATE:
 <!-- CHANGELOG 2026.12.07.46: Added hover tooltips explaining the purpose of all existing and dynamically-created buttons. Preserves Version 43 blueprint/shuffle logic and Version 44 Regenerate placement. -->
 
 <!-- CHANGELOG 2026.12.07.46: Kept button hover tooltips and removed on-page explanatory helper text around paper editing, fixed-position selection, and set generation controls. -->
-
-
-/* VERSION 2026.12.13.205 — measured A4 page layout */
-#paper.paper.a4-paginated{
-  display:flex!important;flex-direction:column;align-items:center;gap:16px;
-  width:100%!important;max-width:none!important;margin:12px auto!important;
-  padding:0!important;border:0!important;background:transparent!important;overflow:visible!important;
-}
-#paper .paper-page-stack{width:210mm;display:flex;flex-direction:column;align-items:center;gap:16px}
-#paper .paper-page{
-  box-sizing:border-box;width:210mm;height:297mm;min-height:297mm;max-height:297mm;
-  padding:12mm 13mm;background:#fff;color:#111;border:1px solid #d1d5db;
-  box-shadow:0 2px 10px rgba(0,0,0,.16);position:relative;overflow:hidden;
-  flex:0 0 297mm;page-break-after:always;break-after:page;
-  font-family:'TAU Marutham','Latha','Noto Sans Tamil',sans-serif;
-}
-#paper .paper-page:last-child{page-break-after:auto;break-after:auto}
-#paper .paper-page-content{width:100%;height:100%;max-height:100%;overflow:hidden;box-sizing:border-box}
-#paper .paper-page .paperhead{margin-top:0}
-#paper .paper-page .paperq{break-inside:avoid;page-break-inside:avoid}
-#paper .paper-page .q41-pdf-page{height:100%;display:flex;align-items:center;justify-content:center;break-inside:avoid}
-#paper .paper-page .q41-pdf-page img{max-width:100%;max-height:100%;width:auto!important;height:auto!important;object-fit:contain}
-@media(max-width:850px){
- #paper.paper.a4-paginated .paper-page{transform-origin:top center;transform:scale(.72);margin-bottom:calc(-297mm * .28)}
- #paper.paper.a4-paginated .paper-page-stack{width:210mm}
-}
-@media print{
- @page{size:A4 portrait;margin:0}
- #paper.paper.a4-paginated{display:block!important;width:210mm!important;margin:0!important;padding:0!important;gap:0!important}
- #paper .paper-page-stack{width:210mm!important;display:block!important;gap:0!important}
- #paper .paper-page{
-  width:210mm!important;height:297mm!important;min-height:297mm!important;max-height:297mm!important;
-  margin:0!important;padding:12mm 13mm!important;border:0!important;box-shadow:none!important;
-  overflow:hidden!important;transform:none!important;page-break-after:always!important;break-after:page!important;
- }
- #paper .paper-page:last-child{page-break-after:auto!important;break-after:auto!important}
- #paper .paper-page-content{height:100%!important;max-height:100%!important;overflow:hidden!important}
-}
-
