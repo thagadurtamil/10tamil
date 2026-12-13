@@ -6521,7 +6521,7 @@ UI UPDATE:
   #paper.paper::before { position: absolute; top: 50%; }
 }
 
-/* v2026.12.13.222: final cascade override for legacy filter hiding rules */
+/* v2026.12.13.223: final cascade override for legacy filter hiding rules */
 /* v2026.12.13.213: keep part/division headings and instructions with the first question */
 @media print {
   #paper.paper .part,
@@ -6595,7 +6595,7 @@ UI UPDATE:
  #paper .paper-page-content{height:100%!important;max-height:100%!important;overflow:hidden!important}
 }
 </style>
-<span id="appVersionBadge" aria-label="Version 2026.12.13.222"><span>Version</span><span class="version-number">2026.12.13.222</span></span>
+<span id="appVersionBadge" aria-label="Version 2026.12.13.223"><span>Version</span><span class="version-number">2026.12.13.223</span></span>
 
 <script id="v20261213220-three-filter-columns">
 (function(){
@@ -6756,6 +6756,76 @@ html body #customQuestionFilters:not([hidden]) {
   }
 }
 </style>
+
+
+<style id="v20261213223-desktop-summary-confirm-row">
+/* Desktop: place both summary cards and the confirm button on one row. */
+@media (min-width: 761px) {
+  #customSummaryConfirmRow {
+    display: grid !important;
+    grid-template-columns: minmax(150px, 1fr) minmax(150px, 1fr) minmax(260px, 2.2fr);
+    gap: 10px;
+    align-items: stretch;
+    width: 100%;
+    margin: 10px 0;
+  }
+  #customSummaryConfirmRow #customTotalWrap {
+    display: contents !important;
+  }
+  #customSummaryConfirmRow .statrow {
+    display: contents !important;
+  }
+  #customSummaryConfirmRow .stat {
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: none !important;
+    min-height: 48px;
+    box-sizing: border-box !important;
+    margin: 0 !important;
+    white-space: nowrap;
+  }
+  #customSummaryConfirmRow #confirmCustomPattern {
+    width: 100% !important;
+    min-width: 0 !important;
+    min-height: 48px;
+    height: 100%;
+    margin: 0 !important;
+    box-sizing: border-box !important;
+    align-self: stretch;
+  }
+}
+@media (max-width: 760px) {
+  #customSummaryConfirmRow {
+    display: contents !important;
+  }
+}
+</style>
+<script id="v20261213223-wrap-summary-and-confirm">
+(function(){
+  function arrange(){
+    const summary = document.getElementById('customTotalWrap');
+    const confirm = document.getElementById('confirmCustomPattern');
+    if (!summary || !confirm || document.getElementById('customSummaryConfirmRow')) return;
+    const parent = summary.parentElement;
+    if (!parent || confirm.parentElement !== parent) return;
+    const row = document.createElement('div');
+    row.id = 'customSummaryConfirmRow';
+    summary.insertAdjacentElement('beforebegin', row);
+    row.appendChild(summary);
+    row.appendChild(confirm);
+  }
+  function start(){
+    arrange();
+    const observer = new MutationObserver(arrange);
+    observer.observe(document.body, {childList:true, subtree:true});
+  }
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', start, {once:true});
+  } else {
+    start();
+  }
+})();
+</script>
 
 </body></html>
 
