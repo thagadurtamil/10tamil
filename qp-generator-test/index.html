@@ -206,7 +206,7 @@ Visible headline version badge: 2026.12.08.96.
 <!-- VERSION 2026.12.10.153: Q24–Q27 parent Swap/Choose control now passes target index -1; parent alternatives are limited to parent groups with children. Child alternatives remain scoped to current parent. -->
 <!-- VERSION 2026.12.10.154: Q24-Q27 now use the same shared parent/child slot mode and Swap/Choose target handling as Q29; only question numbers and G heading differ. Parent candidates use parents('G'). -->
 <!-- VERSION 2026.12.10.155: Q28 parent-level Swap/Choose control hidden; child-level controls remain and use existing parent-scoped Swap/Choose logic. Based on confirmed working 2026.12.10.154. -->
-<!-- VERSION 2026.12.13.208: Custom paper uses the singular instruction “கீழ்க்காணும் வினாவிற்கு விடையளி.” when exactly one question is answerable; zero-answer rows do not display an answer instruction. Based on approved baseline 2026.12.12.194. -->
+<!-- VERSION 2026.12.13.209: Custom paper uses the singular instruction “கீழ்க்காணும் வினாவிற்கு விடையளி.” when exactly one question is answerable; zero-answer rows do not display an answer instruction. Based on approved baseline 2026.12.12.194. -->
 <!-- VERSION 2026.12.10.161: Q28 slot explicitly uses parent mode so child Swap/Choose controls render and use parent-scoped child alternatives; parent heading Swap/Choose remains hidden. Based on confirmed 2026.12.10.154. -->
 <!doctype html>
 <!-- VERSION 2026.12.10.149: Clicking any MCQ choice now selects its associated question row for the floating toolbar. Parent/child targeting and toolbar actions are otherwise unchanged. Based on confirmed working Version 146. -->
@@ -2835,7 +2835,7 @@ body.dark #setupCard {
 </style>
 
 <style id="a4-pagination-styles">
-/* VERSION 2026.12.13.208 — measured A4 page layout */
+/* VERSION 2026.12.13.209 — measured A4 page layout */
 #paper.paper.a4-paginated{
   display:flex!important;flex-direction:column;align-items:center;gap:16px;
   width:100%!important;max-width:none!important;margin:12px auto!important;
@@ -2865,7 +2865,7 @@ body.dark #setupCard {
  #paper .paper-page-stack{width:210mm!important;display:block!important;gap:0!important}
  #paper .paper-page{
   width:210mm!important;height:296.5mm!important;min-height:296.5mm!important;max-height:296.5mm!important;
-  margin:0!important;padding:7mm 7mm 7mm 13mm!important;border:0!important;box-shadow:none!important;
+  margin:0!important;padding:7mm 13mm 7mm 13mm!important;border:0!important;box-shadow:none!important;
   overflow:hidden!important;transform:none!important;page-break-after:always!important;break-after:page!important;
  }
  #paper .paper-page:last-child{page-break-after:auto!important;break-after:auto!important}
@@ -4964,7 +4964,7 @@ async function prepareQ41PdfAppendices(){
  }
 }
 
-/* VERSION 2026.12.13.208 — measured A4 pagination */
+/* VERSION 2026.12.13.209 — measured A4 pagination */
 let a4PaginationInProgress=false;
 function a4MakeFlowGroups(nodes){
  const groups=[];let pending=[];
@@ -6215,7 +6215,7 @@ UI UPDATE:
  .q41-pdf-page img{max-height:270mm!important}
 }
 </style>
-<span id="appVersionBadge" aria-label="Version 2026.12.13.208"><span>Version</span><span class="version-number">2026.12.13.208</span></span>
+<span id="appVersionBadge" aria-label="Version 2026.12.13.209"><span>Version</span><span class="version-number">2026.12.13.209</span></span>
 </body></html>
 
 <!-- 2026.12.06.14 | BUG FIX CONFIRMED: Dark-mode Class/Subject selector container now follows dark theme. -->
