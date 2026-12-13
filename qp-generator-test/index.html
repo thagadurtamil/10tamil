@@ -3125,6 +3125,28 @@ body.dark #customQuestionFilters .filter-panel-footer {
 }
 </style>
 
+
+<style id="v20261213221-filter-visibility-fix">
+/* The legacy master-switch stylesheet hides direct .field children until
+   .filters-enabled is applied. The master switch is intentionally removed,
+   so explicitly reveal the three redesigned filter panels. */
+#customQuestionFilters:not(.filters-enabled) > .field {
+  display:flex !important;
+  visibility:visible !important;
+  opacity:1 !important;
+}
+#customQuestionFilters > .field > .filter-panel {
+  display:flex !important;
+  visibility:visible !important;
+}
+#customQuestionFilters .filter-panel .multi-filter-list,
+#customQuestionFilters .filter-panel .multi-filter-list.filter-dropdown-options {
+  display:flex !important;
+  visibility:visible !important;
+  opacity:1 !important;
+}
+</style>
+
 </head><!-- CHANGELOG 2026.12.06.18
 BUG FIX — MOBILE MENU TAP:
 The menu is moved temporarily to the document body when opened on mobile,
@@ -6499,7 +6521,7 @@ UI UPDATE:
   #paper.paper::before { position: absolute; top: 50%; }
 }
 
-/* v2026.12.13.220: three equal filter columns; remove master switch and Question Category; show five rows */
+/* v2026.12.13.221: reveal filter panels after removing legacy master switch; override old hidden-field rule */
 /* v2026.12.13.213: keep part/division headings and instructions with the first question */
 @media print {
   #paper.paper .part,
@@ -6573,7 +6595,7 @@ UI UPDATE:
  #paper .paper-page-content{height:100%!important;max-height:100%!important;overflow:hidden!important}
 }
 </style>
-<span id="appVersionBadge" aria-label="Version 2026.12.13.220"><span>Version</span><span class="version-number">2026.12.13.220</span></span>
+<span id="appVersionBadge" aria-label="Version 2026.12.13.221"><span>Version</span><span class="version-number">2026.12.13.221</span></span>
 
 <script id="v20261213220-three-filter-columns">
 (function(){
