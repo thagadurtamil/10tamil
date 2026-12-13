@@ -6211,7 +6211,7 @@ UI UPDATE:
   #paper.paper::before { position: absolute; top: 50%; }
 }
 
-/* v2026.12.13.216: restore fixed A4 sheet preview and measured pagination; retain full square logo */
+/* v2026.12.13.217: remove redundant forced page break between fixed A4 sheets to prevent blank page */
 /* v2026.12.13.213: keep part/division headings and instructions with the first question */
 @media print {
   #paper.paper .part,
@@ -6278,13 +6278,14 @@ UI UPDATE:
   overflow:hidden!important;transform:none!important;flex:none!important;
   break-after:auto!important;page-break-after:auto!important;
  }
- /* Start each subsequent fixed A4 container at the top of the next physical page.
-    Do not also force a break after the previous page (which can create a blank sheet). */
- #paper .paper-page + .paper-page{break-before:page!important;page-break-before:always!important}
+ /* Each fixed A4 sheet is already exactly one page tall.
+    Let normal document flow place the next sheet on the next page.
+    An additional forced break here can create an unwanted blank page. */
+ #paper .paper-page + .paper-page{break-before:auto!important;page-break-before:auto!important}
  #paper .paper-page-content{height:100%!important;max-height:100%!important;overflow:hidden!important}
 }
 </style>
-<span id="appVersionBadge" aria-label="Version 2026.12.13.213"><span>Version</span><span class="version-number">2026.12.13.213</span></span>
+<span id="appVersionBadge" aria-label="Version 2026.12.13.217"><span>Version</span><span class="version-number">2026.12.13.217</span></span>
 </body></html>
 
 <!-- 2026.12.06.14 | BUG FIX CONFIRMED: Dark-mode Class/Subject selector container now follows dark theme. -->
