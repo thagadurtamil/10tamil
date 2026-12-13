@@ -1,5 +1,12 @@
 <!--
-VERSION 2026.12.13.225
+VERSION 2026.12.13.226
+BASE: Version 2026.12.13.225.
+CHANGE: Set the first-page top margin to 7 mm (matching the 7 mm bottom margin).
+A4 paginated sheets retain 7 mm top and bottom internal page padding.
+No other layout, question, Firebase, or Q41 form logic changed.
+-->
+<!--
+VERSION 2026.12.13.226
 BASE: User-uploaded index(5).html.
 FIX: A4 pagination now treats division-heading as part of the pending flow group,
 so the division heading is moved together with its following instruction and
@@ -6502,7 +6509,7 @@ UI UPDATE:
 
 /* Authoritative print page margins: first page top 3 mm; remaining pages 7 mm. */
 @page { size: A4 portrait; margin: 7mm 13mm; }
-@page :first { margin: 0mm 13mm 7mm 13mm; }
+@page :first { margin: 7mm 13mm 7mm 13mm; }
 
 /* TQPG logo watermark: centred behind the question-paper content. */
 #paper.paper { position: relative !important; isolation: isolate; }
@@ -6530,7 +6537,7 @@ UI UPDATE:
   #paper.paper::before { position: absolute; top: 50%; }
 }
 
-/* v2026.12.13.225: final cascade override for legacy filter hiding rules */
+/* v2026.12.13.226: final cascade override for legacy filter hiding rules */
 /* v2026.12.13.213: keep part/division headings and instructions with the first question */
 @media print {
   #paper.paper .part,
@@ -6604,7 +6611,7 @@ UI UPDATE:
  #paper .paper-page-content{height:100%!important;max-height:100%!important;overflow:hidden!important}
 }
 </style>
-<span id="appVersionBadge" aria-label="Version 2026.12.13.225"><span>Version</span><span class="version-number">2026.12.13.225</span></span>
+<span id="appVersionBadge" aria-label="Version 2026.12.13.226"><span>Version</span><span class="version-number">2026.12.13.226</span></span>
 
 <script id="v20261213220-three-filter-columns">
 (function(){
