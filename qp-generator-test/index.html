@@ -206,7 +206,7 @@ Visible headline version badge: 2026.12.08.96.
 <!-- VERSION 2026.12.10.153: Q24–Q27 parent Swap/Choose control now passes target index -1; parent alternatives are limited to parent groups with children. Child alternatives remain scoped to current parent. -->
 <!-- VERSION 2026.12.10.154: Q24-Q27 now use the same shared parent/child slot mode and Swap/Choose target handling as Q29; only question numbers and G heading differ. Parent candidates use parents('G'). -->
 <!-- VERSION 2026.12.10.155: Q28 parent-level Swap/Choose control hidden; child-level controls remain and use existing parent-scoped Swap/Choose logic. Based on confirmed working 2026.12.10.154. -->
-<!-- VERSION 2026.12.13.201: Custom paper uses the singular instruction “கீழ்க்காணும் வினாவிற்கு விடையளி.” when exactly one question is answerable; zero-answer rows do not display an answer instruction. Based on approved baseline 2026.12.12.194. -->
+<!-- VERSION 2026.12.13.202: Custom paper uses the singular instruction “கீழ்க்காணும் வினாவிற்கு விடையளி.” when exactly one question is answerable; zero-answer rows do not display an answer instruction. Based on approved baseline 2026.12.12.194. -->
 <!-- VERSION 2026.12.10.161: Q28 slot explicitly uses parent mode so child Swap/Choose controls render and use parent-scoped child alternatives; parent heading Swap/Choose remains hidden. Based on confirmed 2026.12.10.154. -->
 <!doctype html>
 <!-- VERSION 2026.12.10.149: Clicking any MCQ choice now selects its associated question row for the floating toolbar. Parent/child targeting and toolbar actions are otherwise unchanged. Based on confirmed working Version 146. -->
@@ -4740,6 +4740,19 @@ function addSingleSetExamNumberHeader(){
  header.innerHTML='<div class="paper-set-name"></div><div class="exam-number-wrap"><span class="exam-number-title">தேர்வெண்</span><div class="exam-number-boxes" aria-label="தேர்வெண் எழுதுவதற்கான ஏழு கட்டங்கள்">'+ '<span class="exam-number-box"></span>'.repeat(7) +'</div></div>';
  paper.insertBefore(header,paper.firstChild);
 }
+
+function ensureIndependentSetPageNumbers(count){
+ const n=Math.max(1,Math.min(50,Number(count)||1));
+ let style=document.getElementById('independentSetPageNumberStyles');
+ if(!style){style=document.createElement('style');style.id='independentSetPageNumberStyles';document.head.appendChild(style);}
+ const rules=[];
+ for(let i=1;i<=n;i++){
+  const name=`paperSet${i}`;
+  rules.push(`@page ${name}{counter-reset:page 0;@bottom-center{content:counter(page);font-family:'TAU Marutham','Latha','Noto Sans Tamil',sans-serif;font-size:9pt;color:#111;vertical-align:middle;}}`);
+ }
+ style.textContent=rules.join('\n');
+}
+
 function renderAllPaperSets(){
  const keepManualEnabled=$('paper').classList.contains('manual-selection-enabled');
  const isCustom=$('pattern').value!=='100';
@@ -4747,6 +4760,7 @@ function renderAllPaperSets(){
  const source=isCustom?baseCustom:basePaper;
  const selected=selectedPaperSections();
  const count=Number($('paperSetCount').value||2),setNames=['A','B','C','D'],rendered=[];
+ ensureIndependentSetPageNumbers(count);
  for(let i=0;i<count;i++){
   const current=i===0?clonePaperSlots(source):makeShuffledSlotSet(source,selected);
   if(!isCustom && standardBlueprintSignature(current)!==standardBlueprintSignature(source)){
@@ -4757,7 +4771,7 @@ function renderAllPaperSets(){
   renderCurrentPaper();
   const setTitle=count>1?`Set - ${setNames[i]}`:'';
   const setHeader=`<div class="paper-set-topline"><div class="paper-set-name">${setTitle}</div><div class="exam-number-wrap"><span class="exam-number-title">தேர்வெண்</span><div class="exam-number-boxes" aria-label="தேர்வெண் எழுதுவதற்கான ஏழு கட்டங்கள்">${'<span class="exam-number-box"></span>'.repeat(7)}</div></div></div>`;
-  rendered.push(`<div class="multi-paper-set">${setHeader}${$('paper').innerHTML}</div>`);
+  rendered.push(`<div class="multi-paper-set" style="page:paperSet${i+1}">${setHeader}${$('paper').innerHTML}</div>`);
  }
  paperSlots=basePaper;customSlots=baseCustom;
  $('paper').classList.toggle('multi-set-mode',count>1);
@@ -4803,6 +4817,7 @@ function generateTeacherBulkPapers(allowReuse=false){
  const originalStandard=clonePaperSlots(paperSlots),originalCustom=clonePaperSlots(customSlots);
  const originalPaperHtml=$('paper').innerHTML,originalMulti=$('paper').classList.contains('multi-set-mode');
  const excluded=new Set(),rendered=[],reuseWarnings=[];let paperIndex=0;
+ ensureIndependentSetPageNumbers(count);
  try{
   for(let i=0;i<count;i++){
    paperIndex=i;
@@ -4827,7 +4842,7 @@ function generateTeacherBulkPapers(allowReuse=false){
    const header=`<div class="paper-set-topline"><div class="paper-set-name">${label}</div><div class="exam-number-wrap"><span class="exam-number-title">தேர்வெண்</span><div class="exam-number-boxes" aria-label="தேர்வெண் எழுதுவதற்கான ஏழு கட்டங்கள்">${'<span class="exam-number-box"></span>'.repeat(7)}</div></div></div>`;
    const paperBody=document.createElement('div');paperBody.innerHTML=$('paper').innerHTML;
    const oldTopline=paperBody.querySelector(':scope > .paper-set-topline');if(oldTopline)oldTopline.remove();
-   rendered.push(`<div class="multi-paper-set teacher-bulk-paper">${header}${paperBody.innerHTML}</div>`);
+   rendered.push(`<div class="multi-paper-set teacher-bulk-paper" style="page:paperSet${i+1}">${header}${paperBody.innerHTML}</div>`);
   }
   $('paper').innerHTML=rendered.join('');
   $('paper').classList.add('multi-set-mode');
@@ -6050,23 +6065,8 @@ UI UPDATE:
  .q41-pdf-page:last-child{break-after:auto!important;page-break-after:auto!important}
  .q41-pdf-page img{max-height:270mm!important}
 }
-
-/* Continuous printed page numbering: centered in the bottom footer on every page. */
-@media print {
-  @page {
-    margin-bottom: 18mm;
-    @bottom-center {
-      content: counter(page);
-      font-family: 'TAU Marutham', 'Latha', 'Noto Sans Tamil', sans-serif;
-      font-size: 9pt;
-      color: #111;
-      vertical-align: middle;
-    }
-  }
-}
-
 </style>
-<span id="appVersionBadge" aria-label="Version 2026.12.13.201"><span>Version</span><span class="version-number">2026.12.13.201</span></span>
+<span id="appVersionBadge" aria-label="Version 2026.12.13.202"><span>Version</span><span class="version-number">2026.12.13.202</span></span>
 </body></html>
 
 <!-- 2026.12.06.14 | BUG FIX CONFIRMED: Dark-mode Class/Subject selector container now follows dark theme. -->
