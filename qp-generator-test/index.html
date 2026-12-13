@@ -799,16 +799,19 @@ body.dark .multi-set-master{background:#273449;color:#f8fafc;border-color:#64748
 
 @media(max-width:650px){.shuffle-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .shuffle-check{display:flex;align-items:center;gap:7px;padding:7px 9px;border:1px solid #d8e1eb;border-radius:7px;background:#fff;font-size:14px}
-/* Test layout: set name at upper-left and seven-digit exam-number boxes at upper-right. */
-.paper-set-topline{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin:0;width:100%;font-family:'TAU Marutham','Latha','Noto Sans Tamil',sans-serif;color:#111}
-.paper-set-name{font-weight:800;font-size:12pt;white-space:nowrap;padding-top:2px}
-.exam-number-wrap{display:flex;align-items:center;justify-content:flex-end;gap:0;white-space:nowrap}
+/* Header layout: Set left + school centred + exam number right; class centred + boxes right. */
+.paper-set-topline{display:grid;grid-template-columns:1fr minmax(0,3fr) auto;grid-template-rows:auto auto;align-items:center;column-gap:8px;row-gap:0;margin:0;width:100%;font-family:'TAU Marutham','Latha','Noto Sans Tamil',sans-serif;color:#111;break-after:avoid-page}
+.paper-set-name{grid-column:1;grid-row:1;justify-self:start;font-weight:800;font-size:12pt;white-space:nowrap;padding:0}
+.paper-set-school{grid-column:2;grid-row:1;justify-self:center;text-align:center;font-weight:700;font-size:13.5pt;min-width:0}
+.exam-number-wrap{grid-column:3;grid-row:1;display:flex;align-items:center;justify-content:flex-end;gap:0;white-space:nowrap}
 .exam-number-title{font-weight:700;font-size:10pt}
-.exam-number-boxes{display:grid;grid-template-columns:repeat(7,7mm);grid-template-rows:8mm;border:1px solid #111}
+.paper-set-class{grid-column:2;grid-row:2;justify-self:center;text-align:center;font-weight:700;font-size:13.5pt;white-space:nowrap}
+.exam-number-boxes{grid-column:3;grid-row:2;display:grid;grid-template-columns:repeat(7,7mm);grid-template-rows:8mm;border:1px solid #111}
 .exam-number-box{border-left:1px solid #111;min-width:0}
 .exam-number-box:first-child{border-left:0}
-@media(max-width:650px){.paper-set-topline{gap:6px}.paper-set-name{font-size:10pt}.exam-number-wrap{gap:3px}.exam-number-title{font-size:9pt}.exam-number-boxes{grid-template-columns:repeat(7,6mm);grid-template-rows:7mm}}
-@media print{.paper-set-topline{margin-bottom:0;break-after:avoid-page}.paper-set-name,.exam-number-title{color:#111!important}.exam-number-boxes,.exam-number-box{border-color:#111!important}}
+.paperhead h2:nth-of-type(-n+2){display:none!important}
+@media(max-width:650px){.paper-set-topline{column-gap:5px}.paper-set-name{font-size:10pt}.paper-set-school,.paper-set-class{font-size:11pt}.exam-number-wrap{gap:2px}.exam-number-title{font-size:9pt}.exam-number-boxes{grid-template-columns:repeat(7,6mm);grid-template-rows:7mm}}
+@media print{.paper-set-topline{margin-bottom:0;break-after:avoid-page}.paper-set-name,.paper-set-school,.paper-set-class,.exam-number-title{color:#111!important}.exam-number-boxes,.exam-number-box{border-color:#111!important}}
 #paper .swap-control{display:inline-flex!important}
 #paper .swap-select{display:none}
 #paper .swap-select.open{display:inline-block}
@@ -4738,7 +4741,8 @@ function addSingleSetExamNumberHeader(){
  const header=document.createElement('div');
  header.className='paper-set-topline';
  /* VERSION 2026.12.06.03 — confirmed: show தேர்வெண் + seven boxes for single and multiple sets. */
- header.innerHTML='<div class="paper-set-name"></div><div class="exam-number-wrap"><span class="exam-number-title">தேர்வெண்</span><div class="exam-number-boxes" aria-label="தேர்வெண் எழுதுவதற்கான ஏழு கட்டங்கள்">'+ '<span class="exam-number-box"></span>'.repeat(7) +'</div></div>';
+ const schoolName=esc($('school')?.value||'');
+ header.innerHTML='<div class="paper-set-name"></div><div class="paper-set-school">'+schoolName+'</div><div class="exam-number-wrap"><span class="exam-number-title">தேர்வெண்</span></div><div class="paper-set-class">பத்தாம் வகுப்பு – தமிழ்</div><div class="exam-number-boxes" aria-label="தேர்வெண் எழுதுவதற்கான ஏழு கட்டங்கள்">'+ '<span class="exam-number-box"></span>'.repeat(7) +'</div>';
  paper.insertBefore(header,paper.firstChild);
 }
 function renderAllPaperSets(){
@@ -4757,7 +4761,8 @@ function renderAllPaperSets(){
   if(isCustom){customSlots=current;paperSlots=[];}else{paperSlots=current;customSlots=[];}
   renderCurrentPaper();
   const setTitle=count>1?`Set - ${setNames[i]}`:'';
-  const setHeader=`<div class="paper-set-topline"><div class="paper-set-name">${setTitle}</div><div class="exam-number-wrap"><span class="exam-number-title">தேர்வெண்</span><div class="exam-number-boxes" aria-label="தேர்வெண் எழுதுவதற்கான ஏழு கட்டங்கள்">${'<span class="exam-number-box"></span>'.repeat(7)}</div></div></div>`;
+  const schoolName=esc($('school')?.value||'');
+  const setHeader=`<div class="paper-set-topline"><div class="paper-set-name">${setTitle}</div><div class="paper-set-school">${schoolName}</div><div class="exam-number-wrap"><span class="exam-number-title">தேர்வெண்</span></div><div class="paper-set-class">பத்தாம் வகுப்பு – தமிழ்</div><div class="exam-number-boxes" aria-label="தேர்வெண் எழுதுவதற்கான ஏழு கட்டங்கள்">${'<span class="exam-number-box"></span>'.repeat(7)}</div></div>`;
   rendered.push(`<div class="multi-paper-set">${setHeader}${$('paper').innerHTML}</div>`);
  }
  paperSlots=basePaper;customSlots=baseCustom;
@@ -6052,7 +6057,7 @@ UI UPDATE:
  .q41-pdf-page img{max-height:270mm!important}
 }
 </style>
-<span id="appVersionBadge" aria-label="Version 2026.12.13.205"><span>Version</span><span class="version-number">2026.12.13.205</span></span>
+<span id="appVersionBadge" aria-label="Version 2026.12.13.206"><span>Version</span><span class="version-number">2026.12.13.206</span></span>
 </body></html>
 
 <!-- 2026.12.06.14 | BUG FIX CONFIRMED: Dark-mode Class/Subject selector container now follows dark theme. -->
