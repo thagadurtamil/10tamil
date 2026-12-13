@@ -6083,7 +6083,7 @@ UI UPDATE:
   #paper.paper::before { position: absolute; top: 50%; }
 }
 
-/* v2026.12.13.212: keep part/division headings and instructions with the first question */
+/* v2026.12.13.213: keep part/division headings and instructions with the first question */
 @media print {
   #paper.paper .part,
   #paper.paper .division-heading,
@@ -6107,8 +6107,15 @@ UI UPDATE:
   }
 }
 
+
+/* v2026.12.13.213: requested heading spacing */
+@media print {
+  #paper.paper .part { margin-bottom: 3px !important; }
+  #paper.paper .division-heading { margin-top: 3px !important; }
+}
+
 </style>
-<span id="appVersionBadge" aria-label="Version 2026.12.13.212"><span>Version</span><span class="version-number">2026.12.13.212</span></span>
+<span id="appVersionBadge" aria-label="Version 2026.12.13.213"><span>Version</span><span class="version-number">2026.12.13.213</span></span>
 </body></html>
 
 <!-- 2026.12.06.14 | BUG FIX CONFIRMED: Dark-mode Class/Subject selector container now follows dark theme. -->
