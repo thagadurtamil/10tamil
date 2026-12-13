@@ -4069,7 +4069,7 @@ let mcqResizeTimer;window.addEventListener('resize',()=>{clearTimeout(mcqResizeT
 function activatePaperPrintMode(){document.body.classList.add('paper-print-mode');}
 function restorePaperPreviewMode(){document.body.classList.remove('paper-print-mode');}
 window.addEventListener('beforeprint',()=>{activatePaperPrintMode();fitPaperColumnLayouts()});
-window.addEventListener('afterprint',()=>{restorePaperPreviewMode();removeCalculatedPageNumbers();});
+window.addEventListener('afterprint',restorePaperPreviewMode);
 function renderSlotHtml(s){let html='';
 html+=`<div class="paperq" data-slot="${esc(s.n)}" data-custom="${s.custom?'1':'0'}">`;
 const childContainerClass=[28].includes(s.n)?'subquestions-grid':[24,25,26,27].includes(s.n)?'grammar-subquestions-grid':'subquestions';
@@ -4930,37 +4930,6 @@ async function prepareQ41PdfAppendices(){
   holder.replaceChildren(fragment);appendix.dataset.q41Rendered='true';
  }
 }
-
-function removeCalculatedPageNumbers(){
- document.querySelectorAll('#paper .paper-page-number').forEach(node=>node.remove());
-}
-function addCalculatedPageNumbers(){
- removeCalculatedPageNumbers();
- const paper=$('paper');
- if(!paper)return;
- const mmToPx=96/25.4;
- const physicalPageMm=297;
- const firstPageContentMm=290; // first page: 0mm top + 7mm bottom
- const laterPageContentMm=283; // following pages: 7mm top + 7mm bottom
- const sets=paper.classList.contains('multi-set-mode')
-   ? Array.from(paper.querySelectorAll(':scope > .multi-paper-set'))
-   : [paper];
- sets.forEach((set,setIndex)=>{
-   const heightPx=set.scrollHeight;
-   const heightMm=heightPx/mmToPx;
-   const firstCapacity=(setIndex===0 && set===paper)?firstPageContentMm:laterPageContentMm;
-   const pages=heightMm<=firstCapacity?1:1+Math.ceil((heightMm-firstCapacity)/laterPageContentMm);
-   for(let page=0;page<pages;page++){
-     const footer=document.createElement('div');
-     footer.className='paper-page-number';
-     footer.textContent=`- ${page+1} -`;
-     const footerTopMm=(page===0?292:285)+page*physicalPageMm;
-     footer.style.top=`${footerTopMm}mm`;
-     set.appendChild(footer);
-   }
- });
-}
-
 $('print').onclick=async()=>{
  const button=$('print');if(button.dataset.q41Printing==='true')return;
  button.dataset.q41Printing='true';const oldText=button.textContent;
@@ -4969,7 +4938,7 @@ $('print').onclick=async()=>{
    button.textContent=uiLanguage==='en'?'Preparing PDF forms…':'PDF படிவங்கள் தயாராகின்றன…';
    await prepareQ41PdfAppendices();
   }
-  fitPaperColumnLayouts();addCalculatedPageNumbers();activatePaperPrintMode();const examName=$('exam').value.trim()||'வினாத்தாள்';document.title=`பத்தாம் வகுப்பு - தமிழ் - ${examName}`;window.print();
+  fitPaperColumnLayouts();activatePaperPrintMode();const examName=$('exam').value.trim()||'வினாத்தாள்';document.title=`பத்தாம் வகுப்பு - தமிழ் - ${examName}`;window.print();
  }catch(error){
   console.error('Q41 PDF preparation failed:',error);
   alert((uiLanguage==='en'?'The attached Q41 PDF could not be prepared for printing. ':'Q41 PDF படிவத்தை அச்சிடத் தயாரிக்க முடியவில்லை. ')+error.message+'\n'+(uiLanguage==='en'?'Please check the PDF links and internet connection.':'PDF இணைப்புகள் மற்றும் இணைய இணைப்பைச் சரிபார்க்கவும்.'));
@@ -6114,30 +6083,28 @@ UI UPDATE:
   #paper.paper::before { position: absolute; top: 50%; }
 }
 
-/* v2026.12.13.212: JavaScript-calculated page numbers, inserted before print */
-.paper-page-number {
-  display: none;
-}
+/* v2026.12.13.212: keep part/division headings and instructions with the first question */
 @media print {
-  #paper.paper { position: relative !important; }
-  #paper.paper .paper-page-number {
-    display: block !important;
-    position: absolute !important;
-    left: 0 !important;
-    right: 0 !important;
-    height: 5mm !important;
-    line-height: 5mm !important;
-    text-align: center !important;
-    font-family: 'TAU Marutham','Latha','Noto Sans Tamil',sans-serif !important;
-    font-size: 10pt !important;
-    font-weight: 600 !important;
-    color: #111 !important;
-    pointer-events: none !important;
-    z-index: 100 !important;
-    margin: 0 !important;
-    padding: 0 !important;
+  #paper.paper .part,
+  #paper.paper .division-heading,
+  #paper.paper .instruction,
+  #paper.paper .general-instructions {
+    break-after: avoid-page !important;
+    page-break-after: avoid !important;
   }
-  #paper.paper .multi-paper-set { position: relative !important; }
+  #paper.paper .part,
+  #paper.paper .division-heading,
+  #paper.paper .instruction {
+    break-inside: avoid-page !important;
+    page-break-inside: avoid !important;
+  }
+  /* The first question should follow its instruction whenever the group can fit. */
+  #paper.paper .instruction + .paperq,
+  #paper.paper .part + .instruction + .paperq,
+  #paper.paper .division-heading + .instruction + .paperq {
+    break-before: avoid-page !important;
+    page-break-before: avoid !important;
+  }
 }
 
 </style>
