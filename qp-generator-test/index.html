@@ -800,7 +800,7 @@ body.dark .multi-set-master{background:#273449;color:#f8fafc;border-color:#64748
 @media(max-width:650px){.shuffle-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .shuffle-check{display:flex;align-items:center;gap:7px;padding:7px 9px;border:1px solid #d8e1eb;border-radius:7px;background:#fff;font-size:14px}
 /* Test layout: set name at upper-left and seven-digit exam-number boxes at upper-right. */
-.paper-set-topline{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin:0 0 8px;width:100%;font-family:'TAU Marutham','Latha','Noto Sans Tamil',sans-serif;color:#111}
+.paper-set-topline{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin:0;width:100%;font-family:'TAU Marutham','Latha','Noto Sans Tamil',sans-serif;color:#111}
 .paper-set-name{font-weight:800;font-size:12pt;white-space:nowrap;padding-top:2px}
 .exam-number-wrap{display:flex;align-items:center;justify-content:flex-end;gap:0;white-space:nowrap}
 .exam-number-title{font-weight:700;font-size:10pt}
@@ -808,7 +808,7 @@ body.dark .multi-set-master{background:#273449;color:#f8fafc;border-color:#64748
 .exam-number-box{border-left:1px solid #111;min-width:0}
 .exam-number-box:first-child{border-left:0}
 @media(max-width:650px){.paper-set-topline{gap:6px}.paper-set-name{font-size:10pt}.exam-number-wrap{gap:3px}.exam-number-title{font-size:9pt}.exam-number-boxes{grid-template-columns:repeat(7,6mm);grid-template-rows:7mm}}
-@media print{.paper-set-topline{margin-bottom:6mm;break-after:avoid-page}.paper-set-name,.exam-number-title{color:#111!important}.exam-number-boxes,.exam-number-box{border-color:#111!important}}
+@media print{.paper-set-topline{margin-bottom:0;break-after:avoid-page}.paper-set-name,.exam-number-title{color:#111!important}.exam-number-boxes,.exam-number-box{border-color:#111!important}}
 #paper .swap-control{display:inline-flex!important}
 #paper .swap-select{display:none}
 #paper .swap-select.open{display:inline-block}
