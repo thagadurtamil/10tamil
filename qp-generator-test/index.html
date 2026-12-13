@@ -1,4 +1,13 @@
 <!--
+VERSION 2026.12.13.225
+BASE: User-uploaded index(5).html.
+FIX: A4 pagination now treats division-heading as part of the pending flow group,
+so the division heading is moved together with its following instruction and
+first question when a page break is needed. Previously division-heading was
+omitted from a4MakeFlowGroups(), allowing it to be split onto the previous page.
+No question generation, Firebase, Q41 PDF, watermark, or filter logic changed.
+-->
+<!--
 VERSION 2026.12.11.170
 BASE: Uploaded Version 2026.12.11.169.
 FIX: Q16 now uses the same shared parent/child slot workflow as Q24-Q27.
@@ -5251,8 +5260,8 @@ function a4MakeFlowGroups(nodes){
   }else if(node.classList?.contains('q41-form-appendix')){
    flush();groups.push([node]);
   }else if(node.classList?.contains('paperhead')||node.classList?.contains('general-instructions')||
-            node.classList?.contains('part')||node.classList?.contains('instruction')||
-            node.classList?.contains('smallnote')||node.classList?.contains('paper-set-topline')||
+            node.classList?.contains('part')||node.classList?.contains('division-heading')||
+            node.classList?.contains('instruction')||node.classList?.contains('smallnote')||node.classList?.contains('paper-set-topline')||
             node.classList?.contains('paper-set-label')){
    pending.push(node);
    if(node.classList.contains('smallnote'))flush();
@@ -6521,7 +6530,7 @@ UI UPDATE:
   #paper.paper::before { position: absolute; top: 50%; }
 }
 
-/* v2026.12.13.224: final cascade override for legacy filter hiding rules */
+/* v2026.12.13.225: final cascade override for legacy filter hiding rules */
 /* v2026.12.13.213: keep part/division headings and instructions with the first question */
 @media print {
   #paper.paper .part,
@@ -6595,7 +6604,7 @@ UI UPDATE:
  #paper .paper-page-content{height:100%!important;max-height:100%!important;overflow:hidden!important}
 }
 </style>
-<span id="appVersionBadge" aria-label="Version 2026.12.13.224"><span>Version</span><span class="version-number">2026.12.13.224</span></span>
+<span id="appVersionBadge" aria-label="Version 2026.12.13.225"><span>Version</span><span class="version-number">2026.12.13.225</span></span>
 
 <script id="v20261213220-three-filter-columns">
 (function(){
