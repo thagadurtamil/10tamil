@@ -2863,6 +2863,86 @@ body.dark #setupCard {
 }
 </style>
 
+
+<style id="v2026121319-summary-confirm-visual-style">
+/* Match the summary cards and confirmation button to the approved visual. */
+#customTotalWrap.statrow {
+  display:flex !important;
+  flex-wrap:wrap !important;
+  align-items:center !important;
+  gap:12px !important;
+  margin:14px 0 !important;
+  width:100% !important;
+}
+#customTotalWrap.statrow .stat {
+  display:inline-flex !important;
+  align-items:center !important;
+  justify-content:center !important;
+  min-height:50px !important;
+  box-sizing:border-box !important;
+  padding:10px 20px !important;
+  border:1px solid #dceafa !important;
+  border-radius:12px !important;
+  background:#e8f2ff !important;
+  color:#102b50 !important;
+  font-size:18px !important;
+  font-weight:600 !important;
+  line-height:1.25 !important;
+  white-space:nowrap !important;
+}
+#customTotalWrap .stat b {
+  margin-left:5px !important;
+  font-weight:800 !important;
+}
+#confirmCustomPattern {
+  display:flex !important;
+  align-items:center !important;
+  justify-content:center !important;
+  gap:10px !important;
+  width:100% !important;
+  min-height:52px !important;
+  margin:10px 0 14px !important;
+  padding:12px 18px !important;
+  border:0 !important;
+  border-radius:10px !important;
+  background:#0860b8 !important;
+  color:#fff !important;
+  box-shadow:none !important;
+  font-size:18px !important;
+  font-weight:700 !important;
+  line-height:1.25 !important;
+  text-align:center !important;
+}
+#confirmCustomPattern::before {
+  content:"✓";
+  display:inline-block;
+  font-size:24px;
+  font-weight:800;
+  line-height:1;
+}
+#confirmCustomPattern:hover {
+  background:#064f9b !important;
+}
+@media(max-width:600px) {
+  #customTotalWrap.statrow {
+    display:grid !important;
+    grid-template-columns:1fr 1fr !important;
+    gap:8px !important;
+  }
+  #customTotalWrap.statrow .stat {
+    min-width:0 !important;
+    padding:9px 8px !important;
+    font-size:14px !important;
+    white-space:normal !important;
+    text-align:center !important;
+  }
+  #confirmCustomPattern {
+    min-height:48px !important;
+    font-size:15px !important;
+  }
+}
+</style>
+
 </head><!-- CHANGELOG 2026.12.06.18
 BUG FIX — MOBILE MENU TAP:
 The menu is moved temporarily to the document body when opened on mobile,
@@ -6237,7 +6317,7 @@ UI UPDATE:
   #paper.paper::before { position: absolute; top: 50%; }
 }
 
-/* v2026.12.13.218: equal-width Marks, Total Questions, and Questions to Answer columns */
+/* v2026.12.13.219: summary cards and confirm-pattern button match approved visual */
 /* v2026.12.13.213: keep part/division headings and instructions with the first question */
 @media print {
   #paper.paper .part,
@@ -6311,7 +6391,7 @@ UI UPDATE:
  #paper .paper-page-content{height:100%!important;max-height:100%!important;overflow:hidden!important}
 }
 </style>
-<span id="appVersionBadge" aria-label="Version 2026.12.13.218"><span>Version</span><span class="version-number">2026.12.13.218</span></span>
+<span id="appVersionBadge" aria-label="Version 2026.12.13.219"><span>Version</span><span class="version-number">2026.12.13.219</span></span>
 </body></html>
 
 <!-- 2026.12.06.14 | BUG FIX CONFIRMED: Dark-mode Class/Subject selector container now follows dark theme. -->
