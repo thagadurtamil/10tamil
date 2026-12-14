@@ -1,4 +1,13 @@
 <!--
+VERSION 2026.12.14.236
+BASE: Version 2026.12.14.235.
+CHANGE: Responsive on-screen A4 preview scaling for mobile. Each fixed 210mm
+A4 page is proportionally scaled to fit the available viewport width, centered,
+and the page-stack width/vertical spacing are adjusted to prevent horizontal
+clipping and excessive blank overflow. Desktop and print/PDF dimensions remain
+210mm x 297mm and are not scaled.
+-->
+<!--
 VERSION 2026.12.14.235
 BASE: Version 2026.12.14.234.
 CHANGE: Responsive Print button sizing. Desktop retains 33vw width. On mobile,
@@ -7340,6 +7349,88 @@ body.dark #previewActionBar229 .action-caption229{color:#e5efff}
   }
 }
 </style>
+
+
+<style id="v20261214-mobile-a4-fit236">
+@media screen and (max-width: 650px) {
+  #previewCard { overflow:hidden !important; }
+  #paper.paper.a4-paginated {
+    display:block !important;
+    width:100% !important;
+    max-width:100% !important;
+    overflow:hidden !important;
+    padding:0 !important;
+    box-sizing:border-box !important;
+  }
+  #paper.paper.a4-paginated .paper-page-stack {
+    display:flex !important;
+    flex-direction:column !important;
+    align-items:center !important;
+    gap:0 !important;
+    width:var(--mobile-a4-stack-width, 100%) !important;
+    max-width:100% !important;
+    margin:0 auto !important;
+  }
+  #paper.paper.a4-paginated .paper-page {
+    transform:scale(var(--mobile-a4-scale, .45)) !important;
+    transform-origin:top center !important;
+    margin-left:0 !important;
+    margin-right:0 !important;
+    margin-bottom:calc(-297mm * (1 - var(--mobile-a4-scale, .45))) !important;
+    flex:0 0 297mm !important;
+  }
+  #paper.paper.a4-paginated .paper-page:last-child {
+    margin-bottom:0 !important;
+  }
+}
+</style>
+
+
+<script id="v20261214-mobile-a4-fit-controller236">
+(function(){
+  function fitMobileA4Preview(){
+    if(!window.matchMedia || !window.matchMedia('(max-width: 650px)').matches) return;
+    const paper=document.getElementById('paper');
+    if(!paper || !paper.classList.contains('a4-paginated')) return;
+    const stack=paper.querySelector(':scope > .paper-page-stack') || paper.querySelector('.paper-page-stack');
+    const page=paper.querySelector('.paper-page');
+    if(!stack || !page) return;
+    const pageWidth=page.offsetWidth || (210 * 96 / 25.4);
+    const card=document.getElementById('previewCard');
+    const available=Math.max(240,Math.min(window.innerWidth,(card ? card.clientWidth : window.innerWidth))-24);
+    const scale=Math.min(1,available/pageWidth);
+    paper.style.setProperty('--mobile-a4-scale',String(scale));
+    paper.style.setProperty('--mobile-a4-stack-width',(pageWidth*scale)+'px');
+    stack.style.width=(pageWidth*scale)+'px';
+    stack.style.maxWidth='100%';
+    stack.querySelectorAll(':scope > .paper-page').forEach(p=>{
+      p.style.transform='scale('+scale+')';
+      p.style.transformOrigin='top center';
+      p.style.marginBottom='calc(-297mm * '+(1-scale)+')';
+    });
+    const pages=stack.querySelectorAll(':scope > .paper-page');
+    if(pages.length) pages[pages.length-1].style.marginBottom='0';
+  }
+  let scheduled=false;
+  function schedule(){
+    if(scheduled)return;
+    scheduled=true;
+    requestAnimationFrame(()=>{scheduled=false;fitMobileA4Preview();});
+  }
+  window.addEventListener('resize',schedule,{passive:true});
+  window.addEventListener('orientationchange',()=>setTimeout(schedule,120),{passive:true});
+  const observer=new MutationObserver(schedule);
+  function attach(){
+    const paper=document.getElementById('paper');
+    if(paper) observer.observe(paper,{childList:true,subtree:true,attributes:true,attributeFilter:['class']});
+    schedule();
+  }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',attach,{once:true});
+  else attach();
+  setTimeout(schedule,250);
+  setTimeout(schedule,800);
+})();
+</script>
 
 </body></html>
 
