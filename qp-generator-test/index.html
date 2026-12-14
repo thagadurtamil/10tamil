@@ -1,12 +1,11 @@
 <!--
-VERSION 2026.12.14.257
+VERSION 2026.12.14.258
 BASE: Version 2026.12.14.246.
-FIX: Correct native print pagination using the actual post-pagination DOM.
-a4PaginateContainer() unwraps .paper-page-stack with container.replaceChildren(...root.children),
-so .paper-page elements are DIRECT children of #paper (or each .multi-paper-set).
-The previous .256 selectors incorrectly targeted a stack that no longer exists.
-Apply print rules to direct child sheets, suppress breaks before the first and
-after the last sheet, and retain a 296mm sheet height. No question/Q41 data logic changed.
+FIX: Target the leading blank sheet in native Chrome print flow. Explicitly
+suppress page breaks before the print root, preview card, paper container and
+first generated A4 sheet. Keep subsequent sheets in normal document flow and
+suppress trailing breaks. The original A4 page dimensions, watermark, question
+layout, Q41 attachment/category and Firebase logic are unchanged.
 -->
 <!--
 VERSION 2026.12.14.246
@@ -6788,52 +6787,47 @@ UI UPDATE:
 }
 
 </style>
-<style id="a4-print-pagination-fix-v257">
+<style id="native-print-first-page-flow-fix-v258">
 @media print {
-  @page { size:A4 portrait; margin:0 !important; }
-  html, body { height:auto !important; min-height:0 !important; margin:0 !important; padding:0 !important; }
-  body.paper-print-mode { height:auto !important; min-height:0 !important; margin:0 !important; padding:0 !important; }
-  #paper.paper.a4-paginated {
-    display:block !important; width:210mm !important; height:auto !important;
-    min-height:0 !important; max-height:none !important;
-    margin:0 !important; padding:0 !important; overflow:visible !important;
-    break-before:auto !important; page-break-before:auto !important;
-    break-after:auto !important; page-break-after:auto !important;
+  @page { size:A4 portrait; margin:0; }
+
+  html, body, body.paper-print-mode, body.paper-print-mode main,
+  body.paper-print-mode .card#previewCard,
+  body.paper-print-mode #paper.paper,
+  body.paper-print-mode #paper.paper.a4-paginated {
+    break-before:auto !important;
+    page-break-before:auto !important;
+    break-after:auto !important;
+    page-break-after:auto !important;
   }
-  /* a4PaginateContainer unwraps the temporary .paper-page-stack:
-     the final sheets are direct children of the paginated container. */
-  #paper.paper.a4-paginated > .paper-page,
-  #paper .multi-paper-set.a4-paginated > .paper-page {
-    display:block !important; position:relative !important;
-    box-sizing:border-box !important; width:210mm !important;
-    height:296mm !important; min-height:296mm !important; max-height:296mm !important;
-    margin:0 !important; padding:7mm 13mm !important;
-    border:0 !important; box-shadow:none !important; overflow:hidden !important;
-    transform:none !important; flex:none !important;
-    break-inside:avoid !important; page-break-inside:avoid !important;
-    break-before:auto !important; page-break-before:auto !important;
-    break-after:auto !important; page-break-after:auto !important;
+
+  body.paper-print-mode main,
+  body.paper-print-mode .card#previewCard {
+    margin-top:0 !important;
+    padding-top:0 !important;
   }
+
   #paper.paper.a4-paginated > .paper-page:first-child,
   #paper .multi-paper-set.a4-paginated > .paper-page:first-child {
-    break-before:auto !important; page-break-before:auto !important;
+    break-before:avoid-page !important;
+    page-break-before:avoid !important;
+    margin-top:0 !important;
   }
+
   #paper.paper.a4-paginated > .paper-page:last-child,
   #paper .multi-paper-set.a4-paginated > .paper-page:last-child {
-    break-after:auto !important; page-break-after:auto !important;
+    break-after:auto !important;
+    page-break-after:auto !important;
   }
-  #paper .paper-page-content {
-    box-sizing:border-box !important; width:100% !important;
-    height:100% !important; min-height:0 !important; max-height:100% !important;
-    overflow:hidden !important;
-  }
-  #paper .paper-page .q41-pdf-page {
-    break-before:auto !important; page-break-before:auto !important;
-    break-after:auto !important; page-break-after:auto !important;
+
+  #paper.paper.a4-paginated > .paper-page,
+  #paper .multi-paper-set.a4-paginated > .paper-page {
+    break-inside:avoid-page !important;
+    page-break-inside:avoid !important;
   }
 }
 </style>
-<span id="appVersionBadge"  aria-label="Version 2026.12.14.257"><span>Version</span><span class="version-number">2026.12.14.257</span></span>
+<span id="appVersionBadge"  aria-label="Version 2026.12.14.258"><span>Version</span><span class="version-number">2026.12.14.258</span></span>
 
 <script id="v20261213220-three-filter-columns">
 (function(){
