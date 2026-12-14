@@ -1,12 +1,11 @@
 <!--
-VERSION 2026.12.14.253
+VERSION 2026.12.14.254
 BASE: Version 2026.12.14.246.
-FIX: Correct native A4 print pagination using the .246 source. Reduce the fixed
-print sheet height slightly to avoid browser pixel-rounding overflow; prevent
-the Q41 appendix and its rendered PDF pages from adding a second set of forced
-page breaks after the A4 paginator has already assigned each page. Hide the
-trailing branding note only when Q41 is attached. Q41 category detection,
-Question Bank/Firebase logic, PDF identification and rendering are unchanged.
+FIX: Address the trailing blank page in native browser printing. The A4
+pagination creates fixed-height .paper-page sheets; reduce the print sheet
+height from 297mm to 296.5mm to avoid Chromium/print pixel-rounding overflow.
+Keep the last sheet's page-break-after explicitly set to auto. No question
+selection, Q41 category, PDF attachment, Firebase, or preview-layout logic changed.
 -->
 <!--
 VERSION 2026.12.14.246
@@ -5559,15 +5558,13 @@ $('print').onclick=async()=>{
    await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
    await prepareQ41PdfAppendices();
   }
-  fitPaperColumnLayouts();paginateQuestionPaperA4();
-  if(appendix){document.querySelectorAll('#paper .smallnote').forEach(note=>note.dataset.q41PrintHidden='1');}
-  activatePaperPrintMode();const examName=$('exam').value.trim()||'வினாத்தாள்';document.title=`பத்தாம் வகுப்பு - தமிழ் - ${examName}`;window.print();
+  fitPaperColumnLayouts();paginateQuestionPaperA4();activatePaperPrintMode();const examName=$('exam').value.trim()||'வினாத்தாள்';document.title=`பத்தாம் வகுப்பு - தமிழ் - ${examName}`;window.print();
  }catch(error){
   console.error('Q41 PDF preparation failed:',error);
   alert((uiLanguage==='en'?'The attached Q41 PDF could not be prepared for printing. ':'Q41 PDF படிவத்தை அச்சிடத் தயாரிக்க முடியவில்லை. ')+error.message+'\n'+(uiLanguage==='en'?'Please check the PDF links and internet connection.':'PDF இணைப்புகள் மற்றும் இணைய இணைப்பைச் சரிபார்க்கவும்.'));
  }finally{button.dataset.q41Printing='false';button.textContent=oldText;}
 };
-window.addEventListener('afterprint',()=>{document.querySelectorAll('#paper .smallnote[data-q41-print-hidden="1"]').forEach(note=>delete note.dataset.q41PrintHidden);restorePaperPreviewMode();document.title=originalDocumentTitle});
+window.addEventListener('afterprint',()=>{restorePaperPreviewMode();document.title=originalDocumentTitle});
 
 /* VERSION 2026.12.10.135: Ensure poem child pickers resolve before custom-paper candidate rules, preventing parent poem records from appearing when manually choosing a child question. Parent poem selection and child replacement remain separate. */
 /* VERSION 2026.12.05.13 — confirmed heading-diversity rule based on confirmed 2026.12.05.12:
@@ -6775,7 +6772,7 @@ UI UPDATE:
  #paper .paper-page-stack{width:210mm!important;display:block!important;gap:0!important}
  #paper .paper-page{
   display:block!important;box-sizing:border-box!important;
-  width:210mm!important;height:297mm!important;min-height:297mm!important;max-height:297mm!important;
+  width:210mm!important;height:296.5mm!important;min-height:296.5mm!important;max-height:296.5mm!important;
   margin:0!important;padding:7mm 13mm 7mm!important;border:0!important;box-shadow:none!important;
   overflow:hidden!important;transform:none!important;flex:none!important;
   break-after:auto!important;page-break-after:auto!important;
@@ -6786,56 +6783,11 @@ UI UPDATE:
  /* v.210 margin behaviour: first page top 0mm; following pages top 7mm; bottom 7mm; sides 13mm. */
  #paper .paper-page:first-child{padding:7mm 13mm 7mm!important}
  #paper .paper-page + .paper-page{padding:7mm 13mm 7mm!important;break-before:auto!important;page-break-before:auto!important}
+ #paper .paper-page:last-child{break-after:auto!important;page-break-after:auto!important}
  #paper .paper-page-content{height:100%!important;max-height:100%!important;overflow:hidden!important}
 }
-
-/* Version 2026.12.14.253: native Chrome print pagination correction.
-   A4 paginator already creates one .paper-page per physical sheet. Do not
-   introduce additional CSS page breaks inside those fixed-height sheets. */
-@media print {
-  @page { size:A4 portrait; margin:0; }
-  #paper.paper.a4-paginated .paper-page {
-    box-sizing:border-box !important;
-    width:210mm !important;
-    height:296.5mm !important;
-    min-height:296.5mm !important;
-    max-height:296.5mm !important;
-    flex:0 0 296.5mm !important;
-    margin:0 !important;
-    padding:7mm 13mm !important;
-    overflow:hidden !important;
-    break-after:auto !important;
-    page-break-after:auto !important;
-  }
-  #paper.paper.a4-paginated .paper-page + .paper-page {
-    break-before:auto !important;
-    page-break-before:auto !important;
-  }
-  #paper.paper.a4-paginated .paper-page-content {
-    height:100% !important;
-    max-height:100% !important;
-    overflow:hidden !important;
-  }
-  #paper .paper-page .q41-form-appendix,
-  #paper .paper-page .q41-pdf-page {
-    break-before:auto !important;
-    page-break-before:auto !important;
-    break-after:auto !important;
-    page-break-after:auto !important;
-  }
-  #paper .paper-page .q41-pdf-page img {
-    max-height:282.5mm !important;
-    height:auto !important;
-    object-fit:contain !important;
-  }
-}
-
-@media print {
-  #paper .smallnote[data-q41-print-hidden="1"] { display:none !important; }
-}
-
 </style>
-<span id="appVersionBadge" aria-label="Version 2026.12.14.253"><span>Version</span><span class="version-number">2026.12.14.253</span></span>
+<span id="appVersionBadge" aria-label="Version 2026.12.14.254"><span>Version</span><span class="version-number">2026.12.14.254</span></span>
 
 <script id="v20261213220-three-filter-columns">
 (function(){
