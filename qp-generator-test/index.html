@@ -1,4 +1,13 @@
 <!--
+VERSION 2026.12.14.245
+BASE: Version 2026.12.14.244.
+CHANGE: Removed the redundant “Save as PDF” button and its dedicated click
+handler. The existing Print button remains and continues to prepare A4 pages,
+TAU Marutham fonts, images, and Q41 PDF appendices before opening the native
+browser print dialog. No question-generation, selection, Firebase, or
+question-bank logic changed.
+-->
+<!--
 VERSION 2026.12.14.242
 BASE: User-approved Version 2026.12.14.241.
 FEATURE: Added direct Save as PDF using the existing html2pdf.js library.
@@ -3288,20 +3297,17 @@ body.dark #customQuestionFilters .filter-panel-footer {
 }
 </style>
 
-<style id="v20261214-direct-pdf-download242">
+<style id="v20261214-print-button245">
 @media screen {
- #paperActions .paper-action-buttons {display:flex!important;justify-content:center!important;align-items:center!important;flex-wrap:wrap!important;gap:10px!important}
- #paperActions #downloadPdf,#paperActions #print {min-height:48px!important;padding:10px 14px!important;box-sizing:border-box!important;text-align:center!important;line-height:1.25!important}
- #paperActions #downloadPdf {background:#16804a!important;color:#fff!important}
- #paperActions #downloadPdf:hover {background:#11683c!important}
- #paperActions #downloadPdf:focus-visible {outline:2px solid #8fc5ff;outline-offset:2px}
+ #paperActions .paper-action-buttons {display:flex!important;justify-content:center!important;align-items:center!important}
+ #paperActions #print {min-height:48px!important;padding:10px 18px!important;box-sizing:border-box!important;text-align:center!important;line-height:1.25!important}
 }
 @media screen and (max-width:650px) {
- #paperActions .paper-action-buttons {flex-direction:column!important;gap:9px!important}
- #paperActions #downloadPdf,#paperActions #print {width:68vw!important;min-width:220px!important;max-width:320px!important;min-height:54px!important;margin:0 auto!important;font-size:16px!important;border-radius:10px!important}
+ #paperActions .paper-action-buttons {flex-direction:column!important}
+ #paperActions #print {width:68vw!important;min-width:220px!important;max-width:320px!important;min-height:54px!important;margin:0 auto!important;font-size:16px!important;border-radius:10px!important}
 }
 @media screen and (max-width:360px) {
- #paperActions #downloadPdf,#paperActions #print {width:78vw!important;min-width:0!important;max-width:300px!important;font-size:15px!important}
+ #paperActions #print {width:78vw!important;min-width:0!important;max-width:300px!important;font-size:15px!important}
 }
 </style>
 </head><!-- CHANGELOG 2026.12.06.18
@@ -3455,7 +3461,7 @@ MOBILE NAVIGATION:
 <button type="button" class="manual-master noprint hidden" id="manualMaster" aria-pressed="false">🔒 பூட்டப்பட்டுள்ளது / Locked — திருத்த Edit அழுத்தவும்</button>
 <div id="paper" class="paper"></div>
 
-<div class="paper-controls noprint" id="paperActions"><div class="paper-action-buttons"><button type="button" id="downloadPdf">PDF ஆகச் சேமிக்க / Save as PDF</button><button class="secondary" id="print">அச்சிடு / Print</button></div></div></section>
+<div class="paper-controls noprint" id="paperActions"><div class="paper-action-buttons"><button class="secondary" type="button" id="print">அச்சிடு / Print</button></div></div></section>
 </main>
 
 
@@ -5520,39 +5526,6 @@ function paginateQuestionPaperA4(){
  }finally{a4PaginationInProgress=false;}
 }
 
-/* VERSION 2026.12.14.244 — Save as PDF uses the browser's native print renderer. This preserves selectable Tamil text and avoids html2canvas rasterization/overlap. On Android choose “Save as PDF” in the system dialog. */
-$('downloadPdf').onclick=async()=>{
- const button=$('downloadPdf');
- if(button.dataset.pdfBusy==='true')return;
- button.dataset.pdfBusy='true';
- const oldText=button.textContent;
- try{
-  unpaginateQuestionPaperA4();
-  if(document.querySelector('#paper .q41-form-appendix')){
-   button.textContent=uiLanguage==='en'?'Preparing PDF forms…':'PDF படிவங்கள் தயாராகின்றன…';
-   await prepareQ41PdfAppendices();
-  }
-  if(document.fonts?.ready)await document.fonts.ready;
-  await Promise.all([...document.querySelectorAll('#paper img')].map(img=>{
-   if(img.complete)return Promise.resolve();
-   return new Promise(resolve=>{img.onload=img.onerror=resolve;});
-  }));
-  fitPaperColumnLayouts();
-  paginateQuestionPaperA4();
-  activatePaperPrintMode();
-  const examName=$('exam').value.trim()||'Tamil_Question_Paper';
-  document.title=examName.replace(/[\\/:*?"<>|]+/g,'_').replace(/\s+/g,'_').slice(0,70)||'Tamil_Question_Paper';
-  window.print();
- }catch(error){
-  console.error('Save as PDF preparation failed:',error);
-  restorePaperPreviewMode();document.title=originalDocumentTitle;
-  alert((uiLanguage==='en'?'Could not prepare the PDF. ':'PDF தயாரிக்க முடியவில்லை. ')+(error?.message||String(error)));
- }finally{
-  button.dataset.pdfBusy='false';
-  button.textContent=oldText;
- }
-};
-
 $('print').onclick=async()=>{
  const button=$('print');if(button.dataset.q41Printing==='true')return;
  button.dataset.q41Printing='true';const oldText=button.textContent;
@@ -6790,7 +6763,7 @@ UI UPDATE:
  #paper .paper-page-content{height:100%!important;max-height:100%!important;overflow:hidden!important}
 }
 </style>
-<span id="appVersionBadge" aria-label="Version 2026.12.14.244"><span>Version</span><span class="version-number">2026.12.14.244</span></span>
+<span id="appVersionBadge" aria-label="Version 2026.12.14.245"><span>Version</span><span class="version-number">2026.12.14.245</span></span>
 
 <script id="v20261213220-three-filter-columns">
 (function(){
