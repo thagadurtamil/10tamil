@@ -1,4 +1,11 @@
 <!--
+VERSION 2026.12.14.231
+BASE: Confirmed working Version 2026.12.14.230.
+CHANGE: In dark mode, the on-screen A4 question-paper preview pages use a black
+background with white text for readability. Light mode remains white paper with
+dark text. Print/PDF output is deliberately unchanged and remains white paper.
+-->
+<!--
 VERSION 2026.12.14.230
 BASE: Version 2026.12.14.229.
 CHANGE: Removed the Edit Question Paper ON/OFF switch from the preview UI.
@@ -18,7 +25,7 @@ The old inline controls are retained in the DOM but hidden for compatibility.
 -->
 <!--
 VERSION 2026.12.14.228
-BASE: Latest working source TQPG Version 2026.12.13.227.
+BASE: Latest working source TQPG Version 2026.12.14.231.
 UI CHANGE: Question Selection Table column headings (Marks, Total Questions,
 Questions to Answer) now use the same light-blue background and dark-blue text
 as the Calculated Marks and Total Questions summary cards.
@@ -6643,7 +6650,7 @@ UI UPDATE:
  #paper .paper-page-content{height:100%!important;max-height:100%!important;overflow:hidden!important}
 }
 </style>
-<span id="appVersionBadge" aria-label="Version 2026.12.13.227"><span>Version</span><span class="version-number">2026.12.13.227</span></span>
+<span id="appVersionBadge" aria-label="Version 2026.12.14.231"><span>Version</span><span class="version-number">2026.12.14.231</span></span>
 
 <script id="v20261213220-three-filter-columns">
 (function(){
@@ -7130,6 +7137,55 @@ body.dark #previewActionBar229 .action-caption229{color:#e5efff}
 #previewEditControls .preview-edit-hint,
 #previewEditControls #previewEditHint {display:none!important}
 #previewActionBar229{margin-top:8px}
+</style>
+
+
+<style id="v20261214-dark-paper-preview231">
+/* Screen preview only: retain the traditional white paper for print/PDF. */
+@media screen {
+ body.dark #paper.paper.a4-paginated .paper-page,
+ body.dark-mode #paper.paper.a4-paginated .paper-page,
+ [data-theme="dark"] #paper.paper.a4-paginated .paper-page {
+   background:#000 !important;
+   color:#fff !important;
+   border-color:#303030 !important;
+ }
+ body.dark #paper.paper.a4-paginated .paper-page-content,
+ body.dark-mode #paper.paper.a4-paginated .paper-page-content,
+ [data-theme="dark"] #paper.paper.a4-paginated .paper-page-content,
+ body.dark #paper.paper.a4-paginated .paper-page-content *,
+ body.dark-mode #paper.paper.a4-paginated .paper-page-content *,
+ [data-theme="dark"] #paper.paper.a4-paginated .paper-page-content * {
+   color:#fff !important;
+ }
+ body.dark #paper.paper.a4-paginated .paper-page-content table,
+ body.dark-mode #paper.paper.a4-paginated .paper-page-content table,
+ [data-theme="dark"] #paper.paper.a4-paginated .paper-page-content table,
+ body.dark #paper.paper.a4-paginated .paper-page-content td,
+ body.dark-mode #paper.paper.a4-paginated .paper-page-content td,
+ [data-theme="dark"] #paper.paper.a4-paginated .paper-page-content td,
+ body.dark #paper.paper.a4-paginated .paper-page-content th,
+ body.dark-mode #paper.paper.a4-paginated .paper-page-content th,
+ [data-theme="dark"] #paper.paper.a4-paginated .paper-page-content th {
+   border-color:#bdbdbd !important;
+ }
+}
+@media print {
+ body.dark #paper.paper.a4-paginated .paper-page,
+ body.dark-mode #paper.paper.a4-paginated .paper-page,
+ [data-theme="dark"] #paper.paper.a4-paginated .paper-page {
+   background:#fff !important;
+   color:#111 !important;
+ }
+ body.dark #paper.paper.a4-paginated .paper-page-content,
+ body.dark-mode #paper.paper.a4-paginated .paper-page-content,
+ [data-theme="dark"] #paper.paper.a4-paginated .paper-page-content,
+ body.dark #paper.paper.a4-paginated .paper-page-content *,
+ body.dark-mode #paper.paper.a4-paginated .paper-page-content *,
+ [data-theme="dark"] #paper.paper.a4-paginated .paper-page-content * {
+   color:#111 !important;
+ }
+}
 </style>
 
 </body></html>
