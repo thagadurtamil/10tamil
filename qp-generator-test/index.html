@@ -1,5 +1,5 @@
 <!--
-VERSION 2026.12.14.245
+VERSION 2026.12.14.246
 BASE: Version 2026.12.14.244.
 CHANGE: Removed the redundant “Save as PDF” button and its dedicated click
 handler. The existing Print button remains and continues to prepare A4 pages,
@@ -5530,9 +5530,23 @@ $('print').onclick=async()=>{
  const button=$('print');if(button.dataset.q41Printing==='true')return;
  button.dataset.q41Printing='true';const oldText=button.textContent;
  try{
+  // Restore the unpaginated paper first, then inspect the selected Q41 record.
   unpaginateQuestionPaperA4();
-  if(document.querySelector('#paper .q41-form-appendix')){
-   button.textContent=uiLanguage==='en'?'Preparing PDF forms…':'PDF படிவங்கள் தயாராகின்றன…';
+  const activeSlots=$('pattern').value==='100'?paperSlots:customSlots;
+  const q41Slot=(activeSlots||[]).find(slot=>Number(slot.n)===41);
+  const q41Record=q41Slot?.items?.[0]?.record;
+  const q41Selected=!!q41Record;
+  const appendix=document.querySelector('#paper .q41-form-appendix[data-q41-pdf-url]');
+  if(q41Selected&&!appendix){
+   const message=uiLanguage==='en'
+    ?'Q41 is selected, but its Form Category (1–4) is missing in the Question Bank. Add the Q41 Form Category and generate the paper again. The paper was not printed, because the attached form could not be identified.'
+    :'வினா 41 தேர்ந்தெடுக்கப்பட்டுள்ளது. ஆனால் வினா வங்கியில் படிவ வகை (1–4) குறிப்பிடப்படவில்லை. படிவ வகையைச் சேர்த்து வினாத்தாளை மீண்டும் உருவாக்கவும். இணைக்க வேண்டிய படிவத்தை அடையாளம் காண முடியாததால் அச்சிடுதல் நிறுத்தப்பட்டது.';
+   alert(message);return;
+  }
+  if(appendix){
+   button.textContent=uiLanguage==='en'?'Preparing attached form…':'இணைக்கப்பட்ட படிவம் தயாராகிறது…';
+   // Allow the changed button label to paint before PDF.js starts loading/rendering.
+   await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
    await prepareQ41PdfAppendices();
   }
   fitPaperColumnLayouts();paginateQuestionPaperA4();activatePaperPrintMode();const examName=$('exam').value.trim()||'வினாத்தாள்';document.title=`பத்தாம் வகுப்பு - தமிழ் - ${examName}`;window.print();
