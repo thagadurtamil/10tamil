@@ -1,6 +1,15 @@
 <!--
+VERSION 2026.12.14.242
+BASE: User-approved Version 2026.12.14.241.
+FEATURE: Added direct Save as PDF using the existing html2pdf.js library.
+The export uses the existing A4-paginated paper, waits for TAU Marutham fonts
+and question images, and includes rendered Q41 PDF appendices. The original
+Print button and browser print workflow remain available as an alternative.
+No question generation, selection, Firebase, or question-bank logic changed.
+-->
+<!--
 VERSION 2026.12.14.241
-BASE: Uploaded Version 2026.12.14.240.
+BASE: User-approved Version 2026.12.14.240.
 UI FIX: Increase the Public Exam Questions heading to match the Generate Question
 Paper button typography. Reduce the Public Exam ON/OFF switch dimensions so its
 track and thumb are proportionate to the heading text. Only this filter heading
@@ -496,7 +505,7 @@ Visible headline version badge: 2026.12.08.96.
   PRESERVED: Home + Hamburger menu, question bank, paper generation, language/theme,
              print/PDF controls, Firebase configuration, and existing functionality.
 -->
-<meta name="generator-version" content="2026.12.12.182">
+<meta name="generator-version" content="2026.12.14.242">
 <!-- CHANGELOG 2026.12.06.17
 BUG FIX — MOBILE HAMBURGER MENU INTERACTION: The dropdown now escapes the horizontally
   scrolling navigation container, is positioned within the visible viewport, and
@@ -3279,6 +3288,22 @@ body.dark #customQuestionFilters .filter-panel-footer {
 }
 </style>
 
+<style id="v20261214-direct-pdf-download242">
+@media screen {
+ #paperActions .paper-action-buttons {display:flex!important;justify-content:center!important;align-items:center!important;flex-wrap:wrap!important;gap:10px!important}
+ #paperActions #downloadPdf,#paperActions #print {min-height:48px!important;padding:10px 14px!important;box-sizing:border-box!important;text-align:center!important;line-height:1.25!important}
+ #paperActions #downloadPdf {background:#16804a!important;color:#fff!important}
+ #paperActions #downloadPdf:hover {background:#11683c!important}
+ #paperActions #downloadPdf:focus-visible {outline:2px solid #8fc5ff;outline-offset:2px}
+}
+@media screen and (max-width:650px) {
+ #paperActions .paper-action-buttons {flex-direction:column!important;gap:9px!important}
+ #paperActions #downloadPdf,#paperActions #print {width:68vw!important;min-width:220px!important;max-width:320px!important;min-height:54px!important;margin:0 auto!important;font-size:16px!important;border-radius:10px!important}
+}
+@media screen and (max-width:360px) {
+ #paperActions #downloadPdf,#paperActions #print {width:78vw!important;min-width:0!important;max-width:300px!important;font-size:15px!important}
+}
+</style>
 </head><!-- CHANGELOG 2026.12.06.18
 BUG FIX — MOBILE MENU TAP:
 The menu is moved temporarily to the document body when opened on mobile,
@@ -3430,7 +3455,7 @@ MOBILE NAVIGATION:
 <button type="button" class="manual-master noprint hidden" id="manualMaster" aria-pressed="false">🔒 பூட்டப்பட்டுள்ளது / Locked — திருத்த Edit அழுத்தவும்</button>
 <div id="paper" class="paper"></div>
 
-<div class="paper-controls noprint" id="paperActions"><div class="paper-action-buttons"><button class="secondary" id="print">அச்சிடு / Print</button></div></div></section>
+<div class="paper-controls noprint" id="paperActions"><div class="paper-action-buttons"><button type="button" id="downloadPdf">PDF ஆகச் சேமிக்க / Save as PDF</button><button class="secondary" id="print">அச்சிடு / Print</button></div></div></section>
 </main>
 
 
@@ -4584,7 +4609,7 @@ const uiTamilToEnglish={
 'உருவாக்கப்படும் வினாக்களின் மொத்த மதிப்பெண்கள்: ':'Calculated Marks: ','மொத்த வினாக்கள்: ':'Total Questions: ',
 'நிலையான முறை: 100 மதிப்பெண்கள் · 3 மணி நேரம் · 45 வினாக்கள். தேர்வு வினாக்கள் ஒவ்வொரு தலைப்பிலிருந்தும் சீரற்ற முறையில் எடுக்கப்படும்.':'Standard pattern: 100 marks · 3 hours · 45 questions. Questions are selected randomly from each category.',
 'வினாத்தாளை உருவாக்குக':'Generate Question Paper','வினாத்தாள் முன்னோட்டம்':'Question Paper Preview',
-'மீண்டும் சீரமைக்க':'Regenerate','அச்சிடு / Print':'Print','பல வினாத்தாள் தொகுப்புகள் / Multiple Question Paper Sets':'Multiple Question Paper Sets','தொகுப்புகளின் எண்ணிக்கை / Number of sets:':'Number of sets:','எந்தப் பகுதிகளை வரிசை மாற்றம் செய்ய வேண்டும்? / Select sections to shuffle:':'Select sections to shuffle:','அனைத்தையும் தேர்வு செய்க / Select all':'Select all','தேர்வை நீக்குக / Clear all':'Clear all','தேர்ந்தெடுத்த தலைப்புகளுக்குள் மட்டுமே வினாக்களின் வரிசை மாற்றப்படும். தேர்வு செய்யாத தலைப்புகள் அதே வரிசையில் இருக்கும். / Only questions within ticked sections are shuffled. Unticked sections keep their original order.':'Only questions within ticked sections are shuffled. Unticked sections keep their original order.',
+'மீண்டும் சீரமைக்க':'Regenerate','அச்சிடு / Print':'Print','PDF ஆகச் சேமிக்க / Save as PDF':'Save as PDF','பல வினாத்தாள் தொகுப்புகள் / Multiple Question Paper Sets':'Multiple Question Paper Sets','தொகுப்புகளின் எண்ணிக்கை / Number of sets:':'Number of sets:','எந்தப் பகுதிகளை வரிசை மாற்றம் செய்ய வேண்டும்? / Select sections to shuffle:':'Select sections to shuffle:','அனைத்தையும் தேர்வு செய்க / Select all':'Select all','தேர்வை நீக்குக / Clear all':'Clear all','தேர்ந்தெடுத்த தலைப்புகளுக்குள் மட்டுமே வினாக்களின் வரிசை மாற்றப்படும். தேர்வு செய்யாத தலைப்புகள் அதே வரிசையில் இருக்கும். / Only questions within ticked sections are shuffled. Unticked sections keep their original order.':'Only questions within ticked sections are shuffled. Unticked sections keep their original order.',
 'ஒவ்வொரு வினாவையும் அதே மதிப்பெண் வகையிலிருந்து மாற்றலாம்.':'Each question can be replaced from the same marks group.',
 'ஆசிரியர் உள்நுழைவு':'Teacher Login','மார்ச் 2026 · Firebase Question Bank · TAU Marutham':'March 2026 · Firebase Question Bank · TAU Marutham',
 'கணினி / கைப்பேசி காட்சி':'Desktop / Mobile View','தோற்றத்தை மாற்றுக':'Change Appearance','மொழியை மாற்றுக':'Change Language','பின்னால் செல்ல':'Go Back','உதவி கையேடு':'User Manual','முகப்பு':'Home','பிற அமைப்புகள்':'More Options',
@@ -4593,7 +4618,7 @@ const uiTamilToEnglish={
 'தேர்ந்தெடுத்த பாடங்களில் ஏதேனும் ஒன்று மற்றும் தேர்ந்தெடுத்த பகுதிகளில் ஏதேனும் ஒன்று பொருந்தும் வினாக்கள் மட்டுமே தனிப்பயன் வினாத்தாளில் பயன்படுத்தப்படும்.':'Only questions matching at least one selected lesson and one selected portion will be used in the custom paper.',
 'பொது வினா வங்கி தயார்.':'Public question bank is ready.','பொது வினா வங்கி ஏற்றப்பட்டது.':'Public question bank loaded.','ஆசிரியர் நிர்வாகம்':'Teacher Administration','ஆசிரியர் வினா வங்கியை ஏற்றுகிறது…':'Loading teacher question bank…',
 'பதிவுகள்':'records','தலைப்புகள்':'Categories','வினா வங்கி':'Question Bank','வெற்றிகரமாக வெளியிடப்பட்டது.':'Published successfully.','வெளியிட முடியவில்லை:':'Could not publish:',
-'அச்சிடு':'Print','மீண்டும் சீரமைக்க':'Regenerate','அசல் வரிசையை மீட்டமைக்க':'Restore Original Order','தேர்ந்தெடுத்த பகுதிகளை Shuffle செய்க':'Shuffle Selected Sections','தொகுப்புகளை உருவாக்குக':'Create Sets',
+'அச்சிடு':'Print','PDF ஆகச் சேமிக்க':'Save as PDF','மீண்டும் சீரமைக்க':'Regenerate','அசல் வரிசையை மீட்டமைக்க':'Restore Original Order','தேர்ந்தெடுத்த பகுதிகளை Shuffle செய்க':'Shuffle Selected Sections','தொகுப்புகளை உருவாக்குக':'Create Sets',
 'ஆசிரியர் கருத்து':'Teacher Feedback','பெயர்':'Name','தொடர்பு எண்':'Contact Number','பதவி':'Designation','பிற பதவி':'Other Designation','பள்ளி':'School','நகரம்':'City','மாவட்டம்':'District','கருத்து':'Feedback','பரிந்துரை':'Suggestion','பிற':'Other','தேர்வு செய்க':'Select','மாவட்டத்தைத் தேர்வு செய்க':'Select District',
 'பட்டதாரி ஆசிரியர்':'Graduate Teacher','முதுகலை ஆசிரியர்':'Post Graduate Teacher','மற்றவை':'Other','WhatsApp மூலம் அனுப்புக':'Send via WhatsApp','WhatsApp திறந்ததும் செய்தியைச் சரிபார்த்து Send அழுத்தவும்.':'After WhatsApp opens, review the message and tap Send.',
 'பயனர் கையேடு':'User Manual','PDF பதிவிறக்கம்':'Download PDF','தொடங்குவதற்கு முன்':'Before You Start','பொதுவான அமைப்புகள்':'Common Setup','நிலையான 100 மதிப்பெண் வினாத்தாள்':'Standard 100-Mark Paper','தனிப்பயன் 50 மதிப்பெண் வினாத்தாள்':'Customised 50-Mark Paper','தனிப்பயன் 25 மதிப்பெண் வினாத்தாள்':'Customised 25-Mark Paper','முன்னோட்டம், மாற்று வினா, PDF மற்றும் Word':'Preview, Replacement, PDF and Word','பொதுவான பிழைகள் மற்றும் தீர்வுகள்':'Common Issues and Fixes','இறுதி சரிபார்ப்பு பட்டியல்':'Final Checklist',
@@ -4672,7 +4697,7 @@ const uiExtraTamilToEnglish={
  'ஒரே வினாவை இருமுறை தேர்ந்தெடுக்க முடியாது.':'The same question cannot be selected twice.',
  'வரிசை மாற்ற வேண்டிய பகுதியைத் தேர்ந்தெடுக்கவும்.':'Select a section to shuffle.',
  'முதலில் வினாத்தாளை உருவாக்கவும்.':'Generate the question paper first.',
- 'அச்சிடு':'Print','மீண்டும் சீரமைக்க':'Regenerate','அசல் வரிசையை மீட்டமைக்க':'Restore Original Order',
+ 'அச்சிடு':'Print','PDF ஆகச் சேமிக்க':'Save as PDF','மீண்டும் சீரமைக்க':'Regenerate','அசல் வரிசையை மீட்டமைக்க':'Restore Original Order',
  'தேர்ந்தெடுத்த பகுதிகளை Shuffle செய்க':'Shuffle Selected Sections','தொகுப்புகளை உருவாக்குக':'Create Sets',
  'ஆசிரியர் கருத்து / Teacher Feedback':'Teacher Feedback','பெயர் / Name *':'Name *','தொடர்பு எண் / Contact No. *':'Contact Number *',
  'பதவி / Designation *':'Designation *','பள்ளி / School *':'School *','நகரம் / City *':'City *','மாவட்டம் / District *':'District *',
@@ -5494,6 +5519,97 @@ function paginateQuestionPaperA4(){
   }
  }finally{a4PaginationInProgress=false;}
 }
+
+/* VERSION 2026.12.14.242 — direct PDF download, retaining browser Print as an alternative. */
+$('downloadPdf').onclick=async()=>{
+ const button=$('downloadPdf');
+ if(button.dataset.pdfBusy==='true')return;
+ button.dataset.pdfBusy='true';
+ const oldText=button.textContent;
+ const paper=$('paper');
+ let printModeWasActive=document.body.classList.contains('paper-print-mode');
+ try{
+  if(typeof window.html2pdf!=='function')throw new Error(uiLanguage==='en'?'The PDF download library could not be loaded. Check your internet connection and try again.':'PDF பதிவிறக்க நூலகத்தை ஏற்ற முடியவில்லை. இணைய இணைப்பைச் சரிபார்த்து மீண்டும் முயற்சிக்கவும்.');
+  unpaginateQuestionPaperA4();
+  if(document.querySelector('#paper .q41-form-appendix')){
+   button.textContent=uiLanguage==='en'?'Preparing PDF forms…':'PDF படிவங்கள் தயாராகின்றன…';
+   await prepareQ41PdfAppendices();
+  }
+  fitPaperColumnLayouts();
+  paginateQuestionPaperA4();
+  activatePaperPrintMode();
+  button.textContent=uiLanguage==='en'?'Creating PDF…':'PDF உருவாக்கப்படுகிறது…';
+  if(document.fonts?.ready)await document.fonts.ready;
+  const images=[...paper.querySelectorAll('img')];
+  await Promise.all(images.map(img=>{
+   if(img.complete)return Promise.resolve();
+   return new Promise(resolve=>{img.onload=img.onerror=resolve;});
+  }));
+  const examName=$('exam').value.trim()||'Tamil_Question_Paper';
+  const safeName=examName.replace(/[\\/:*?"<>|]+/g,'_').replace(/\s+/g,'_').slice(0,70)||'Tamil_Question_Paper';
+  const options={
+   margin:0,
+   filename:`${safeName}.pdf`,
+   image:{type:'jpeg',quality:0.98},
+   html2canvas:{
+    scale:2,useCORS:true,allowTaint:false,backgroundColor:'#ffffff',logging:false,scrollX:0,scrollY:0,
+    onclone:(clonedDoc)=>{
+     const clonedPaper=clonedDoc.getElementById('paper');
+     if(!clonedPaper)return;
+     clonedDoc.body.classList.add('paper-print-mode');
+     clonedPaper.style.setProperty('display','block','important');
+     clonedPaper.style.setProperty('width','210mm','important');
+     clonedPaper.style.setProperty('max-width','210mm','important');
+     clonedPaper.style.setProperty('min-width','210mm','important');
+     clonedPaper.style.setProperty('margin','0','important');
+     clonedPaper.style.setProperty('padding','0','important');
+     clonedPaper.style.setProperty('zoom','1','important');
+     clonedPaper.style.setProperty('transform','none','important');
+     clonedPaper.style.setProperty('background','#ffffff','important');
+     clonedPaper.style.setProperty('color','#111111','important');
+     clonedPaper.querySelectorAll('.paper-page-stack').forEach(el=>{
+      el.style.setProperty('display','block','important');
+      el.style.setProperty('width','210mm','important');
+      el.style.setProperty('gap','0','important');
+      el.style.setProperty('margin','0','important');
+     });
+     clonedPaper.querySelectorAll('.paper-page').forEach(el=>{
+      el.style.setProperty('display','block','important');
+      el.style.setProperty('width','210mm','important');
+      el.style.setProperty('min-width','210mm','important');
+      el.style.setProperty('max-width','210mm','important');
+      el.style.setProperty('height','297mm','important');
+      el.style.setProperty('min-height','297mm','important');
+      el.style.setProperty('max-height','297mm','important');
+      el.style.setProperty('padding','7mm 13mm','important');
+      el.style.setProperty('margin','0','important');
+      el.style.setProperty('border','0','important');
+      el.style.setProperty('box-shadow','none','important');
+      el.style.setProperty('transform','none','important');
+      el.style.setProperty('overflow','hidden','important');
+      el.style.setProperty('background','#ffffff','important');
+      el.style.setProperty('color','#111111','important');
+     });
+     clonedPaper.querySelectorAll('.multi-paper-set').forEach(el=>{
+      el.style.setProperty('width','210mm','important');
+      el.style.setProperty('margin','0','important');
+      el.style.setProperty('padding','0','important');
+     });
+    }
+   },
+   jsPDF:{unit:'mm',format:'a4',orientation:'portrait',compress:true},
+   pagebreak:{mode:['css','legacy'],avoid:['.paper-page','.paperq','.q41-pdf-page']}
+  };
+  await window.html2pdf().set(options).from(paper).save();
+ }catch(error){
+  console.error('Direct PDF download failed:',error);
+  alert((uiLanguage==='en'?'Could not create the PDF. ':'PDF உருவாக்க முடியவில்லை. ')+(error?.message||String(error))+'\n'+(uiLanguage==='en'?'You can still use the Print button as an alternative.':'மாற்று வழியாக Print பொத்தானைப் பயன்படுத்தலாம்.'));
+ }finally{
+  if(!printModeWasActive)restorePaperPreviewMode();
+  button.dataset.pdfBusy='false';
+  button.textContent=oldText;
+ }
+};
 
 $('print').onclick=async()=>{
  const button=$('print');if(button.dataset.q41Printing==='true')return;
@@ -6732,7 +6848,7 @@ UI UPDATE:
  #paper .paper-page-content{height:100%!important;max-height:100%!important;overflow:hidden!important}
 }
 </style>
-<span id="appVersionBadge" aria-label="Version 2026.12.14.241"><span>Version</span><span class="version-number">2026.12.14.241</span></span>
+<span id="appVersionBadge" aria-label="Version 2026.12.14.242"><span>Version</span><span class="version-number">2026.12.14.242</span></span>
 
 <script id="v20261213220-three-filter-columns">
 (function(){
@@ -7813,6 +7929,9 @@ body.dark #previewActionBar229 .action-caption229{color:#e5efff}
   #setupCard #publicExamFilterBar > strong {font-size:16px !important}
 }
 </style>
+
+
+
 
 </body></html>
 
