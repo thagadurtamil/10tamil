@@ -1,19 +1,12 @@
 <!--
-VERSION 2026.12.14.249
-BASE: Version 2026.12.14.248.
-FIX: Make Q41 Form Category lookup tolerate empty category aliases and read the
-first valid category value (1–4) from supported category fields. This prevents an
-empty q41FormCategory field from masking a populated compatibility field. Preserve
-Version .248 Q41 PDF loading, A4 pagination and extra-blank-page corrections.
+VERSION 2026.12.14.250
+BASE: Version 2026.12.14.249 (Q41 category parser restored from proven Version 2026.12.14.247).
+FIX: Restore the exact Q41 Form Category lookup used by Version .247, which successfully
+identified and printed the attached form. Retain Version .248's extra-page correction:
+remove redundant inner PDF page-break rules and remove the trailing branding note when
+Q41 is attached. No Question Bank/Firebase data or PDF loading logic changed.
 
-VERSION 2026.12.14.247
-BASE: Version 2026.12.14.246.
-FIX: Restore the clear “Preparing form…” status on the Print button while Q41
-PDF forms are being loaded and rendered. Keep the two-frame repaint before PDF.js
-starts so the status is visible on slower mobile devices. The Q41 category check,
-missing-category warning, A4 pagination, native print flow, question generation,
-selection, Firebase and question-bank logic are unchanged.
--->
+
 <!--
 VERSION 2026.12.14.242
 BASE: User-approved Version 2026.12.14.241.
@@ -4442,22 +4435,9 @@ function generateCustom(lockedSnapshots=[],excludedIds=[]){
 // Q41 appendix: the selected Q41 record determines which repository PDF is attached.
 // QBM will populate q41FormCategory (1-4). Aliases are accepted for compatibility.
 function q41FormCategoryFromRecord(r){
- if(!r||typeof r!=='object')return '';
- // Do not let an empty primary field hide a populated compatibility alias.
- const aliases=['q41FormCategory','formCategory','q41FormType','attachedFormCategory'];
- const values=[];
- for(const key of aliases){if(r[key]!==undefined&&r[key]!==null)values.push(r[key]);}
- // Also tolerate harmless differences in field-name casing or separators.
- const wanted=new Set(aliases.map(key=>key.toLowerCase()));
- for(const [key,value] of Object.entries(r)){
-  const normalized=String(key).toLowerCase().replace(/[^a-z0-9]/g,'');
-  if(wanted.has(normalized)&&value!==undefined&&value!==null)values.push(value);
- }
- for(const value of values){
-  const match=String(value).trim().match(/(?:^|\D)([1-4])(?:\D|$)/);
-  if(match)return match[1];
- }
- return '';
+ const raw=r?.q41FormCategory??r?.formCategory??r?.q41FormType??r?.attachedFormCategory??'';
+ const n=String(raw).match(/[1-4]/);
+ return n?n[0]:'';
 }
 function q41AppendixHtml(slots){
  const slot=(slots||[]).find(x=>Number(x.n)===41);
@@ -6802,7 +6782,7 @@ UI UPDATE:
  #paper .paper-page-content{height:100%!important;max-height:100%!important;overflow:hidden!important}
 }
 </style>
-<span id="appVersionBadge" aria-label="Version 2026.12.14.249"><span>Version</span><span class="version-number">2026.12.14.249</span></span>
+<span id="appVersionBadge" aria-label="Version 2026.12.14.250"><span>Version</span><span class="version-number">2026.12.14.250</span></span>
 
 <script id="v20261213220-three-filter-columns">
 (function(){
