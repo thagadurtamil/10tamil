@@ -1,4 +1,13 @@
 <!--
+VERSION 2026.12.14.248
+BASE: Version 2026.12.14.247.
+FIX: Prevent Q41 attached forms from creating an extra blank page after the form by
+removing the redundant inner PDF page-break rules; A4 pagination already creates
+one fixed-height page per attached form page. Remove the trailing generator branding
+note when Q41 is attached so it cannot spill onto a separate mostly-empty page.
+Q41 category detection, form loading, question paper pagination, question selection,
+Firebase and question-bank logic remain unchanged.
+
 VERSION 2026.12.14.247
 BASE: Version 2026.12.14.246.
 FIX: Restore the clear “Preparing form…” status on the Print button while Q41
@@ -5548,6 +5557,9 @@ $('print').onclick=async()=>{
    // Allow the changed button label to paint before PDF.js starts loading/rendering.
    await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
    await prepareQ41PdfAppendices();
+   // The Q41 form is the final printed attachment. Do not leave the generator
+   // branding note after it, where it would be pushed onto an otherwise blank page.
+   document.querySelectorAll('#paper > .smallnote, #paper .multi-paper-set > .smallnote').forEach(note=>note.remove());
   }
   fitPaperColumnLayouts();paginateQuestionPaperA4();activatePaperPrintMode();const examName=$('exam').value.trim()||'வினாத்தாள்';document.title=`பத்தாம் வகுப்பு - தமிழ் - ${examName}`;window.print();
  }catch(error){
@@ -6665,8 +6677,10 @@ UI UPDATE:
 .q41-pdf-page:last-child{break-after:auto;page-break-after:auto}
 .q41-pdf-page img{display:block;width:100%;height:auto;max-height:270mm;object-fit:contain}
 @media print{
- .q41-form-appendix{break-before:page!important;page-break-before:always!important}
- .q41-pdf-page{break-after:page!important;page-break-after:always!important}
+ /* A4 pagination already places each attached PDF page on its own sheet.
+    Do not add CSS page breaks inside those fixed-height sheets. */
+ .q41-form-appendix{break-before:auto!important;page-break-before:auto!important}
+ .q41-pdf-page{break-after:auto!important;page-break-after:auto!important}
  .q41-pdf-page:last-child{break-after:auto!important;page-break-after:auto!important}
  .q41-pdf-page img{max-height:270mm!important}
 }
