@@ -5520,7 +5520,7 @@ function paginateQuestionPaperA4(){
  }finally{a4PaginationInProgress=false;}
 }
 
-/* VERSION 2026.12.14.242 — direct PDF download, retaining browser Print as an alternative. */
+/* VERSION 2026.12.14.243 — direct PDF export uses a desktop-sized capture viewport and strict A4 page styling to prevent mobile CSS from compressing Tamil text. Browser Print remains unchanged. */
 $('downloadPdf').onclick=async()=>{
  const button=$('downloadPdf');
  if(button.dataset.pdfBusy==='true')return;
@@ -5552,11 +5552,15 @@ $('downloadPdf').onclick=async()=>{
    filename:`${safeName}.pdf`,
    image:{type:'jpeg',quality:0.98},
    html2canvas:{
-    scale:2,useCORS:true,allowTaint:false,backgroundColor:'#ffffff',logging:false,scrollX:0,scrollY:0,
+    scale:2,useCORS:true,allowTaint:false,backgroundColor:'#ffffff',logging:false,scrollX:0,scrollY:0,windowWidth:1200,windowHeight:1600,
     onclone:(clonedDoc)=>{
      const clonedPaper=clonedDoc.getElementById('paper');
      if(!clonedPaper)return;
      clonedDoc.body.classList.add('paper-print-mode');
+     /* Use desktop CSS breakpoints during capture even when the real device is a phone. */
+     clonedDoc.documentElement.style.setProperty('width','1200px','important');
+     clonedDoc.body.style.setProperty('width','1200px','important');
+     clonedDoc.body.style.setProperty('min-width','1200px','important');
      clonedPaper.style.setProperty('display','block','important');
      clonedPaper.style.setProperty('width','210mm','important');
      clonedPaper.style.setProperty('max-width','210mm','important');
@@ -5588,6 +5592,18 @@ $('downloadPdf').onclick=async()=>{
       el.style.setProperty('transform','none','important');
       el.style.setProperty('overflow','hidden','important');
       el.style.setProperty('background','#ffffff','important');
+      el.style.setProperty('color','#111111','important');
+      el.style.setProperty('zoom','1','important');
+     });
+     clonedPaper.querySelectorAll('.paper-page-content').forEach(el=>{
+      el.style.setProperty('width','100%','important');
+      el.style.setProperty('height','100%','important');
+      el.style.setProperty('max-height','100%','important');
+      el.style.setProperty('overflow','hidden','important');
+      el.style.setProperty('background','#ffffff','important');
+      el.style.setProperty('color','#111111','important');
+     });
+     clonedPaper.querySelectorAll('.paper-page-content, .paper-page-content *').forEach(el=>{
       el.style.setProperty('color','#111111','important');
      });
      clonedPaper.querySelectorAll('.multi-paper-set').forEach(el=>{
@@ -6848,7 +6864,7 @@ UI UPDATE:
  #paper .paper-page-content{height:100%!important;max-height:100%!important;overflow:hidden!important}
 }
 </style>
-<span id="appVersionBadge" aria-label="Version 2026.12.14.242"><span>Version</span><span class="version-number">2026.12.14.242</span></span>
+<span id="appVersionBadge" aria-label="Version 2026.12.14.243"><span>Version</span><span class="version-number">2026.12.14.243</span></span>
 
 <script id="v20261213220-three-filter-columns">
 (function(){
