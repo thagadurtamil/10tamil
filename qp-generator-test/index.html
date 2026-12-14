@@ -1,4 +1,12 @@
 <!--
+VERSION 2026.12.14.240
+BASE: User-approved Version 2026.12.14.240.
+CHANGE: Restore flex layout for the Generate Question Paper button after the
+compact setup CSS had overridden it with display:block. Icon and label are
+vertically and horizontally centered together. Button dimensions, form layout,
+generation logic, preview scaling and print margins remain unchanged.
+-->
+<!--
 VERSION 2026.12.14.239
 BASE: User-approved setup layout appearance from Version 2026.12.14.238.
 CHANGE: Print/PDF page content now has equal 7mm top and bottom margins on
@@ -6715,7 +6723,7 @@ UI UPDATE:
  #paper .paper-page-content{height:100%!important;max-height:100%!important;overflow:hidden!important}
 }
 </style>
-<span id="appVersionBadge" aria-label="Version 2026.12.14.239"><span>Version</span><span class="version-number">2026.12.14.239</span></span>
+<span id="appVersionBadge" aria-label="Version 2026.12.14.240"><span>Version</span><span class="version-number">2026.12.14.240</span></span>
 
 <script id="v20261213220-three-filter-columns">
 (function(){
@@ -7720,6 +7728,26 @@ body.dark #previewActionBar229 .action-caption229{color:#e5efff}
     padding-top:7mm !important;
     padding-bottom:7mm !important;
   }
+}
+</style>
+
+
+<style id="v20261214-generate-button-center240">
+#setupCard > #generate {
+  display:flex !important;
+  flex-direction:row !important;
+  align-items:center !important;
+  justify-content:center !important;
+  gap:10px !important;
+  text-align:center !important;
+  line-height:1.2 !important;
+  box-sizing:border-box !important;
+}
+#setupCard > #generate::before {
+  display:block !important;
+  flex:0 0 21px !important;
+  align-self:center !important;
+  margin:0 !important;
 }
 </style>
 
