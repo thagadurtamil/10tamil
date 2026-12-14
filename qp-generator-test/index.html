@@ -1,4 +1,15 @@
 <!--
+VERSION 2026.12.14.263
+BASE: Version 2026.12.14.262.
+ROOT-CAUSE FIX: .262's 296mm override was inserted in the head, but later print
+CSS in the document body still declared .paper-page height/min-height/max-height
+as 297mm !important. That later rule won the cascade and preserved the overflow.
+Add the final print override at the end of the document, after all legacy styles,
+targeting both single and multi-set A4 page sheets. Set physical sheet dimensions
+to 296mm, zero external margins and no forced after-break. Keep internal padding
+7mm/13mm and preserve first-page margin and empty-sheet cleanup.
+-->
+<!--
 VERSION 2026.12.14.262
 BASE: Version 2026.12.14.261.
 FIX: Remove a trailing empty A4 sheet based on meaningful rendered content,
@@ -6870,7 +6881,7 @@ UI UPDATE:
  #paper .paper-page-content{height:100%!important;max-height:100%!important;overflow:hidden!important}
 }
 </style>
-<span id="appVersionBadge" aria-label="Version 2026.12.14.262"><span>Version</span><span class="version-number">2026.12.14.262</span></span>
+<span id="appVersionBadge" aria-label="Version 2026.12.14.263"><span>Version</span><span class="version-number">2026.12.14.263</span></span>
 
 <script id="v20261213220-three-filter-columns">
 (function(){
@@ -7954,6 +7965,59 @@ body.dark #previewActionBar229 .action-caption229{color:#e5efff}
 
 
 
+
+
+<style id="final-authoritative-a4-print-fix-v263">
+@media print {
+  @page { size: A4 portrait; margin: 0 !important; }
+
+  #paper.paper.a4-paginated > .paper-page,
+  #paper.paper.a4-paginated > .paper-page-stack > .paper-page,
+  #paper .multi-paper-set.a4-paginated > .paper-page,
+  #paper .multi-paper-set.a4-paginated > .paper-page-stack > .paper-page {
+    display: block !important;
+    box-sizing: border-box !important;
+    width: 210mm !important;
+    height: 296mm !important;
+    min-height: 296mm !important;
+    max-height: 296mm !important;
+    flex: none !important;
+    margin: 0 !important;
+    padding: 7mm 13mm !important;
+    border: 0 !important;
+    box-shadow: none !important;
+    overflow: hidden !important;
+    transform: none !important;
+    break-before: auto !important;
+    page-break-before: auto !important;
+    break-after: auto !important;
+    page-break-after: auto !important;
+  }
+
+  #paper.paper.a4-paginated > .paper-page + .paper-page,
+  #paper .multi-paper-set.a4-paginated > .paper-page + .paper-page {
+    break-before: auto !important;
+    page-break-before: auto !important;
+  }
+
+  #paper.paper.a4-paginated .paper-page-content,
+  #paper .multi-paper-set.a4-paginated .paper-page-content {
+    box-sizing: border-box !important;
+    height: 100% !important;
+    max-height: 100% !important;
+    overflow: hidden !important;
+  }
+
+  #paper.paper.a4-paginated .paper-page-stack,
+  #paper .multi-paper-set.a4-paginated .paper-page-stack {
+    display: block !important;
+    width: 210mm !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    gap: 0 !important;
+  }
+}
+</style>
 
 </body></html>
 
