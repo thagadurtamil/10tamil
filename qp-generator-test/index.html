@@ -5536,7 +5536,17 @@ $('print').onclick=async()=>{
   const q41Slot=(activeSlots||[]).find(slot=>Number(slot.n)===41);
   const q41Record=q41Slot?.items?.[0]?.record;
   const q41Selected=!!q41Record;
-  const appendix=document.querySelector('#paper .q41-form-appendix[data-q41-pdf-url]');
+  let appendix=document.querySelector('#paper .q41-form-appendix[data-q41-pdf-url]');
+  // The preview may not contain the appendix even though the selected slot still
+  // has its Question Bank record. Rebuild it from that record before reporting
+  // a missing category; this keeps validation tied to the actual selected record.
+  if(q41Selected&&!appendix){
+   const rebuiltAppendix=q41AppendixHtml(activeSlots);
+   if(rebuiltAppendix){
+    $('paper').insertAdjacentHTML('beforeend',rebuiltAppendix);
+    appendix=document.querySelector('#paper .q41-form-appendix[data-q41-pdf-url]');
+   }
+  }
   if(q41Selected&&!appendix){
    const message=uiLanguage==='en'
     ?'Q41 is selected, but its Form Category (1–4) is missing in the Question Bank. Add the Q41 Form Category and generate the paper again. The paper was not printed, because the attached form could not be identified.'
@@ -6782,7 +6792,7 @@ UI UPDATE:
  #paper .paper-page-content{height:100%!important;max-height:100%!important;overflow:hidden!important}
 }
 </style>
-<span id="appVersionBadge" aria-label="Version 2026.12.14.250"><span>Version</span><span class="version-number">2026.12.14.250</span></span>
+<span id="appVersionBadge" aria-label="Version 2026.12.14.251"><span>Version</span><span class="version-number">2026.12.14.251</span></span>
 
 <script id="v20261213220-three-filter-columns">
 (function(){
