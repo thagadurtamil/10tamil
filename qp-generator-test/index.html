@@ -1,11 +1,11 @@
 <!--
-VERSION 2026.12.14.254
+VERSION 2026.12.14.255
 BASE: Version 2026.12.14.246.
-FIX: Address the trailing blank page in native browser printing. The A4
-pagination creates fixed-height .paper-page sheets; reduce the print sheet
-height from 297mm to 296.5mm to avoid Chromium/print pixel-rounding overflow.
-Keep the last sheet's page-break-after explicitly set to auto. No question
-selection, Q41 category, PDF attachment, Firebase, or preview-layout logic changed.
+FIX: Target the trailing blank page in native Chrome printing. Normalize the
+print root (html/body/main/preview card) to zero margins and auto height, prevent
+the A4 paper wrapper from contributing an extra page, and keep every paginated
+sheet as a single non-splitting block. Remove empty trailing A4 page nodes before
+print. Q41 attachment/category and Firebase logic are unchanged.
 -->
 <!--
 VERSION 2026.12.14.246
@@ -5535,6 +5535,22 @@ function paginateQuestionPaperA4(){
  }finally{a4PaginationInProgress=false;}
 }
 
+
+function removeTrailingEmptyA4Pages(){
+ const paper=$('paper');if(!paper)return;
+ const containers=paper.querySelectorAll(':scope > .multi-paper-set, :scope');
+ containers.forEach(container=>{
+  const pages=[...container.querySelectorAll(':scope > .paper-page')];
+  while(pages.length){
+   const page=pages[pages.length-1];
+   const content=page.querySelector(':scope > .paper-page-content');
+   if(content && content.childNodes.length)break;
+   page.remove();pages.pop();
+  }
+  container.dataset.a4Pages=String(container.querySelectorAll(':scope > .paper-page').length);
+ });
+}
+
 $('print').onclick=async()=>{
  const button=$('print');if(button.dataset.q41Printing==='true')return;
  button.dataset.q41Printing='true';const oldText=button.textContent;
@@ -5558,7 +5574,7 @@ $('print').onclick=async()=>{
    await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
    await prepareQ41PdfAppendices();
   }
-  fitPaperColumnLayouts();paginateQuestionPaperA4();activatePaperPrintMode();const examName=$('exam').value.trim()||'வினாத்தாள்';document.title=`பத்தாம் வகுப்பு - தமிழ் - ${examName}`;window.print();
+  fitPaperColumnLayouts();paginateQuestionPaperA4();removeTrailingEmptyA4Pages();activatePaperPrintMode();const examName=$('exam').value.trim()||'வினாத்தாள்';document.title=`பத்தாம் வகுப்பு - தமிழ் - ${examName}`;window.print();
  }catch(error){
   console.error('Q41 PDF preparation failed:',error);
   alert((uiLanguage==='en'?'The attached Q41 PDF could not be prepared for printing. ':'Q41 PDF படிவத்தை அச்சிடத் தயாரிக்க முடியவில்லை. ')+error.message+'\n'+(uiLanguage==='en'?'Please check the PDF links and internet connection.':'PDF இணைப்புகள் மற்றும் இணைய இணைப்பைச் சரிபார்க்கவும்.'));
@@ -6772,7 +6788,7 @@ UI UPDATE:
  #paper .paper-page-stack{width:210mm!important;display:block!important;gap:0!important}
  #paper .paper-page{
   display:block!important;box-sizing:border-box!important;
-  width:210mm!important;height:296.5mm!important;min-height:296.5mm!important;max-height:296.5mm!important;
+  width:210mm!important;height:297mm!important;min-height:297mm!important;max-height:297mm!important;
   margin:0!important;padding:7mm 13mm 7mm!important;border:0!important;box-shadow:none!important;
   overflow:hidden!important;transform:none!important;flex:none!important;
   break-after:auto!important;page-break-after:auto!important;
@@ -6783,11 +6799,75 @@ UI UPDATE:
  /* v.210 margin behaviour: first page top 0mm; following pages top 7mm; bottom 7mm; sides 13mm. */
  #paper .paper-page:first-child{padding:7mm 13mm 7mm!important}
  #paper .paper-page + .paper-page{padding:7mm 13mm 7mm!important;break-before:auto!important;page-break-before:auto!important}
- #paper .paper-page:last-child{break-after:auto!important;page-break-after:auto!important}
  #paper .paper-page-content{height:100%!important;max-height:100%!important;overflow:hidden!important}
 }
+
 </style>
-<span id="appVersionBadge" aria-label="Version 2026.12.14.254"><span>Version</span><span class="version-number">2026.12.14.254</span></span>
+<style id="trailing-blank-page-fix-v255">
+@media print {
+  @page { size: A4 portrait; margin: 0 !important; }
+  html, body {
+    width: 210mm !important;
+    height: auto !important;
+    min-height: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    overflow: visible !important;
+  }
+  body.paper-print-mode,
+  body.paper-print-mode main,
+  body.paper-print-mode .card#previewCard {
+    height: auto !important;
+    min-height: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    overflow: visible !important;
+    break-after: auto !important;
+    page-break-after: auto !important;
+  }
+  #paper.paper.a4-paginated {
+    display: block !important;
+    width: 210mm !important;
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    overflow: visible !important;
+    break-after: auto !important;
+    page-break-after: auto !important;
+  }
+  #paper.paper.a4-paginated > .paper-page {
+    box-sizing: border-box !important;
+    display: block !important;
+    width: 210mm !important;
+    height: 296mm !important;
+    min-height: 296mm !important;
+    max-height: 296mm !important;
+    margin: 0 !important;
+    padding: 7mm 13mm !important;
+    overflow: hidden !important;
+    position: relative !important;
+    break-inside: avoid !important;
+    page-break-inside: avoid !important;
+    break-after: auto !important;
+    page-break-after: auto !important;
+  }
+  #paper.paper.a4-paginated > .paper-page:last-child {
+    break-after: auto !important;
+    page-break-after: auto !important;
+  }
+  #paper.paper.a4-paginated > .paper-page > .paper-page-content {
+    box-sizing: border-box !important;
+    width: 100% !important;
+    height: 100% !important;
+    min-height: 0 !important;
+    max-height: 100% !important;
+    overflow: hidden !important;
+  }
+}
+</style>
+<span id="appVersionBadge"  aria-label="Version 2026.12.14.255"><span>Version</span><span class="version-number">2026.12.14.255</span></span>
 
 <script id="v20261213220-three-filter-columns">
 (function(){
