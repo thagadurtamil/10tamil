@@ -1,4 +1,14 @@
 <!--
+VERSION 2026.12.14.261
+BASE: Version 2026.12.14.260.
+FIX: Remove the trailing blank page caused by a fixed A4 sheet being exactly
+297mm tall in Chromium's native print layout. Keep the first-page zero-margin
+correction from .260. Set each generated A4 sheet's print height, min-height,
+max-height and flex basis to 296mm, leaving a 1mm rounding safety allowance.
+Keep the existing internal 7mm vertical and 13mm horizontal padding. No content,
+pagination JavaScript, watermark, Q41, Firebase or question-selection logic changed.
+-->
+<!--
 VERSION 2026.12.14.260
 BASE: Version 2026.12.14.246.
 ROOT-CAUSE FIX: The source contained @page :first { margin:7mm 13mm ... }
@@ -3330,6 +3340,28 @@ body.dark #customQuestionFilters .filter-panel-footer {
   @page :first {
     size: A4 portrait;
     margin: 0;
+  }
+}
+</style>
+
+<style id="trailing-blank-page-height-fix-v261">
+@media print {
+  #paper.paper.a4-paginated > .paper-page,
+  #paper .multi-paper-set.a4-paginated > .paper-page {
+    box-sizing: border-box !important;
+    height: 296mm !important;
+    min-height: 296mm !important;
+    max-height: 296mm !important;
+    flex: 0 0 296mm !important;
+    margin-top: 0 !important;
+    margin-bottom: 0 !important;
+    break-after: auto !important;
+    page-break-after: auto !important;
+  }
+  #paper.paper.a4-paginated > .paper-page:last-child,
+  #paper .multi-paper-set.a4-paginated > .paper-page:last-child {
+    break-after: auto !important;
+    page-break-after: auto !important;
   }
 }
 </style>
@@ -6800,7 +6832,7 @@ UI UPDATE:
  #paper .paper-page-content{height:100%!important;max-height:100%!important;overflow:hidden!important}
 }
 </style>
-<span id="appVersionBadge" aria-label="Version 2026.12.14.260"><span>Version</span><span class="version-number">2026.12.14.260</span></span>
+<span id="appVersionBadge" aria-label="Version 2026.12.14.261"><span>Version</span><span class="version-number">2026.12.14.261</span></span>
 
 <script id="v20261213220-three-filter-columns">
 (function(){
