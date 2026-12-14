@@ -1,4 +1,21 @@
 <!--
+VERSION 2026.12.14.233
+BASE: Confirmed working Version 2026.12.14.232.
+CHANGE: Constrain the complete preview action-section container (the outer
+box holding the three action buttons and captions) to the A4 paper width:
+210mm, centered. The inner action bar fills this container. On narrow screens
+both adapt to available width. Paper width, modal styling and action logic are
+unchanged.
+-->
+<!--
+VERSION 2026.12.14.232
+BASE: Confirmed working Version 2026.12.14.231.
+CHANGE: The three preview action buttons and their captions are constrained to
+the same 210mm width as the A4 paper preview and centered above the paper.
+On narrow screens, the action bar shrinks to the available width without
+causing horizontal page overflow. Button actions and popup behaviour unchanged.
+-->
+<!--
 VERSION 2026.12.14.231
 BASE: Confirmed working Version 2026.12.14.230.
 CHANGE: In dark mode, the on-screen A4 question-paper preview pages use a black
@@ -7185,6 +7202,56 @@ body.dark #previewActionBar229 .action-caption229{color:#e5efff}
  [data-theme="dark"] #paper.paper.a4-paginated .paper-page-content * {
    color:#111 !important;
  }
+}
+</style>
+
+
+<style id="v20261214-action-bar-paper-width232">
+#previewActionBar229 {
+  width:210mm !important;
+  max-width:100% !important;
+  box-sizing:border-box !important;
+  margin-left:auto !important;
+  margin-right:auto !important;
+}
+#previewActionBar229 .preview-action229 {
+  min-width:0 !important;
+}
+@media (max-width: 800px) {
+  #previewActionBar229 {
+    width:100% !important;
+    max-width:210mm !important;
+  }
+}
+</style>
+
+
+<style id="v20261214-preview-section-paper-width233">
+/* Match the entire outer action section to the A4 paper's 210mm width. */
+#previewEditControls {
+  width:210mm !important;
+  max-width:100% !important;
+  box-sizing:border-box !important;
+  margin-left:auto !important;
+  margin-right:auto !important;
+}
+#previewActionBar229 {
+  width:100% !important;
+  max-width:100% !important;
+  box-sizing:border-box !important;
+  margin-left:auto !important;
+  margin-right:auto !important;
+}
+/* Keep hidden legacy controls from contributing to the section's dimensions. */
+#previewEditControls #paperSetsOptIn,
+#previewEditControls #teacherBulkPanel {
+  display:none !important;
+}
+@media (max-width: 800px) {
+  #previewEditControls {
+    width:100% !important;
+    max-width:210mm !important;
+  }
 }
 </style>
 
