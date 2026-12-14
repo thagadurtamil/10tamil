@@ -1,12 +1,22 @@
 <!--
-VERSION 2026.12.14.250
-BASE: Version 2026.12.14.249 (Q41 category parser restored from proven Version 2026.12.14.247).
-FIX: Restore the exact Q41 Form Category lookup used by Version .247, which successfully
-identified and printed the attached form. Retain Version .248's extra-page correction:
-remove redundant inner PDF page-break rules and remove the trailing branding note when
-Q41 is attached. No Question Bank/Firebase data or PDF loading logic changed.
-
-
+VERSION 2026.12.14.253
+BASE: Version 2026.12.14.246.
+FIX: Correct native A4 print pagination using the .246 source. Reduce the fixed
+print sheet height slightly to avoid browser pixel-rounding overflow; prevent
+the Q41 appendix and its rendered PDF pages from adding a second set of forced
+page breaks after the A4 paginator has already assigned each page. Hide the
+trailing branding note only when Q41 is attached. Q41 category detection,
+Question Bank/Firebase logic, PDF identification and rendering are unchanged.
+-->
+<!--
+VERSION 2026.12.14.246
+BASE: Version 2026.12.14.244.
+CHANGE: Removed the redundant “Save as PDF” button and its dedicated click
+handler. The existing Print button remains and continues to prepare A4 pages,
+TAU Marutham fonts, images, and Q41 PDF appendices before opening the native
+browser print dialog. No question-generation, selection, Firebase, or
+question-bank logic changed.
+-->
 <!--
 VERSION 2026.12.14.242
 BASE: User-approved Version 2026.12.14.241.
@@ -5526,25 +5536,6 @@ function paginateQuestionPaperA4(){
  }finally{a4PaginationInProgress=false;}
 }
 
-
-function cleanupQ41PrintPages(){
- const paper=$('paper');if(!paper)return;
- // Remove empty A4 sheets that can otherwise print as watermark-only pages.
- const pageContainers=[...paper.querySelectorAll('.paper-page')];
- pageContainers.forEach(page=>{
-  const content=page.querySelector(':scope > .paper-page-content');
-  if(!content){page.remove();return;}
-  const hasRenderableContent=!!content.querySelector('img,canvas,svg,table,.paperq,.paperhead,.part,.instruction,.division-heading,.q41-pdf-page') ||
-    !!content.textContent.trim();
-  if(!hasRenderableContent)page.remove();
- });
- const sets=[...paper.querySelectorAll(':scope > .multi-paper-set')];
- if(sets.length){
-  sets.forEach(set=>{set.dataset.a4Pages=String(set.querySelectorAll(':scope > .paper-page').length);});
- }
- paper.dataset.a4Pages=String(paper.querySelectorAll('.paper-page').length);
-}
-
 $('print').onclick=async()=>{
  const button=$('print');if(button.dataset.q41Printing==='true')return;
  button.dataset.q41Printing='true';const oldText=button.textContent;
@@ -5555,17 +5546,7 @@ $('print').onclick=async()=>{
   const q41Slot=(activeSlots||[]).find(slot=>Number(slot.n)===41);
   const q41Record=q41Slot?.items?.[0]?.record;
   const q41Selected=!!q41Record;
-  let appendix=document.querySelector('#paper .q41-form-appendix[data-q41-pdf-url]');
-  // The preview may not contain the appendix even though the selected slot still
-  // has its Question Bank record. Rebuild it from that record before reporting
-  // a missing category; this keeps validation tied to the actual selected record.
-  if(q41Selected&&!appendix){
-   const rebuiltAppendix=q41AppendixHtml(activeSlots);
-   if(rebuiltAppendix){
-    $('paper').insertAdjacentHTML('beforeend',rebuiltAppendix);
-    appendix=document.querySelector('#paper .q41-form-appendix[data-q41-pdf-url]');
-   }
-  }
+  const appendix=document.querySelector('#paper .q41-form-appendix[data-q41-pdf-url]');
   if(q41Selected&&!appendix){
    const message=uiLanguage==='en'
     ?'Q41 is selected, but its Form Category (1–4) is missing in the Question Bank. Add the Q41 Form Category and generate the paper again. The paper was not printed, because the attached form could not be identified.'
@@ -5573,28 +5554,20 @@ $('print').onclick=async()=>{
    alert(message);return;
   }
   if(appendix){
-   button.textContent=uiLanguage==='en'?'Preparing form…':'படிவம் தயாராகிறது…';
+   button.textContent=uiLanguage==='en'?'Preparing attached form…':'இணைக்கப்பட்ட படிவம் தயாராகிறது…';
    // Allow the changed button label to paint before PDF.js starts loading/rendering.
    await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
    await prepareQ41PdfAppendices();
-   // The Q41 form is the final printed attachment. Do not leave the generator
-   // branding note after it, where it would be pushed onto an otherwise blank page.
-   document.querySelectorAll('#paper > .smallnote, #paper .multi-paper-set > .smallnote').forEach(note=>note.remove());
   }
   fitPaperColumnLayouts();paginateQuestionPaperA4();
-  if(appendix){
-   // After A4 pagination the branding note may be nested inside a page-content
-   // wrapper, so remove every descendant note, not only direct #paper children.
-   document.querySelectorAll('#paper .smallnote').forEach(note=>note.remove());
-  }
-  cleanupQ41PrintPages();
+  if(appendix){document.querySelectorAll('#paper .smallnote').forEach(note=>note.dataset.q41PrintHidden='1');}
   activatePaperPrintMode();const examName=$('exam').value.trim()||'வினாத்தாள்';document.title=`பத்தாம் வகுப்பு - தமிழ் - ${examName}`;window.print();
  }catch(error){
   console.error('Q41 PDF preparation failed:',error);
   alert((uiLanguage==='en'?'The attached Q41 PDF could not be prepared for printing. ':'Q41 PDF படிவத்தை அச்சிடத் தயாரிக்க முடியவில்லை. ')+error.message+'\n'+(uiLanguage==='en'?'Please check the PDF links and internet connection.':'PDF இணைப்புகள் மற்றும் இணைய இணைப்பைச் சரிபார்க்கவும்.'));
  }finally{button.dataset.q41Printing='false';button.textContent=oldText;}
 };
-window.addEventListener('afterprint',()=>{restorePaperPreviewMode();document.title=originalDocumentTitle});
+window.addEventListener('afterprint',()=>{document.querySelectorAll('#paper .smallnote[data-q41-print-hidden="1"]').forEach(note=>delete note.dataset.q41PrintHidden);restorePaperPreviewMode();document.title=originalDocumentTitle});
 
 /* VERSION 2026.12.10.135: Ensure poem child pickers resolve before custom-paper candidate rules, preventing parent poem records from appearing when manually choosing a child question. Parent poem selection and child replacement remain separate. */
 /* VERSION 2026.12.05.13 — confirmed heading-diversity rule based on confirmed 2026.12.05.12:
@@ -6704,10 +6677,8 @@ UI UPDATE:
 .q41-pdf-page:last-child{break-after:auto;page-break-after:auto}
 .q41-pdf-page img{display:block;width:100%;height:auto;max-height:270mm;object-fit:contain}
 @media print{
- /* A4 pagination already places each attached PDF page on its own sheet.
-    Do not add CSS page breaks inside those fixed-height sheets. */
- .q41-form-appendix{break-before:auto!important;page-break-before:auto!important}
- .q41-pdf-page{break-after:auto!important;page-break-after:auto!important}
+ .q41-form-appendix{break-before:page!important;page-break-before:always!important}
+ .q41-pdf-page{break-after:page!important;page-break-after:always!important}
  .q41-pdf-page:last-child{break-after:auto!important;page-break-after:auto!important}
  .q41-pdf-page img{max-height:270mm!important}
 }
@@ -6817,8 +6788,54 @@ UI UPDATE:
  #paper .paper-page + .paper-page{padding:7mm 13mm 7mm!important;break-before:auto!important;page-break-before:auto!important}
  #paper .paper-page-content{height:100%!important;max-height:100%!important;overflow:hidden!important}
 }
+
+/* Version 2026.12.14.253: native Chrome print pagination correction.
+   A4 paginator already creates one .paper-page per physical sheet. Do not
+   introduce additional CSS page breaks inside those fixed-height sheets. */
+@media print {
+  @page { size:A4 portrait; margin:0; }
+  #paper.paper.a4-paginated .paper-page {
+    box-sizing:border-box !important;
+    width:210mm !important;
+    height:296.5mm !important;
+    min-height:296.5mm !important;
+    max-height:296.5mm !important;
+    flex:0 0 296.5mm !important;
+    margin:0 !important;
+    padding:7mm 13mm !important;
+    overflow:hidden !important;
+    break-after:auto !important;
+    page-break-after:auto !important;
+  }
+  #paper.paper.a4-paginated .paper-page + .paper-page {
+    break-before:auto !important;
+    page-break-before:auto !important;
+  }
+  #paper.paper.a4-paginated .paper-page-content {
+    height:100% !important;
+    max-height:100% !important;
+    overflow:hidden !important;
+  }
+  #paper .paper-page .q41-form-appendix,
+  #paper .paper-page .q41-pdf-page {
+    break-before:auto !important;
+    page-break-before:auto !important;
+    break-after:auto !important;
+    page-break-after:auto !important;
+  }
+  #paper .paper-page .q41-pdf-page img {
+    max-height:282.5mm !important;
+    height:auto !important;
+    object-fit:contain !important;
+  }
+}
+
+@media print {
+  #paper .smallnote[data-q41-print-hidden="1"] { display:none !important; }
+}
+
 </style>
-<span id="appVersionBadge" aria-label="Version 2026.12.14.252"><span>Version</span><span class="version-number">2026.12.14.252</span></span>
+<span id="appVersionBadge" aria-label="Version 2026.12.14.253"><span>Version</span><span class="version-number">2026.12.14.253</span></span>
 
 <script id="v20261213220-three-filter-columns">
 (function(){
