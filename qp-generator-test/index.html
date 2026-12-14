@@ -1,4 +1,13 @@
 <!--
+VERSION 2026.12.14.228
+BASE: Latest working source TQPG Version 2026.12.13.227.
+UI CHANGE: Question Selection Table column headings (Marks, Total Questions,
+Questions to Answer) now use the same light-blue background and dark-blue text
+as the Calculated Marks and Total Questions summary cards.
+SCOPE: Header-row styling only. No question generation, marks calculation,
+selection, filters, Firebase, pagination, margins, logo, or print logic changed.
+-->
+<!--
 VERSION 2026.12.13.227
 BASE: Version 2026.12.13.225.
 CHANGE: Set the first-page top margin to 7 mm (matching the 7 mm bottom margin).
@@ -6879,6 +6888,25 @@ html body #customQuestionFilters:not([hidden]) {
     position:relative !important;
     z-index:1 !important;
   }
+}
+</style>
+
+
+<style id="v20261214-table-header-match-summary-colours">
+/* Version 2026.12.14.228: Match the question-selection table headings
+   to the light-blue Calculated Marks / Total Questions summary cards.
+   Only the table's top header row is styled; mark-value cells and inputs
+   retain their existing appearance and behaviour. */
+.custom-selection-table thead th {
+  background:#e8f2ff !important;
+  color:#102b50 !important;
+  border-color:#c8dcf4 !important;
+  font-weight:700 !important;
+}
+body.dark .custom-selection-table thead th {
+  background:#e8f2ff !important;
+  color:#102b50 !important;
+  border-color:#c8dcf4 !important;
 }
 </style>
 
