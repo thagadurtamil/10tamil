@@ -1,58 +1,5 @@
 <!--
-VERSION 2026.12.14.264
-BASE: Version 2026.12.14.263.
-FIX: Correct the cascade specificity missed by .263. The legacy mobile-preview
-rule uses #paper.paper.a4-paginated .paper-page with !important and 297mm height
-plus 297mm flex-basis. The .263 direct-child selectors have LOWER specificity,
-so they do not override that legacy rule even though they appear later.
-Use the same/high specificity descendant selector and explicitly override
-height, min/max-height, flex-basis, transform, margins and page-breaks.
-Keep .260 first-page margin fix and all question/Q41 logic unchanged.
--->
-<!--
-VERSION 2026.12.14.263
-BASE: Version 2026.12.14.262.
-ROOT-CAUSE FIX: .262's 296mm override was inserted in the head, but later print
-CSS in the document body still declared .paper-page height/min-height/max-height
-as 297mm !important. That later rule won the cascade and preserved the overflow.
-Add the final print override at the end of the document, after all legacy styles,
-targeting both single and multi-set A4 page sheets. Set physical sheet dimensions
-to 296mm, zero external margins and no forced after-break. Keep internal padding
-7mm/13mm and preserve first-page margin and empty-sheet cleanup.
--->
-<!--
-VERSION 2026.12.14.262
-BASE: Version 2026.12.14.261.
-FIX: Remove a trailing empty A4 sheet based on meaningful rendered content,
-not childNodes.length (whitespace-only nodes were previously treated as content).
-Run cleanup after pagination and immediately before window.print. Preserve any
-final sheet containing text, images, canvas, SVG, question blocks or Q41 pages.
-Keep .260 first-page margin fix and .261 sheet-height adjustment. Other logic unchanged.
--->
-<!--
-VERSION 2026.12.14.261
-BASE: Version 2026.12.14.260.
-FIX: Remove the trailing blank page caused by a fixed A4 sheet being exactly
-297mm tall in Chromium's native print layout. Keep the first-page zero-margin
-correction from .260. Set each generated A4 sheet's print height, min-height,
-max-height and flex basis to 296mm, leaving a 1mm rounding safety allowance.
-Keep the existing internal 7mm vertical and 13mm horizontal padding. No content,
-pagination JavaScript, watermark, Q41, Firebase or question-selection logic changed.
--->
-<!--
-VERSION 2026.12.14.260
-BASE: Version 2026.12.14.246.
-ROOT-CAUSE FIX: The source contained @page :first { margin:7mm 13mm ... }
-while each generated .paper-page is already 297mm high and includes 7mm
-internal top/bottom padding. The first-page printable area was therefore only
-283mm high, causing Chromium to push the complete first A4 sheet onto page 2
-and leave page 1 blank. Set the first printed page margin to 0, matching the
-existing generic A4 print rule. The sheet retains its own 7mm/13mm padding.
-No page heights, pagination JavaScript, question content, watermark, Q41,
-Firebase, or selection logic changed.
--->
-<!--
-VERSION 2026.12.14.246
+VERSION 2026.12.14.265
 BASE: Version 2026.12.14.244.
 CHANGE: Removed the redundant “Save as PDF” button and its dedicated click
 handler. The existing Print button remains and continues to prepare A4 pages,
@@ -3363,39 +3310,6 @@ body.dark #customQuestionFilters .filter-panel-footer {
  #paperActions #print {width:78vw!important;min-width:0!important;max-width:300px!important;font-size:15px!important}
 }
 </style>
-
-<style id="first-page-margin-root-fix-v260">
-@media print {
-  /* .paper-page already supplies its own 7mm vertical and 13mm side padding.
-     Keep the physical first page margin at zero, just like following pages. */
-  @page :first {
-    size: A4 portrait;
-    margin: 0;
-  }
-}
-</style>
-
-<style id="trailing-blank-page-height-fix-v261">
-@media print {
-  #paper.paper.a4-paginated > .paper-page,
-  #paper .multi-paper-set.a4-paginated > .paper-page {
-    box-sizing: border-box !important;
-    height: 296mm !important;
-    min-height: 296mm !important;
-    max-height: 296mm !important;
-    flex: 0 0 296mm !important;
-    margin-top: 0 !important;
-    margin-bottom: 0 !important;
-    break-after: auto !important;
-    page-break-after: auto !important;
-  }
-  #paper.paper.a4-paginated > .paper-page:last-child,
-  #paper .multi-paper-set.a4-paginated > .paper-page:last-child {
-    break-after: auto !important;
-    page-break-after: auto !important;
-  }
-}
-</style>
 </head><!-- CHANGELOG 2026.12.06.18
 BUG FIX — MOBILE MENU TAP:
 The menu is moved temporarily to the document body when opened on mobile,
@@ -4627,7 +4541,10 @@ function fitMcqOptionLayouts(){
 let mcqResizeTimer;window.addEventListener('resize',()=>{clearTimeout(mcqResizeTimer);mcqResizeTimer=setTimeout(fitPaperColumnLayouts,120)});
 function activatePaperPrintMode(){document.body.classList.add('paper-print-mode');}
 function restorePaperPreviewMode(){document.body.classList.remove('paper-print-mode');}
-window.addEventListener('beforeprint',()=>{activatePaperPrintMode();fitPaperColumnLayouts()});
+// Version 2026.12.14.265: beforeprint must not refit content after A4 page groups
+// have been measured. Print preparation now activates print mode and fits once
+// before pagination; this event only reinforces the mode without changing layout.
+window.addEventListener('beforeprint',()=>{activatePaperPrintMode()});
 window.addEventListener('afterprint',restorePaperPreviewMode);
 function renderSlotHtml(s){let html='';
 html+=`<div class="paperq" data-slot="${esc(s.n)}" data-custom="${s.custom?'1':'0'}">`;
@@ -5612,35 +5529,6 @@ function paginateQuestionPaperA4(){
  }finally{a4PaginationInProgress=false;}
 }
 
-
-function removeTrailingEmptyA4Sheets(){
- const containers=[];
- const paper=$('paper');
- if(!paper)return;
- const sets=[...paper.querySelectorAll(':scope > .multi-paper-set')];
- if(sets.length)containers.push(...sets);
- else containers.push(paper);
-
- const hasMeaningfulPageContent=page=>{
-  const content=page.querySelector(':scope > .paper-page-content');
-  if(!content)return false;
-  // Ignore whitespace and empty wrapper nodes. Keep any real question text or
-  // rendered media, including image-only and attached-form pages.
-  if((content.innerText||content.textContent||'').replace(/\s+/g,'').length)return true;
-  if(content.querySelector('img[src],canvas,svg,.q41-pdf-page,.paperq,.paperhead,.part,.division-heading,.instruction'))return true;
-  return false;
- };
-
- containers.forEach(container=>{
-  const pages=[...container.querySelectorAll(':scope > .paper-page')];
-  while(pages.length && !hasMeaningfulPageContent(pages[pages.length-1])){
-   pages.pop().remove();
-  }
-  container.dataset.a4Pages=String(container.querySelectorAll(':scope > .paper-page').length);
- });
- paper.dataset.a4Pages=String(paper.querySelectorAll('.paper-page').length);
-}
-
 $('print').onclick=async()=>{
  const button=$('print');if(button.dataset.q41Printing==='true')return;
  button.dataset.q41Printing='true';const oldText=button.textContent;
@@ -5664,7 +5552,12 @@ $('print').onclick=async()=>{
    await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
    await prepareQ41PdfAppendices();
   }
-  fitPaperColumnLayouts();paginateQuestionPaperA4();removeTrailingEmptyA4Sheets();activatePaperPrintMode();const examName=$('exam').value.trim()||'வினாத்தாள்';document.title=`பத்தாம் வகுப்பு - தமிழ் - ${examName}`;window.print();
+  // Use one stable layout for both measuring and printing: activate print mode,
+  // fit columns once, then paginate. Do not alter the layout after pagination.
+  activatePaperPrintMode();
+  fitPaperColumnLayouts();
+  paginateQuestionPaperA4();
+  const examName=$('exam').value.trim()||'வினாத்தாள்';document.title=`பத்தாம் வகுப்பு - தமிழ் - ${examName}`;window.print();
  }catch(error){
   console.error('Q41 PDF preparation failed:',error);
   alert((uiLanguage==='en'?'The attached Q41 PDF could not be prepared for printing. ':'Q41 PDF படிவத்தை அச்சிடத் தயாரிக்க முடியவில்லை. ')+error.message+'\n'+(uiLanguage==='en'?'Please check the PDF links and internet connection.':'PDF இணைப்புகள் மற்றும் இணைய இணைப்பைச் சரிபார்க்கவும்.'));
@@ -6892,7 +6785,7 @@ UI UPDATE:
  #paper .paper-page-content{height:100%!important;max-height:100%!important;overflow:hidden!important}
 }
 </style>
-<span id="appVersionBadge" aria-label="Version 2026.12.14.264"><span>Version</span><span class="version-number">2026.12.14.264</span></span>
+<span id="appVersionBadge" aria-label="Version 2026.12.14.265"><span>Version</span><span class="version-number">2026.12.14.265</span></span>
 
 <script id="v20261213220-three-filter-columns">
 (function(){
@@ -7976,117 +7869,6 @@ body.dark #previewActionBar229 .action-caption229{color:#e5efff}
 
 
 
-
-
-<style id="final-authoritative-a4-print-fix-v263">
-@media print {
-  @page { size: A4 portrait; margin: 0 !important; }
-
-  #paper.paper.a4-paginated > .paper-page,
-  #paper.paper.a4-paginated > .paper-page-stack > .paper-page,
-  #paper .multi-paper-set.a4-paginated > .paper-page,
-  #paper .multi-paper-set.a4-paginated > .paper-page-stack > .paper-page {
-    display: block !important;
-    box-sizing: border-box !important;
-    width: 210mm !important;
-    height: 296mm !important;
-    min-height: 296mm !important;
-    max-height: 296mm !important;
-    flex: none !important;
-    margin: 0 !important;
-    padding: 7mm 13mm !important;
-    border: 0 !important;
-    box-shadow: none !important;
-    overflow: hidden !important;
-    transform: none !important;
-    break-before: auto !important;
-    page-break-before: auto !important;
-    break-after: auto !important;
-    page-break-after: auto !important;
-  }
-
-  #paper.paper.a4-paginated > .paper-page + .paper-page,
-  #paper .multi-paper-set.a4-paginated > .paper-page + .paper-page {
-    break-before: auto !important;
-    page-break-before: auto !important;
-  }
-
-  #paper.paper.a4-paginated .paper-page-content,
-  #paper .multi-paper-set.a4-paginated .paper-page-content {
-    box-sizing: border-box !important;
-    height: 100% !important;
-    max-height: 100% !important;
-    overflow: hidden !important;
-  }
-
-  #paper.paper.a4-paginated .paper-page-stack,
-  #paper .multi-paper-set.a4-paginated .paper-page-stack {
-    display: block !important;
-    width: 210mm !important;
-    margin: 0 !important;
-    padding: 0 !important;
-    gap: 0 !important;
-  }
-}
-</style>
-
-
-<style id="specificity-correct-a4-print-fix-v264">
-@media print {
-  @page { size: A4 portrait; margin: 0 !important; }
-
-  /* Match and exceed the legacy #paper.paper.a4-paginated .paper-page
-     selector that still sets 297mm with !important. */
-  html body #paper.paper.a4-paginated .paper-page,
-  html body #paper.paper.a4-paginated > .paper-page,
-  html body #paper.paper.a4-paginated .multi-paper-set.a4-paginated .paper-page {
-    box-sizing: border-box !important;
-    width: 210mm !important;
-    min-width: 210mm !important;
-    max-width: 210mm !important;
-    height: 296mm !important;
-    min-height: 296mm !important;
-    max-height: 296mm !important;
-    flex: 0 0 296mm !important;
-    margin: 0 !important;
-    padding: 7mm 13mm !important;
-    transform: none !important;
-    transform-origin: top left !important;
-    overflow: hidden !important;
-    break-before: auto !important;
-    page-break-before: auto !important;
-    break-after: auto !important;
-    page-break-after: auto !important;
-    break-inside: avoid !important;
-    page-break-inside: avoid !important;
-  }
-
-  html body #paper.paper.a4-paginated .paper-page:last-child,
-  html body #paper.paper.a4-paginated .multi-paper-set.a4-paginated .paper-page:last-child {
-    break-after: auto !important;
-    page-break-after: auto !important;
-  }
-
-  html body #paper.paper.a4-paginated .paper-page-content {
-    box-sizing: border-box !important;
-    height: 100% !important;
-    min-height: 0 !important;
-    max-height: 100% !important;
-    overflow: hidden !important;
-  }
-
-  /* The mobile preview scripts may set inline zoom/transform values.
-     Disable preview scaling while native print is active. */
-  html body.paper-print-mode #paper.paper.a4-paginated {
-    width: 210mm !important;
-    max-width: none !important;
-    zoom: 1 !important;
-    transform: none !important;
-    margin: 0 !important;
-    overflow: visible !important;
-  }
-}
-</style>
 
 </body></html>
 
