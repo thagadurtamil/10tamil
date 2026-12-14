@@ -1,12 +1,10 @@
 <!--
-VERSION 2026.12.14.248
-BASE: Version 2026.12.14.247.
-FIX: Prevent Q41 attached forms from creating an extra blank page after the form by
-removing the redundant inner PDF page-break rules; A4 pagination already creates
-one fixed-height page per attached form page. Remove the trailing generator branding
-note when Q41 is attached so it cannot spill onto a separate mostly-empty page.
-Q41 category detection, form loading, question paper pagination, question selection,
-Firebase and question-bank logic remain unchanged.
+VERSION 2026.12.14.249
+BASE: Version 2026.12.14.248.
+FIX: Make Q41 Form Category lookup tolerate empty category aliases and read the
+first valid category value (1–4) from supported category fields. This prevents an
+empty q41FormCategory field from masking a populated compatibility field. Preserve
+Version .248 Q41 PDF loading, A4 pagination and extra-blank-page corrections.
 
 VERSION 2026.12.14.247
 BASE: Version 2026.12.14.246.
@@ -4444,9 +4442,22 @@ function generateCustom(lockedSnapshots=[],excludedIds=[]){
 // Q41 appendix: the selected Q41 record determines which repository PDF is attached.
 // QBM will populate q41FormCategory (1-4). Aliases are accepted for compatibility.
 function q41FormCategoryFromRecord(r){
- const raw=r?.q41FormCategory??r?.formCategory??r?.q41FormType??r?.attachedFormCategory??'';
- const n=String(raw).match(/[1-4]/);
- return n?n[0]:'';
+ if(!r||typeof r!=='object')return '';
+ // Do not let an empty primary field hide a populated compatibility alias.
+ const aliases=['q41FormCategory','formCategory','q41FormType','attachedFormCategory'];
+ const values=[];
+ for(const key of aliases){if(r[key]!==undefined&&r[key]!==null)values.push(r[key]);}
+ // Also tolerate harmless differences in field-name casing or separators.
+ const wanted=new Set(aliases.map(key=>key.toLowerCase()));
+ for(const [key,value] of Object.entries(r)){
+  const normalized=String(key).toLowerCase().replace(/[^a-z0-9]/g,'');
+  if(wanted.has(normalized)&&value!==undefined&&value!==null)values.push(value);
+ }
+ for(const value of values){
+  const match=String(value).trim().match(/(?:^|\D)([1-4])(?:\D|$)/);
+  if(match)return match[1];
+ }
+ return '';
 }
 function q41AppendixHtml(slots){
  const slot=(slots||[]).find(x=>Number(x.n)===41);
@@ -6791,7 +6802,7 @@ UI UPDATE:
  #paper .paper-page-content{height:100%!important;max-height:100%!important;overflow:hidden!important}
 }
 </style>
-<span id="appVersionBadge" aria-label="Version 2026.12.14.248"><span>Version</span><span class="version-number">2026.12.14.248</span></span>
+<span id="appVersionBadge" aria-label="Version 2026.12.14.249"><span>Version</span><span class="version-number">2026.12.14.249</span></span>
 
 <script id="v20261213220-three-filter-columns">
 (function(){
