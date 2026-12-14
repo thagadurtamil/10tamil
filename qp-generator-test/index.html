@@ -1,4 +1,12 @@
 <!--
+VERSION 2026.12.14.239
+BASE: User-approved setup layout appearance from Version 2026.12.14.238.
+CHANGE: Print/PDF page content now has equal 7mm top and bottom margins on
+the first page and every following page. Side margins remain 13mm. The
+first-page 0mm top override was removed. Preview layout and A4 page size
+remain unchanged. Visible version badge updated to .239.
+-->
+<!--
 VERSION 2026.12.14.238
 BASE: User-confirmed working Version 2026.12.14.237.
 CHANGE: Compact setup form intended to keep all existing setup fields and the
@@ -6702,12 +6710,12 @@ UI UPDATE:
     Let normal document flow place the next sheet on the next page.
     An additional forced break here can create an unwanted blank page. */
  /* v.210 margin behaviour: first page top 0mm; following pages top 7mm; bottom 7mm; sides 13mm. */
- #paper .paper-page:first-child{padding:0mm 13mm 7mm!important}
+ #paper .paper-page:first-child{padding:7mm 13mm 7mm!important}
  #paper .paper-page + .paper-page{padding:7mm 13mm 7mm!important;break-before:auto!important;page-break-before:auto!important}
  #paper .paper-page-content{height:100%!important;max-height:100%!important;overflow:hidden!important}
 }
 </style>
-<span id="appVersionBadge" aria-label="Version 2026.12.14.231"><span>Version</span><span class="version-number">2026.12.14.231</span></span>
+<span id="appVersionBadge" aria-label="Version 2026.12.14.239"><span>Version</span><span class="version-number">2026.12.14.239</span></span>
 
 <script id="v20261213220-three-filter-columns">
 (function(){
@@ -7696,6 +7704,22 @@ body.dark #previewActionBar229 .action-caption229{color:#e5efff}
   #setupCard .settings-field > input,
   #setupCard .settings-field > select {height:34px !important;min-height:34px !important}
   #setupCard > #generate {min-height:38px !important;margin-top:4px !important}
+}
+</style>
+
+
+<style id="v20261214-equal-print-margins239">
+@media print {
+  @page { size:A4 portrait; margin:0; }
+  #paper.paper.a4-paginated .paper-page {
+    padding:7mm 13mm 7mm !important;
+    box-sizing:border-box !important;
+  }
+  #paper.paper.a4-paginated .paper-page:first-child,
+  #paper.paper.a4-paginated .paper-page + .paper-page {
+    padding-top:7mm !important;
+    padding-bottom:7mm !important;
+  }
 }
 </style>
 
