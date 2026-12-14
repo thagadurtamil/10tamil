@@ -1,4 +1,13 @@
 <!--
+VERSION 2026.12.14.230
+BASE: Version 2026.12.14.229.
+CHANGE: Removed the Edit Question Paper ON/OFF switch from the preview UI.
+The three action popups are now accessible immediately after paper generation.
+The internal action/edit controller remains enabled for Swap/Choose, section
+selection, set generation and regeneration; paper text itself remains non-editable.
+No generation algorithms, Firebase data, question-bank records or print CSS changed.
+-->
+<!--
 VERSION 2026.12.14.229
 BASE: Version 2026.12.14.228.
 UI CHANGE: Replaced the preview action area with three matching themed actions
@@ -6001,7 +6010,10 @@ CLEANUP:
  // A newly rendered paper inherits the current lock/edit state.
  const observer=new MutationObserver(()=>{if(editOn)paper.querySelectorAll(controlSelector).forEach(el=>el.setAttribute('contenteditable','false'));});
  observer.observe(paper,{childList:true,subtree:true});
- setEditable(false);
+ setEditable(true);
+ // Actions and question toolbar are enabled, but paper text remains non-editable.
+ paper.setAttribute('contenteditable','false');
+ paper.classList.remove('preview-content-edit');
 })();
 </script>
 
@@ -7066,15 +7078,9 @@ body.dark #previewActionBar229 .action-caption229{color:#e5efff}
  }
  $('openBulkPdf229').addEventListener('click',()=>open('bulk'));
  $('openMoreSets229').addEventListener('click',()=>{
-  const editOn=!!$('editQuestionPaperToggle')?.checked;
-  if(!editOn){$('genStatus').classList.remove('hidden','error');$('genStatus').textContent='Turn ON Edit Question Paper to generate more sets.';return;}
   buildPaperSectionChoices();open('sets');
  });
- $('openRegenerate229').addEventListener('click',()=>{
-  const editOn=!!$('editQuestionPaperToggle')?.checked;
-  if(!editOn){$('genStatus').classList.remove('hidden','error');$('genStatus').textContent='Turn ON Edit Question Paper to regenerate questions.';return;}
-  open('regen');
- });
+ $('openRegenerate229').addEventListener('click',()=>open('regen'));
  $('actionModalClose229').addEventListener('click',close);
  $('actionModalCancel229').addEventListener('click',close);
  modal.addEventListener('click',e=>{if(e.target===modal)close();});
@@ -7108,13 +7114,23 @@ body.dark #previewActionBar229 .action-caption229{color:#e5efff}
  });
  // Keep action buttons in sync with the existing Edit Question Paper state.
  function sync(){
-  const on=!!edit?.checked;
-  $('openMoreSets229').disabled=!on;
-  $('openRegenerate229').disabled=!on;
+  $('openBulkPdf229').disabled=false;
+  $('openMoreSets229').disabled=false;
+  $('openRegenerate229').disabled=false;
  }
- edit?.addEventListener('change',sync);sync();
+ sync();
 })();
 </script>
+
+
+<style id="v20261214-remove-edit-switch230">
+/* Remove only the visible Edit Question Paper switch; retain its internal
+   controller input for compatibility with existing action and toolbar logic. */
+#previewEditControls > label.preview-edit-switch,
+#previewEditControls .preview-edit-hint,
+#previewEditControls #previewEditHint {display:none!important}
+#previewActionBar229{margin-top:8px}
+</style>
 
 </body></html>
 
