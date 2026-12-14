@@ -1,4 +1,13 @@
 <!--
+VERSION 2026.12.14.229
+BASE: Version 2026.12.14.228.
+UI CHANGE: Replaced the preview action area with three matching themed actions
+and centered modal dialogs for independent bulk papers, A/B/C/D same-question
+sets, and regeneration. Existing generation functions and their validation,
+question-lock snapshots, shuffle rules and bulk duplicate-prevention are reused.
+The old inline controls are retained in the DOM but hidden for compatibility.
+-->
+<!--
 VERSION 2026.12.14.228
 BASE: Latest working source TQPG Version 2026.12.13.227.
 UI CHANGE: Question Selection Table column headings (Marks, Total Questions,
@@ -6909,6 +6918,203 @@ body.dark .custom-selection-table thead th {
   border-color:#c8dcf4 !important;
 }
 </style>
+
+
+<style id="v20261214-action-popups">
+#previewEditControls #paperSetsOptIn,
+#previewEditControls #teacherBulkPanel,
+#previewEditControls > #regenerate { display:none !important; }
+
+#previewActionBar229{
+ display:flex;align-items:stretch;justify-content:center;gap:14px;
+ width:100%;margin:14px 0 10px;padding:14px;
+ border:1px solid #8eb5e6;border-radius:14px;
+ background:linear-gradient(135deg,rgba(15,67,119,.16),rgba(30,111,190,.10));
+ box-sizing:border-box;
+}
+.preview-action229{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:stretch;gap:7px}
+.preview-action229 button{
+ width:100%;min-height:56px;border:1px solid #8ebfff;border-radius:11px;
+ background:linear-gradient(135deg,#0875cf,#0756a5);color:#fff;
+ font-weight:800;font-size:clamp(12px,1.15vw,16px);padding:11px 12px;
+ box-shadow:0 3px 9px rgba(0,55,115,.22);cursor:pointer;
+}
+.preview-action229 button:hover{filter:brightness(1.08);transform:translateY(-1px)}
+.preview-action229 button:disabled{opacity:.48;cursor:not-allowed;transform:none}
+.preview-action229 .action-caption229{font-size:12px;font-weight:700;text-align:center;color:var(--text,#17365d);line-height:1.35}
+body.dark #previewActionBar229 .action-caption229{color:#e5efff}
+#actionModal229{
+ position:fixed;inset:0;z-index:100500;display:none;align-items:center;justify-content:center;
+ padding:18px;background:rgba(3,12,27,.68);backdrop-filter:blur(4px);
+}
+#actionModal229.is-open{display:flex}
+#actionModalDialog229{
+ width:min(590px,96vw);max-height:min(88vh,820px);overflow:auto;
+ color:#edf5ff;background:linear-gradient(160deg,#142b43,#0b1d31);
+ border:2px solid #8dbcf2;border-radius:17px;
+ box-shadow:0 18px 55px rgba(0,0,0,.48);
+}
+#actionModalHeader229{
+ display:flex;align-items:center;gap:13px;padding:16px 20px;
+ color:white;background:linear-gradient(110deg,#07529a,#0875cf);
+ border-bottom:1px solid #80b7ef;font-size:clamp(17px,2vw,22px);font-weight:800;
+}
+#actionModalHeader229 .modalIcon229{font-size:25px}
+#actionModalClose229{margin-left:auto;border:0;background:transparent;color:white;font-size:30px;line-height:1;cursor:pointer}
+#actionModalContent229{padding:19px 22px}
+#actionModalContent229 .modalInfo229{
+ padding:12px 14px;margin-bottom:18px;border:1px solid #a6cefa;border-radius:10px;
+ color:#102c50;background:#e5f2ff;line-height:1.5;font-size:14px;font-weight:600;
+}
+#actionModalContent229 .modalLabel229{display:block;margin:10px 0 9px;color:#f2f7ff;font-weight:800}
+#actionModalContent229 .modalChoiceRow229{display:flex;flex-wrap:wrap;align-items:center;gap:14px;margin:12px 0 20px}
+#actionModalContent229 .modalChoiceRow229 label{display:inline-flex;align-items:center;gap:7px;color:#f2f7ff;font-weight:700}
+#actionModalContent229 input[type=radio],#actionModalContent229 input[type=checkbox]{accent-color:#1687f5;width:18px;height:18px}
+#actionModalContent229 input[type=number]{
+ width:88px;min-height:42px;padding:7px 10px;border:1px solid #8caed0;border-radius:8px;
+ background:#0b1c30;color:#fff;font-size:16px;
+}
+#actionModalFooter229{display:flex;justify-content:flex-end;gap:12px;padding:14px 20px 19px;border-top:1px solid #55789d}
+#actionModalFooter229 button{min-height:46px;padding:10px 18px;border-radius:10px;font-weight:800;cursor:pointer}
+#actionModalCancel229{color:#fff;background:#263c53;border:1px solid #9ab5d2}
+#actionModalConfirm229{color:#fff;background:linear-gradient(135deg,#0878d8,#0754a3);border:1px solid #a6d0ff;flex:1}
+#actionModalContent229 #paperEditor{display:block!important;margin:0!important;padding:0!important;background:transparent!important;border:0!important;box-shadow:none!important}
+#actionModalContent229 #paperEditor h3{color:#f2f7ff}
+#actionModalContent229 #paperEditor label,#actionModalContent229 #paperEditor b{color:#f2f7ff}
+#actionModalContent229 #paperEditor .shuffle-grid,
+#actionModalContent229 #paperEditor .position-lock-list{background:rgba(255,255,255,.06);border-radius:9px;padding:9px}
+#actionModalContent229 #paperEditor .set-controls{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:14px}
+#actionModalContent229 #paperEditor select{min-height:40px;border-radius:8px;padding:6px}
+@media(max-width:650px){
+ #previewActionBar229{flex-direction:column;gap:10px}
+ .preview-action229 button{min-height:48px}
+ #actionModalFooter229{flex-direction:column-reverse}
+ #actionModalConfirm229{width:100%}
+}
+</style>
+
+
+<div id="actionModal229" role="dialog" aria-modal="true" aria-labelledby="actionModalTitle229">
+ <div id="actionModalDialog229">
+  <div id="actionModalHeader229"><span class="modalIcon229" id="actionModalIcon229">▣</span><span id="actionModalTitle229">Generate</span><button type="button" id="actionModalClose229" aria-label="Close">×</button></div>
+  <div id="actionModalContent229"></div>
+  <div id="actionModalFooter229"><button type="button" id="actionModalCancel229">Cancel</button><button type="button" id="actionModalConfirm229">Continue</button></div>
+ </div>
+</div>
+
+
+
+<script id="v20261214-action-popup-controller229">
+(function(){
+ const $=id=>document.getElementById(id);
+ const preview=$('previewEditControls');
+ if(!preview || $('previewActionBar229')) return;
+ const bar=document.createElement('div');
+ bar.id='previewActionBar229';
+ bar.innerHTML=`
+  <div class="preview-action229"><button type="button" id="openBulkPdf229">▣ &nbsp; Generate All in One PDF</button><div class="action-caption229">Different Questions – Different Sets</div></div>
+  <div class="preview-action229"><button type="button" id="openMoreSets229">▢ &nbsp; Generate More Sets</button><div class="action-caption229">A, B, C, D – Same Questions</div></div>
+  <div class="preview-action229"><button type="button" id="openRegenerate229">⟳ &nbsp; Regenerate</button><div class="action-caption229">New Questions</div></div>`;
+ const edit=$('editQuestionPaperToggle');
+ if(edit && edit.parentElement) edit.parentElement.insertAdjacentElement('afterend',bar);
+ else preview.insertBefore(bar,preview.firstChild);
+
+ const modal=$('actionModal229'),content=$('actionModalContent229');
+ let active='',moreEditorHome=$('paperEditor')?.parentElement,moreEditorNext=$('paperEditor')?.nextSibling;
+ function open(type){
+  active=type;content.innerHTML='';
+  const titles={
+   bulk:['▣','Generate All in One PDF'],
+   sets:['▢','Generate More Sets'],
+   regen:['⟳','Regenerate']
+  };
+  $('actionModalIcon229').textContent=titles[type][0];
+  $('actionModalTitle229').textContent=titles[type][1];
+  if(type==='bulk'){
+   content.innerHTML=`
+    <div class="modalInfo229">Generate multiple independent question papers in one combined PDF. Each set contains different questions.</div>
+    <span class="modalLabel229">Number of Sets</span>
+    <div class="modalChoiceRow229">
+     <label><input type="radio" name="bulkCount229" value="2"> 2 Sets</label>
+     <label><input type="radio" name="bulkCount229" value="4" checked> 4 Sets</label>
+     <label><input type="radio" name="bulkCount229" value="custom"> Enter</label>
+     <input type="number" id="bulkCustomCount229" min="1" max="50" value="6" aria-label="Custom number of sets">
+    </div>`;
+   $('actionModalConfirm229').textContent='Generate All in One PDF';
+  }else if(type==='sets'){
+   content.innerHTML='<div class="modalInfo229">Generate Set A, B, C and D using the same questions, with the selected section-wise question order shuffled.</div><div id="moreSetsEditorMount229"></div>';
+   const editor=$('paperEditor');
+   if(editor){editor.classList.remove('hidden');$('moreSetsEditorMount229').appendChild(editor);}
+   $('actionModalConfirm229').textContent='Generate More Sets';
+  }else{
+   content.innerHTML=`
+    <div class="modalInfo229">Generate a new set of questions using the current pattern and filters.</div>
+    <div class="modalChoiceRow229"><label><input type="checkbox" id="keepLocks229" checked> Keep locked questions unchanged</label></div>`;
+   $('actionModalConfirm229').textContent='Regenerate New Questions';
+  }
+  modal.classList.add('is-open');
+  document.body.style.overflow='hidden';
+  $('actionModalClose229').focus();
+ }
+ function close(){
+  modal.classList.remove('is-open');document.body.style.overflow='';
+  if(active==='sets'){
+   const editor=$('paperEditor');
+   if(editor && moreEditorHome){if(moreEditorNext && moreEditorNext.parentNode===moreEditorHome)moreEditorHome.insertBefore(editor,moreEditorNext);else moreEditorHome.appendChild(editor);editor.classList.add('hidden');}
+  }
+  active='';
+ }
+ $('openBulkPdf229').addEventListener('click',()=>open('bulk'));
+ $('openMoreSets229').addEventListener('click',()=>{
+  const editOn=!!$('editQuestionPaperToggle')?.checked;
+  if(!editOn){$('genStatus').classList.remove('hidden','error');$('genStatus').textContent='Turn ON Edit Question Paper to generate more sets.';return;}
+  buildPaperSectionChoices();open('sets');
+ });
+ $('openRegenerate229').addEventListener('click',()=>{
+  const editOn=!!$('editQuestionPaperToggle')?.checked;
+  if(!editOn){$('genStatus').classList.remove('hidden','error');$('genStatus').textContent='Turn ON Edit Question Paper to regenerate questions.';return;}
+  open('regen');
+ });
+ $('actionModalClose229').addEventListener('click',close);
+ $('actionModalCancel229').addEventListener('click',close);
+ modal.addEventListener('click',e=>{if(e.target===modal)close();});
+ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&modal.classList.contains('is-open'))close();});
+ $('actionModalConfirm229').addEventListener('click',()=>{
+  try{
+   if(active==='bulk'){
+    const choice=content.querySelector('input[name="bulkCount229"]:checked')?.value||'4';
+    const count=choice==='custom'?Number($('bulkCustomCount229').value):Number(choice);
+    if(!Number.isInteger(count)||count<1||count>50){alert('Enter a whole number from 1 to 50.');return;}
+    $('teacherPaperCount').value=String(count);
+    close();
+    generateTeacherBulkPapers();
+   }else if(active==='sets'){
+    $('createPaperSets').click();
+    if(!$('paperEditor').classList.contains('hidden'))return;
+    close();
+   }else if(active==='regen'){
+    const keep=!!$('keepLocks229')?.checked;
+    close();
+    if(keep){$('regenerate').click();}
+    else{
+     // Explicitly unlock all current slots before using the established generation path.
+     document.querySelectorAll('.question-lock-toggle:checked,.lock-question:checked').forEach(x=>x.click());
+     $('regenerate').click();
+    }
+   }
+  }catch(err){
+   close();$('genStatus').classList.remove('hidden');$('genStatus').classList.add('error');$('genStatus').textContent=err.message;
+  }
+ });
+ // Keep action buttons in sync with the existing Edit Question Paper state.
+ function sync(){
+  const on=!!edit?.checked;
+  $('openMoreSets229').disabled=!on;
+  $('openRegenerate229').disabled=!on;
+ }
+ edit?.addEventListener('change',sync);sync();
+})();
+</script>
 
 </body></html>
 
