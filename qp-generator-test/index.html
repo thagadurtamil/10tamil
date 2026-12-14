@@ -1,4 +1,13 @@
 <!--
+VERSION 2026.12.14.262
+BASE: Version 2026.12.14.261.
+FIX: Remove a trailing empty A4 sheet based on meaningful rendered content,
+not childNodes.length (whitespace-only nodes were previously treated as content).
+Run cleanup after pagination and immediately before window.print. Preserve any
+final sheet containing text, images, canvas, SVG, question blocks or Q41 pages.
+Keep .260 first-page margin fix and .261 sheet-height adjustment. Other logic unchanged.
+-->
+<!--
 VERSION 2026.12.14.261
 BASE: Version 2026.12.14.260.
 FIX: Remove the trailing blank page caused by a fixed A4 sheet being exactly
@@ -5581,6 +5590,35 @@ function paginateQuestionPaperA4(){
  }finally{a4PaginationInProgress=false;}
 }
 
+
+function removeTrailingEmptyA4Sheets(){
+ const containers=[];
+ const paper=$('paper');
+ if(!paper)return;
+ const sets=[...paper.querySelectorAll(':scope > .multi-paper-set')];
+ if(sets.length)containers.push(...sets);
+ else containers.push(paper);
+
+ const hasMeaningfulPageContent=page=>{
+  const content=page.querySelector(':scope > .paper-page-content');
+  if(!content)return false;
+  // Ignore whitespace and empty wrapper nodes. Keep any real question text or
+  // rendered media, including image-only and attached-form pages.
+  if((content.innerText||content.textContent||'').replace(/\s+/g,'').length)return true;
+  if(content.querySelector('img[src],canvas,svg,.q41-pdf-page,.paperq,.paperhead,.part,.division-heading,.instruction'))return true;
+  return false;
+ };
+
+ containers.forEach(container=>{
+  const pages=[...container.querySelectorAll(':scope > .paper-page')];
+  while(pages.length && !hasMeaningfulPageContent(pages[pages.length-1])){
+   pages.pop().remove();
+  }
+  container.dataset.a4Pages=String(container.querySelectorAll(':scope > .paper-page').length);
+ });
+ paper.dataset.a4Pages=String(paper.querySelectorAll('.paper-page').length);
+}
+
 $('print').onclick=async()=>{
  const button=$('print');if(button.dataset.q41Printing==='true')return;
  button.dataset.q41Printing='true';const oldText=button.textContent;
@@ -5604,7 +5642,7 @@ $('print').onclick=async()=>{
    await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
    await prepareQ41PdfAppendices();
   }
-  fitPaperColumnLayouts();paginateQuestionPaperA4();activatePaperPrintMode();const examName=$('exam').value.trim()||'வினாத்தாள்';document.title=`பத்தாம் வகுப்பு - தமிழ் - ${examName}`;window.print();
+  fitPaperColumnLayouts();paginateQuestionPaperA4();removeTrailingEmptyA4Sheets();activatePaperPrintMode();const examName=$('exam').value.trim()||'வினாத்தாள்';document.title=`பத்தாம் வகுப்பு - தமிழ் - ${examName}`;window.print();
  }catch(error){
   console.error('Q41 PDF preparation failed:',error);
   alert((uiLanguage==='en'?'The attached Q41 PDF could not be prepared for printing. ':'Q41 PDF படிவத்தை அச்சிடத் தயாரிக்க முடியவில்லை. ')+error.message+'\n'+(uiLanguage==='en'?'Please check the PDF links and internet connection.':'PDF இணைப்புகள் மற்றும் இணைய இணைப்பைச் சரிபார்க்கவும்.'));
@@ -6832,7 +6870,7 @@ UI UPDATE:
  #paper .paper-page-content{height:100%!important;max-height:100%!important;overflow:hidden!important}
 }
 </style>
-<span id="appVersionBadge" aria-label="Version 2026.12.14.261"><span>Version</span><span class="version-number">2026.12.14.261</span></span>
+<span id="appVersionBadge" aria-label="Version 2026.12.14.262"><span>Version</span><span class="version-number">2026.12.14.262</span></span>
 
 <script id="v20261213220-three-filter-columns">
 (function(){
