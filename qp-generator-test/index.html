@@ -1,12 +1,12 @@
 <!--
-VERSION 2026.12.14.258
+VERSION 2026.12.14.259
 BASE: Version 2026.12.14.246.
-FIX: Target the leading blank sheet in native Chrome print flow. Explicitly
-suppress page breaks before the print root, preview card, paper container and
-first generated A4 sheet. Keep subsequent sheets in normal document flow and
-suppress trailing breaks. The original A4 page dimensions, watermark, question
-layout, Q41 attachment/category and Firebase logic are unchanged.
--->
+FIX: Consolidate native print page geometry. Remove conflicting @page declarations
+and define one A4 zero-margin page box. The actual paginator unwraps .paper-page-stack,
+leaving .paper-page as direct children of #paper (or .multi-paper-set), so print
+rules explicitly target that final structure. Use a 296mm sheet to stay inside the
+297mm printable page after Chromium unit/pixel rounding. Suppress breaks before
+the first sheet and after the last. No question, watermark, Q41 or Firebase logic changed.
 <!--
 VERSION 2026.12.14.246
 BASE: Version 2026.12.14.244.
@@ -6681,8 +6681,8 @@ UI UPDATE:
 }
 
 /* Authoritative print page margins: first page top 3 mm; remaining pages 7 mm. */
-@page { size: A4 portrait; margin: 7mm 13mm; }
-@page :first { margin: 7mm 13mm 7mm 13mm; }
+
+
 
 /* TQPG logo watermark: centred behind the question-paper content. */
 #paper.paper { position: relative !important; isolation: isolate; }
@@ -6767,7 +6767,7 @@ UI UPDATE:
  #paper.paper.a4-paginated .paper-page-stack{width:210mm}
 }
 @media print{
- @page{size:A4 portrait;margin:0}
+ 
  #paper.paper.a4-paginated{display:block!important;width:210mm!important;margin:0!important;padding:0!important;gap:0!important}
  #paper .paper-page-stack{width:210mm!important;display:block!important;gap:0!important}
  #paper .paper-page{
@@ -6785,49 +6785,8 @@ UI UPDATE:
  #paper .paper-page + .paper-page{padding:7mm 13mm 7mm!important;break-before:auto!important;page-break-before:auto!important}
  #paper .paper-page-content{height:100%!important;max-height:100%!important;overflow:hidden!important}
 }
-
 </style>
-<style id="native-print-first-page-flow-fix-v258">
-@media print {
-  @page { size:A4 portrait; margin:0; }
-
-  html, body, body.paper-print-mode, body.paper-print-mode main,
-  body.paper-print-mode .card#previewCard,
-  body.paper-print-mode #paper.paper,
-  body.paper-print-mode #paper.paper.a4-paginated {
-    break-before:auto !important;
-    page-break-before:auto !important;
-    break-after:auto !important;
-    page-break-after:auto !important;
-  }
-
-  body.paper-print-mode main,
-  body.paper-print-mode .card#previewCard {
-    margin-top:0 !important;
-    padding-top:0 !important;
-  }
-
-  #paper.paper.a4-paginated > .paper-page:first-child,
-  #paper .multi-paper-set.a4-paginated > .paper-page:first-child {
-    break-before:avoid-page !important;
-    page-break-before:avoid !important;
-    margin-top:0 !important;
-  }
-
-  #paper.paper.a4-paginated > .paper-page:last-child,
-  #paper .multi-paper-set.a4-paginated > .paper-page:last-child {
-    break-after:auto !important;
-    page-break-after:auto !important;
-  }
-
-  #paper.paper.a4-paginated > .paper-page,
-  #paper .multi-paper-set.a4-paginated > .paper-page {
-    break-inside:avoid-page !important;
-    page-break-inside:avoid !important;
-  }
-}
-</style>
-<span id="appVersionBadge"  aria-label="Version 2026.12.14.258"><span>Version</span><span class="version-number">2026.12.14.258</span></span>
+<span id="appVersionBadge" aria-label="Version 2026.12.14.259"><span>Version</span><span class="version-number">2026.12.14.259</span></span>
 
 <script id="v20261213220-three-filter-columns">
 (function(){
@@ -7822,7 +7781,7 @@ body.dark #previewActionBar229 .action-caption229{color:#e5efff}
 
 <style id="v20261214-equal-print-margins239">
 @media print {
-  @page { size:A4 portrait; margin:0; }
+  
   #paper.paper.a4-paginated .paper-page {
     padding:7mm 13mm 7mm !important;
     box-sizing:border-box !important;
@@ -7911,6 +7870,117 @@ body.dark #previewActionBar229 .action-caption229{color:#e5efff}
 
 
 
+
+
+<style id="authoritative-a4-native-print-v259">
+@media print {
+  @page { size: A4 portrait; margin: 0; }
+
+  html, body {
+    width: 210mm !important;
+    height: auto !important;
+    min-height: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    overflow: visible !important;
+  }
+
+  body.paper-print-mode,
+  body.paper-print-mode main,
+  body.paper-print-mode #previewCard,
+  body.paper-print-mode #previewCard.card {
+    display: block !important;
+    height: auto !important;
+    min-height: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: 0 !important;
+    box-shadow: none !important;
+    overflow: visible !important;
+    break-before: auto !important;
+    page-break-before: auto !important;
+    break-after: auto !important;
+    page-break-after: auto !important;
+  }
+
+  #paper.paper.a4-paginated {
+    display: block !important;
+    position: static !important;
+    width: 210mm !important;
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: 0 !important;
+    overflow: visible !important;
+    break-before: auto !important;
+    page-break-before: auto !important;
+    break-after: auto !important;
+    page-break-after: auto !important;
+  }
+
+  /* a4PaginateContainer unwraps the temporary stack before printing. */
+  #paper.paper.a4-paginated > .paper-page,
+  #paper .multi-paper-set.a4-paginated > .paper-page {
+    display: block !important;
+    position: relative !important;
+    box-sizing: border-box !important;
+    width: 210mm !important;
+    min-width: 210mm !important;
+    max-width: 210mm !important;
+    height: 296mm !important;
+    min-height: 296mm !important;
+    max-height: 296mm !important;
+    margin: 0 !important;
+    padding: 7mm 13mm !important;
+    border: 0 !important;
+    box-shadow: none !important;
+    overflow: hidden !important;
+    transform: none !important;
+    zoom: 1 !important;
+    flex: none !important;
+    break-inside: avoid !important;
+    page-break-inside: avoid !important;
+    break-before: auto !important;
+    page-break-before: auto !important;
+    break-after: auto !important;
+    page-break-after: auto !important;
+  }
+
+  #paper.paper.a4-paginated > .paper-page:first-child,
+  #paper .multi-paper-set.a4-paginated > .paper-page:first-child {
+    break-before: auto !important;
+    page-break-before: auto !important;
+  }
+
+  #paper.paper.a4-paginated > .paper-page:last-child,
+  #paper .multi-paper-set.a4-paginated > .paper-page:last-child {
+    break-after: auto !important;
+    page-break-after: auto !important;
+  }
+
+  #paper .paper-page-content {
+    display: block !important;
+    box-sizing: border-box !important;
+    width: 100% !important;
+    height: 100% !important;
+    min-height: 0 !important;
+    max-height: 100% !important;
+    margin: 0 !important;
+    overflow: hidden !important;
+  }
+
+  /* Appendix pages are already split into individual A4 sheets by the paginator. */
+  #paper .q41-form-appendix,
+  #paper .q41-pdf-page {
+    break-before: auto !important;
+    page-break-before: auto !important;
+    break-after: auto !important;
+    page-break-after: auto !important;
+  }
+}
+</style>
 
 </body></html>
 
