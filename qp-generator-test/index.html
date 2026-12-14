@@ -5526,6 +5526,25 @@ function paginateQuestionPaperA4(){
  }finally{a4PaginationInProgress=false;}
 }
 
+
+function cleanupQ41PrintPages(){
+ const paper=$('paper');if(!paper)return;
+ // Remove empty A4 sheets that can otherwise print as watermark-only pages.
+ const pageContainers=[...paper.querySelectorAll('.paper-page')];
+ pageContainers.forEach(page=>{
+  const content=page.querySelector(':scope > .paper-page-content');
+  if(!content){page.remove();return;}
+  const hasRenderableContent=!!content.querySelector('img,canvas,svg,table,.paperq,.paperhead,.part,.instruction,.division-heading,.q41-pdf-page') ||
+    !!content.textContent.trim();
+  if(!hasRenderableContent)page.remove();
+ });
+ const sets=[...paper.querySelectorAll(':scope > .multi-paper-set')];
+ if(sets.length){
+  sets.forEach(set=>{set.dataset.a4Pages=String(set.querySelectorAll(':scope > .paper-page').length);});
+ }
+ paper.dataset.a4Pages=String(paper.querySelectorAll('.paper-page').length);
+}
+
 $('print').onclick=async()=>{
  const button=$('print');if(button.dataset.q41Printing==='true')return;
  button.dataset.q41Printing='true';const oldText=button.textContent;
@@ -5562,7 +5581,14 @@ $('print').onclick=async()=>{
    // branding note after it, where it would be pushed onto an otherwise blank page.
    document.querySelectorAll('#paper > .smallnote, #paper .multi-paper-set > .smallnote').forEach(note=>note.remove());
   }
-  fitPaperColumnLayouts();paginateQuestionPaperA4();activatePaperPrintMode();const examName=$('exam').value.trim()||'வினாத்தாள்';document.title=`பத்தாம் வகுப்பு - தமிழ் - ${examName}`;window.print();
+  fitPaperColumnLayouts();paginateQuestionPaperA4();
+  if(appendix){
+   // After A4 pagination the branding note may be nested inside a page-content
+   // wrapper, so remove every descendant note, not only direct #paper children.
+   document.querySelectorAll('#paper .smallnote').forEach(note=>note.remove());
+  }
+  cleanupQ41PrintPages();
+  activatePaperPrintMode();const examName=$('exam').value.trim()||'வினாத்தாள்';document.title=`பத்தாம் வகுப்பு - தமிழ் - ${examName}`;window.print();
  }catch(error){
   console.error('Q41 PDF preparation failed:',error);
   alert((uiLanguage==='en'?'The attached Q41 PDF could not be prepared for printing. ':'Q41 PDF படிவத்தை அச்சிடத் தயாரிக்க முடியவில்லை. ')+error.message+'\n'+(uiLanguage==='en'?'Please check the PDF links and internet connection.':'PDF இணைப்புகள் மற்றும் இணைய இணைப்பைச் சரிபார்க்கவும்.'));
@@ -6792,7 +6818,7 @@ UI UPDATE:
  #paper .paper-page-content{height:100%!important;max-height:100%!important;overflow:hidden!important}
 }
 </style>
-<span id="appVersionBadge" aria-label="Version 2026.12.14.251"><span>Version</span><span class="version-number">2026.12.14.251</span></span>
+<span id="appVersionBadge" aria-label="Version 2026.12.14.252"><span>Version</span><span class="version-number">2026.12.14.252</span></span>
 
 <script id="v20261213220-three-filter-columns">
 (function(){
