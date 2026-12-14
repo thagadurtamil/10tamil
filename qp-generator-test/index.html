@@ -1,4 +1,13 @@
 <!--
+VERSION 2026.12.14.238
+BASE: User-confirmed working Version 2026.12.14.237.
+CHANGE: Compact setup form intended to keep all existing setup fields and the
+Generate Question Paper button visible within one screen on desktop and mobile.
+Desktop uses two columns; mobile uses compact horizontal label/control rows.
+No fields added or removed. Existing selection, validation, filters, and
+generation logic are unchanged. Height-aware spacing is applied on short screens.
+-->
+<!--
 VERSION 2026.12.14.237
 BASE: Version 2026.12.14.236.
 FIX: Replaced per-page CSS transforms with proportional CSS zoom on the whole
@@ -7526,6 +7535,169 @@ body.dark #previewActionBar229 .action-caption229{color:#e5efff}
   setTimeout(schedule,900);
 })();
 </script>
+
+
+<style id="v20261214-setup-single-screen238">
+/* Compact setup card: keep the complete setup workflow visible at once. */
+#setupCard {
+  box-sizing:border-box !important;
+  padding:clamp(10px,1.5vh,18px) clamp(12px,2vw,22px) !important;
+  margin-top:clamp(6px,1vh,12px) !important;
+  margin-bottom:clamp(6px,1vh,12px) !important;
+}
+#setupCard > h2 {
+  margin:0 0 clamp(6px,1vh,12px) !important;
+  font-size:clamp(19px,2vw,25px) !important;
+  line-height:1.15 !important;
+}
+#setupCard .settings-grid {
+  display:grid !important;
+  grid-template-columns:repeat(2,minmax(0,1fr)) !important;
+  gap:clamp(7px,1.25vh,13px) clamp(12px,1.5vw,18px) !important;
+}
+#setupCard .settings-field {
+  display:grid !important;
+  grid-template-columns:minmax(0, .82fr) minmax(0, 1.18fr) !important;
+  align-items:center !important;
+  gap:8px !important;
+}
+#setupCard .settings-field > label {
+  min-height:0 !important;
+  margin:0 !important;
+  font-size:clamp(12px,1vw,14px) !important;
+  line-height:1.2 !important;
+}
+#setupCard .settings-icon {
+  width:18px !important;height:18px !important;flex-basis:18px !important;
+}
+#setupCard .settings-field > input,
+#setupCard .settings-field > select {
+  width:100% !important;
+  min-width:0 !important;
+  min-height:38px !important;
+  height:38px !important;
+  padding:6px 10px !important;
+  font-size:clamp(12px,1vw,14px) !important;
+}
+#setupCard #publicExamFilterPanel {
+  margin:8px 0 !important;
+  padding:8px 10px !important;
+}
+#setupCard #publicExamFilterBar {
+  min-height:28px !important;
+  display:flex !important;
+  align-items:center !important;
+  justify-content:space-between !important;
+  gap:8px !important;
+  font-size:12px !important;
+}
+#setupCard #publicExamSelectFilters {
+  margin-top:6px !important;
+  gap:6px !important;
+}
+#setupCard #publicExamSelectFilters select {
+  min-height:34px !important;
+  height:34px !important;
+  padding:4px 8px !important;
+  font-size:12px !important;
+}
+#setupCard #publicExamFilterStatus,
+#setupCard #publicStatus {
+  margin:4px 0 0 !important;
+  font-size:10px !important;
+  line-height:1.2 !important;
+}
+#setupCard #standardHint {
+  margin:5px 0 !important;
+  font-size:11px !important;
+  line-height:1.25 !important;
+}
+#setupCard > #generate {
+  display:block !important;
+  width:min(52%,420px) !important;
+  min-height:44px !important;
+  margin:8px auto 2px !important;
+  padding:8px 14px !important;
+  font-size:clamp(14px,1.2vw,17px) !important;
+}
+#setupCard .status#genStatus { margin:4px 0 0 !important; }
+
+/* Mobile: one compact column; labels and controls share each row. */
+@media screen and (max-width:680px) {
+  #setupCard {
+    padding:9px 11px !important;
+    margin:5px auto !important;
+    width:calc(100% - 12px) !important;
+    max-width:100% !important;
+    border-radius:13px !important;
+  }
+  #setupCard > h2 {
+    font-size:18px !important;
+    margin:0 0 6px !important;
+  }
+  #setupCard .settings-grid {
+    grid-template-columns:minmax(0,1fr) !important;
+    gap:5px !important;
+  }
+  #setupCard .settings-field {
+    grid-template-columns:minmax(0, .92fr) minmax(0, 1.08fr) !important;
+    gap:7px !important;
+    min-height:39px !important;
+  }
+  #setupCard .settings-field > label {
+    font-size:11px !important;
+    line-height:1.15 !important;
+    gap:5px !important;
+    overflow-wrap:anywhere !important;
+  }
+  #setupCard .settings-icon {
+    width:16px !important;height:16px !important;flex-basis:16px !important;
+  }
+  #setupCard .settings-field > input,
+  #setupCard .settings-field > select {
+    min-height:36px !important;
+    height:36px !important;
+    padding:5px 8px !important;
+    font-size:12px !important;
+  }
+  #setupCard #publicExamFilterPanel {
+    margin:6px 0 !important;
+    padding:6px 8px !important;
+  }
+  #setupCard #publicExamFilterBar {font-size:10px !important;min-height:26px !important}
+  #setupCard #publicExamSelectFilters {grid-template-columns:repeat(2,minmax(0,1fr)) !important}
+  #setupCard #publicExamSelectFilters label {font-size:10px !important}
+  #setupCard #publicExamSelectFilters select {height:32px !important;min-height:32px !important;font-size:11px !important}
+  #setupCard #publicExamFilterStatus,
+  #setupCard #publicStatus,
+  #setupCard #standardHint {font-size:9px !important;line-height:1.15 !important;margin:3px 0 !important}
+  #setupCard > #generate {
+    width:100% !important;
+    max-width:100% !important;
+    min-height:42px !important;
+    margin:6px auto 0 !important;
+    padding:7px 10px !important;
+    font-size:14px !important;
+  }
+}
+/* Extra-tight phones and short landscape displays. */
+@media screen and (max-width:680px) and (max-height:760px) {
+  #setupCard {padding:6px 9px !important}
+  #setupCard .settings-grid {gap:3px !important}
+  #setupCard .settings-field {min-height:34px !important}
+  #setupCard .settings-field > input,
+  #setupCard .settings-field > select {height:32px !important;min-height:32px !important}
+  #setupCard #publicExamFilterPanel {margin:4px 0 !important;padding:4px 7px !important}
+  #setupCard > #generate {min-height:38px !important;margin-top:4px !important}
+}
+@media screen and (min-width:681px) and (max-height:760px) {
+  #setupCard {padding:7px 14px !important}
+  #setupCard .settings-grid {gap:5px 12px !important}
+  #setupCard .settings-field > input,
+  #setupCard .settings-field > select {height:34px !important;min-height:34px !important}
+  #setupCard > #generate {min-height:38px !important;margin-top:4px !important}
+}
+</style>
 
 </body></html>
 
