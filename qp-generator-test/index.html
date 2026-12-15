@@ -1,14 +1,4 @@
 <!--
-TQPG PATCH 2026.12.15 — .200 base + .246 Q41/A4 print workflow + .247 status fix; homepage initialization syntax correction.
-BASE: User-designated uploaded .200 HTML file.
-PORT: Added the .246 A4 pagination/unpagination helpers and their A4 page CSS,
-Q41 selected-record/Form Category validation, missing-category warning, and
-print preparation sequence. Restored the .247 “Preparing form…” button status
-and two-frame repaint before PDF.js rendering.
-EXCLUDED: No .248 extra-blank-page CSS/branding changes.
-PRESERVED: All other .200 source content.
--->
-<!--
 VERSION 2026.12.11.170
 BASE: Uploaded Version 2026.12.11.169.
 FIX: Q16 now uses the same shared parent/child slot workflow as Q24-Q27.
@@ -1140,44 +1130,6 @@ body.dark #setupCard .app-selection-grid select option { color:#f9fafb; backgrou
     right: 4px !important;
   }
 }
-
-/* Q41/A4 print workflow ported from .246; .247 status repaint retained. */
-.paper-page-stack{width:210mm;display:flex;flex-direction:column;align-items:center;gap:16px}
-#paper .paper-page{
- box-sizing:border-box;width:210mm;height:297mm;min-height:297mm;max-height:297mm;
- padding:7mm 13mm;background:#fff;color:#111;border:1px solid #d1d5db;
- box-shadow:0 2px 10px rgba(0,0,0,.16);position:relative;overflow:hidden;flex:0 0 297mm;
- font-family:'TAU Marutham','Latha','Noto Sans Tamil',sans-serif;
-}
-#paper .paper-page-content{width:100%;height:100%;max-height:100%;overflow:hidden;box-sizing:border-box}
-#paper .paper-page .paperhead{margin-top:0}
-#paper .paper-page .paperq{break-inside:avoid;page-break-inside:avoid}
-#paper .paper-page .q41-pdf-page{height:100%;display:flex;align-items:center;justify-content:center;break-inside:avoid}
-#paper .paper-page .q41-pdf-page img{max-width:100%;max-height:100%;width:auto!important;height:auto!important;object-fit:contain}
-@media(max-width:850px){
- #paper.paper.a4-paginated .paper-page{transform-origin:top center;transform:scale(.72);margin-bottom:calc(-297mm * .28)}
- #paper.paper.a4-paginated .paper-page-stack{width:210mm}
-}
-@media print{
- @page{size:A4 portrait;margin:0}
- #paper.paper.a4-paginated{display:block!important;width:210mm!important;margin:0!important;padding:0!important;gap:0!important}
- #paper .paper-page-stack{width:210mm!important;display:block!important;gap:0!important}
- #paper .paper-page{
-  display:block!important;box-sizing:border-box!important;
-  width:210mm!important;height:297mm!important;min-height:297mm!important;max-height:297mm!important;
-  margin:0!important;padding:7mm 13mm 7mm!important;border:0!important;box-shadow:none!important;
-  overflow:hidden!important;transform:none!important;flex:none!important;
-  break-after:auto!important;page-break-after:auto!important;
- }
- /* Each fixed A4 sheet is already exactly one page tall.
-    Let normal document flow place the next sheet on the next page.
-    An additional forced break here can create an unwanted blank page. */
- /* v.210 margin behaviour: first page top 0mm; following pages top 7mm; bottom 7mm; sides 13mm. */
- #paper .paper-page:first-child{padding:7mm 13mm 7mm!important}
- #paper .paper-page + .paper-page{padding:7mm 13mm 7mm!important;break-before:auto!important;page-break-before:auto!important}
- #paper .paper-page-content{height:100%!important;max-height:100%!important;overflow:hidden!important}
-}
-
 </style>
 </style><style>
 
@@ -4972,152 +4924,15 @@ async function prepareQ41PdfAppendices(){
   holder.replaceChildren(fragment);appendix.dataset.q41Rendered='true';
  }
 }
-let a4PaginationInProgress=false;
-function a4MakeFlowGroups(nodes){
- const groups=[];let pending=[];
- const flush=()=>{if(pending.length){groups.push(pending);pending=[];}};
- for(const node of nodes){
-  if(node.classList?.contains('paperq')){
-   pending.push(node);flush();
-  }else if(node.classList?.contains('q41-form-appendix')){
-   flush();groups.push([node]);
-  }else if(node.classList?.contains('paperhead')||node.classList?.contains('general-instructions')||
-            node.classList?.contains('part')||node.classList?.contains('division-heading')||
-            node.classList?.contains('instruction')||node.classList?.contains('smallnote')||node.classList?.contains('paper-set-topline')||
-            node.classList?.contains('paper-set-label')){
-   pending.push(node);
-   if(node.classList.contains('smallnote'))flush();
-  }else{
-   flush();groups.push([node]);
-  }
- }
- flush();return groups;
-}
-function a4CreatePage(root){
- const page=document.createElement('section');page.className='paper-page';
- const content=document.createElement('div');content.className='paper-page-content';
- page.appendChild(content);root.appendChild(page);return {page,content};
-}
-function a4MeasureAvailableHeight(pageContent){
- return pageContent.clientHeight;
-}
-function a4PaginateContainer(container){
- const original=[...container.children];
- if(!original.length)return;
- const root=document.createElement('div');root.className='paper-page-stack';
- container.replaceChildren(root);
- const groups=a4MakeFlowGroups(original);
- let current=a4CreatePage(root);
- const overflowGroups=[];
- for(const group of groups){
-  if(group.length===1 && group[0].classList?.contains('q41-form-appendix')){
-   const appendix=group[0],pdfPages=[...appendix.querySelectorAll('.q41-pdf-page')];
-   if(pdfPages.length){
-    if(current.content.childNodes.length)current=a4CreatePage(root);
-    pdfPages.forEach((pdfPage,index)=>{
-     if(index>0)current=a4CreatePage(root);
-     current.content.appendChild(pdfPage);
-    });
-    continue;
-   }
-  }
-
-  const hadContent=current.content.childNodes.length>0;
-  group.forEach(node=>current.content.appendChild(node));
-
-  // Measure the actual page after adding this question group.
-  // If it exceeds the page and the page already contained questions,
-  // move ONLY the newly added group to the next page.
-  const available=current.content.clientHeight;
-  const contentHeight=current.content.scrollHeight;
-  if(hadContent && contentHeight>available+1){
-   group.forEach(node=>node.remove());
-   current=a4CreatePage(root);
-   group.forEach(node=>current.content.appendChild(node));
-  }
-
-  if(current.content.scrollHeight>current.content.clientHeight+2){
-   overflowGroups.push(group);
-  }
- }
-
- // Remove any accidentally empty page containers; they create blank PDF pages.
- [...root.children].forEach(page=>{
-  const content=page.querySelector(':scope > .paper-page-content');
-  if(!content || !content.childNodes.length)page.remove();
- });
-
- container.replaceChildren(...root.children);
- container.classList.add('a4-paginated');
- container.dataset.a4Pages=String(container.querySelectorAll(':scope > .paper-page').length);
- if(overflowGroups.length){
-  console.warn('A4 pagination: one or more individual question groups are taller than one usable page.',overflowGroups.length);
- }
-}
-
-function a4UnpaginateContainer(container){
- const pages=[...container.querySelectorAll(':scope > .paper-page-stack > .paper-page, :scope > .paper-page')];
- if(!pages.length)return;
- const fragment=document.createDocumentFragment();
- pages.forEach(page=>{
-  const content=page.querySelector(':scope > .paper-page-content');
-  if(content)while(content.firstChild)fragment.appendChild(content.firstChild);
- });
- container.replaceChildren(fragment);
- container.classList.remove('a4-paginated');
- delete container.dataset.a4Pages;
-}
-function unpaginateQuestionPaperA4(){
- const paper=$('paper');if(!paper)return;
- const sets=[...paper.querySelectorAll(':scope > .multi-paper-set')];
- if(sets.length)sets.forEach(a4UnpaginateContainer);
- else a4UnpaginateContainer(paper);
-}
-function paginateQuestionPaperA4(){
- const paper=$('paper');if(!paper||a4PaginationInProgress)return;
- a4PaginationInProgress=true;
- try{
-  // If this is a multi-paper output, paginate each teacher/student set independently.
-  const sets=[...paper.querySelectorAll(':scope > .multi-paper-set')];
-  if(sets.length){
-   sets.forEach(set=>{
-    const already=set.querySelector(':scope > .paper-page');
-    if(already)return;
-    a4PaginateContainer(set);
-   });
-   paper.classList.remove('a4-paginated');
-   paper.dataset.a4Pages=String(paper.querySelectorAll('.paper-page').length);
-  }else{
-   if(paper.querySelector(':scope > .paper-page'))return;
-   a4PaginateContainer(paper);
-  }
- }finally{a4PaginationInProgress=false;}
-}
-
 $('print').onclick=async()=>{
  const button=$('print');if(button.dataset.q41Printing==='true')return;
  button.dataset.q41Printing='true';const oldText=button.textContent;
  try{
-  // Restore the unpaginated paper first, then inspect the selected Q41 record.
-  unpaginateQuestionPaperA4();
-  const activeSlots=$('pattern').value==='100'?paperSlots:customSlots;
-  const q41Slot=(activeSlots||[]).find(slot=>Number(slot.n)===41);
-  const q41Record=q41Slot?.items?.[0]?.record;
-  const q41Selected=!!q41Record;
-  const appendix=document.querySelector('#paper .q41-form-appendix[data-q41-pdf-url]');
-  if(q41Selected&&!appendix){
-   const message=uiLanguage==='en'
-    ?'Q41 is selected, but its Form Category (1–4) is missing in the Question Bank. Add the Q41 Form Category and generate the paper again. The paper was not printed, because the attached form could not be identified.'
-    :'வினா 41 தேர்ந்தெடுக்கப்பட்டுள்ளது. ஆனால் வினா வங்கியில் படிவ வகை (1–4) குறிப்பிடப்படவில்லை. படிவ வகையைச் சேர்த்து வினாத்தாளை மீண்டும் உருவாக்கவும். இணைக்க வேண்டிய படிவத்தை அடையாளம் காண முடியாததால் அச்சிடுதல் நிறுத்தப்பட்டது.';
-   alert(message);return;
-  }
-  if(appendix){
-   button.textContent=uiLanguage==='en'?'Preparing form…':'படிவம் தயாராகிறது…';
-   // Allow the changed button label to paint before PDF.js starts loading/rendering.
-   await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+  if(document.querySelector('#paper .q41-form-appendix')){
+   button.textContent=uiLanguage==='en'?'Preparing PDF forms…':'PDF படிவங்கள் தயாராகின்றன…';
    await prepareQ41PdfAppendices();
   }
-  fitPaperColumnLayouts();paginateQuestionPaperA4();activatePaperPrintMode();const examName=$('exam').value.trim()||'வினாத்தாள்';document.title=`பத்தாம் வகுப்பு - தமிழ் - ${examName}`;window.print();
+  fitPaperColumnLayouts();activatePaperPrintMode();const examName=$('exam').value.trim()||'வினாத்தாள்';document.title=`பத்தாம் வகுப்பு - தமிழ் - ${examName}`;window.print();
  }catch(error){
   console.error('Q41 PDF preparation failed:',error);
   alert((uiLanguage==='en'?'The attached Q41 PDF could not be prepared for printing. ':'Q41 PDF படிவத்தை அச்சிடத் தயாரிக்க முடியவில்லை. ')+error.message+'\n'+(uiLanguage==='en'?'Please check the PDF links and internet connection.':'PDF இணைப்புகள் மற்றும் இணைய இணைப்பைச் சரிபார்க்கவும்.'));
