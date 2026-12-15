@@ -1,5 +1,5 @@
 <!--
-TQPG PATCH 2026.12.14 — .200 base + .246 Q41/A4 print workflow + .247 status fix.
+TQPG PATCH 2026.12.15 — .200 base + .246 Q41/A4 print workflow + .247 status fix; homepage initialization syntax correction.
 BASE: User-designated uploaded .200 HTML file.
 PORT: Added the .246 A4 pagination/unpagination helpers and their A4 page CSS,
 Q41 selected-record/Form Category validation, missing-category warning, and
@@ -5123,7 +5123,7 @@ $('print').onclick=async()=>{
   alert((uiLanguage==='en'?'The attached Q41 PDF could not be prepared for printing. ':'Q41 PDF படிவத்தை அச்சிடத் தயாரிக்க முடியவில்லை. ')+error.message+'\n'+(uiLanguage==='en'?'Please check the PDF links and internet connection.':'PDF இணைப்புகள் மற்றும் இணைய இணைப்பைச் சரிபார்க்கவும்.'));
  }finally{button.dataset.q41Printing='false';button.textContent=oldText;}
 };
-window.addEventListener('afterprint',()=>{restorePaperPreviewMode();document.title=originalDocumentTitle});document.title=originalDocumentTitle});
+window.addEventListener('afterprint',()=>{restorePaperPreviewMode();document.title=originalDocumentTitle});
 
 /* VERSION 2026.12.10.135: Ensure poem child pickers resolve before custom-paper candidate rules, preventing parent poem records from appearing when manually choosing a child question. Parent poem selection and child replacement remain separate. */
 /* VERSION 2026.12.05.13 — confirmed heading-diversity rule based on confirmed 2026.12.05.12:
