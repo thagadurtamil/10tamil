@@ -136,6 +136,16 @@ select,.command{padding:7px 8px;border-radius:8px;font-size:13px}
 .pad-action{background:#ffe8e9;border-color:#e8a2a8;color:#a71924}
 .pad-next{background:linear-gradient(120deg,#087a55,#075c42);border-color:#087a55;color:white}
 .pad-zero{grid-column:span 1}
+.show-marks-key{background:#0878dc;border-color:#0878dc;display:grid;place-items:center;padding:6px}
+.show-marks-key svg{width:min(78%,58px);height:auto;display:block}
+.marks-modal{position:fixed;inset:0;z-index:9999;background:#071b14a8;display:none;align-items:center;justify-content:center;padding:18px}
+.marks-modal.open{display:flex}
+.marks-dialog{width:min(100%,420px);background:#fff;border:2px solid #a9d9c2;border-radius:18px;padding:18px;box-shadow:0 16px 50px #0004}
+.marks-line{display:flex;justify-content:space-between;align-items:center;padding:12px 8px;border-bottom:1px solid #e1eee7;font-size:18px;font-weight:750}
+.marks-line strong{color:#087a55;font-size:21px;font-variant-numeric:tabular-nums}
+.marks-line.grand{border:0;margin-top:7px;background:#e5f6ed;border-radius:12px;padding:14px 10px}
+.marks-close{display:block;width:100%;margin-top:14px;min-height:46px;font-size:16px}
+
 .pad-dot{font-size:34px;background:#e6f7ed;border:3px solid #087a55;color:#075c42}
 .pad-prev{grid-column:span 1;background:linear-gradient(120deg,#087a55,#075c42);border-color:#087a55;color:white}
 .pad-reset{grid-column:span 1;background:linear-gradient(120deg,#1684ed,#075ed1);border-color:#0874e8;color:#fff}
@@ -218,21 +228,6 @@ select,.command{padding:7px 8px;border-radius:8px;font-size:13px}
 .part1-choice small{display:block;font-size:11px;font-weight:700;margin-top:3px}
 .part1-choice.single-choice{background:#effaf3;color:#075c42;border-color:#8bc7aa}
 .question-jump.hidden{display:none}
-
-.pad-show-marks{background:linear-gradient(180deg,#1682ed,#0865ca)!important;border:2px solid #1673d5!important;color:#fff!important;display:flex;align-items:center;justify-content:center;padding:4px}
-.show-marks-icon{width:clamp(34px,10vw,52px);height:clamp(34px,10vw,52px);border-radius:50%;background:#24c653;border:4px solid #fff;color:#fff;display:flex;align-items:center;justify-content:center;font-size:clamp(25px,7vw,38px);font-weight:1000;line-height:1;box-shadow:0 1px 4px #064c2b}
-.marks-overlay{position:fixed;inset:0;z-index:9999;background:rgba(4,20,15,.82);display:none;align-items:stretch;justify-content:center;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
-.marks-overlay.open{display:flex}
-.marks-dialog{width:100%;height:100%;max-width:760px;background:#f5fff9;color:#103b2b;display:flex;flex-direction:column;padding:clamp(16px,4vw,28px);overflow:auto;box-sizing:border-box}
-.marks-dialog-head{display:flex;justify-content:flex-end;margin-bottom:14px}
-.marks-close{border:0;border-radius:12px;background:#c62828;color:#fff;font-size:24px;font-weight:900;min-width:52px;min-height:52px}
-.marks-list{display:grid;grid-template-columns:1fr;gap:12px;flex:1;align-content:center}
-.marks-row{display:flex;align-items:center;justify-content:space-between;gap:12px;background:#e5f6ec;border:2px solid #b6dec8;border-radius:16px;padding:16px 18px;min-height:clamp(70px,13vh,100px)}
-.marks-row span{font-size:clamp(22px,5.5vw,30px);font-weight:900;background:#087a55;color:#fff;border-radius:14px;padding:10px 16px;min-width:42%;text-align:center}
-.marks-row strong{font-size:clamp(28px,7vw,38px);color:#075c42;white-space:nowrap}
-.marks-row.total{justify-content:center;min-height:clamp(82px,15vh,118px);background:#fff9b8;border:3px solid #087a55}
-.marks-row.total strong{font-size:clamp(40px,10vw,60px);color:#d41455}
-@media(min-width:560px){.marks-list{grid-template-columns:1fr 1fr}.marks-row.total{grid-column:1/-1}}
 </style>
 <!-- Version 22: explicit microphone permission and persistent headline keypad voice -->
 </head>
@@ -260,7 +255,7 @@ select,.command{padding:7px 8px;border-radius:8px;font-size:13px}
       <button type="button" class="pad-key" data-key="7">7</button><button type="button" class="pad-key" data-key="8">8</button><button type="button" class="pad-key" data-key="9">9</button><button type="button" class="pad-key pad-action" data-key="back">⌫</button>
       <button type="button" class="pad-key" data-key="4">4</button><button type="button" class="pad-key" data-key="5">5</button><button type="button" class="pad-key" data-key="6">6</button><button type="button" class="pad-key pad-action" data-key="clear">C</button>
       <button type="button" class="pad-key" data-key="1">1</button><button type="button" class="pad-key" data-key="2">2</button><button type="button" class="pad-key" data-key="3">3</button><button type="button" class="pad-key pad-dot" data-key="half">½</button>
-      <button type="button" class="pad-key pad-show-marks" data-key="show-marks" aria-label="Show marks"><span class="show-marks-icon" aria-hidden="true">✓</span></button><button type="button" class="pad-key pad-reset nav-key" data-key="reset"><span class="nav-icon" aria-hidden="true">↻</span><span class="nav-label">Reset</span></button><button type="button" class="pad-key pad-prev nav-key" data-key="previous"><span class="nav-icon" aria-hidden="true">◀</span><span class="nav-label">Previous</span></button><button type="button" class="pad-key pad-next nav-key" data-key="next"><span class="nav-icon" aria-hidden="true">▶</span><span class="nav-label">Next</span></button>
+      <button type="button" class="pad-key pad-zero show-marks-key" data-key="show-marks" aria-label="Show Marks" title="Show Marks"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="40" fill="#18c84b" stroke="#fff" stroke-width="7"/><path d="M27 51 L43 67 L74 34" fill="none" stroke="#fff" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button type="button" class="pad-key pad-reset nav-key" data-key="reset"><span class="nav-icon" aria-hidden="true">↻</span><span class="nav-label">Reset</span></button><button type="button" class="pad-key pad-prev nav-key" data-key="previous"><span class="nav-icon" aria-hidden="true">◀</span><span class="nav-label">Previous</span></button><button type="button" class="pad-key pad-next nav-key" data-key="next"><span class="nav-icon" aria-hidden="true">▶</span><span class="nav-label">Next</span></button>
     </div>
     <div class="common-hint" id="commonHint">Enter the mark for Q1, then tap Next to move to Q2.</div>
   </section>
@@ -608,21 +603,13 @@ function setCommonMarkValue(value){
  marks[currentQ]=n;$("q"+currentQ).value=n;update();
 }
 function openMarksPopup(){
- ["m1","m2","m3","m4","m5","grand"].forEach((id,i)=>{
-  const target=i===5?"popupGrand":"popupM"+(i+1);
-  $(target).textContent=$(id).textContent;
- });
- $("marksOverlay").classList.add("open");
- document.body.style.overflow="hidden";
+ ["m1","m2","m3","m4","m5","grand"].forEach((id,i)=>$("popup"+(i===5?"Grand":"M"+(i+1))).textContent=$(id).textContent);
+ const modal=$("marksModal");modal.classList.add("open");modal.setAttribute("aria-hidden","false");
 }
-function closeMarksPopup(){
- $("marksOverlay").classList.remove("open");
- document.body.style.overflow="";
-}
+function closeMarksPopup(){const modal=$("marksModal");modal.classList.remove("open");modal.setAttribute("aria-hidden","true");}
 $("closeMarks").addEventListener("click",closeMarksPopup);
-$("marksOverlay").addEventListener("click",e=>{if(e.target===$("marksOverlay"))closeMarksPopup();});
-document.addEventListener("keydown",e=>{if(e.key==="Escape"&&$("marksOverlay").classList.contains("open"))closeMarksPopup();});
-
+$("marksModal").addEventListener("click",e=>{if(e.target.id==="marksModal")closeMarksPopup();});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&$("marksModal").classList.contains("open"))closeMarksPopup();});
 document.querySelectorAll(".pad-key").forEach(btn=>btn.addEventListener("click",()=>{
  const key=btn.dataset.key,field=$("commonMark");
  if(key==="show-marks"){openMarksPopup();return;}
@@ -783,19 +770,15 @@ syncPart1Lock();
 showCurrentQuestion();
 </script>
 
-<div class="marks-overlay" id="marksOverlay" role="dialog" aria-modal="true" aria-label="Part-wise marks">
+<div class="marks-modal" id="marksModal" role="dialog" aria-modal="true" aria-label="Part-wise marks" aria-hidden="true">
  <div class="marks-dialog">
-  <div class="marks-dialog-head">
-   <button type="button" class="marks-close" id="closeMarks" aria-label="Close marks">✕</button>
-  </div>
-  <div class="marks-list">
-   <div class="marks-row"><span>Part I</span><strong id="popupM1">0/15</strong></div>
-   <div class="marks-row"><span>Part II</span><strong id="popupM2">0/18</strong></div>
-   <div class="marks-row"><span>Part III</span><strong id="popupM3">0/18</strong></div>
-   <div class="marks-row"><span>Part IV</span><strong id="popupM4">0/25</strong></div>
-   <div class="marks-row"><span>Part V</span><strong id="popupM5">0/24</strong></div>
-   <div class="marks-row total"><strong id="popupGrand">0/100</strong></div>
-  </div>
+  <div class="marks-line"><span>Part I</span><strong id="popupM1">0/15</strong></div>
+  <div class="marks-line"><span>Part II</span><strong id="popupM2">0/18</strong></div>
+  <div class="marks-line"><span>Part III</span><strong id="popupM3">0/18</strong></div>
+  <div class="marks-line"><span>Part IV</span><strong id="popupM4">0/25</strong></div>
+  <div class="marks-line"><span>Part V</span><strong id="popupM5">0/24</strong></div>
+  <div class="marks-line grand"><span>Grand Total</span><strong id="popupGrand">0/100</strong></div>
+  <button type="button" class="marks-close" id="closeMarks">Close</button>
  </div>
 </div>
 </body>
