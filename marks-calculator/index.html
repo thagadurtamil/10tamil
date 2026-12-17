@@ -239,8 +239,18 @@ select,.command{padding:7px 8px;border-radius:8px;font-size:13px}
 .marks-grand{margin-top:10px;border:2px solid #087a55;border-radius:14px;background:#fff8b5;text-align:center;color:#db0750;font-size:clamp(35px,9vw,48px);font-weight:950;padding:4px}
 @media(max-width:390px){.marks-dialog{padding:11px}.marks-line{grid-template-columns:1fr 96px;padding:7px}.marks-line-label{font-size:13px}.marks-line-value{font-size:22px}}
 
+
+/* Universal validation and warning popup */
+.alert-modal{display:none;position:fixed;inset:0;z-index:9999;background:#10251dcc;align-items:center;justify-content:center;padding:18px}
+.alert-modal.open{display:flex}
+.alert-dialog{width:min(430px,100%);background:#fff;border:2px solid #087a55;border-radius:18px;padding:18px;box-shadow:0 18px 55px #0005;color:#17352b}
+.alert-dialog h3{margin:0 0 9px;color:#075c42;font-size:20px}
+.alert-dialog p{margin:0 0 16px;white-space:pre-line;line-height:1.5;font-size:15px}
+.alert-dialog .alert-ok{width:100%;background:linear-gradient(120deg,#087a55,#0c9b6b);padding:11px;font-size:15px}
+.alert-dialog.error{border-color:#c62828}.alert-dialog.error h3{color:#b42318}
+
 </style>
-<!-- Version 22: explicit microphone permission and persistent headline keypad voice -->
+<!-- Version 38: universal error and tally popups; based on Version 37 -->
 </head>
 <body>
 <header>
@@ -355,6 +365,21 @@ const marks = {};
 const pageMarks = {};
 let part1Total = null;
 const $ = id => document.getElementById(id);
+let lastExcessSignature="";
+function showAlert(title,message,type="warning"){
+ const modal=$("alertModal"); if(!modal)return;
+ $("alertTitle").textContent=title;
+ $("alertMessage").textContent=message;
+ $("alertDialog").classList.toggle("error",type==="error");
+ modal.classList.add("open");modal.setAttribute("aria-hidden","false");
+}
+function closeAlert(){const modal=$("alertModal");if(modal){modal.classList.remove("open");modal.setAttribute("aria-hidden","true");}}
+function showTallyAlert(){
+ const q=Number(($ ("grand").textContent||"0").split("/")[0]);
+ const p=Number($("pageTotal").textContent||0);
+ const d=Math.abs(q-p);
+ if(d>0.0001) showAlert("Marks Not Tallied / மதிப்பெண் பொருந்தவில்லை",`Question-wise Total: ${q} marks\nPage-wise Total: ${p} marks\nDifference: ${d} marks\nPlease verify the question-wise and page-wise entries.`,"error");
+}
 function part1AggregateLocksQuestions(){ return part1Total!==null && part1Total>0; }
 function syncPart1Lock(){
  const locked=part1AggregateLocksQuestions();
@@ -381,7 +406,7 @@ function build(){
    g.qs.forEach(([q,max])=>{
     const card=document.createElement("div");card.className="qcard";card.id="card"+q;
     card.innerHTML=`<label for="q${q}"><span>Q${q}</span><small>Max ${max}</small></label><input id="q${q}" type="number" min="0" max="${max}" step="0.5" inputmode="decimal" placeholder="—" aria-label="Question ${q} mark" />`;
-    const input=card.querySelector("input");input.addEventListener("input",()=>{if(q<=15 && part1AggregateLocksQuestions()){input.value="";$("status").textContent="Part I individual questions are disabled while a Part I total is entered.";return;}if(q<=15 && part1Total!==null){part1Total=null;const agg=$("part1Total");if(agg)agg.value="";}if(input.value===""){delete marks[q];}else{const value=Number(input.value);if(value>max){input.setCustomValidity(`Maximum mark for Q${q} is ${max}.`);input.reportValidity();input.value=max;input.setCustomValidity("");marks[q]=max;}else if(value<0){input.value=0;marks[q]=0;}else{input.setCustomValidity("");marks[q]=value;}}update();});
+    const input=card.querySelector("input");input.addEventListener("input",()=>{if(q<=15 && part1AggregateLocksQuestions()){input.value="";$("status").textContent="Part I individual questions are disabled while a Part I total is entered.";return;}if(q<=15 && part1Total!==null){part1Total=null;const agg=$("part1Total");if(agg)agg.value="";}if(input.value===""){delete marks[q];}else{const value=Number(input.value);if(value>max){showAlert("Invalid Question Mark",`Q${q} accepts a maximum of ${max} marks. The entry has been corrected to ${max}.`,"error");input.setCustomValidity(`Maximum mark for Q${q} is ${max}.`);input.value=max;input.setCustomValidity("");marks[q]=max;}else if(value<0){input.value=0;marks[q]=0;}else{input.setCustomValidity("");marks[q]=value;}}update();});
     grid.appendChild(card);
    });
    box.appendChild(grid);
@@ -403,9 +428,10 @@ function buildPageMarks(){
   const input=card.querySelector("input");
   input.addEventListener("input",()=>{
    if(input.value===""){delete pageMarks[p];}
-   else{let n=Number(input.value);if(!Number.isFinite(n)||n<0)n=0;if(n>100)n=100;input.value=n;pageMarks[p]=n;}
+   else{let n=Number(input.value);if(!Number.isFinite(n)||n<0){showAlert("Invalid Page Mark",`P${p} accepts 0 to 100 marks.`,"error");n=0;}if(n>100){showAlert("Page Mark Exceeded",`P${p} maximum is 100. The entry has been corrected to 100.`,"error");n=100;}input.value=n;pageMarks[p]=n;}
    update();
   });
+  input.addEventListener("change",()=>{update();showTallyAlert();});
   grid.appendChild(card);
  }
 }
@@ -479,6 +505,13 @@ function update(){
    }
   });
  });
+ const excessNow=[];
+ sections.forEach(sec=>sec.groups.forEach(g=>{const xs=groupExemptions(g);if(xs.length)excessNow.push(`${sec.name}: ${xs.map(q=>"Q"+q).join(", ")}`);}));
+ const excessSignature=excessNow.join(" | ");
+ if(excessSignature && excessSignature!==lastExcessSignature){
+  showAlert("Extra Answers / கூடுதல் விடைகள்",`The following questions exceed the permitted answer count and are excluded from the total:\n${excessNow.join("\n")}\n\nTheir marks remain visible in red but are not counted.`,"error");
+ }
+ lastExcessSignature=excessSignature;
  $("grand").textContent=`${grand.toFixed(grand%1?1:0)}/100`;
  sections.forEach(sec=>{
   const el=$("popupM"+sec.id);
@@ -609,7 +642,7 @@ function showCurrentQuestion(){
 }
 function jumpToQuestion(){
  const field=$("questionJump"), q=Number(field.value);
- if(!Number.isInteger(q)||q<1||q>45){$("commonHint").textContent="Enter a question number from 1 to 45.";field.value=currentQ;return;}
+ if(!Number.isInteger(q)||q<1||q>45){showAlert("Invalid Question Number", "Enter a question number from 1 to 45.","error");$("commonHint").textContent="Invalid question number.";field.value=currentQ;return;}
  if(q<=15 && part1AggregateLocksQuestions()){$("commonHint").textContent="Part I is entered as a total. Change its total to 0 to reopen Q1–Q15.";field.value=currentQ;return;}
  currentQ=q;showCurrentQuestion();
  $("commonHint").textContent=`Ready to enter marks for Q${currentQ}.`;
@@ -623,7 +656,7 @@ function saveCommonMark(){
   if(raw===""){delete pageMarks[currentPage];}
   else{
    const value=Number(raw);
-   if(!Number.isFinite(value)||value<0||value>100){$("commonHint").textContent=`Enter a page mark from 0 to 100 for P${currentPage}.`;return false;}
+   if(!Number.isFinite(value)||value<0||value>100){showAlert("Invalid Page Mark",`P${currentPage} accepts 0 to 100 marks. Enter a valid value.`,"error");$("commonHint").textContent=`Enter a page mark from 0 to 100 for P${currentPage}.`;return false;}
    pageMarks[currentPage]=value;
   }
   const pageInput=$("page"+currentPage);
@@ -635,7 +668,7 @@ function saveCommonMark(){
   if(raw===""){part1Total=null;}
   else{
    const total=Number(raw);
-   if(!Number.isFinite(total)||total<0||total>15){$("commonHint").textContent="Enter a Part I total from 0 to 15.";return false;}
+   if(!Number.isFinite(total)||total<0||total>15){showAlert("Invalid Part I Total","Part I total must be from 0 to 15 marks.","error");$("commonHint").textContent="Enter a Part I total from 0 to 15.";return false;}
    part1Total=total;
   }
   update();return true;
@@ -645,7 +678,7 @@ function saveCommonMark(){
  if(raw===""){delete marks[currentQ];$("q"+currentQ).value="";}
  else{
   const v=Number(raw);
-  if(!Number.isFinite(v)||v<0||v>max){$("commonHint").textContent=`Enter a mark from 0 to ${max} for Q${currentQ}.`;return false;}
+  if(!Number.isFinite(v)||v<0||v>max){showAlert("Invalid Question Mark",`Q${currentQ} accepts 0 to ${max} marks.`,"error");$("commonHint").textContent=`Enter a mark from 0 to ${max} for Q${currentQ}.`;return false;}
   marks[currentQ]=v;$("q"+currentQ).value=v;
  }
  update();return true;
@@ -667,7 +700,7 @@ function setCommonMarkValue(value){
   if(value===""){part1Total=null;}
   else{
    const n=Number(value);
-   if(!Number.isFinite(n)||n<0||n>15){$("commonHint").textContent="Part I total must be from 0 to 15.";field.value=String(part1Total??"");return;}
+   if(!Number.isFinite(n)||n<0||n>15){showAlert("Invalid Part I Total","Part I total must be from 0 to 15 marks.","error");$("commonHint").textContent="Part I total must be from 0 to 15.";field.value=String(part1Total??"");return;}
    part1Total=n;
   }
   update();return;
@@ -678,6 +711,7 @@ function setCommonMarkValue(value){
  if(value===""){delete marks[currentQ];$("q"+currentQ).value="";update();return;}
  const n=Number(value);
  if(!Number.isFinite(n)||n<0||n>max){
+  showAlert("Invalid Question Mark",`Q${currentQ} accepts 0 to ${max} marks.`,"error");
   $("commonHint").textContent=`Q${currentQ} accepts 0 to ${max} mark(s).`;
   field.value=String(marks[currentQ]??"");return;
  }
@@ -686,6 +720,7 @@ function setCommonMarkValue(value){
 $("showMarksBtn").addEventListener("click",()=>{
  update();
  $("marksModal").classList.add("open");
+ if(Math.abs(Number($("grand").textContent.split("/")[0])-Number($("pageTotal").textContent))>0.0001)showTallyAlert();
 });
 $("closeMarksBtn").addEventListener("click",()=>$("marksModal").classList.remove("open"));
 $("marksModal").addEventListener("click",e=>{if(e.target===$("marksModal"))$("marksModal").classList.remove("open");});
@@ -765,12 +800,12 @@ $("commonMark").addEventListener("input",saveCommonMark);
 // Previous/Next navigation is handled by the on-screen keypad buttons.
 function applyCommand(){
  const raw=$("command").value;const parsed=parseCommand(raw);
- if(!parsed){$("status").textContent="Could not identify both question number and mark. Try: Question 12, 1 mark.";return;}
+ if(!parsed){showAlert("Voice / Command Error","Could not identify both question number and mark. Try: Question 12, 1 mark.","error");$("status").textContent="Could not identify both question number and mark. Try: Question 12, 1 mark.";return;}
  const {q,v}=parsed,info=findQuestion(q);
  if(!info){$("status").textContent=`Question ${q} is not in this paper.`;return;}
  const max=info[1];
  if(q<=15 && part1AggregateLocksQuestions()){$("status").textContent="Part I individual questions are disabled while a Part I total is entered.";return;}
- if(v<0||v>max){$("status").textContent=`Question ${q} allows 0 to ${max} mark(s). You said ${v}.`;return;}
+ if(v<0||v>max){showAlert("Invalid Voice Mark",`Question ${q} allows 0 to ${max} mark(s). You said ${v}.`,"error");$("status").textContent=`Question ${q} allows 0 to ${max} mark(s). You said ${v}.`;return;}
  if(q<=15 && part1Total!==null){part1Total=null;if($("part1Total"))$("part1Total").value="";}
  marks[q]=v;$("q"+q).value=v;lastQuestionNumber=q;update();
  if(q<45){currentQ=q+1;showCurrentQuestion();}
@@ -780,7 +815,7 @@ function applyCommand(){
 }
 $("apply").addEventListener("click",applyCommand);
 $("command").addEventListener("keydown",e=>{if(e.key==="Enter")applyCommand();});
-$("calc").addEventListener("click",update);
+$("calc").addEventListener("click",()=>{update();showTallyAlert();});
 function clearAllMarks(ask=true){if(ask&&!confirm("Clear all entered marks? This will erase question-wise, Part I total, and page-wise marks."))return;Object.keys(marks).forEach(k=>delete marks[k]);Object.keys(pageMarks).forEach(k=>delete pageMarks[k]);document.querySelectorAll(".page-card input").forEach(i=>i.value="");part1Total=null;if($("part1Total"))$("part1Total").value="";document.querySelectorAll(".qcard input").forEach(i=>i.value="");$("history").innerHTML="";currentQ=1;pageEntryMode=false;currentPage=1;part1EntryMode="total";$("commonMark").value="";$("commonMark").max=15;$("part1EntryChoice").classList.add("visible");$("part1TotalMode").classList.add("selected");$("part1SingleMode").classList.remove("selected");$("questionJumpWrap").classList.add("hidden");showCurrentQuestion();$("status").textContent="All marks cleared.";$("commonHint").textContent="All marks cleared. Ready to enter Q1.";update();}
 $("clear").addEventListener("click",()=>clearAllMarks(true));
 const voiceIcon='<svg viewBox="0 0 48 48" aria-hidden="true"><rect x="17" y="5" width="14" height="24" rx="7"/><path d="M10 22a14 14 0 0 0 28 0M24 36v7"/></svg>';
@@ -796,7 +831,7 @@ if(SpeechRecognition){
  recognition.continuous=true;recognition.interimResults=false;recognition.maxAlternatives=3;
  recognition.onstart=()=>{$("status").textContent="Listening… speak a question and mark command.";};
  recognition.onresult=e=>{for(let i=e.resultIndex;i<e.results.length;i++){if(!e.results[i].isFinal)continue;const phrase=e.results[i][0].transcript.trim();$("command").value=phrase;$("status").textContent="Recognised: "+phrase;applyCommand();}};
- recognition.onerror=e=>{listening=false;setMicState("mic",false);$("status").textContent="Voice input: "+voiceErrorMessage(e.error)+" You can also type a command.";};
+ recognition.onerror=e=>{listening=false;setMicState("mic",false);showAlert("Voice Input Error",voiceErrorMessage(e.error)+" You can also type a command.","error");$("status").textContent="Voice input: "+voiceErrorMessage(e.error)+" You can also type a command.";};
  recognition.onend=()=>{listening=false;setMicState("mic",false);};
  // Independent headline voice recognition: keypad question mark entry.
  keypadRecognition=new SpeechRecognition();
@@ -837,6 +872,7 @@ if(SpeechRecognition){
    keypadVoiceWanted=false;keypadListening=false;keypadStarting=false;
    setMicState("micHeader",false);
   }
+  showAlert("Voice Keypad Error",voiceErrorMessage(e.error)+(fatal?" Tap the microphone to try again.":""),"error");
   $("commonHint").textContent="Keypad voice: "+voiceErrorMessage(e.error)+(fatal?" Tap the microphone to try again.":"");
  };
  keypadRecognition.onend=()=>{
@@ -890,5 +926,14 @@ build();
 syncPart1Lock();
 showCurrentQuestion();
 </script>
+
+<div class="alert-modal" id="alertModal" role="alertdialog" aria-modal="true" aria-labelledby="alertTitle" aria-describedby="alertMessage" aria-hidden="true">
+ <div class="alert-dialog" id="alertDialog">
+  <h3 id="alertTitle">Notice</h3>
+  <p id="alertMessage"></p>
+  <button type="button" class="alert-ok" id="alertOk">OK</button>
+ </div>
+</div>
+<script>document.getElementById("alertOk").addEventListener("click",()=>{const m=document.getElementById("alertModal");m.classList.remove("open");m.setAttribute("aria-hidden","true");});document.getElementById("alertModal").addEventListener("click",e=>{if(e.target.id==="alertModal"){e.currentTarget.classList.remove("open");e.currentTarget.setAttribute("aria-hidden","true");}});document.addEventListener("keydown",e=>{if(e.key==="Escape"){const m=document.getElementById("alertModal");if(m)m.classList.remove("open");}});</script>
 </body>
 </html>
