@@ -566,18 +566,49 @@ const voiceIcon='<svg viewBox="0 0 48 48" aria-hidden="true"><rect x="17" y="5" 
 let recognition=null,listening=false;
 const SpeechRecognition=window.SpeechRecognition||window.webkitSpeechRecognition;
 if(SpeechRecognition){
- recognition=new SpeechRecognition();recognition.continuous=true;recognition.interimResults=false;
- recognition.onresult=e=>{for(let i=e.resultIndex;i<e.results.length;i++){const phrase=e.results[i][0].transcript;$("command").value=phrase;$("status").textContent="Recognised: "+phrase;applyCommand();}};
- recognition.onerror=e=>{$("status").textContent="Voice input error: "+e.error+". You can type the command instead.";};
- recognition.onend=()=>{listening=false;["mic","micHeader"].forEach(id=>{const b=$(id);if(b){b.classList.remove("listening");b.innerHTML=voiceIcon;}});};
-}else{$("mic").disabled=true;$("micHeader").disabled=true;$("micHeader").title="Voice input unavailable in this browser";$("status").textContent="Voice recognition is not supported in this browser. Use Chrome or Edge, or type commands.";}
+ recognition=new SpeechRecognition();
+ recognition.continuous=true;
+ recognition.interimResults=false;
+ recognition.maxAlternatives=3;
+ recognition.onstart=()=>{$("status").textContent="Listening… speak now. Example: Question 12, 3 marks.";};
+ recognition.onresult=e=>{
+   for(let i=e.resultIndex;i<e.results.length;i++){
+     if(!e.results[i].isFinal)continue;
+     const phrase=e.results[i][0].transcript.trim();
+     $("command").value=phrase;
+     $("status").textContent="Recognised: "+phrase;
+     applyCommand();
+   }
+ };
+ recognition.onerror=e=>{
+   listening=false;
+   const messages={"not-allowed":"Microphone permission is blocked. Allow microphone access for this site in browser settings.","service-not-allowed":"Speech service is blocked by the browser.","audio-capture":"No microphone was detected.","no-speech":"No speech detected. Tap the microphone and try again.","network":"Speech recognition needs an internet connection in this browser."};
+   $("status").textContent="Voice input: "+(messages[e.error]||e.error)+" You can also type the command.";
+   ["mic","micHeader"].forEach(id=>{const b=$(id);if(b){b.classList.remove("listening");b.innerHTML=voiceIcon;}});
+ };
+ recognition.onend=()=>{
+   listening=false;
+   ["mic","micHeader"].forEach(id=>{const b=$(id);if(b){b.classList.remove("listening");b.innerHTML=voiceIcon;}});
+ };
+}else{
+ $("mic").disabled=true;$("micHeader").disabled=true;
+ $("micHeader").title="Voice input unavailable in this browser";
+ $("status").textContent="Voice recognition is not supported here. Open this file in Chrome and allow microphone access.";
+}
 function toggleVoiceEntry(){
- if(!recognition)return;
- if(listening){recognition.stop();return;}
- recognition.lang=$("language").value;listening=true;
- ["mic","micHeader"].forEach(id=>{const b=$(id);if(b){b.classList.add("listening");b.innerHTML=voiceIcon;}});
- $("status").textContent="Listening… say “Q1, 1 mark”, then “next, 1 mark”.";
- try{recognition.start();}catch(e){listening=false;["mic","micHeader"].forEach(id=>{const b=$(id);if(b){b.classList.remove("listening");b.innerHTML=voiceIcon;}});}
+ if(!recognition){$("status").textContent="Voice recognition is unavailable. Open this page in Chrome and allow microphone access.";return;}
+ if(listening){try{recognition.stop();}catch(e){}return;}
+ try{
+   recognition.lang=$("language").value||"en-IN";
+   listening=true;
+   ["mic","micHeader"].forEach(id=>{const b=$(id);if(b){b.classList.add("listening");b.innerHTML=voiceIcon;}});
+   $("status").textContent="Starting microphone…";
+   recognition.start();
+ }catch(e){
+   listening=false;
+   $("status").textContent="Could not start voice input ("+e.name+"). Wait a moment and tap again. Check microphone permission.";
+   ["mic","micHeader"].forEach(id=>{const b=$(id);if(b){b.classList.remove("listening");b.innerHTML=voiceIcon;}});
+ }
 }
 $("mic").addEventListener("click",toggleVoiceEntry);
 $("micHeader").addEventListener("click",toggleVoiceEntry);
