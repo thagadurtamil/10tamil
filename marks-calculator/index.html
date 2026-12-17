@@ -272,7 +272,7 @@ select,.command{padding:7px 8px;border-radius:8px;font-size:13px}
 @media(max-width:390px){.overall-result-row{gap:7px}.overall-result-score{min-width:105px;padding:12px 8px}.breakup-line{font-size:13px;padding:8px}.breakup-line strong{min-width:88px;font-size:17px}.breakup-total,.breakup-page{padding:9px}.breakup-total span,.breakup-page span{font-size:12px}}
 
 
-/* Version 44: Dark mode with emerald accents */
+/* Version 45: Dark blue theme */
 :root{color-scheme:dark;--green:#10a875;--green2:#16bd88;--pale:#173b30;--ink:#e5f2ec;--muted:#a5b9af;--line:#355247;--bg:#101a16;--white:#192720;--red:#ff7770}
 body{background:#101a16;color:#e5f2ec}
 header{background:linear-gradient(120deg,#071f18,#075c42);color:#f3fff8}
@@ -316,6 +316,47 @@ select,.command,.common-mark,.qcard input,.page-card input{background:#111d17;co
 .breakup-page strong{background:#111d17;color:#b9f0d7}
 .breakup-tally{background:#214536;color:#9ce5c4}
 .breakup-tally.mismatch{background:#482523;color:#ffaaa4}
+
+
+
+/* Version 45: Dark blue theme */
+:root{
+  color-scheme:dark;
+  --green:#3185f5; --green2:#55a3ff; --pale:#172d49;
+  --ink:#e8f1ff; --muted:#a8bad3; --line:#365477;
+  --bg:#0b1422; --white:#142238; --red:#ff7777;
+}
+body{background:#0b1422!important;color:#e8f1ff!important}
+header{background:linear-gradient(120deg,#07152b,#123f78)!important;color:#f4f8ff!important}
+header h1{color:#fff!important}
+.panel{background:#142238!important;border-color:#365477!important;color:#e8f1ff!important;box-shadow:0 4px 18px #0006}
+h2,.section-head strong{color:#e8f1ff!important}
+button{background:linear-gradient(120deg,#1763c4,#2785f4)!important;color:#fff!important;border-color:#3b8cf0!important}
+button.secondary{background:#203b5e!important;color:#c9e0ff!important}
+button.outline{background:#182d48!important;color:#b9d7ff!important;border-color:#49698f!important}
+select,.command,.common-mark,.qcard input,.page-card input{
+ background:#0d1b2e!important;color:#e8f1ff!important;border-color:#49698f!important
+}
+.metrics .metric{background:#1b3555!important}
+.metric span,.sub,.status,.common-hint{color:#a8bad3!important}
+.metric strong,.qcard input,.page-card label,.page-card input{color:#72b4ff!important}
+.section{border-color:#365477!important;background:#142238!important}
+.section-head{background:#1b3555!important}
+.group-label{background:#182d48!important;color:#c2d7f1!important}
+.qcard{background:#192e49!important;border-color:#49698f!important}
+.qcard.filled{background:#1b416b!important;border-color:#3185f5!important}
+.qcard small{color:#a8bad3!important}
+.note{background:#302b1c!important;border-color:#76643a!important;color:#f1e5bd!important}
+.show-breakup-btn,.breakup-ok{background:linear-gradient(120deg,#1763c4,#2785f4)!important;color:#fff!important}
+.overall-result-score{background:#1a477b!important;color:#fff!important}
+.page-summary,.breakup-page{background:#1b3555!important;color:#d8eaff!important;border-color:#49698f!important}
+.breakup-total{background:#1763c4!important;color:#fff!important}
+.breakup-total strong,.breakup-page strong{background:#eaf3ff!important;color:#12345a!important}
+.breakup-tally{background:#173c35!important;color:#9ce8d0!important}
+.breakup-tally.mismatch{background:#4a2228!important;color:#ffb8b8!important}
+.marks-dialog,.marks-modal{background:#142238!important;color:#e8f1ff!important}
+.marks-dialog-head{background:#1b3555!important;color:#e8f1ff!important}
+input,textarea{color-scheme:dark}
 
 </style>
 <!-- Version 42: Overall result details expand below Show Break-up button; based on Version 41 -->
