@@ -278,7 +278,7 @@ select,.command{padding:7px 8px;border-radius:8px;font-size:13px}
     <div class="sub">After Q45, enter page totals in order. Maximum 40 pages (P1–P40). Leave unused pages blank.</div>
     <div class="page-grid" id="pageGrid"></div>
   </section>
-  <div class="sub" style="text-align:center;padding:4px 0">Standalone calculator. Headline voice entry requests microphone permission when enabled; speech recognition requires a supported browser and may require internet.</div>
+  <div class="sub" style="text-align:center;padding:4px 0">Standalone calculator. Voice entry uses the browser speech-recognition service; allow microphone access when prompted. Speech recognition may require internet.</div>
 </main>
 <script>
 const sections = [
@@ -565,7 +565,7 @@ $("clear").addEventListener("click",()=>{if(!confirm("Clear all entered marks?")
 const voiceIcon='<svg viewBox="0 0 48 48" aria-hidden="true"><rect x="17" y="5" width="14" height="24" rx="7"/><path d="M10 22a14 14 0 0 0 28 0M24 36v7"/></svg>';
 let recognition=null,listening=false;
 let keypadRecognition=null,keypadListening=false;
-let keypadVoiceWanted=false,keypadMicStream=null,keypadStarting=false;
+let keypadVoiceWanted=false,keypadStarting=false;
 const SpeechRecognition=window.SpeechRecognition||window.webkitSpeechRecognition;
 function setMicState(id,on){const b=$(id);if(!b)return;b.classList.toggle("listening",on);b.innerHTML=voiceIcon;}
 function voiceErrorMessage(e){const messages={"not-allowed":"Microphone permission is blocked. Allow microphone access in browser settings.","service-not-allowed":"Speech service is blocked by the browser.","audio-capture":"No microphone was detected.","no-speech":"No speech detected.","network":"Speech recognition needs an internet connection in this browser."};return messages[e]||e;}
@@ -614,7 +614,6 @@ if(SpeechRecognition){
   const fatal=["not-allowed","service-not-allowed","audio-capture","network"].includes(e.error);
   if(fatal){
    keypadVoiceWanted=false;keypadListening=false;keypadStarting=false;
-   if(keypadMicStream){keypadMicStream.getTracks().forEach(t=>t.stop());keypadMicStream=null;}
    setMicState("micHeader",false);
   }
   $("commonHint").textContent="Keypad voice: "+voiceErrorMessage(e.error)+(fatal?" Tap the microphone to try again.":"");
@@ -627,14 +626,12 @@ if(SpeechRecognition){
     try{keypadStarting=true;keypadRecognition.start();}
     catch(e){
      keypadStarting=false;keypadVoiceWanted=false;
-     if(keypadMicStream){keypadMicStream.getTracks().forEach(t=>t.stop());keypadMicStream=null;}
      setMicState("micHeader",false);
      $("commonHint").textContent=`Keypad voice stopped (${e.name}). Tap the microphone to try again.`;
     }
    },350);
   }else{
    keypadStarting=false;setMicState("micHeader",false);
-   if(keypadMicStream){keypadMicStream.getTracks().forEach(t=>t.stop());keypadMicStream=null;}
    $("commonHint").textContent="Keypad voice is OFF.";
   }
  };
@@ -648,36 +645,22 @@ function toggleExistingVoice(){
  try{recognition.lang=$("language").value||"en-IN";listening=true;setMicState("mic",true);$("status").textContent="Starting microphone…";recognition.start();}
  catch(e){listening=false;setMicState("mic",false);$("status").textContent="Could not start voice input ("+e.name+"). Wait a moment and tap again.";}
 }
-async function toggleKeypadVoice(){
- if(!keypadRecognition){$("commonHint").textContent="Speech recognition is not supported in this browser. Open this file in a current version of Chrome.";return;}
+function toggleKeypadVoice(){
+ if(!keypadRecognition){$("commonHint").textContent="Speech recognition is not supported in this browser. Open this page in a current version of Chrome.";return;}
  if(keypadVoiceWanted){
   keypadVoiceWanted=false;keypadListening=false;keypadStarting=false;
   try{keypadRecognition.stop();}catch(e){}
-  if(keypadMicStream){keypadMicStream.getTracks().forEach(t=>t.stop());keypadMicStream=null;}
   setMicState("micHeader",false);$("commonHint").textContent="Keypad voice is OFF.";return;
  }
  if(keypadStarting)return;
- if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){
-  $("commonHint").textContent="This browser cannot request microphone access here. Open the HTML in Chrome using HTTPS or localhost, then try again.";return;
- }
- keypadStarting=true;keypadVoiceWanted=true;setMicState("micHeader",true);
- $("commonHint").textContent="Requesting microphone permission… Please choose Allow if the browser asks.";
- try{
-  keypadMicStream=await navigator.mediaDevices.getUserMedia({audio:true});
-  if(!keypadVoiceWanted){keypadMicStream.getTracks().forEach(t=>t.stop());keypadMicStream=null;keypadStarting=false;return;}
-  keypadRecognition.lang=$("language").value||"en-IN";
-  $("commonHint").textContent="Microphone allowed. Starting continuous keypad voice entry…";
-  keypadRecognition.start();
- }catch(e){
+ keypadVoiceWanted=true;keypadStarting=true;setMicState("micHeader",true);
+ keypadRecognition.lang=$("language").value||"en-IN";
+ $("commonHint").textContent="Starting continuous keypad voice entry… If Chrome asks, allow microphone access.";
+ try{keypadRecognition.start();}
+ catch(e){
   keypadVoiceWanted=false;keypadListening=false;keypadStarting=false;
-  if(keypadMicStream){keypadMicStream.getTracks().forEach(t=>t.stop());keypadMicStream=null;}
   setMicState("micHeader",false);
-  const message=e.name==="NotAllowedError"||e.name==="PermissionDeniedError"
-   ?"Microphone permission was denied. Allow microphone access for this site in Chrome site settings, then tap again."
-   :e.name==="NotFoundError"?"No microphone was found on this device."
-   :e.name==="NotReadableError"?"The microphone is busy or unavailable. Close other apps using it and try again."
-   :`Could not access the microphone (${e.name}). Use Chrome over HTTPS or localhost and try again.`;
-  $("commonHint").textContent=message;
+  $("commonHint").textContent=`Could not start keypad voice (${e.name}). Close any other active voice session and tap again.`;
  }
 }
 $("mic").addEventListener("click",toggleExistingVoice);
