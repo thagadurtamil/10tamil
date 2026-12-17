@@ -531,6 +531,8 @@ function parseCommand(raw){
  return null;
 }
 let currentQ = 1;
+let pageEntryMode = false;
+let currentPage = 1;
 let part1EntryMode = "total"; // Q1–Q15 total selected by default; Q1 individual is optional
 function setPart1EntryMode(mode){
  part1EntryMode=mode;
@@ -555,6 +557,25 @@ function setPart1EntryMode(mode){
 $("part1TotalMode").onclick=()=>setPart1EntryMode("total");
 $("part1SingleMode").onclick=()=>setPart1EntryMode("single");
 function showCurrentQuestion(){
+ if(pageEntryMode){
+  $("part1EntryChoice").classList.remove("visible");
+  $("questionJumpWrap").classList.remove("hidden");
+  $("questionJumpWrap").querySelector("span").textContent="P";
+  $("questionJump").value=currentPage;
+  $("questionJump").disabled=true;
+  $("questionJump").setAttribute("aria-label","Current page number");
+  $("currentMax").textContent="Maximum: 100 Marks";
+  $("commonMark").setAttribute("max","100");
+  $("commonMark").max=100;
+  $("commonMark").value=Number.isFinite(pageMarks[currentPage])?pageMarks[currentPage]:"";
+  $("previousQ").disabled=false;
+  $("nextQ").textContent=currentPage===40?"Finish":"Next →";
+  $("commonHint").textContent=`Enter page-wise marks for P${currentPage}, then tap Next for P${currentPage+1}.`;
+  return;
+ }
+ $("questionJump").disabled=false;
+ $("questionJumpWrap").querySelector("span").textContent="Q";
+ $("questionJump").setAttribute("aria-label","Tap to edit current question number");
  if(part1EntryMode==="total"){
   currentQ=1;
   $("part1EntryChoice").classList.add("visible");
@@ -598,6 +619,17 @@ $("questionJump").addEventListener("change",jumpToQuestion);
 $("questionJump").addEventListener("blur",()=>{if(Number($("questionJump").value)!==currentQ)jumpToQuestion();});
 function saveCommonMark(){
  const field=$("commonMark"), raw=field.value;
+ if(pageEntryMode){
+  if(raw===""){delete pageMarks[currentPage];}
+  else{
+   const value=Number(raw);
+   if(!Number.isFinite(value)||value<0||value>100){$("commonHint").textContent=`Enter a page mark from 0 to 100 for P${currentPage}.`;return false;}
+   pageMarks[currentPage]=value;
+  }
+  const pageInput=$("page"+currentPage);
+  if(pageInput)pageInput.value=raw;
+  update();return true;
+ }
  if(part1EntryMode==="total"){
   field.setAttribute("max","15");field.max=15;
   if(raw===""){part1Total=null;}
@@ -620,6 +652,16 @@ function saveCommonMark(){
 }
 function setCommonMarkValue(value){
  const field=$("commonMark");field.value=value;
+ if(pageEntryMode){
+  if(value===""){delete pageMarks[currentPage];}
+  else{
+   const n=Number(value);
+   if(!Number.isFinite(n)||n<0||n>100){$("commonHint").textContent=`P${currentPage} accepts 0 to 100 marks.`;field.value=String(pageMarks[currentPage]??"");return;}
+   pageMarks[currentPage]=n;
+  }
+  const pageInput=$("page"+currentPage);if(pageInput)pageInput.value=value;
+  update();return;
+ }
  if(part1EntryMode==="total"){
   field.setAttribute("max","15");field.max=15;
   if(value===""){part1Total=null;}
@@ -653,6 +695,12 @@ document.querySelectorAll(".pad-key").forEach(btn=>btn.addEventListener("click",
  const key=btn.dataset.key,field=$("commonMark");
  if(key==="showMarks")return;
  if(key==="next"){
+  if(pageEntryMode){
+   if(!saveCommonMark())return;
+   if(currentPage<40){currentPage++;showCurrentQuestion();}
+   else $("commonHint").textContent="Page-wise entry complete (P1–P40).";
+   return;
+  }
   if(part1EntryMode==="total"){
    if(saveCommonMark()){
     if(part1Total===null){$("commonHint").textContent="Enter the Part I total before moving to Q16.";return;}
@@ -661,10 +709,20 @@ document.querySelectorAll(".pad-key").forEach(btn=>btn.addEventListener("click",
    }
    return;
   }
-  if(saveCommonMark()&&currentQ<45){if(currentQ===1&&part1EntryMode==="single")part1EntryMode="normal";currentQ++;showCurrentQuestion();}
+  if(saveCommonMark()){
+   if(currentQ<45){if(currentQ===1&&part1EntryMode==="single")part1EntryMode="normal";currentQ++;showCurrentQuestion();}
+   else{pageEntryMode=true;currentPage=1;showCurrentQuestion();}
+  }
   return;
  }
- if(key==="previous"){if(part1AggregateLocksQuestions()&&currentQ===16){$("commonHint").textContent="Part I is entered as a total. Reset the Part I total to edit it.";return;}if(part1AggregateLocksQuestions()&&currentQ===16){$("commonHint").textContent="Part I is already entered as a total. Change it to 0 to reopen Q1–Q15.";return;}if(saveCommonMark()&&currentQ>1){currentQ--;showCurrentQuestion();}return;}
+ if(key==="previous"){
+  if(pageEntryMode){
+   if(!saveCommonMark())return;
+   if(currentPage>1){currentPage--;showCurrentQuestion();}
+   else{pageEntryMode=false;currentQ=45;showCurrentQuestion();}
+   return;
+  }
+  if(part1AggregateLocksQuestions()&&currentQ===16){$("commonHint").textContent="Part I is entered as a total. Reset the Part I total to edit it.";return;}if(part1AggregateLocksQuestions()&&currentQ===16){$("commonHint").textContent="Part I is already entered as a total. Change it to 0 to reopen Q1–Q15.";return;}if(saveCommonMark()&&currentQ>1){currentQ--;showCurrentQuestion();}return;}
  if(key==="reset"){clearAllMarks(true);return;}
  if(key==="half"){
   const existing=field.value.trim()===""?0:Number(field.value);
@@ -708,7 +766,7 @@ function applyCommand(){
 $("apply").addEventListener("click",applyCommand);
 $("command").addEventListener("keydown",e=>{if(e.key==="Enter")applyCommand();});
 $("calc").addEventListener("click",update);
-function clearAllMarks(ask=true){if(ask&&!confirm("Clear all entered marks? This will erase question-wise, Part I total, and page-wise marks."))return;Object.keys(marks).forEach(k=>delete marks[k]);Object.keys(pageMarks).forEach(k=>delete pageMarks[k]);document.querySelectorAll(".page-card input").forEach(i=>i.value="");part1Total=null;if($("part1Total"))$("part1Total").value="";document.querySelectorAll(".qcard input").forEach(i=>i.value="");$("history").innerHTML="";currentQ=1;part1EntryMode="total";$("commonMark").value="";$("commonMark").max=15;$("part1EntryChoice").classList.add("visible");$("part1TotalMode").classList.add("selected");$("part1SingleMode").classList.remove("selected");$("questionJumpWrap").classList.add("hidden");showCurrentQuestion();$("status").textContent="All marks cleared.";$("commonHint").textContent="All marks cleared. Ready to enter Q1.";update();}
+function clearAllMarks(ask=true){if(ask&&!confirm("Clear all entered marks? This will erase question-wise, Part I total, and page-wise marks."))return;Object.keys(marks).forEach(k=>delete marks[k]);Object.keys(pageMarks).forEach(k=>delete pageMarks[k]);document.querySelectorAll(".page-card input").forEach(i=>i.value="");part1Total=null;if($("part1Total"))$("part1Total").value="";document.querySelectorAll(".qcard input").forEach(i=>i.value="");$("history").innerHTML="";currentQ=1;pageEntryMode=false;currentPage=1;part1EntryMode="total";$("commonMark").value="";$("commonMark").max=15;$("part1EntryChoice").classList.add("visible");$("part1TotalMode").classList.add("selected");$("part1SingleMode").classList.remove("selected");$("questionJumpWrap").classList.add("hidden");showCurrentQuestion();$("status").textContent="All marks cleared.";$("commonHint").textContent="All marks cleared. Ready to enter Q1.";update();}
 $("clear").addEventListener("click",()=>clearAllMarks(true));
 const voiceIcon='<svg viewBox="0 0 48 48" aria-hidden="true"><rect x="17" y="5" width="14" height="24" rx="7"/><path d="M10 22a14 14 0 0 0 28 0M24 36v7"/></svg>';
 let recognition=null,listening=false;
