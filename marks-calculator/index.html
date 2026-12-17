@@ -302,6 +302,7 @@ const $ = id => document.getElementById(id);
 function part1AggregateLocksQuestions(){ return part1Total!==null && part1Total>0; }
 function syncPart1Lock(){
  const locked=part1AggregateLocksQuestions();
+ const previousQ=currentQ;
  for(let q=1;q<=15;q++){
   const card=$("card"+q), input=$("q"+q);
   if(card){card.classList.toggle("part1-faded",locked);if(input)input.disabled=locked;}
@@ -309,6 +310,8 @@ function syncPart1Lock(){
  if(locked && currentQ<=15) currentQ=16;
  if(!locked && currentQ===16 && $("commonHint") && $("commonHint").dataset.part1Jump==="yes") currentQ=1;
  if($("commonHint")) $("commonHint").dataset.part1Jump=locked?"yes":"no";
+ // Keep the keypad display in sync with the automatic Part I jump.
+ if(currentQ!==previousQ && $("questionJump") && typeof showCurrentQuestion==="function") showCurrentQuestion();
 }
 function build(){
  const root=$("sections"); root.innerHTML="";
