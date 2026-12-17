@@ -1,0 +1,1064 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>English Mark Calculator</title>
+<style>
+:root{--green:#087a55;--green2:#0c9b6b;--pale:#e9f7f0;--ink:#17352b;--muted:#64766e;--line:#dce9e2;--bg:#f4f8f5;--white:#fff;--red:#b42318}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,"Noto Sans Tamil","Latha",sans-serif}
+header{background:linear-gradient(120deg,#075c42,#0b9568);color:white;padding:22px max(18px,calc((100vw - 1100px)/2));}
+header h1{font-size:clamp(21px,3vw,30px);margin:0 0 5px}header p{margin:0;opacity:.9}
+main{max-width:1100px;margin:20px auto;padding:0 16px 40px}
+.panel{background:var(--white);border:1px solid var(--line);border-radius:16px;padding:18px;margin-bottom:16px;box-shadow:0 4px 18px #16432d08}
+h2{font-size:18px;margin:0 0 12px}.sub{font-size:13px;color:var(--muted)}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.grow{flex:1}
+button,select,input{font:inherit}button{border:0;border-radius:10px;padding:10px 14px;background:var(--green);color:white;font-weight:650;cursor:pointer}
+button.secondary{background:#e8f3ed;color:var(--green)}button.outline{background:white;color:var(--green);border:1px solid var(--line)}
+button.danger{background:#fff0ef;color:var(--red)}button:disabled{opacity:.5;cursor:not-allowed}
+select,.command{border:1px solid var(--line);border-radius:10px;padding:10px;background:white;color:var(--ink)}
+.command{width:100%;font-size:16px}
+.mic{width:54px;height:54px;border-radius:50%;font-size:22px;display:grid;place-items:center}
+.mic.listening{background:#c62828;animation:pulse 1.2s infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 9px #c6282820}}
+.metrics{display:grid;grid-template-columns:repeat(6,1fr);gap:10px}
+.metric{background:var(--pale);border-radius:12px;padding:12px}.metric span{display:block;color:var(--muted);font-size:12px}.metric strong{font-size:22px;color:var(--green);font-variant-numeric:tabular-nums}
+.section{border:1px solid var(--line);border-radius:13px;margin-top:12px;overflow:hidden}
+.section-head{background:#eff8f3;padding:12px 14px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.section-head strong{font-size:16px}.section-head .total{font-size:20px;color:var(--green);font-weight:800}
+.group-label{padding:9px 14px 3px;color:var(--muted);font-size:12px;font-weight:700;background:#fbfdfb}
+.qgrid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;padding:10px 12px 14px}
+.qcard{border:1px solid var(--line);border-radius:10px;padding:8px;min-width:0}
+.qcard label{display:flex;justify-content:space-between;gap:4px;font-weight:700;font-size:13px}
+.qcard small{color:var(--muted);font-size:11px}
+.qcard input{width:100%;margin-top:6px;padding:8px 5px;border:1px solid var(--line);border-radius:8px;text-align:center;font-size:17px;font-weight:700;color:var(--green)}
+.qcard input:focus{outline:2px solid #8bd5b6;border-color:var(--green)}
+.qcard.filled{background:#f3fbf6;border-color:#9ed8bb}
+.note{background:#fff9e8;border:1px solid #f2dfaa;border-radius:10px;padding:10px 12px;color:#6b5315;font-size:13px}
+.status{min-height:22px;color:var(--muted);font-size:13px;margin-top:7px}
+.history{max-height:120px;overflow:auto;font-size:13px;color:var(--muted)}
+.page-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;padding:8px 4px}
+.page-card{display:flex;align-items:center;gap:5px;border:1px solid var(--line);border-radius:8px;padding:5px;background:#fbfefc;min-width:0}
+.page-card label{font-weight:800;color:var(--green);font-size:12px;white-space:nowrap}
+.page-card input{width:100%;min-width:0;height:34px;border:1px solid var(--line);border-radius:6px;text-align:center;font-weight:750;color:var(--green);font-size:15px}
+.page-summary{margin-top:8px;padding:9px 10px;border-radius:9px;background:#eff8f3;border:1px solid #b7dfca;font-size:13px;font-weight:750;color:var(--green)}
+.page-summary.mismatch{background:#fff1f0;border-color:#e8aaa5;color:#b42318}
+.page-tally{margin-top:5px;font-size:12px;font-weight:700}
+@media(max-width:600px){.page-grid{grid-template-columns:repeat(5,minmax(0,1fr));gap:3px;padding:5px 2px}.page-card{padding:3px;gap:2px}.page-card label{font-size:10px}.page-card input{height:29px;font-size:12px}.page-summary{font-size:11px;padding:7px}}
+@media(max-width:760px){.metrics{grid-template-columns:repeat(3,1fr)}.qgrid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:430px){.qgrid{grid-template-columns:repeat(2,minmax(0,1fr))}.panel{padding:13px}}
+
+/* Compact one-page layout */
+header{padding:10px max(10px,calc((100vw - 1100px)/2))}
+header h1{font-size:clamp(17px,2.4vw,25px);line-height:1.2;margin:0 0 3px}
+header p{font-size:12px;line-height:1.25}
+main{max-width:1200px;margin:7px auto;padding:0 8px 12px}
+.panel{padding:9px;margin-bottom:7px;border-radius:11px;box-shadow:none}
+h2{font-size:15px;margin:0 0 6px}
+.sub{font-size:11px;line-height:1.25}
+.row{gap:6px}
+button{padding:7px 10px;border-radius:8px;font-size:13px}
+select,.command{padding:7px 8px;border-radius:8px;font-size:13px}
+.command{font-size:14px}
+.mic{width:38px;height:38px;font-size:17px;flex:0 0 38px}
+.metrics{grid-template-columns:repeat(6,minmax(0,1fr));gap:4px}
+.metric{padding:5px 3px;border-radius:7px;min-width:0;text-align:center}
+.metric span{font-size:9px;line-height:1.15;min-height:21px}
+.metric strong{font-size:clamp(12px,2vw,17px)}
+.section{margin-top:6px;border-radius:8px}
+.section-head{padding:5px 8px;gap:5px}
+.section-head strong{font-size:12px}
+.section-head .total{font-size:14px}
+.group-label{padding:3px 8px 1px;font-size:10px;line-height:1.2}
+.qgrid{grid-template-columns:repeat(5,minmax(0,1fr));gap:3px;padding:4px}
+.qcard{padding:3px 4px;border-radius:6px;display:flex;align-items:center;gap:4px}
+.qcard label{align-items:center;flex:0 0 auto;font-size:11px;gap:2px}
+.qcard small{font-size:8px}
+.qcard input{margin:0;min-width:0;width:100%;padding:3px 1px;height:27px;border-radius:5px;font-size:13px}
+.note{padding:6px 8px;font-size:10px;line-height:1.25}
+.status{min-height:0;margin-top:3px;font-size:10px}
+.history{max-height:45px;font-size:10px}
+@media(max-width:600px){
+ main{padding-left:5px;padding-right:5px}
+ .panel{padding:7px;margin-bottom:5px}
+ .row{gap:5px}
+ .metrics{grid-template-columns:repeat(6,minmax(0,1fr))}
+ .metric span{font-size:8px;min-height:19px}
+ .metric strong{font-size:11px}
+ .qgrid{grid-template-columns:repeat(5,minmax(0,1fr));gap:2px;padding:3px}
+ .qcard{padding:2px;gap:2px}
+ .qcard label{font-size:10px}
+ .qcard small{font-size:7px}
+ .qcard input{height:25px;font-size:12px}
+ .section-head strong{font-size:11px}
+ .section-head .total{font-size:12px}
+}
+@media(max-width:370px){
+ .qgrid{grid-template-columns:repeat(4,minmax(0,1fr))}
+ .metric span{font-size:7px}
+ .metric strong{font-size:10px}
+}
+
+
+/* Large, thumb-friendly common mark entry */
+.common-entry{padding:16px;text-align:center;border:2px solid #b8dfcd}
+.common-title{font-size:15px;font-weight:750;color:var(--green);text-align:left}
+.current-question{font-size:clamp(26px,7vw,38px);font-weight:850;line-height:1.15;margin:10px 0 2px;color:var(--green)}
+.question-jump{display:flex;align-items:center;justify-content:center;gap:2px;margin:8px auto 4px;background:linear-gradient(110deg,#08684f,#07966d);border-radius:999px;min-height:64px;padding:5px 12px;box-sizing:border-box;width:fit-content;min-width:116px;max-width:100%}
+.question-jump span,.question-jump input{font-size:clamp(30px,8vw,48px);line-height:1;font-weight:900;color:#fff}
+.question-jump span{display:inline-block}
+.question-jump input{width:1.55em;height:1.15em;border:0;border-radius:10px;text-align:center;background:transparent;padding:0;box-sizing:border-box;outline:none;appearance:textfield;-moz-appearance:textfield}
+.question-jump input::-webkit-inner-spin-button,.question-jump input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+.question-jump input:focus{outline:2px solid rgba(255,255,255,.75);outline-offset:1px;border-radius:8px}
+@media(max-width:420px){.question-jump{min-height:60px;padding:4px 10px}.question-jump span,.question-jump input{font-size:clamp(30px,8vw,44px)}}
+.common-max{font-size:13px;color:var(--muted);margin-bottom:9px}
+.common-mark{display:block;width:min(100%,360px);height:64px;margin:0 auto 12px;border:2px solid #9bcfb5;border-radius:12px;text-align:center;font-size:30px;font-weight:800;color:var(--green);background:#fbfffc}
+.nav-buttons{display:flex;justify-content:center;gap:12px}
+.nav-buttons button{min-width:125px;min-height:46px;font-size:16px}
+.common-hint{font-size:12px;color:var(--muted);margin-top:8px}
+@media(max-width:600px){
+ .common-entry{padding:14px 10px}
+ .current-question{font-size:34px;margin-top:8px}
+ .common-mark{height:66px;font-size:32px}
+ .nav-buttons button{flex:1;max-width:180px;min-height:48px}
+}
+
+
+/* Version 5: keypad-first mobile quick entry */
+.common-entry{order:0;padding:12px 10px 14px;text-align:center;border:2px solid #a9d9c2}
+.common-title{font-size:16px;font-weight:800;color:var(--green);text-align:center;background:linear-gradient(110deg,#075c42,#0b9568);color:#fff;border-radius:12px;padding:10px 6px}
+.current-question{font-size:clamp(36px,10vw,52px);font-weight:900;line-height:1.08;margin:12px 0 4px;color:#fff;background:linear-gradient(110deg,#075c42,#0b9568);border-radius:50px;padding:7px}
+.common-max{font-size:15px;font-weight:750;color:var(--ink);background:#d8f5e5;border-radius:30px;margin:8px auto 12px;padding:8px}
+.common-mark{display:block;width:100%;height:72px;margin:0 auto 12px;border:3px solid #087a55;border-radius:18px;text-align:center;font-size:38px;font-weight:900;color:var(--green);background:#fff}
+.number-pad{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.pad-key{min-width:0;min-height:66px;border:2px solid #7fbea0;border-radius:16px;background:linear-gradient(180deg,#f4fff8,#d8f4e4);color:#102d21;font-size:30px;font-weight:850;box-shadow:0 2px 0 #a9d8bd}
+.pad-key:active{transform:scale(.97);background:#bfead1}
+.pad-action{background:#ffe8e9;border-color:#e8a2a8;color:#a71924}
+.pad-next{background:linear-gradient(120deg,#087a55,#075c42);border-color:#087a55;color:white}
+.pad-zero{grid-column:span 1}
+.pad-dot{font-size:34px;background:#e6f7ed;border:3px solid #087a55;color:#075c42}
+.pad-prev{grid-column:span 1;background:linear-gradient(120deg,#087a55,#075c42);border-color:#087a55;color:white}
+.pad-reset{grid-column:span 1;background:linear-gradient(120deg,#1684ed,#075ed1);border-color:#0874e8;color:#fff}
+.nav-key{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;padding:4px 2px;line-height:1.02}
+.nav-icon{font-size:clamp(27px,6vw,38px);font-weight:900;line-height:1.05}
+.nav-label{font-size:clamp(10px,2.7vw,14px);font-weight:750;line-height:1.1}
+.pad-dot{font-size:27px;background:#e6f7ed;border:3px solid #087a55;color:#075c42}
+.common-hint{font-size:12px;color:var(--muted);margin-top:9px}
+.nav-buttons{display:none}
+@media(max-width:600px){
+ .common-entry{padding:10px 8px 12px}
+ .common-title{font-size:15px;padding:9px 4px}
+ .current-question{font-size:44px;margin:10px 0 3px}
+ .common-max{font-size:14px;padding:7px;margin:7px auto 10px}
+ .common-mark{height:68px;font-size:36px;margin-bottom:10px}
+ .number-pad{gap:7px}
+ .pad-key{min-height:68px;font-size:32px;border-radius:14px}
+ .pad-next,.pad-prev{font-size:17px}
+}
+
+
+/* Mobile viewport fit: compact title bars while retaining the large Q number */
+@media(max-width:600px){
+ header{padding:7px 12px 8px}
+ header h1{font-size:clamp(17px,4.4vw,21px);line-height:1.12;margin:0 0 3px}
+ header p{font-size:11px;line-height:1.18;margin:0}
+ .common-entry{padding:7px 7px 9px}
+ .common-title{font-size:12px;line-height:1.15;padding:6px 4px;border-radius:9px}
+ /* Q18 size intentionally unchanged */
+ .common-max{margin:5px auto 7px;padding:5px;font-size:12px}
+ .common-mark{height:58px;margin-bottom:7px;font-size:34px}
+ .number-pad{gap:5px}
+ .pad-key{min-height:55px;font-size:27px;border-radius:11px}
+ .pad-prev,.pad-next,.pad-reset{font-size:inherit;white-space:normal}
+ .nav-key{min-height:68px;padding:3px 1px}
+ .nav-icon{font-size:clamp(27px,8vw,36px)}
+ .nav-label{font-size:clamp(9px,2.8vw,12px)}
+ .pad-zero{grid-column:span 1}
+ .common-hint{font-size:10px;margin-top:5px}
+}
+
+
+/* Headline voice entry shortcut */
+.headline-row{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.headline-copy{min-width:0}
+.headline-mic{flex:0 0 42px;width:42px;height:42px;display:inline-flex;align-items:center;justify-content:center;background:#087a55;color:#fff;border:2px solid #d5f0e2;font-size:0;line-height:1;padding:0;border-radius:50%;white-space:nowrap;box-shadow:0 2px 6px #064e3b30}
+.headline-mic.listening{background:#c62828;color:#fff;border-color:#ffd5d5;animation:pulse 1.2s infinite}
+.headline-mic:disabled{opacity:.45;cursor:not-allowed}
+.mic svg,.headline-mic svg{width:72%;height:72%;display:block;stroke:currentColor;fill:none;stroke-width:3.2;stroke-linecap:round;stroke-linejoin:round}
+.mic{background:#087a55;color:#fff;border:2px solid #d5f0e2}
+.mic.listening{background:#c62828;color:#fff;border-color:#ffd5d5}
+@media(max-width:430px){.headline-row{gap:6px}.headline-mic{flex-basis:38px;width:38px;height:38px;font-size:21px}.headline-copy h1{font-size:16px}.headline-copy p{font-size:10px}}
+/* Part I aggregate score entry */
+.part-aggregate{margin:7px 6px 9px;padding:9px;border:1px solid #a9d9c2;border-radius:10px;background:#effaf3;display:grid;grid-template-columns:1fr auto;gap:5px 8px;align-items:center}
+.part-aggregate label{font-size:12px;font-weight:800;color:#075c42}
+.part-aggregate label span{display:block;font-size:10px;font-weight:650;color:#477260}
+.part-aggregate input{width:100%;max-width:112px;height:40px;border:2px solid #087a55;border-radius:9px;text-align:center;font-size:18px;font-weight:800;color:#075c42;background:white}
+.part-aggregate small{grid-column:1/-1;font-size:10px;line-height:1.25;color:#52675d}
+@media(max-width:600px){
+ .section-head{padding:7px 9px}
+ .part-aggregate{margin:6px 3px 7px;padding:7px;gap:4px 6px}
+ .part-aggregate label{font-size:11px}
+ .part-aggregate input{height:38px;font-size:17px}
+ .part-aggregate small{font-size:9px}
+}
+
+
+.part1-faded{opacity:.32;filter:grayscale(.75);pointer-events:none}
+.part1-faded input{background:#e8ece9!important;color:#89938d!important}
+/* Excess answers remain visible but are exempt from section totals */
+.qcard.exempted{background:#fff0ef!important;border:2px solid #d92d20!important;opacity:1!important;filter:none!important}
+.qcard.exempted label,.qcard.exempted label span,.qcard.exempted small{color:#b42318!important}
+.qcard.exempted input{background:#fff7f6!important;border:1px solid #e5a09a!important;color:#b42318!important}
+.group-exempt-message{display:none;margin:0 8px 9px;padding:7px 9px;border:1px solid #f0aaa5;border-radius:8px;background:#fff1f0;color:#b42318;font-size:11px;font-weight:700;line-height:1.3}
+.group-exempt-message.visible{display:block}
+
+.part1-entry-choice{display:none;grid-template-columns:1.15fr 1fr;gap:8px;margin:7px 6px 10px}
+.part1-entry-choice.visible{display:grid}
+.part1-choice{min-height:54px;border:2px solid #087a55;border-radius:12px;padding:7px 8px;background:#087a55;color:#fff;font-size:19px;font-weight:900;line-height:1.1;box-shadow:0 2px 0 #b7dfcc}
+.part1-choice small{display:block;font-size:11px;font-weight:700;margin-top:3px}
+ .part1-choice.single-choice{background:#effaf3;color:#075c42;border-color:#8bc7aa}
+.part1-choice.selected{background:#087a55;color:#fff;border:3px solid #16d66b;box-shadow:0 0 0 2px #d9fbe8,0 0 12px #16d66b}
+.part1-choice.single-choice.selected{background:#087a55;color:#fff;border-color:#16d66b}
+.question-jump.hidden{display:none}
+
+
+/* Compact Show Marks result popup */
+.show-marks-key{grid-column:span 1;background:linear-gradient(145deg,#087a55,#075c42);border:3px solid #16b86f;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:3px}
+.show-marks-check{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:#fff;color:#087a55;font-size:27px;font-weight:950;line-height:1}
+.show-marks-label{font-size:clamp(10px,2.5vw,13px);font-weight:850;line-height:1.05}
+.marks-modal{position:fixed;inset:0;z-index:9999;background:rgba(0,20,14,.68);display:none;align-items:center;justify-content:center;padding:16px}
+.marks-modal.open{display:flex}
+.marks-dialog{width:min(100%,440px);max-height:90dvh;overflow:auto;background:#fff;border:3px solid #087a55;border-radius:22px;padding:14px 13px 16px;box-shadow:0 18px 55px rgba(0,0,0,.32)}
+.marks-dialog-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:9px}
+.marks-dialog-head h2{margin:0;color:#075c42;font-size:19px}
+.marks-close{width:42px;height:42px;border:0;border-radius:50%;background:#e90055;color:#fff;font-size:29px;font-weight:900;line-height:1}
+.marks-list{display:grid;gap:7px}
+.marks-line{display:grid;grid-template-columns:1fr 112px;gap:8px;align-items:center;padding:8px 10px;border:2px solid #bce6d1;border-radius:14px;background:linear-gradient(100deg,#e9f8ef,#d9f3e4)}
+.marks-line-label{font-size:15px;font-weight:850;line-height:1.15;color:#101b16}
+.marks-line-value{background:#fff;border:2px solid #bce6d1;border-radius:13px;text-align:center;padding:6px 3px;color:#0649bd;font-size:25px;font-weight:950;white-space:nowrap}
+.marks-grand{margin-top:10px;border:2px solid #087a55;border-radius:14px;background:#fff8b5;text-align:center;color:#db0750;font-size:clamp(35px,9vw,48px);font-weight:950;padding:4px}
+@media(max-width:390px){.marks-dialog{padding:11px}.marks-line{grid-template-columns:1fr 96px;padding:7px}.marks-line-label{font-size:13px}.marks-line-value{font-size:22px}}
+
+
+/* Universal validation and warning popup */
+.alert-modal{display:none;position:fixed;inset:0;z-index:9999;background:#10251dcc;align-items:center;justify-content:center;padding:18px}
+.alert-modal.open{display:flex}
+.alert-dialog{width:min(430px,100%);background:#fff;border:2px solid #087a55;border-radius:18px;padding:18px;box-shadow:0 18px 55px #0005;color:#17352b}
+.alert-dialog h3{margin:0 0 9px;color:#075c42;font-size:20px}
+.alert-dialog p{margin:0 0 16px;white-space:pre-line;line-height:1.5;font-size:15px}
+.alert-dialog .alert-ok{width:100%;background:linear-gradient(120deg,#087a55,#0c9b6b);padding:11px;font-size:15px}
+.alert-dialog.error{border-color:#c62828}.alert-dialog.error h3{color:#b42318}
+/* Overall result break-up: collapsed until Show Break-up is tapped */
+.overall-result-card .breakup-details{display:none;margin-top:12px}
+.overall-result-card .breakup-details.open{display:block}
+.overall-result-card .breakup-details[hidden]{display:none}
+.overall-result-card .metrics,.overall-result-card .page-summary,.overall-result-card .page-tally{display:flex}
+.overall-result-card .metrics{display:grid}
+.overall-result-row{display:flex;align-items:center;gap:12px;margin-top:8px}
+.overall-result-score{flex:0 0 auto;min-width:125px;padding:13px 15px;border-radius:13px;background:linear-gradient(120deg,#087a55,#0c9b6b);color:#fff;text-align:center;font-size:clamp(25px,7vw,34px);font-weight:950}
+.show-breakup-btn{flex:1;min-height:58px;border:0;border-radius:13px;background:linear-gradient(120deg,#087a55,#0c9b6b);color:#fff;font-size:clamp(16px,4vw,21px);font-weight:900}
+.breakup-dialog{width:min(100%,520px);padding:0 0 14px;overflow:auto}
+.breakup-head{position:sticky;top:0;z-index:1;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:16px 18px;background:linear-gradient(120deg,#006b4b,#07865e);color:#fff;font-size:clamp(17px,4.6vw,22px);font-weight:950;text-align:center}
+.breakup-head .marks-close{color:#fff;border-color:#ffffff66;background:#ffffff20;flex:0 0 34px}
+.breakup-lines{padding:13px 15px 0;display:grid;gap:7px}
+.breakup-line{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 11px;border:1px solid #cbd8d2;border-radius:12px;color:#172e26;font-size:15px;font-weight:800}
+.breakup-line strong{min-width:100px;text-align:center;padding:7px 9px;border-radius:9px;background:#e0f2e8;color:#073d2c;font-size:19px}
+.breakup-total,.breakup-page{margin:12px 15px 0;padding:12px;border-radius:13px;display:flex;align-items:center;justify-content:space-between;gap:9px;font-weight:900}
+.breakup-total{background:#087a55;color:#fff}.breakup-page{background:#d9f0e4;color:#073d2c}
+.breakup-total span,.breakup-page span{font-size:14px;line-height:1.35}.breakup-total strong,.breakup-page strong{white-space:nowrap;background:#fff;color:#073d2c;border-radius:9px;padding:8px 10px;font-size:20px}
+.breakup-tally{margin:12px 15px 0;padding:12px;border-radius:12px;background:#d8f2d8;color:#075b2b;text-align:center;font-size:18px;font-weight:950}
+.breakup-tally.mismatch{background:#fff0ef;color:#b42318}
+.breakup-ok{display:block;width:calc(100% - 30px);margin:14px 15px 0;padding:13px;border:0;border-radius:12px;background:linear-gradient(120deg,#087a55,#0c9b6b);color:#fff;font-size:18px;font-weight:900}
+@media(max-width:390px){.overall-result-row{gap:7px}.overall-result-score{min-width:105px;padding:12px 8px}.breakup-line{font-size:13px;padding:8px}.breakup-line strong{min-width:88px;font-size:17px}.breakup-total,.breakup-page{padding:9px}.breakup-total span,.breakup-page span{font-size:12px}}
+
+
+/* Version 51: slightly shorter mobile keypad so Overall Total is visible */
+@media(max-width:600px){
+  .common-entry{padding:6px 7px 7px!important}
+  .common-title{padding:5px 4px!important;font-size:12px!important}
+  .part1-entry-choice{margin:5px 5px 7px!important;gap:6px!important}
+  .part1-choice{min-height:48px!important;padding:5px 6px!important;font-size:17px!important;line-height:1.05!important}
+  .part1-choice small{font-size:10px!important;margin-top:2px!important}
+  .common-max{margin:4px auto 6px!important;padding:4px!important;font-size:12px!important}
+  .common-mark{height:52px!important;margin-bottom:6px!important;font-size:32px!important}
+  .number-pad{gap:4px!important}
+  .pad-key{min-height:48px!important;font-size:25px!important;border-radius:10px!important}
+  .nav-key{min-height:56px!important;padding:2px 1px!important}
+  .nav-icon{font-size:clamp(24px,7vw,31px)!important}
+  .nav-label{font-size:clamp(9px,2.5vw,11px)!important}
+  .show-marks-check{width:30px!important;height:30px!important;font-size:24px!important}
+  .common-hint{font-size:9px!important;margin-top:4px!important;line-height:1.15!important}
+}
+
+</style>
+<!-- English Marks Calculator based on supplied Tamil baseline appearance -->
+</head>
+<body>
+<header>
+  <div class="headline-row">
+    <div class="headline-copy">
+      <h1>Social Science Mark Calculator</h1>
+    </div>
+    <button id="micHeader" class="headline-mic" type="button" title="Start voice mark entry" aria-label="Start voice mark entry"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="17" y="5" width="14" height="24" rx="7"/><path d="M10 22a14 14 0 0 0 28 0M24 36v7"/></svg></button>
+  </div>
+</header>
+<main>
+
+<div class="marks-modal" id="marksModal" role="dialog" aria-modal="true" aria-labelledby="marksModalTitle">
+ <div class="marks-dialog">
+  <div class="marks-dialog-head">
+   <h2 id="marksModalTitle">Marks Summary</h2>
+   <button type="button" class="marks-close" id="closeMarksBtn" aria-label="Close">×</button>
+  </div>
+  <div class="marks-list">
+   <div class="marks-line"><div class="marks-line-label">Part I<br>Objective Questions (Q1–Q14)</div><div class="marks-line-value" id="popupM1">0 / 14</div></div>
+   <div class="marks-line"><div class="marks-line-label">Part II<br>Questions 15–28</div><div class="marks-line-value" id="popupM2">0 / 20</div></div>
+   <div class="marks-line"><div class="marks-line-label">Part III<br>Questions 29–42</div><div class="marks-line-value" id="popupM3">0 / 50</div></div>
+   <div class="marks-line"><div class="marks-line-label">Part IV<br>Questions 43–44</div><div class="marks-line-value" id="popupM4">0 / 16</div></div>
+   
+  </div>
+  <div class="marks-grand" id="popupGrand">0 / 100</div>
+ </div>
+</div>
+
+  <section class="panel common-entry">
+    <div class="common-title">Quick Mark Entry</div>
+    <div id="part1EntryChoice" class="part1-entry-choice visible" aria-label="Part I total entry">
+      <button type="button" id="part1TotalMode" class="part1-choice total-choice">Q1–Q14 <small>Part I total</small></button>
+      <button type="button" id="part1SingleMode" class="part1-choice single-choice">Q1 <small>Individual question</small></button>
+    </div>
+    <div class="question-jump" id="questionJumpWrap" aria-label="Edit current question number"><span>Q</span><input id="questionJump" type="number" min="1" max="44" step="1" value="1" inputmode="numeric" aria-label="Tap to edit question number" title="Tap the question number, enter 1–44, then press Enter or tap outside"></div>
+    <div class="common-max" id="currentMax">Maximum: 1 mark</div>
+    <input id="commonMark" class="common-mark" type="text" inputmode="none" placeholder="0" aria-label="Mark for current question" readonly>
+    <div class="number-pad" aria-label="On-screen number keypad">
+      <button type="button" class="pad-key" data-key="7">7</button><button type="button" class="pad-key" data-key="8">8</button><button type="button" class="pad-key" data-key="9">9</button><button type="button" class="pad-key pad-reset nav-key" data-key="reset"><span class="nav-icon" aria-hidden="true">↻</span><span class="nav-label">Reset</span></button>
+      <button type="button" class="pad-key" data-key="4">4</button><button type="button" class="pad-key" data-key="5">5</button><button type="button" class="pad-key" data-key="6">6</button><button type="button" class="pad-key pad-action" data-key="clear">C</button>
+      <button type="button" class="pad-key" data-key="1">1</button><button type="button" class="pad-key" data-key="2">2</button><button type="button" class="pad-key" data-key="3">3</button><button type="button" class="pad-key pad-dot" data-key="half">½</button>
+      <button type="button" class="pad-key pad-zero show-marks-key" id="showMarksBtn" data-key="showMarks"><span class="show-marks-check" aria-hidden="true">✓</span><span class="show-marks-label">Show Marks</span></button><button type="button" class="pad-key" data-key="0">0</button><button type="button" class="pad-key pad-prev nav-key" data-key="previous"><span class="nav-icon" aria-hidden="true">◀</span><span class="nav-label">Previous</span></button><button type="button" class="pad-key pad-next nav-key" data-key="next"><span class="nav-icon" aria-hidden="true">▶</span><span class="nav-label">Next</span></button>
+    </div>
+    <div class="common-hint" id="commonHint">Enter the mark for Q1, then tap Next to move to Q2.</div>
+  </section>
+
+  <section class="panel" id="legacyVoiceEntry" style="display:none">
+    <div class="row" style="justify-content:space-between">
+      <div><h2>Voice Mark Entry</h2><div class="sub">Say “Q1, 1 mark”, then “next, 1 mark” to enter Q2, Q3, and so on.</div></div>
+      <select id="language" aria-label="Voice language"><option value="en-IN">English voice</option><option value="ta-IN">தமிழ் குரல்</option></select>
+    </div>
+    <div class="row" style="margin-top:14px">
+      <button id="mic" class="mic" title="Start voice input" aria-label="Start voice input"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="17" y="5" width="14" height="24" rx="7"/><path d="M10 22a14 14 0 0 0 28 0M24 36v7"/></svg></button>
+      <div class="grow">
+        <input id="command" class="command" placeholder='Example: Question 12, one mark' />
+        <div class="status" id="status">Press the microphone and speak, or type a command above.</div>
+      </div>
+      <button id="apply">Enter mark</button>
+    </div>
+    <div class="row" style="margin-top:10px">
+      <button class="secondary" id="calc">Recalculate totals</button>
+      <button class="outline" id="clear">Clear all marks</button>
+      <span class="sub">Voice recognition requires a supported browser and microphone permission.</span>
+    </div>
+    <div class="history" id="history" aria-live="polite"></div>
+  </section>
+
+  <section class="panel overall-result-card">
+    <h2>Overall Result</h2>
+    <div class="overall-result-row">
+      <div class="overall-result-score" id="overallScore">0 / 100</div>
+      <button type="button" class="show-breakup-btn" id="showBreakupBtn" aria-expanded="false" aria-controls="breakupDetails">▥ &nbsp; Show Break-up</button>
+    </div>
+    <div class="breakup-details" id="breakupDetails" hidden>
+      <div class="metrics">
+        <div class="metric"><span>Part I</span><strong id="m1">0/14</strong></div>
+        <div class="metric"><span>Part II</span><strong id="m2">0/20</strong></div>
+        <div class="metric"><span>Part III</span><strong id="m3">0/50</strong></div>
+        <div class="metric"><span>Part IV</span><strong id="m4">0/16</strong></div>
+
+        <div class="metric"><span>Question-wise Total</span><strong id="grand">0/100</strong></div>
+      </div>
+      <div class="page-summary" id="pageSummary">Page-wise Total: <strong id="pageTotal">0</strong> / 100</div>
+      <div class="page-tally" id="pageTally">Tally: Question-wise total and Page-wise total match.</div>
+    </div>
+  </section>
+
+  <div class="entry-section-controls" style="display:grid;grid-template-columns:1fr;gap:10px;margin:12px 0">
+    <button type="button" class="show-breakup-btn" id="toggleQuestionEntry" aria-expanded="false" aria-controls="questionEntryPanel">＋ &nbsp; Show Question-wise Marks Entry</button>
+    <button type="button" class="show-breakup-btn" id="togglePageEntry" aria-expanded="false" aria-controls="pageMarksPanel">＋ &nbsp; Show Page-wise Marks Entry</button>
+  </div>
+
+  <section class="panel" id="questionEntryPanel" hidden>
+    <h2>Question-wise Marks</h2>
+    <div class="note">Enter only the marks awarded for the student's attempted questions. For “answer any” groups, enter all answers if needed. If answers exceed the permitted number, the extra question entries remain visible in red and are excluded from the total; the section displays their question numbers. A mark of 0 is retained for reference but is ignored when counting how many questions were answered. Unattempted questions can remain blank.</div>
+    <div id="sections"></div>
+  </section>
+  <section class="panel" id="pageMarksPanel" hidden>
+    <h2>Page-wise Marks</h2>
+    <div class="sub">After Q44, enter page totals in order. Maximum 40 pages (P1–P40). Leave unused pages blank.</div>
+    <div class="page-grid" id="pageGrid"></div>
+  </section>
+
+</main>
+<script>
+const sections = [
+ {id:1,name:"Part I",max:14,groups:[
+  {label:"Questions 1–14 · 14 × 1 = 14",qs:Array.from({length:14},(_,i)=>[i+1,1,null])}
+ ]},
+ {id:2,name:"Part II",max:20,groups:[
+  {label:"Questions 15–27 · Answer any 9 · 9 × 2 = 18",choose:9,required:[],qs:Array.from({length:13},(_,i)=>[i+15,2,null])},
+  {label:"Q28 · Compulsory · 1 × 2 = 2",qs:[[28,2,null]]}
+ ]},
+ {id:3,name:"Part III",max:50,groups:[
+  {label:"Questions 29–41 · Answer any 9 · 9 × 5 = 45",choose:9,required:[],qs:Array.from({length:13},(_,i)=>[i+29,5,null])},
+  {label:"Q42 · Compulsory · 1 × 5 = 5",qs:[[42,5,null]]}
+ ]},
+ {id:4,name:"Part IV",max:16,groups:[
+  {label:"Q43 · 8 marks · Either / Or",qs:[[43,8,null]]},
+  {label:"Q44 · 8 marks · Either / Or · India Map / Tamil Nadu Map",qs:[[44,8,null]]}
+ ]}
+];
+const marks = {};
+const pageMarks = {};
+let part1Total = null;
+let keypadEntryStarted = false;
+const $ = id => document.getElementById(id);
+let lastExcessSignature="";
+function showAlert(title,message,type="warning"){
+ const modal=$("alertModal"); if(!modal)return;
+ $("alertTitle").textContent=title;
+ $("alertMessage").textContent=message;
+ $("alertDialog").classList.toggle("error",type==="error");
+ modal.classList.add("open");modal.setAttribute("aria-hidden","false");
+}
+function closeAlert(){const modal=$("alertModal");if(modal){modal.classList.remove("open");modal.setAttribute("aria-hidden","true");}}
+function showTallyAlert(){
+ const q=Number(($ ("grand").textContent||"0").split("/")[0]);
+ const p=Number($("pageTotal").textContent||0);
+ const d=Math.abs(q-p);
+ if(d>0.0001) showAlert("Marks Not Tallied",`Question-wise Total: ${q} marks\nPage-wise Total: ${p} marks\nDifference: ${d} marks\nPlease verify the question-wise and page-wise entries.`,"error");
+}
+function part1AggregateLocksQuestions(){ return part1Total!==null && part1Total>0; }
+function syncPart1Lock(){
+ const locked=part1AggregateLocksQuestions();
+ const previousQ=currentQ;
+ for(let q=1;q<=14;q++){
+  const card=$("card"+q), input=$("q"+q);
+  if(card){card.classList.toggle("part1-faded",locked);if(input)input.disabled=locked;}
+ }
+ if(locked && currentQ<=14 && part1EntryMode!=="total") currentQ=15;
+ if(!locked && currentQ===15 && $("commonHint") && $("commonHint").dataset.part1Jump==="yes") currentQ=1;
+ if($("commonHint")) $("commonHint").dataset.part1Jump=locked?"yes":"no";
+ // Keep the keypad display in sync with the automatic Part I jump.
+ if(currentQ!==previousQ && $("questionJump") && typeof showCurrentQuestion==="function") showCurrentQuestion();
+}
+function build(){
+ const root=$("sections"); root.innerHTML="";
+ sections.forEach(s=>{
+  const box=document.createElement("div");box.className="section";
+  box.innerHTML=`<div class="section-head"><strong>${s.name}</strong></div>`;
+  // Part I total entry is provided in the quick-entry keypad above.
+  s.groups.forEach((g,gi)=>{
+   const gl=document.createElement("div");gl.className="group-label";gl.textContent=g.label;box.appendChild(gl);
+   const grid=document.createElement("div");grid.className="qgrid";
+   g.qs.forEach(([q,max])=>{
+    const card=document.createElement("div");card.className="qcard";card.id="card"+q;
+    card.innerHTML=`<label for="q${q}"><span>Q${q}</span><small>Max ${max}</small></label><input id="q${q}" type="number" min="0" max="${max}" step="0.5" inputmode="decimal" placeholder="—" aria-label="Question ${q} mark" />`;
+    const input=card.querySelector("input");input.addEventListener("input",()=>{if(q<=14 && part1AggregateLocksQuestions()){input.value="";$("status").textContent="Part I individual questions are disabled while a Part I total is entered.";return;}if(q<=14 && part1Total!==null){part1Total=null;const agg=$("part1Total");if(agg)agg.value="";}if(input.value===""){delete marks[q];}else{const value=Number(input.value);if(value>max){showAlert("Invalid Question Mark",`Q${q} accepts a maximum of ${max} marks. The entry has been corrected to ${max}.`,"error");input.setCustomValidity(`Maximum mark for Q${q} is ${max}.`);input.value=max;input.setCustomValidity("");marks[q]=max;}else if(value<0){input.value=0;marks[q]=0;}else{input.setCustomValidity("");marks[q]=value;}}update();});
+    grid.appendChild(card);
+   });
+   box.appendChild(grid);
+   const exemptMsg=document.createElement("div");
+   exemptMsg.className="group-exempt-message";
+   exemptMsg.id=`exempt${s.id}_${gi}`;
+   box.appendChild(exemptMsg);
+  });
+  root.appendChild(box);
+ });
+ buildPageMarks();
+ update();
+}
+function buildPageMarks(){
+ const grid=$("pageGrid"); if(!grid) return; grid.innerHTML="";
+ for(let p=1;p<=40;p++){
+  const card=document.createElement("div");card.className="page-card";
+  card.innerHTML=`<label for="page${p}">P${p}</label><input id="page${p}" type="number" min="0" max="100" step="0.5" inputmode="decimal" placeholder="—" aria-label="Page ${p} marks">`;
+  const input=card.querySelector("input");
+  input.addEventListener("input",()=>{
+   if(input.value===""){delete pageMarks[p];}
+   else{let n=Number(input.value);if(!Number.isFinite(n)||n<0){showAlert("Invalid Page Mark",`P${p} accepts 0 to 100 marks.`,"error");n=0;}if(n>100){showAlert("Page Mark Exceeded",`P${p} maximum is 100. The entry has been corrected to 100.`,"error");n=100;}input.value=n;pageMarks[p]=n;}
+   update();
+  });
+  input.addEventListener("change",()=>{update();showTallyAlert();});
+  grid.appendChild(card);
+ }
+}
+function questionGroup(q){
+ for(const section of sections) for(const group of section.groups)
+  if(group.qs.some(([n])=>n===q)) return group;
+ return null;
+}
+function canEnterQuestion(q){
+ // Keep every entered answer. Excess answers are visibly exempted from scoring.
+ return !!questionGroup(q);
+}
+function groupExemptions(g){
+ if(!g || !g.choose) return [];
+ const required=g.required||[];
+ const allowedOptional=g.choose-required.length;
+ const enteredOptional=g.qs
+  .filter(([q])=>!required.includes(q) && Number.isFinite(marks[q]) && marks[q]>0)
+  .map(([q])=>q).sort((a,b)=>a-b);
+ return enteredOptional.slice(allowedOptional);
+}
+function groupCountedQuestions(g){
+ if(!g.choose) return g.qs.filter(([q])=>Number.isFinite(marks[q]) && marks[q]>0).map(([q])=>q);
+ const required=g.required||[];
+ const allowedOptional=g.choose-required.length;
+ const enteredOptional=g.qs
+  .filter(([q])=>!required.includes(q) && Number.isFinite(marks[q]) && marks[q]>0)
+  .map(([q])=>q).sort((a,b)=>a-b);
+ return [...required.filter(q=>Number.isFinite(marks[q]) && marks[q]>0), ...enteredOptional.slice(0,allowedOptional)];
+}
+
+function entryLimitMessage(q){
+ const g=questionGroup(q);
+ if(!g || !g.choose) return "";
+ const required=g.required||[];
+ const available=g.choose-required.length;
+ return required.length
+  ? `Q${q} cannot be entered: ${required.map(n=>"Q"+n+" is compulsory").join(" and ")}; only ${available} additional answer${available===1?"":"s"} allowed in this division.`
+  : `Only ${g.choose} answers are allowed in this division. Remove a mark from another question before entering Q${q}.`;
+}
+
+function groupScore(g){
+ const counted=new Set(groupCountedQuestions(g));
+ return g.qs.reduce((sum,[q])=>sum+(counted.has(q)&&Number.isFinite(marks[q])?marks[q]:0),0);
+}
+
+function update(){
+ syncPart1Lock();
+ let grand=0;
+ sections.forEach(s=>{
+  let sum=0;
+  if(s.id===1 && part1Total!==null) sum=part1Total;
+  else s.groups.forEach(g=>sum+=groupScore(g));
+  grand+=sum;
+  $("m"+s.id).textContent=`${sum.toFixed(sum%1?1:0)}/${s.max}`;
+  s.groups.forEach((g,gi)=>{
+   const counted=new Set(groupCountedQuestions(g));
+   const excess=groupExemptions(g);
+   g.qs.forEach(([q])=>{
+    const card=$("card"+q);
+    if(card) card.classList.toggle("exempted",excess.includes(q));
+   });
+   const msg=$("exempt"+s.id+"_"+gi);
+   if(msg){
+    if(excess.length){
+     msg.textContent=`Q${excess.join(", Q")} exempted from total calculation due to excess answers.`;
+     msg.classList.add("visible");
+    }else{
+     msg.textContent="";msg.classList.remove("visible");
+    }
+   }
+  });
+ });
+ const excessNow=[];
+ sections.forEach(sec=>sec.groups.forEach(g=>{const xs=groupExemptions(g);if(xs.length)excessNow.push(`${sec.name}: ${xs.map(q=>"Q"+q).join(", ")}`);}));
+ const excessSignature=excessNow.join(" | ");
+ if(excessSignature && excessSignature!==lastExcessSignature){
+  showAlert("Extra Answers",`The following questions exceed the permitted answer count and are excluded from the total:\n${excessNow.join("\n")}\n\nTheir marks remain visible in red but are not counted.`,"error");
+ }
+ lastExcessSignature=excessSignature;
+ $("grand").textContent=`${grand.toFixed(grand%1?1:0)}/100`;
+ const overallScoreEl=$("overallScore");if(overallScoreEl)overallScoreEl.textContent=`${grand.toFixed(grand%1?1:0)} / 100`;
+ sections.forEach(sec=>{
+  const el=$("popupM"+sec.id);
+  if(el) el.textContent=`${$( "m"+sec.id).textContent.replace("/", " / ")}`;
+ });
+ $("popupGrand").textContent=`${grand.toFixed(grand%1?1:0)} / 100`;
+ const pageTotal=Object.values(pageMarks).reduce((a,b)=>a+b,0);
+ const pageTotalText=pageTotal.toFixed(pageTotal%1?1:0);
+ $("pageTotal").textContent=pageTotalText;
+ const match=Math.abs(pageTotal-grand)<0.0001;
+ $("pageSummary").classList.toggle("mismatch",!match);
+ $("pageTally").textContent=match?"Tally OK: Question-wise total and Page-wise total match.":`Difference: ${Math.abs(grand-pageTotal).toFixed(Math.abs(grand-pageTotal)%1?1:0)} marks. ${pageTotal>grand?"Page-wise total is higher.":"Question-wise total is higher."}`;
+ document.querySelectorAll(".qcard").forEach(card=>{const inp=card.querySelector("input");card.classList.toggle("filled",inp.value!=="");});
+}
+
+function findQuestion(n){return sections.flatMap(s=>s.groups.flatMap(g=>g.qs)).find(q=>q[0]===n);}
+const enNums={zero:0,oh:0,one:1,two:2,three:3,four:4,five:5,six:6,seven:7,eight:8,nine:9,ten:10,eleven:11,twelve:12,thirteen:13,fourteen:14,fifteen:15,sixteen:16,seventeen:17,eighteen:18,nineteen:19,twenty:20,thirty:30,forty:40};
+const taNums={"பூஜ்ஜியம்":0,"பூஜ்யம்":0,"சுழியம்":0,"ஒன்று":1,"ஒரு":1,"ஒன்றரை":1.5,"இரண்டு":2,"இரண்டரை":2.5,"மூன்று":3,"மூன்றரை":3.5,"நான்கு":4,"ஐந்து":5,"ஆறு":6,"ஏழு":7,"எட்டு":8,"ஒன்பது":9,"பத்து":10,"பதினொன்று":11,"பன்னிரண்டு":12,"பதிமூன்று":13,"பதின்மூன்று":13,"பதினான்கு":14,"பதினைந்து":15,"பதினாறு":16,"பதினேழு":17,"பதினெட்டு":18,"பத்தொன்பது":19,"இருபது":20,"முப்பது":30,"நாற்பது":40};
+function wordNumber(t){
+ t=t.toLowerCase().trim();
+ if(/^\d+(\.\d+)?$/.test(t))return Number(t);
+ if(enNums[t]!==undefined)return enNums[t];
+ if(taNums[t]!==undefined)return taNums[t];
+ const parts=t.split(/[\s-]+/);
+ if(parts.length===2 && enNums[parts[0]]!==undefined && enNums[parts[1]]!==undefined)return enNums[parts[0]]+enNums[parts[1]];
+ return null;
+}
+let lastQuestionNumber = 0;
+function parseCommand(raw){
+ let t=raw.toLowerCase().replace(/[,:;.!?]/g," ").replace(/\s+/g," ").trim();
+ // Sequential shorthand: after an explicit Q number, "next 1 mark" fills the next question.
+ let m=t.match(/^(?:next|அடுத்து)\\s*(?:question|q)?\\s*([0-9]+(?:\\.[0-9]+)?|[a-z]+)?\\s*(?:mark|marks|மதிப்பெண்)?$/i);
+ if(m && lastQuestionNumber>0){
+   let v=m[1] ? wordNumber(m[1]) : null;
+   if(v===null){
+     const vm=t.match(/([0-9]+(?:\\.[0-9]+)?|one|two|three|four|five|six|seven|eight|zero|half|ஒரு|இரண்டு|மூன்று|நான்கு|ஐந்து|ஆறு|ஏழு|எட்டு|பூஜ்ஜியம்)/i);
+     if(vm) v=wordNumber(vm[1]);
+   }
+   if(v!==null)return {q:lastQuestionNumber+1,v};
+ }
+ // Explicit number with optional "mark(s)": Q1 1 mark / question 1 one mark
+ m=t.match(/(?:question|ques|q)\s*([0-9]+|[a-z-]+(?:\s+[a-z-]+)?)\s+(?:to\s+)?([0-9]+(?:\.\d+)?|[a-z]+(?:\s+[a-z]+)?)/i);
+ if(m){let q=wordNumber(m[1]),v=wordNumber(m[2]);if(q!==null&&v!==null)return {q, v};}
+ // Tamil: கேள்வி பன்னிரண்டு ஒரு மதிப்பெண் / வினா 12 1
+ m=t.match(/(?:கேள்வி|வினா)\s*([0-9]+|[\u0B80-\u0BFF]+)\s*([0-9]+(?:\.\d+)?|[\u0B80-\u0BFF]+)/);
+ if(m){let q=wordNumber(m[1]),v=wordNumber(m[2]);if(q!==null&&v!==null)return {q,v};}
+ // Flexible: question number 12 mark 5
+ m=t.match(/(?:question|q)\s*(?:number\s*)?(\d+).*?(?:mark|marks)\s*(\d+(?:\.\d+)?)/);
+ if(m)return {q:Number(m[1]),v:Number(m[2])};
+ return null;
+}
+let currentQ = 1;
+let pageEntryMode = false;
+let currentPage = 1;
+let part1EntryMode = "total"; // Q1–Q14 total selected by default; Q1 individual is optional
+function setPart1EntryMode(mode){
+ part1EntryMode=mode;
+ currentQ=1;
+ $("part1EntryChoice").classList.add("visible");
+ $("part1TotalMode").classList.toggle("selected",mode==="total");
+ $("part1SingleMode").classList.toggle("selected",mode==="single");
+ if(mode==="total"){
+  $("questionJumpWrap").classList.add("hidden");
+  $("commonMark").setAttribute("max","14");
+  $("commonMark").max=14;
+  $("commonMark").value=part1Total??"";
+  $("currentMax").textContent="Maximum: 1 - 14 Marks";
+  $("previousQ").disabled=true;
+  $("commonHint").textContent="Enter the combined Part I total, then tap Next to move to Q15.";
+ }else{
+  $("questionJumpWrap").classList.remove("hidden");
+  showCurrentQuestion();
+  $("commonHint").textContent="Enter the mark for Q1, then tap Next to move to Q2.";
+ }
+}
+$("part1TotalMode").onclick=()=>setPart1EntryMode("total");
+$("part1SingleMode").onclick=()=>setPart1EntryMode("single");
+function showCurrentQuestion(){
+ keypadEntryStarted = false;
+ if(pageEntryMode){
+  $("part1EntryChoice").classList.remove("visible");
+  $("questionJumpWrap").classList.remove("hidden");
+  $("questionJumpWrap").querySelector("span").textContent="P";
+  $("questionJump").value=currentPage;
+  $("questionJump").disabled=true;
+  $("questionJump").setAttribute("aria-label","Current page number");
+  $("currentMax").textContent="Maximum: 100 Marks";
+  $("commonMark").setAttribute("max","100");
+  $("commonMark").max=100;
+  $("commonMark").value=Number.isFinite(pageMarks[currentPage])?pageMarks[currentPage]:"";
+  $("previousQ").disabled=false;
+  $("nextQ").textContent=currentPage===40?"Finish":"Next →";
+  $("commonHint").textContent=`Enter page-wise marks for P${currentPage}, then tap Next for P${currentPage+1}.`;
+  return;
+ }
+ $("questionJump").disabled=false;
+ $("questionJumpWrap").querySelector("span").textContent="Q";
+ $("questionJump").setAttribute("aria-label","Tap to edit current question number");
+ if(part1EntryMode==="total"){
+  currentQ=1;
+  $("part1EntryChoice").classList.add("visible");
+  $("part1TotalMode").classList.add("selected");
+  $("part1SingleMode").classList.remove("selected");
+  $("questionJumpWrap").classList.add("hidden");
+  $("commonMark").setAttribute("max","14");
+  $("commonMark").max=14;
+  $("commonMark").value=part1Total??"";
+  $("currentMax").textContent="Maximum: 1 - 14 Marks";
+  $("previousQ").disabled=true;
+  $("nextQ").textContent="Next →";
+  $("commonHint").textContent="Enter the combined Part I total, then tap Next to move to Q15.";
+  return;
+ }
+ if(part1AggregateLocksQuestions() && currentQ<=14) currentQ=15;
+ $("part1EntryChoice").classList.toggle("visible",currentQ===1 && part1EntryMode==="single");
+ $("part1TotalMode").classList.remove("selected");
+ $("part1SingleMode").classList.toggle("selected",currentQ===1 && part1EntryMode==="single");
+ $("questionJumpWrap").classList.toggle("hidden",currentQ===1 && part1EntryMode==="single");
+ const info=findQuestion(currentQ); if(!info)return;
+ const max=info[1];
+ $("questionJump").value=currentQ;
+ $("currentMax").textContent=`Maximum: ${max} mark${max===1?"":"s"}`;
+ $("commonMark").setAttribute("max",String(max));
+ $("commonMark").max=max;
+ $("commonMark").value=Number.isFinite(marks[currentQ])?marks[currentQ]:"";
+ $("previousQ").disabled=currentQ===1 && part1EntryMode!=="single";
+ $("nextQ").textContent=currentQ===44?"Finish":"Next →";
+ $("commonHint").textContent=`Mark entry is linked to Q${currentQ}. Your entry is reflected in the question list and totals.`;
+}
+function jumpToQuestion(){
+ const field=$("questionJump"), q=Number(field.value);
+ if(!Number.isInteger(q)||q<1||q>44){showAlert("Invalid Question Number", "Enter a question number from 1 to 44.","error");$("commonHint").textContent="Invalid question number.";field.value=currentQ;return;}
+ if(q<=14 && part1AggregateLocksQuestions()){$("commonHint").textContent="Part I is entered as a total. Change its total to 0 to reopen Q1–Q14.";field.value=currentQ;return;}
+ currentQ=q;showCurrentQuestion();
+ $("commonHint").textContent=`Ready to enter marks for Q${currentQ}.`;
+}
+$("questionJump").addEventListener("keydown",e=>{if(e.key==="Enter"){jumpToQuestion();e.target.blur();}});
+$("questionJump").addEventListener("change",jumpToQuestion);
+$("questionJump").addEventListener("blur",()=>{if(Number($("questionJump").value)!==currentQ)jumpToQuestion();});
+function autoAdvanceOnFullMark(){
+ if(pageEntryMode) return;
+ const raw=$("commonMark").value;
+ if(raw==="") return;
+ const value=Number(raw);
+ if(!Number.isFinite(value)) return;
+ if(part1EntryMode==="total"){
+  if(value===14){
+   part1EntryMode="normal";
+   currentQ=15;
+   showCurrentQuestion();
+   $("commonHint").textContent="Part I full marks (14/14) recorded. Automatically moved to Q15.";
+  }
+  return;
+ }
+ if(part1EntryMode==="single" && currentQ===1){
+  const info=findQuestion(1);
+  if(info && value===info[1]){
+   part1EntryMode="normal";
+   currentQ=2;
+   showCurrentQuestion();
+   $("commonHint").textContent="Full marks recorded. Automatically moved to Q2.";
+  }
+  return;
+ }
+ const info=findQuestion(currentQ);
+ if(info && value===info[1]){
+  const completedQ=currentQ;
+  if(currentQ<44){
+   currentQ++;
+   showCurrentQuestion();
+   $("commonHint").textContent=`Full marks for Q${completedQ} recorded. Automatically moved to Q${currentQ}.`;
+  }else{
+   pageEntryMode=true;
+   currentPage=1;
+   showCurrentQuestion();
+   $("commonHint").textContent="Full marks for Q44 recorded. Automatically moved to page-wise entry.";
+  }
+ }
+}
+function saveCommonMark(){
+ const field=$("commonMark"), raw=field.value;
+ if(pageEntryMode){
+  if(raw===""){delete pageMarks[currentPage];}
+  else{
+   const value=Number(raw);
+   if(!Number.isFinite(value)||value<0||value>100){showAlert("Invalid Page Mark",`P${currentPage} accepts 0 to 100 marks. Enter a valid value.`,"error");$("commonHint").textContent=`Enter a page mark from 0 to 100 for P${currentPage}.`;return false;}
+   pageMarks[currentPage]=value;
+  }
+  const pageInput=$("page"+currentPage);
+  if(pageInput)pageInput.value=raw;
+  update();return true;
+ }
+ if(part1EntryMode==="total"){
+  field.setAttribute("max","14");field.max=14;
+  if(raw===""){part1Total=null;}
+  else{
+   const total=Number(raw);
+   if(!Number.isFinite(total)||total<0||total>14){showAlert("Invalid Part I Total","Part I total must be from 0 to 14 marks.","error");$("commonHint").textContent="Enter a Part I total from 0 to 14.";return false;}
+   part1Total=total;
+  }
+  update();
+  autoAdvanceOnFullMark();
+  return true;
+ }
+ if(part1AggregateLocksQuestions() && currentQ<=14){currentQ=15;showCurrentQuestion();return false;}
+ const info=findQuestion(currentQ), max=info[1];
+ if(raw===""){delete marks[currentQ];$("q"+currentQ).value="";}
+ else{
+  const v=Number(raw);
+  if(!Number.isFinite(v)||v<0||v>max){showAlert("Invalid Question Mark",`Q${currentQ} accepts 0 to ${max} marks.`,"error");$("commonHint").textContent=`Enter a mark from 0 to ${max} for Q${currentQ}.`;return false;}
+  marks[currentQ]=v;$("q"+currentQ).value=v;
+ }
+ update();
+ autoAdvanceOnFullMark();
+ return true;
+}
+function setCommonMarkValue(value){
+ const field=$("commonMark");field.value=value;
+ if(pageEntryMode){
+  if(value===""){delete pageMarks[currentPage];}
+  else{
+   const n=Number(value);
+   if(!Number.isFinite(n)||n<0||n>100){$("commonHint").textContent=`P${currentPage} accepts 0 to 100 marks.`;field.value=String(pageMarks[currentPage]??"");return;}
+   pageMarks[currentPage]=n;
+  }
+  const pageInput=$("page"+currentPage);if(pageInput)pageInput.value=value;
+  update();return;
+ }
+ if(part1EntryMode==="total"){
+  field.setAttribute("max","14");field.max=14;
+  if(value===""){part1Total=null;}
+  else{
+   const n=Number(value);
+   if(!Number.isFinite(n)||n<0||n>14){showAlert("Invalid Part I Total","Part I total must be from 0 to 14 marks.","error");$("commonHint").textContent="Part I total must be from 0 to 14.";field.value=String(part1Total??"");return;}
+   part1Total=n;
+  }
+  update();
+  autoAdvanceOnFullMark();
+  return;
+ }
+ if(part1AggregateLocksQuestions() && currentQ<=14){currentQ=15;showCurrentQuestion();return;}
+ if(currentQ<=14 && part1Total!==null){part1Total=null;if($("part1Total"))$("part1Total").value="";}
+ const info=findQuestion(currentQ), max=info[1];
+ if(value===""){delete marks[currentQ];$("q"+currentQ).value="";update();return;}
+ const n=Number(value);
+ if(!Number.isFinite(n)||n<0||n>max){
+  showAlert("Invalid Question Mark",`Q${currentQ} accepts 0 to ${max} marks.`,"error");
+  $("commonHint").textContent=`Q${currentQ} accepts 0 to ${max} mark(s).`;
+  field.value=String(marks[currentQ]??"");return;
+ }
+ marks[currentQ]=n;$("q"+currentQ).value=n;update();
+ autoAdvanceOnFullMark();
+}
+function setupSectionToggle(buttonId, panelId, showText, hideText){
+ const btn=$(buttonId), panel=$(panelId);
+ btn.addEventListener("click",()=>{
+  const opening=panel.hidden; panel.hidden=!opening;
+  btn.setAttribute("aria-expanded",String(opening));
+  btn.innerHTML=opening?"− &nbsp; "+hideText:"＋ &nbsp; "+showText;
+ });
+}
+setupSectionToggle("toggleQuestionEntry","questionEntryPanel","Show Question-wise Marks Entry","Hide Question-wise Marks Entry");
+setupSectionToggle("togglePageEntry","pageMarksPanel","Show Page-wise Marks Entry","Hide Page-wise Marks Entry");
+
+const breakupDetails=$("breakupDetails");
+$("showBreakupBtn").addEventListener("click",()=>{
+  const opening=breakupDetails.hidden;
+  update();
+  breakupDetails.hidden=!opening;
+  breakupDetails.classList.toggle("open",opening);
+  $("showBreakupBtn").setAttribute("aria-expanded",String(opening));
+  $("showBreakupBtn").innerHTML=opening?"▴ &nbsp; Hide Break-up":"▥ &nbsp; Show Break-up";
+});
+$("showMarksBtn").addEventListener("click",()=>{
+ update();
+ $("marksModal").classList.add("open");
+ if(Math.abs(Number($("grand").textContent.split("/")[0])-Number($("pageTotal").textContent))>0.0001)showTallyAlert();
+});
+$("closeMarksBtn").addEventListener("click",()=>$("marksModal").classList.remove("open"));
+$("marksModal").addEventListener("click",e=>{if(e.target===$("marksModal"))$("marksModal").classList.remove("open");});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"){$("marksModal").classList.remove("open");}});
+
+document.querySelectorAll(".pad-key").forEach(btn=>btn.addEventListener("click",()=>{
+ const key=btn.dataset.key,field=$("commonMark");
+ if(key==="showMarks")return;
+ if(key==="next"){
+  if(pageEntryMode){
+   if(!saveCommonMark())return;
+   if(currentPage<40){currentPage++;showCurrentQuestion();}
+   else $("commonHint").textContent="Page-wise entry complete (P1–P40).";
+   return;
+  }
+  if(part1EntryMode==="total"){
+   if(saveCommonMark()){
+    if(part1Total===null){$("commonHint").textContent="Enter the Part I total before moving to Q15.";return;}
+    part1EntryMode="normal";currentQ=15;showCurrentQuestion();
+    $("commonHint").textContent="Part I total recorded. Continue with Q15.";
+   }
+   return;
+  }
+  if(saveCommonMark()){
+   if(currentQ<44){if(currentQ===1&&part1EntryMode==="single")part1EntryMode="normal";currentQ++;showCurrentQuestion();}
+   else{pageEntryMode=true;currentPage=1;showCurrentQuestion();}
+  }
+  return;
+ }
+ if(key==="previous"){
+  if(pageEntryMode){
+   if(!saveCommonMark())return;
+   if(currentPage>1){currentPage--;showCurrentQuestion();}
+   else{pageEntryMode=false;currentQ=44;showCurrentQuestion();}
+   return;
+  }
+  if(part1EntryMode==="normal" && currentQ===15 && part1Total!==null){
+   pageEntryMode=false;
+   part1EntryMode="total";
+   currentQ=1;
+   showCurrentQuestion();
+   $("commonHint").textContent="Edit the combined Q1–Q14 Part I total, then tap Next to return to Q15.";
+   return;
+  }
+  if(currentQ===1 && part1EntryMode==="single"){
+   if(!saveCommonMark())return;
+   setPart1EntryMode("total");
+   $("commonHint").textContent="You can edit the combined Q1–Q14 total here, or select Q1 for individual entry.";
+   return;
+  }
+  if(saveCommonMark()&&currentQ>1){currentQ--;showCurrentQuestion();}
+  return;
+ }
+ if(key==="reset"){clearAllMarks(true);return;}
+ if(key==="half"){
+  const existing=field.value.trim()===""?0:Number(field.value);
+  if(!Number.isFinite(existing)){ $("commonHint").textContent="Enter a valid mark before adding ½."; return; }
+  const next=Number((existing+0.5).toFixed(2));
+  setCommonMarkValue(String(next));
+  return;
+ }
+ if(key==="clear"){setCommonMarkValue("");keypadEntryStarted=true;return;}
+ let value=keypadEntryStarted?field.value:"";
+ if(key==="." && value.includes("."))return;
+ value+=key;
+ keypadEntryStarted=true;
+ if(part1EntryMode==="choose"){
+  $("commonHint").textContent="First select Q1–Q14 Part I total or individual Q1.";
+  return;
+ }
+ if(part1EntryMode==="total" && Number(value)>14){
+  $("commonHint").textContent="Part I total cannot exceed 14 marks.";
+  return;
+ }
+ setCommonMarkValue(value);
+}));
+$("commonMark").addEventListener("input",saveCommonMark);
+// Previous/Next navigation is handled by the on-screen keypad buttons.
+function applyCommand(){
+ const raw=$("command").value;const parsed=parseCommand(raw);
+ if(!parsed){showAlert("Voice / Command Error","Could not identify both question number and mark. Try: Question 12, 1 mark.","error");$("status").textContent="Could not identify both question number and mark. Try: Question 12, 1 mark.";return;}
+ const {q,v}=parsed,info=findQuestion(q);
+ if(!info){$("status").textContent=`Question ${q} is not in this paper.`;return;}
+ const max=info[1];
+ if(q<=14 && part1AggregateLocksQuestions()){$("status").textContent="Part I individual questions are disabled while a Part I total is entered.";return;}
+ if(v<0||v>max){showAlert("Invalid Voice Mark",`Question ${q} allows 0 to ${max} mark(s). You said ${v}.`,"error");$("status").textContent=`Question ${q} allows 0 to ${max} mark(s). You said ${v}.`;return;}
+ if(q<=14 && part1Total!==null){part1Total=null;if($("part1Total"))$("part1Total").value="";}
+ marks[q]=v;$("q"+q).value=v;lastQuestionNumber=q;update();
+ if(q<44){currentQ=q+1;showCurrentQuestion();}
+ $("status").textContent=`Recorded: Question ${q} = ${v} mark(s). Say “next 1 mark” for Q${q+1}.`;
+ const h=document.createElement("div");h.textContent=`✓ Q${q} → ${v}/${max}`;$("history").prepend(h);
+ $("command").value="";
+}
+$("apply").addEventListener("click",applyCommand);
+$("command").addEventListener("keydown",e=>{if(e.key==="Enter")applyCommand();});
+$("calc").addEventListener("click",()=>{update();showTallyAlert();});
+function clearAllMarks(ask=true){if(ask&&!confirm("Clear all entered marks? This will erase question-wise, Part I total, and page-wise marks."))return;Object.keys(marks).forEach(k=>delete marks[k]);Object.keys(pageMarks).forEach(k=>delete pageMarks[k]);document.querySelectorAll(".page-card input").forEach(i=>i.value="");part1Total=null;if($("part1Total"))$("part1Total").value="";document.querySelectorAll(".qcard input").forEach(i=>i.value="");$("history").innerHTML="";currentQ=1;pageEntryMode=false;currentPage=1;part1EntryMode="total";$("commonMark").value="";$("commonMark").max=14;$("part1EntryChoice").classList.add("visible");$("part1TotalMode").classList.add("selected");$("part1SingleMode").classList.remove("selected");$("questionJumpWrap").classList.add("hidden");showCurrentQuestion();$("status").textContent="All marks cleared.";$("commonHint").textContent="All marks cleared. Ready to enter Q1.";update();}
+$("clear").addEventListener("click",()=>clearAllMarks(true));
+const voiceIcon='<svg viewBox="0 0 48 48" aria-hidden="true"><rect x="17" y="5" width="14" height="24" rx="7"/><path d="M10 22a14 14 0 0 0 28 0M24 36v7"/></svg>';
+let recognition=null,listening=false;
+let keypadRecognition=null,keypadListening=false;
+let keypadVoiceWanted=false,keypadStarting=false;
+const SpeechRecognition=window.SpeechRecognition||window.webkitSpeechRecognition;
+function setMicState(id,on){const b=$(id);if(!b)return;b.classList.toggle("listening",on);b.innerHTML=voiceIcon;}
+function voiceErrorMessage(e){const messages={"not-allowed":"Microphone permission is blocked. Allow microphone access in browser settings.","service-not-allowed":"Speech service is blocked by the browser.","audio-capture":"No microphone was detected.","no-speech":"No speech detected.","network":"Speech recognition needs an internet connection in this browser."};return messages[e]||e;}
+// Existing lower voice button: preserve command-based voice entry behavior.
+if(SpeechRecognition){
+ recognition=new SpeechRecognition();
+ recognition.continuous=true;recognition.interimResults=false;recognition.maxAlternatives=3;
+ recognition.onstart=()=>{$("status").textContent="Listening… speak a question and mark command.";};
+ recognition.onresult=e=>{for(let i=e.resultIndex;i<e.results.length;i++){if(!e.results[i].isFinal)continue;const phrase=e.results[i][0].transcript.trim();$("command").value=phrase;$("status").textContent="Recognised: "+phrase;applyCommand();}};
+ recognition.onerror=e=>{listening=false;setMicState("mic",false);showAlert("Voice Input Error",voiceErrorMessage(e.error)+" You can also type a command.","error");$("status").textContent="Voice input: "+voiceErrorMessage(e.error)+" You can also type a command.";};
+ recognition.onend=()=>{listening=false;setMicState("mic",false);};
+ // Independent headline voice recognition: keypad question mark entry.
+ keypadRecognition=new SpeechRecognition();
+ keypadRecognition.continuous=true;keypadRecognition.interimResults=false;keypadRecognition.maxAlternatives=3;
+ keypadRecognition.onstart=()=>{
+  keypadListening=true;keypadStarting=false;setMicState("micHeader",true);
+  $("commonHint").textContent=`Voice keypad is active for Q${currentQ}. Speak a mark, then say “next” to advance. Tap the microphone again to stop.`;
+ };
+ keypadRecognition.onresult=e=>{
+  for(let i=e.resultIndex;i<e.results.length;i++){
+   if(!e.results[i].isFinal)continue;
+   const phrase=e.results[i][0].transcript.trim();
+   const normalized=phrase.toLowerCase().replace(/[,:;.!?]/g," ").replace(/\s+/g," ").trim();
+   if(/^(next|next question|அடுத்து|அடுத்த கேள்வி|அடுத்தது)$/.test(normalized)){
+    if(currentQ<44){currentQ++;showCurrentQuestion();$("commonHint").textContent=`Moved to Q${currentQ}. Speak its mark, then say “next”.`;}
+    else $("commonHint").textContent="You are already at Q44.";
+    continue;
+   }
+   let markText=normalized.replace(/\b(mark|marks)\b/g,"").replace(/மதிப்பெண்கள்?|மதிப்பெண்/g,"").trim();
+   let value=wordNumber(markText);
+   if(value===null){
+    const m=normalized.match(/(?:mark|marks)\s*(\d+(?:\.\d+)?|[a-z]+|[\u0B80-\u0BFF]+)/i);
+    if(m)value=wordNumber(m[1]);
+   }
+   if(value===null){$("commonHint").textContent=`Heard “${phrase}”. Say only the mark for Q${currentQ}, or say “next”.`;continue;}
+   const info=findQuestion(currentQ);
+   if(!info){$("commonHint").textContent="No question is selected.";continue;}
+   if(currentQ<=14&&part1AggregateLocksQuestions()){$("commonHint").textContent="Part I is entered as a total. Change it to 0 to reopen Q1–Q14.";currentQ=15;showCurrentQuestion();continue;}
+   if(value<0||value>info[1]){$("commonHint").textContent=`Q${currentQ} allows 0 to ${info[1]} marks. Heard ${value}; please repeat.`;continue;}
+   if(currentQ<=14&&part1Total!==null){part1Total=null;if($("part1Total"))$("part1Total").value="";}
+   marks[currentQ]=value;$("q"+currentQ).value=value;$("commonMark").value=value;update();
+   $("commonHint").textContent=`Recorded Q${currentQ} = ${value}/${info[1]}. Say “next” for Q${Math.min(44,currentQ+1)}; voice remains active.`;
+  }
+ };
+ keypadRecognition.onerror=e=>{
+  const fatal=["not-allowed","service-not-allowed","audio-capture","network"].includes(e.error);
+  if(fatal){
+   keypadVoiceWanted=false;keypadListening=false;keypadStarting=false;
+   setMicState("micHeader",false);
+  }
+  showAlert("Voice Keypad Error",voiceErrorMessage(e.error)+(fatal?" Tap the microphone to try again.":""),"error");
+  $("commonHint").textContent="Keypad voice: "+voiceErrorMessage(e.error)+(fatal?" Tap the microphone to try again.":"");
+ };
+ keypadRecognition.onend=()=>{
+  keypadListening=false;
+  if(keypadVoiceWanted){
+   setTimeout(()=>{
+    if(!keypadVoiceWanted||keypadStarting)return;
+    try{keypadStarting=true;keypadRecognition.start();}
+    catch(e){
+     keypadStarting=false;keypadVoiceWanted=false;
+     setMicState("micHeader",false);
+     $("commonHint").textContent=`Keypad voice stopped (${e.name}). Tap the microphone to try again.`;
+    }
+   },350);
+  }else{
+   keypadStarting=false;setMicState("micHeader",false);
+   $("commonHint").textContent="Keypad voice is OFF.";
+  }
+ };
+}else{
+ $("mic").disabled=true;$("micHeader").disabled=true;$("micHeader").title="Voice input unavailable in this browser";
+ $("status").textContent="Voice recognition is not supported here. Open this file in Chrome and allow microphone access.";
+}
+function toggleExistingVoice(){
+ if(!recognition){$("status").textContent="Voice recognition is unavailable. Open this page in Chrome and allow microphone access.";return;}
+ if(listening){try{recognition.stop();}catch(e){}return;}
+ try{recognition.lang=$("language").value||"en-IN";listening=true;setMicState("mic",true);$("status").textContent="Starting microphone…";recognition.start();}
+ catch(e){listening=false;setMicState("mic",false);$("status").textContent="Could not start voice input ("+e.name+"). Wait a moment and tap again.";}
+}
+function toggleKeypadVoice(){
+ if(!keypadRecognition){$("commonHint").textContent="Speech recognition is not supported in this browser. Open this page in a current version of Chrome.";return;}
+ if(keypadVoiceWanted){
+  keypadVoiceWanted=false;keypadListening=false;keypadStarting=false;
+  try{keypadRecognition.stop();}catch(e){}
+  setMicState("micHeader",false);$("commonHint").textContent="Keypad voice is OFF.";return;
+ }
+ if(keypadStarting)return;
+ keypadVoiceWanted=true;keypadStarting=true;setMicState("micHeader",true);
+ keypadRecognition.lang=$("language").value||"en-IN";
+ $("commonHint").textContent="Starting continuous keypad voice entry… If Chrome asks, allow microphone access.";
+ try{keypadRecognition.start();}
+ catch(e){
+  keypadVoiceWanted=false;keypadListening=false;keypadStarting=false;
+  setMicState("micHeader",false);
+  $("commonHint").textContent=`Could not start keypad voice (${e.name}). Close any other active voice session and tap again.`;
+ }
+}
+$("mic").addEventListener("click",toggleExistingVoice);
+$("micHeader").addEventListener("click",toggleKeypadVoice);
+build();
+syncPart1Lock();
+showCurrentQuestion();
+</script>
+
+<div class="alert-modal" id="alertModal" role="alertdialog" aria-modal="true" aria-labelledby="alertTitle" aria-describedby="alertMessage" aria-hidden="true">
+ <div class="alert-dialog" id="alertDialog">
+  <h3 id="alertTitle">Notice</h3>
+  <p id="alertMessage"></p>
+  <button type="button" class="alert-ok" id="alertOk">OK</button>
+ </div>
+</div>
+<script>document.getElementById("alertOk").addEventListener("click",()=>{const m=document.getElementById("alertModal");m.classList.remove("open");m.setAttribute("aria-hidden","true");});document.getElementById("alertModal").addEventListener("click",e=>{if(e.target.id==="alertModal"){e.currentTarget.classList.remove("open");e.currentTarget.setAttribute("aria-hidden","true");}});document.addEventListener("keydown",e=>{if(e.key==="Escape"){const m=document.getElementById("alertModal");if(m)m.classList.remove("open");}});</script>
+</body>
+</html>
