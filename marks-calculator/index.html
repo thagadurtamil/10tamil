@@ -37,6 +37,14 @@ select,.command{border:1px solid var(--line);border-radius:10px;padding:10px;bac
 .note{background:#fff9e8;border:1px solid #f2dfaa;border-radius:10px;padding:10px 12px;color:#6b5315;font-size:13px}
 .status{min-height:22px;color:var(--muted);font-size:13px;margin-top:7px}
 .history{max-height:120px;overflow:auto;font-size:13px;color:var(--muted)}
+.page-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;padding:8px 4px}
+.page-card{display:flex;align-items:center;gap:5px;border:1px solid var(--line);border-radius:8px;padding:5px;background:#fbfefc;min-width:0}
+.page-card label{font-weight:800;color:var(--green);font-size:12px;white-space:nowrap}
+.page-card input{width:100%;min-width:0;height:34px;border:1px solid var(--line);border-radius:6px;text-align:center;font-weight:750;color:var(--green);font-size:15px}
+.page-summary{margin-top:8px;padding:9px 10px;border-radius:9px;background:#eff8f3;border:1px solid #b7dfca;font-size:13px;font-weight:750;color:var(--green)}
+.page-summary.mismatch{background:#fff1f0;border-color:#e8aaa5;color:#b42318}
+.page-tally{margin-top:5px;font-size:12px;font-weight:700}
+@media(max-width:600px){.page-grid{grid-template-columns:repeat(5,minmax(0,1fr));gap:3px;padding:5px 2px}.page-card{padding:3px;gap:2px}.page-card label{font-size:10px}.page-card input{height:29px;font-size:12px}.page-summary{font-size:11px;padding:7px}}
 @media(max-width:760px){.metrics{grid-template-columns:repeat(3,1fr)}.qgrid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:430px){.qgrid{grid-template-columns:repeat(2,minmax(0,1fr))}.panel{padding:13px}}
 
@@ -254,14 +262,21 @@ select,.command{padding:7px 8px;border-radius:8px;font-size:13px}
       <div class="metric"><span>Part III / பகுதி III</span><strong id="m3">0/18</strong></div>
       <div class="metric"><span>Part IV / பகுதி IV</span><strong id="m4">0/25</strong></div>
       <div class="metric"><span>Part V / பகுதி V</span><strong id="m5">0/24</strong></div>
-      <div class="metric"><span>Grand Total</span><strong id="grand">0/100</strong></div>
+      <div class="metric"><span>Question-wise Total</span><strong id="grand">0/100</strong></div>
     </div>
+    <div class="page-summary" id="pageSummary">Page-wise Total: <strong id="pageTotal">0</strong> / 100</div>
+    <div class="page-tally" id="pageTally">Tally: Question-wise total and Page-wise total match.</div>
   </section>
 
   <section class="panel">
     <h2>Question-wise marks / வினா வாரியான மதிப்பெண்கள்</h2>
-    <div class="note">Enter only the marks awarded for the student's attempted questions. For “answer any” groups, enter all answers if needed. If answers exceed the permitted number, the extra question entries remain visible in red and are excluded from the total; the section displays their question numbers. Unattempted questions can remain blank; enter 0 only when you want to record an attempted question awarded zero.</div>
+    <div class="note">Enter only the marks awarded for the student's attempted questions. For “answer any” groups, enter all answers if needed. If answers exceed the permitted number, the extra question entries remain visible in red and are excluded from the total; the section displays their question numbers. A mark of 0 is retained for reference but is ignored when counting how many questions were answered. Unattempted questions can remain blank.</div>
     <div id="sections"></div>
+  </section>
+  <section class="panel" id="pageMarksPanel">
+    <h2>Page-wise marks / பக்க வாரியான மதிப்பெண்கள்</h2>
+    <div class="sub">After Q45, enter page totals in order. Maximum 40 pages (P1–P40). Leave unused pages blank.</div>
+    <div class="page-grid" id="pageGrid"></div>
   </section>
   <div class="sub" style="text-align:center;padding:4px 0">Standalone offline calculator. Voice recognition availability depends on browser support and may require an internet connection.</div>
 </main>
@@ -281,6 +296,7 @@ const sections = [
  {id:5,name:"Part V / பகுதி V",max:24,groups:[{label:"Questions 43–45 · 3 × 8 = 24",qs:Array.from({length:3},(_,i)=>[i+43,8,null])}]}
 ];
 const marks = {};
+const pageMarks = {};
 let part1Total = null;
 const $ = id => document.getElementById(id);
 function part1AggregateLocksQuestions(){ return part1Total!==null && part1Total>0; }
@@ -332,7 +348,22 @@ function build(){
   });
   root.appendChild(box);
  });
+ buildPageMarks();
  update();
+}
+function buildPageMarks(){
+ const grid=$("pageGrid"); if(!grid) return; grid.innerHTML="";
+ for(let p=1;p<=40;p++){
+  const card=document.createElement("div");card.className="page-card";
+  card.innerHTML=`<label for="page${p}">P${p}</label><input id="page${p}" type="number" min="0" max="100" step="0.5" inputmode="decimal" placeholder="—" aria-label="Page ${p} marks">`;
+  const input=card.querySelector("input");
+  input.addEventListener("input",()=>{
+   if(input.value===""){delete pageMarks[p];}
+   else{let n=Number(input.value);if(!Number.isFinite(n)||n<0)n=0;if(n>100)n=100;input.value=n;pageMarks[p]=n;}
+   update();
+  });
+  grid.appendChild(card);
+ }
 }
 function questionGroup(q){
  for(const section of sections) for(const group of section.groups)
@@ -348,18 +379,18 @@ function groupExemptions(g){
  const required=g.required||[];
  const allowedOptional=g.choose-required.length;
  const enteredOptional=g.qs
-  .filter(([q])=>!required.includes(q) && Number.isFinite(marks[q]))
+  .filter(([q])=>!required.includes(q) && Number.isFinite(marks[q]) && marks[q]>0)
   .map(([q])=>q).sort((a,b)=>a-b);
  return enteredOptional.slice(allowedOptional);
 }
 function groupCountedQuestions(g){
- if(!g.choose) return g.qs.filter(([q])=>Number.isFinite(marks[q])).map(([q])=>q);
+ if(!g.choose) return g.qs.filter(([q])=>Number.isFinite(marks[q]) && marks[q]>0).map(([q])=>q);
  const required=g.required||[];
  const allowedOptional=g.choose-required.length;
  const enteredOptional=g.qs
-  .filter(([q])=>!required.includes(q) && Number.isFinite(marks[q]))
+  .filter(([q])=>!required.includes(q) && Number.isFinite(marks[q]) && marks[q]>0)
   .map(([q])=>q).sort((a,b)=>a-b);
- return [...required.filter(q=>Number.isFinite(marks[q])), ...enteredOptional.slice(0,allowedOptional)];
+ return [...required.filter(q=>Number.isFinite(marks[q]) && marks[q]>0), ...enteredOptional.slice(0,allowedOptional)];
 }
 
 function entryLimitMessage(q){
@@ -405,6 +436,12 @@ function update(){
   });
  });
  $("grand").textContent=`${grand.toFixed(grand%1?1:0)}/100`;
+ const pageTotal=Object.values(pageMarks).reduce((a,b)=>a+b,0);
+ const pageTotalText=pageTotal.toFixed(pageTotal%1?1:0);
+ $("pageTotal").textContent=pageTotalText;
+ const match=Math.abs(pageTotal-grand)<0.0001;
+ $("pageSummary").classList.toggle("mismatch",!match);
+ $("pageTally").textContent=match?"Tally OK: Question-wise total and Page-wise total match.":`Difference: ${Math.abs(grand-pageTotal).toFixed(Math.abs(grand-pageTotal)%1?1:0)} marks. ${pageTotal>grand?"Page-wise total is higher.":"Question-wise total is higher."}`;
  document.querySelectorAll(".qcard").forEach(card=>{const inp=card.querySelector("input");card.classList.toggle("filled",inp.value!=="");});
 }
 
@@ -521,7 +558,7 @@ function applyCommand(){
 $("apply").addEventListener("click",applyCommand);
 $("command").addEventListener("keydown",e=>{if(e.key==="Enter")applyCommand();});
 $("calc").addEventListener("click",update);
-$("clear").addEventListener("click",()=>{if(!confirm("Clear all entered marks?"))return;Object.keys(marks).forEach(k=>delete marks[k]);part1Total=null;if($("part1Total"))$("part1Total").value="";document.querySelectorAll(".qcard input").forEach(i=>i.value="");$("history").innerHTML="";$("status").textContent="All marks cleared.";update();});
+$("clear").addEventListener("click",()=>{if(!confirm("Clear all entered marks?"))return;Object.keys(marks).forEach(k=>delete marks[k]);Object.keys(pageMarks).forEach(k=>delete pageMarks[k]);document.querySelectorAll(".page-card input").forEach(i=>i.value="");part1Total=null;if($("part1Total"))$("part1Total").value="";document.querySelectorAll(".qcard input").forEach(i=>i.value="");$("history").innerHTML="";$("status").textContent="All marks cleared.";update();});
 const voiceIcon='<svg viewBox="0 0 48 48" aria-hidden="true"><rect x="17" y="5" width="14" height="24" rx="7"/><path d="M10 22a14 14 0 0 0 28 0M24 36v7"/></svg>';
 let recognition=null,listening=false;
 const SpeechRecognition=window.SpeechRecognition||window.webkitSpeechRecognition;
