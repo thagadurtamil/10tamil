@@ -250,7 +250,7 @@ select,.command{padding:7px 8px;border-radius:8px;font-size:13px}
 .alert-dialog.error{border-color:#c62828}.alert-dialog.error h3{color:#b42318}
 
 </style>
-<!-- Version 39: keypad replaces existing mark on first digit; preserves multi-digit entry -->
+<!-- Version 40: removed the separate voice mark entry panel; keypad voice control remains -->
 </head>
 <body>
 <header>
@@ -299,7 +299,7 @@ select,.command{padding:7px 8px;border-radius:8px;font-size:13px}
     <div class="common-hint" id="commonHint">Enter the mark for Q1, then tap Next to move to Q2.</div>
   </section>
 
-  <section class="panel">
+  <section class="panel" id="legacyVoiceEntry" style="display:none">
     <div class="row" style="justify-content:space-between">
       <div><h2>Voice mark entry / குரல் வழி மதிப்பெண் பதிவு</h2><div class="sub">Say “Q1, 1 mark”, then “next, 1 mark” to enter Q2, Q3, and so on.</div></div>
       <select id="language" aria-label="Voice language"><option value="en-IN">English voice</option><option value="ta-IN">தமிழ் குரல்</option></select>
