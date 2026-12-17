@@ -307,12 +307,12 @@ select,.command{padding:7px 8px;border-radius:8px;font-size:13px}
 <div class="marks-modal" id="marksModal" role="dialog" aria-modal="true" aria-labelledby="marksModalTitle">
  <div class="marks-dialog">
   <div class="marks-dialog-head">
-   <h2 id="marksModalTitle">மதிப்பெண் விவரம் / Marks Summary</h2>
+   <h2 id="marksModalTitle">Marks Summary</h2>
    <button type="button" class="marks-close" id="closeMarksBtn" aria-label="Close">×</button>
   </div>
   <div class="marks-list">
-   <div class="marks-line"><div class="marks-line-label">பகுதி – I<br>பலவினவு வினாக்கள் (Q1 – Q14)</div><div class="marks-line-value" id="popupM1">0 / 14</div></div>
-   <div class="marks-line"><div class="marks-line-label">பகுதி – II<br>குறுவினாக்கள் (Q15 – Q28)</div><div class="marks-line-value" id="popupM2">0 / 20</div></div>
+   <div class="marks-line"><div class="marks-line-label">Part I<br>Objective Questions (Q1–Q14)</div><div class="marks-line-value" id="popupM1">0 / 14</div></div>
+   <div class="marks-line"><div class="marks-line-label">Part II<br>Short-answer Questions (Q15–Q28)</div><div class="marks-line-value" id="popupM2">0 / 20</div></div>
    <div class="marks-line"><div class="marks-line-label">Part III<br>Questions 29–45</div><div class="marks-line-value" id="popupM3">0 / 50</div></div>
    <div class="marks-line"><div class="marks-line-label">Part IV<br>Questions 46–47</div><div class="marks-line-value" id="popupM4">0 / 16</div></div>
    
@@ -322,7 +322,7 @@ select,.command{padding:7px 8px;border-radius:8px;font-size:13px}
 </div>
 
   <section class="panel common-entry">
-    <div class="common-title">Quick mark entry / விரைவு மதிப்பெண் பதிவு</div>
+    <div class="common-title">Quick Mark Entry</div>
     <div id="part1EntryChoice" class="part1-entry-choice visible" aria-label="Part I total entry">
       <button type="button" id="part1TotalMode" class="part1-choice total-choice">Q1–Q14 <small>Part I total</small></button>
       <button type="button" id="part1SingleMode" class="part1-choice single-choice">Q1 <small>Individual question</small></button>
@@ -341,13 +341,13 @@ select,.command{padding:7px 8px;border-radius:8px;font-size:13px}
 
   <section class="panel" id="legacyVoiceEntry" style="display:none">
     <div class="row" style="justify-content:space-between">
-      <div><h2>Voice mark entry / குரல் வழி மதிப்பெண் பதிவு</h2><div class="sub">Say “Q1, 1 mark”, then “next, 1 mark” to enter Q2, Q3, and so on.</div></div>
+      <div><h2>Voice Mark Entry</h2><div class="sub">Say “Q1, 1 mark”, then “next, 1 mark” to enter Q2, Q3, and so on.</div></div>
       <select id="language" aria-label="Voice language"><option value="en-IN">English voice</option><option value="ta-IN">தமிழ் குரல்</option></select>
     </div>
     <div class="row" style="margin-top:14px">
       <button id="mic" class="mic" title="Start voice input" aria-label="Start voice input"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="17" y="5" width="14" height="24" rx="7"/><path d="M10 22a14 14 0 0 0 28 0M24 36v7"/></svg></button>
       <div class="grow">
-        <input id="command" class="command" placeholder='Example: Question 12, one mark / கேள்வி பன்னிரண்டு, ஒரு மதிப்பெண்' />
+        <input id="command" class="command" placeholder='Example: Question 12, one mark' />
         <div class="status" id="status">Press the microphone and speak, or type a command above.</div>
       </div>
       <button id="apply">Enter mark</button>
@@ -361,7 +361,7 @@ select,.command{padding:7px 8px;border-radius:8px;font-size:13px}
   </section>
 
   <section class="panel overall-result-card">
-    <h2>Overall result / மொத்த மதிப்பெண்</h2>
+    <h2>Overall Result</h2>
     <div class="overall-result-row">
       <div class="overall-result-score" id="overallScore">0 / 100</div>
       <button type="button" class="show-breakup-btn" id="showBreakupBtn" aria-expanded="false" aria-controls="breakupDetails">▥ &nbsp; Show Break-up</button>
@@ -386,12 +386,12 @@ select,.command{padding:7px 8px;border-radius:8px;font-size:13px}
   </div>
 
   <section class="panel" id="questionEntryPanel" hidden>
-    <h2>Question-wise marks / வினா வாரியான மதிப்பெண்கள்</h2>
+    <h2>Question-wise Marks</h2>
     <div class="note">Enter only the marks awarded for the student's attempted questions. For “answer any” groups, enter all answers if needed. If answers exceed the permitted number, the extra question entries remain visible in red and are excluded from the total; the section displays their question numbers. A mark of 0 is retained for reference but is ignored when counting how many questions were answered. Unattempted questions can remain blank.</div>
     <div id="sections"></div>
   </section>
   <section class="panel" id="pageMarksPanel" hidden>
-    <h2>Page-wise marks / பக்க வாரியான மதிப்பெண்கள்</h2>
+    <h2>Page-wise Marks</h2>
     <div class="sub">After Q47, enter page totals in order. Maximum 40 pages (P1–P40). Leave unused pages blank.</div>
     <div class="page-grid" id="pageGrid"></div>
   </section>
@@ -433,7 +433,7 @@ function showTallyAlert(){
  const q=Number(($ ("grand").textContent||"0").split("/")[0]);
  const p=Number($("pageTotal").textContent||0);
  const d=Math.abs(q-p);
- if(d>0.0001) showAlert("Marks Not Tallied / மதிப்பெண் பொருந்தவில்லை",`Question-wise Total: ${q} marks\nPage-wise Total: ${p} marks\nDifference: ${d} marks\nPlease verify the question-wise and page-wise entries.`,"error");
+ if(d>0.0001) showAlert("Marks Not Tallied",`Question-wise Total: ${q} marks\nPage-wise Total: ${p} marks\nDifference: ${d} marks\nPlease verify the question-wise and page-wise entries.`,"error");
 }
 function part1AggregateLocksQuestions(){ return part1Total!==null && part1Total>0; }
 function syncPart1Lock(){
@@ -564,7 +564,7 @@ function update(){
  sections.forEach(sec=>sec.groups.forEach(g=>{const xs=groupExemptions(g);if(xs.length)excessNow.push(`${sec.name}: ${xs.map(q=>"Q"+q).join(", ")}`);}));
  const excessSignature=excessNow.join(" | ");
  if(excessSignature && excessSignature!==lastExcessSignature){
-  showAlert("Extra Answers / கூடுதல் விடைகள்",`The following questions exceed the permitted answer count and are excluded from the total:\n${excessNow.join("\n")}\n\nTheir marks remain visible in red but are not counted.`,"error");
+  showAlert("Extra Answers",`The following questions exceed the permitted answer count and are excluded from the total:\n${excessNow.join("\n")}\n\nTheir marks remain visible in red but are not counted.`,"error");
  }
  lastExcessSignature=excessSignature;
  $("grand").textContent=`${grand.toFixed(grand%1?1:0)}/100`;
