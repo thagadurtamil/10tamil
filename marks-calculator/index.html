@@ -220,6 +220,25 @@ select,.command{padding:7px 8px;border-radius:8px;font-size:13px}
 .part1-choice.selected{background:#087a55;color:#fff;border:3px solid #16d66b;box-shadow:0 0 0 2px #d9fbe8,0 0 12px #16d66b}
 .part1-choice.single-choice.selected{background:#087a55;color:#fff;border-color:#16d66b}
 .question-jump.hidden{display:none}
+
+
+/* Compact Show Marks result popup */
+.show-marks-key{grid-column:span 1;background:linear-gradient(145deg,#087a55,#075c42);border:3px solid #16b86f;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:3px}
+.show-marks-check{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:#fff;color:#087a55;font-size:27px;font-weight:950;line-height:1}
+.show-marks-label{font-size:clamp(10px,2.5vw,13px);font-weight:850;line-height:1.05}
+.marks-modal{position:fixed;inset:0;z-index:9999;background:rgba(0,20,14,.68);display:none;align-items:center;justify-content:center;padding:16px}
+.marks-modal.open{display:flex}
+.marks-dialog{width:min(100%,440px);max-height:90dvh;overflow:auto;background:#fff;border:3px solid #087a55;border-radius:22px;padding:14px 13px 16px;box-shadow:0 18px 55px rgba(0,0,0,.32)}
+.marks-dialog-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:9px}
+.marks-dialog-head h2{margin:0;color:#075c42;font-size:19px}
+.marks-close{width:42px;height:42px;border:0;border-radius:50%;background:#e90055;color:#fff;font-size:29px;font-weight:900;line-height:1}
+.marks-list{display:grid;gap:7px}
+.marks-line{display:grid;grid-template-columns:1fr 112px;gap:8px;align-items:center;padding:8px 10px;border:2px solid #bce6d1;border-radius:14px;background:linear-gradient(100deg,#e9f8ef,#d9f3e4)}
+.marks-line-label{font-size:15px;font-weight:850;line-height:1.15;color:#101b16}
+.marks-line-value{background:#fff;border:2px solid #bce6d1;border-radius:13px;text-align:center;padding:6px 3px;color:#0649bd;font-size:25px;font-weight:950;white-space:nowrap}
+.marks-grand{margin-top:10px;border:2px solid #087a55;border-radius:14px;background:#fff8b5;text-align:center;color:#db0750;font-size:clamp(35px,9vw,48px);font-weight:950;padding:4px}
+@media(max-width:390px){.marks-dialog{padding:11px}.marks-line{grid-template-columns:1fr 96px;padding:7px}.marks-line-label{font-size:13px}.marks-line-value{font-size:22px}}
+
 </style>
 <!-- Version 22: explicit microphone permission and persistent headline keypad voice -->
 </head>
@@ -234,6 +253,24 @@ select,.command{padding:7px 8px;border-radius:8px;font-size:13px}
   </div>
 </header>
 <main>
+
+<div class="marks-modal" id="marksModal" role="dialog" aria-modal="true" aria-labelledby="marksModalTitle">
+ <div class="marks-dialog">
+  <div class="marks-dialog-head">
+   <h2 id="marksModalTitle">மதிப்பெண் விவரம் / Marks Summary</h2>
+   <button type="button" class="marks-close" id="closeMarksBtn" aria-label="Close">×</button>
+  </div>
+  <div class="marks-list">
+   <div class="marks-line"><div class="marks-line-label">பகுதி – I<br>பலவினவு வினாக்கள் (Q1 – Q15)</div><div class="marks-line-value" id="popupM1">0 / 15</div></div>
+   <div class="marks-line"><div class="marks-line-label">பகுதி – II<br>குறுவினாக்கள் (Q16 – Q27)</div><div class="marks-line-value" id="popupM2">0 / 18</div></div>
+   <div class="marks-line"><div class="marks-line-label">பகுதி – III<br>சிறுவினாக்கள் (Q28 – Q37)</div><div class="marks-line-value" id="popupM3">0 / 18</div></div>
+   <div class="marks-line"><div class="marks-line-label">பகுதி – IV<br>நெடுவினாக்கள் (Q38 – Q42)</div><div class="marks-line-value" id="popupM4">0 / 25</div></div>
+   <div class="marks-line"><div class="marks-line-label">பகுதி – V<br>படைப்பாக்க வினா (Q43 – Q45)</div><div class="marks-line-value" id="popupM5">0 / 24</div></div>
+  </div>
+  <div class="marks-grand" id="popupGrand">0 / 100</div>
+ </div>
+</div>
+
   <section class="panel common-entry">
     <div class="common-title">Quick mark entry / விரைவு மதிப்பெண் பதிவு</div>
     <div id="part1EntryChoice" class="part1-entry-choice visible" aria-label="Part I total entry">
@@ -247,7 +284,7 @@ select,.command{padding:7px 8px;border-radius:8px;font-size:13px}
       <button type="button" class="pad-key" data-key="7">7</button><button type="button" class="pad-key" data-key="8">8</button><button type="button" class="pad-key" data-key="9">9</button><button type="button" class="pad-key pad-action" data-key="back">⌫</button>
       <button type="button" class="pad-key" data-key="4">4</button><button type="button" class="pad-key" data-key="5">5</button><button type="button" class="pad-key" data-key="6">6</button><button type="button" class="pad-key pad-action" data-key="clear">C</button>
       <button type="button" class="pad-key" data-key="1">1</button><button type="button" class="pad-key" data-key="2">2</button><button type="button" class="pad-key" data-key="3">3</button><button type="button" class="pad-key pad-dot" data-key="half">½</button>
-      <button type="button" class="pad-key pad-zero" data-key="0">0</button><button type="button" class="pad-key pad-reset nav-key" data-key="reset"><span class="nav-icon" aria-hidden="true">↻</span><span class="nav-label">Reset</span></button><button type="button" class="pad-key pad-prev nav-key" data-key="previous"><span class="nav-icon" aria-hidden="true">◀</span><span class="nav-label">Previous</span></button><button type="button" class="pad-key pad-next nav-key" data-key="next"><span class="nav-icon" aria-hidden="true">▶</span><span class="nav-label">Next</span></button>
+      <button type="button" class="pad-key pad-zero show-marks-key" id="showMarksBtn" data-key="showMarks"><span class="show-marks-check" aria-hidden="true">✓</span><span class="show-marks-label">Show Marks</span></button><button type="button" class="pad-key pad-reset nav-key" data-key="reset"><span class="nav-icon" aria-hidden="true">↻</span><span class="nav-label">Reset</span></button><button type="button" class="pad-key pad-prev nav-key" data-key="previous"><span class="nav-icon" aria-hidden="true">◀</span><span class="nav-label">Previous</span></button><button type="button" class="pad-key pad-next nav-key" data-key="next"><span class="nav-icon" aria-hidden="true">▶</span><span class="nav-label">Next</span></button>
     </div>
     <div class="common-hint" id="commonHint">Enter the mark for Q1, then tap Next to move to Q2.</div>
   </section>
@@ -443,6 +480,11 @@ function update(){
   });
  });
  $("grand").textContent=`${grand.toFixed(grand%1?1:0)}/100`;
+ sections.forEach(sec=>{
+  const el=$("popupM"+sec.id);
+  if(el) el.textContent=`${$( "m"+sec.id).textContent.replace("/", " / ")}`;
+ });
+ $("popupGrand").textContent=`${grand.toFixed(grand%1?1:0)} / 100`;
  const pageTotal=Object.values(pageMarks).reduce((a,b)=>a+b,0);
  const pageTotalText=pageTotal.toFixed(pageTotal%1?1:0);
  $("pageTotal").textContent=pageTotalText;
@@ -599,8 +641,17 @@ function setCommonMarkValue(value){
  }
  marks[currentQ]=n;$("q"+currentQ).value=n;update();
 }
+$("showMarksBtn").addEventListener("click",()=>{
+ update();
+ $("marksModal").classList.add("open");
+});
+$("closeMarksBtn").addEventListener("click",()=>$("marksModal").classList.remove("open"));
+$("marksModal").addEventListener("click",e=>{if(e.target===$("marksModal"))$("marksModal").classList.remove("open");});
+document.addEventListener("keydown",e=>{if(e.key==="Escape")$("marksModal").classList.remove("open");});
+
 document.querySelectorAll(".pad-key").forEach(btn=>btn.addEventListener("click",()=>{
  const key=btn.dataset.key,field=$("commonMark");
+ if(key==="showMarks")return;
  if(key==="next"){
   if(part1EntryMode==="total"){
    if(saveCommonMark()){
