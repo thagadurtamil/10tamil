@@ -603,7 +603,7 @@ function showCurrentQuestion(){
  $("commonMark").setAttribute("max",String(max));
  $("commonMark").max=max;
  $("commonMark").value=Number.isFinite(marks[currentQ])?marks[currentQ]:"";
- $("previousQ").disabled=currentQ===1 || (part1AggregateLocksQuestions() && currentQ===16);
+ $("previousQ").disabled=currentQ===1 && part1EntryMode!=="single";
  $("nextQ").textContent=currentQ===45?"Finish":"Next →";
  $("commonHint").textContent=`Mark entry is linked to Q${currentQ}. Your entry is reflected in the question list and totals.`;
 }
@@ -722,7 +722,23 @@ document.querySelectorAll(".pad-key").forEach(btn=>btn.addEventListener("click",
    else{pageEntryMode=false;currentQ=45;showCurrentQuestion();}
    return;
   }
-  if(part1AggregateLocksQuestions()&&currentQ===16){$("commonHint").textContent="Part I is entered as a total. Reset the Part I total to edit it.";return;}if(part1AggregateLocksQuestions()&&currentQ===16){$("commonHint").textContent="Part I is already entered as a total. Change it to 0 to reopen Q1–Q15.";return;}if(saveCommonMark()&&currentQ>1){currentQ--;showCurrentQuestion();}return;}
+  if(part1EntryMode==="normal" && currentQ===16 && part1Total!==null){
+   pageEntryMode=false;
+   part1EntryMode="total";
+   currentQ=1;
+   showCurrentQuestion();
+   $("commonHint").textContent="Edit the combined Q1–Q15 Part I total, then tap Next to return to Q16.";
+   return;
+  }
+  if(currentQ===1 && part1EntryMode==="single"){
+   if(!saveCommonMark())return;
+   setPart1EntryMode("total");
+   $("commonHint").textContent="You can edit the combined Q1–Q15 total here, or select Q1 for individual entry.";
+   return;
+  }
+  if(saveCommonMark()&&currentQ>1){currentQ--;showCurrentQuestion();}
+  return;
+ }
  if(key==="reset"){clearAllMarks(true);return;}
  if(key==="half"){
   const existing=field.value.trim()===""?0:Number(field.value);
