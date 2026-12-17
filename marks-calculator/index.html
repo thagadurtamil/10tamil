@@ -542,7 +542,13 @@ document.querySelectorAll(".pad-key").forEach(btn=>btn.addEventListener("click",
  if(key==="next"){if(saveCommonMark()&&currentQ<45){currentQ++;showCurrentQuestion();}return;}
  if(key==="previous"){if(part1AggregateLocksQuestions()&&currentQ===16){$("commonHint").textContent="Part I is already entered as a total. Change it to 0 to reopen Q1–Q15.";return;}if(saveCommonMark()&&currentQ>1){currentQ--;showCurrentQuestion();}return;}
  if(key==="reset"){clearAllMarks(true);return;}
- if(key==="half"){setCommonMarkValue("0.5");return;}
+ if(key==="half"){
+  const existing=field.value.trim()===""?0:Number(field.value);
+  if(!Number.isFinite(existing)){ $("commonHint").textContent="Enter a valid mark before adding ½."; return; }
+  const next=Number((existing+0.5).toFixed(2));
+  setCommonMarkValue(String(next));
+  return;
+ }
  if(key==="clear"){setCommonMarkValue("");return;}
  if(key==="back"){setCommonMarkValue(field.value.slice(0,-1));return;}
  let value=field.value;
