@@ -271,6 +271,52 @@ select,.command{padding:7px 8px;border-radius:8px;font-size:13px}
 .breakup-ok{display:block;width:calc(100% - 30px);margin:14px 15px 0;padding:13px;border:0;border-radius:12px;background:linear-gradient(120deg,#087a55,#0c9b6b);color:#fff;font-size:18px;font-weight:900}
 @media(max-width:390px){.overall-result-row{gap:7px}.overall-result-score{min-width:105px;padding:12px 8px}.breakup-line{font-size:13px;padding:8px}.breakup-line strong{min-width:88px;font-size:17px}.breakup-total,.breakup-page{padding:9px}.breakup-total span,.breakup-page span{font-size:12px}}
 
+
+/* Version 44: Dark mode with emerald accents */
+:root{color-scheme:dark;--green:#10a875;--green2:#16bd88;--pale:#173b30;--ink:#e5f2ec;--muted:#a5b9af;--line:#355247;--bg:#101a16;--white:#192720;--red:#ff7770}
+body{background:#101a16;color:#e5f2ec}
+header{background:linear-gradient(120deg,#071f18,#075c42);color:#f3fff8}
+header h1{color:#fff;margin:0;font-size:clamp(23px,5vw,32px);line-height:1.2}
+header p{display:none}
+.panel{background:#192720;border-color:#355247;color:#e5f2ec;box-shadow:0 4px 18px #0005}
+h2,.section-head strong{color:#e5f2ec}
+button{background:#087a55;color:#fff}
+button.secondary{background:#244638;color:#b9f0d7}
+button.outline{background:#1d3027;color:#9ce5c4;border-color:#456457}
+select,.command,.common-mark,.qcard input,.page-card input{background:#111d17;color:#e5f2ec;border-color:#456457}
+.metrics .metric{background:#203d31}
+.metric span,.sub,.status,.common-hint{color:#a5b9af}
+.metric strong,.qcard input,.page-card label,.page-card input{color:#43d6a0}
+.section{border-color:#355247;background:#192720}
+.section-head{background:#20392e}
+.group-label{background:#1b2d24;color:#b0c2b8}
+.qcard{background:#1d3027;border-color:#456457}
+.qcard.filled{background:#214536;border-color:#10a875}
+.qcard small{color:#a5b9af}
+.note{background:#3a321d;border-color:#79652c;color:#f1dfa1}
+.page-card{background:#1d3027;border-color:#456457}
+.page-summary{background:#203d31;border-color:#3d8064;color:#7ce0b5}
+.page-summary.mismatch{background:#482523;border-color:#a94b45;color:#ffaaa4}
+.common-entry{background:#192720;border-color:#087a55}
+.common-title,.current-question{color:#46d6a1}
+.question-jump{background:linear-gradient(110deg,#075c42,#087a55)}
+.common-mark{border-color:#087a55;background:#111d17;color:#46d6a1}
+.common-max{color:#a5b9af}
+.number-pad .pad-key{background:#203d31;color:#e5f2ec;border-color:#087a55}
+.pad-key.pad-action{background:#482326;color:#ffaaa4}
+.pad-key.pad-reset{background:#1767b8;color:#fff}
+.pad-key.show-marks-key,.pad-key.pad-next,.pad-key.pad-prev{background:#087a55;color:#fff}
+.overall-result-score,.show-breakup-btn{background:linear-gradient(120deg,#087a55,#0c9b6b);color:#fff}
+.alert-dialog,.marks-dialog{background:#192720!important;color:#e5f2ec!important;border-color:#087a55!important}
+.alert-dialog h3{color:#ffaaa4}
+.alert-dialog p{color:#e5f2ec}
+.breakup-line{background:#1d3027;border-color:#456457;color:#e5f2ec}
+.breakup-line strong{background:#244638;color:#b9f0d7}
+.breakup-page{background:#244638;color:#b9f0d7}
+.breakup-page strong{background:#111d17;color:#b9f0d7}
+.breakup-tally{background:#214536;color:#9ce5c4}
+.breakup-tally.mismatch{background:#482523;color:#ffaaa4}
+
 </style>
 <!-- Version 42: Overall result details expand below Show Break-up button; based on Version 41 -->
 </head>
@@ -278,8 +324,7 @@ select,.command{padding:7px 8px;border-radius:8px;font-size:13px}
 <header>
   <div class="headline-row">
     <div class="headline-copy">
-      <h1>தமிழ் வினாத்தாள் மதிப்பெண் கணிப்பான்</h1>
-      <p>Tamil Question Paper · Voice Mark Calculator · March 2026 Pattern</p>
+      <h1>மதிப்பெண் கணிப்பான்</h1>
     </div>
     <button id="micHeader" class="headline-mic" type="button" title="Start voice mark entry" aria-label="Start voice mark entry"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="17" y="5" width="14" height="24" rx="7"/><path d="M10 22a14 14 0 0 0 28 0M24 36v7"/></svg></button>
   </div>
