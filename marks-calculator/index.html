@@ -126,29 +126,34 @@
       text-shadow: 0 1px 0 #b7e7c9;
     }
     @media (max-width: 650px) {
-      .hero { padding: 20px 12px 38px; }
-      .book { width: 62px; height: 50px; }
-      main { padding: 26px 14px 34px; }
-      .subjects { gap: 14px; }
+      .hero { padding: 14px 10px 30px; }
+      .book { width: 54px; height: 44px; margin-bottom: 5px; }
+      h1 { font-size: clamp(1.45rem, 5vw, 2rem); }
+      .exam { margin: 5px 0 9px; font-size: clamp(.92rem, 3.1vw, 1.3rem); line-height: 1.35; }
+      .subtitle { padding: 5px 18px 7px; font-size: clamp(1.08rem, 3.7vw, 1.55rem); border-width: 2px; }
+      main { padding: 22px 12px 30px; }
+      .subjects { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 12px; }
       .subject {
-        grid-column: span 3;
-        min-height: 174px;
-        border-width: 3px;
-        border-radius: 26px;
-        padding: 17px 8px 25px;
+        grid-column: span 2;
+        min-height: 142px;
+        border-width: 2px;
+        border-radius: 22px;
+        padding: 12px 5px 22px;
+        gap: 7px;
       }
       .subject:nth-child(4) { grid-column: 2 / span 2; }
       .subject:nth-child(5) { grid-column: 4 / span 2; }
-      .icon-wrap { width: 70px; height: 70px; }
-      .icon-wrap svg { width: 43px; height: 43px; }
-      .subject-name { font-size: clamp(1.18rem, 4.4vw, 1.65rem); }
+      .icon-wrap { width: 54px; height: 54px; }
+      .icon-wrap svg { width: 34px; height: 34px; }
+      .subject-name { font-size: clamp(.86rem, 3.2vw, 1.15rem); line-height: 1.25; }
+      .subject::after { height: 42px; bottom: -18px; }
     }
     @media (max-width: 390px) {
-      .subjects { gap: 10px; }
-      .subject { min-height: 150px; }
-      .icon-wrap { width: 60px; height: 60px; }
-      .icon-wrap svg { width: 38px; height: 38px; }
-      .subject-name { font-size: 1.12rem; }
+      .subjects { gap: 9px; }
+      .subject { min-height: 130px; border-radius: 19px; }
+      .icon-wrap { width: 48px; height: 48px; }
+      .icon-wrap svg { width: 30px; height: 30px; }
+      .subject-name { font-size: .82rem; }
     }
     @media (prefers-reduced-motion: reduce) {
       .subject { transition: none; }
