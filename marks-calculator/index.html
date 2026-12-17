@@ -91,6 +91,51 @@ select,.command{padding:7px 8px;border-radius:8px;font-size:13px}
  .metric strong{font-size:10px}
 }
 
+
+/* Large, thumb-friendly common mark entry */
+.common-entry{padding:16px;text-align:center;border:2px solid #b8dfcd}
+.common-title{font-size:15px;font-weight:750;color:var(--green);text-align:left}
+.current-question{font-size:clamp(26px,7vw,38px);font-weight:850;line-height:1.15;margin:10px 0 2px;color:var(--green)}
+.common-max{font-size:13px;color:var(--muted);margin-bottom:9px}
+.common-mark{display:block;width:min(100%,360px);height:64px;margin:0 auto 12px;border:2px solid #9bcfb5;border-radius:12px;text-align:center;font-size:30px;font-weight:800;color:var(--green);background:#fbfffc}
+.nav-buttons{display:flex;justify-content:center;gap:12px}
+.nav-buttons button{min-width:125px;min-height:46px;font-size:16px}
+.common-hint{font-size:12px;color:var(--muted);margin-top:8px}
+@media(max-width:600px){
+ .common-entry{padding:14px 10px}
+ .current-question{font-size:34px;margin-top:8px}
+ .common-mark{height:66px;font-size:32px}
+ .nav-buttons button{flex:1;max-width:180px;min-height:48px}
+}
+
+
+/* Version 5: keypad-first mobile quick entry */
+.common-entry{order:0;padding:12px 10px 14px;text-align:center;border:2px solid #a9d9c2}
+.common-title{font-size:16px;font-weight:800;color:var(--green);text-align:center;background:linear-gradient(110deg,#075c42,#0b9568);color:#fff;border-radius:12px;padding:10px 6px}
+.current-question{font-size:clamp(36px,10vw,52px);font-weight:900;line-height:1.08;margin:12px 0 4px;color:#fff;background:linear-gradient(110deg,#075c42,#0b9568);border-radius:50px;padding:7px}
+.common-max{font-size:15px;font-weight:750;color:var(--ink);background:#d8f5e5;border-radius:30px;margin:8px auto 12px;padding:8px}
+.common-mark{display:block;width:100%;height:72px;margin:0 auto 12px;border:3px solid #087a55;border-radius:18px;text-align:center;font-size:38px;font-weight:900;color:var(--green);background:#fff}
+.number-pad{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.pad-key{min-width:0;min-height:66px;border:2px solid #7fbea0;border-radius:16px;background:linear-gradient(180deg,#f4fff8,#d8f4e4);color:#102d21;font-size:30px;font-weight:850;box-shadow:0 2px 0 #a9d8bd}
+.pad-key:active{transform:scale(.97);background:#bfead1}
+.pad-action{background:#ffe8e9;border-color:#e8a2a8;color:#a71924}
+.pad-next{background:linear-gradient(120deg,#087a55,#075c42);border-color:#087a55;color:white;font-size:19px}
+.pad-zero{grid-column:span 2}
+.pad-dot{font-size:34px;background:#e6f7ed;border:3px solid #087a55;color:#075c42}
+.pad-prev{grid-column:span 2;background:#f0f1f0;border-color:#b8c0bc;color:#1d2924;font-size:18px}
+.common-hint{font-size:12px;color:var(--muted);margin-top:9px}
+.nav-buttons{display:none}
+@media(max-width:600px){
+ .common-entry{padding:10px 8px 12px}
+ .common-title{font-size:15px;padding:9px 4px}
+ .current-question{font-size:44px;margin:10px 0 3px}
+ .common-max{font-size:14px;padding:7px;margin:7px auto 10px}
+ .common-mark{height:68px;font-size:36px;margin-bottom:10px}
+ .number-pad{gap:7px}
+ .pad-key{min-height:68px;font-size:32px;border-radius:14px}
+ .pad-next,.pad-prev{font-size:17px}
+}
+
 </style>
 </head>
 <body>
@@ -99,9 +144,23 @@ select,.command{padding:7px 8px;border-radius:8px;font-size:13px}
   <p>Tamil Question Paper · Voice Mark Calculator · March 2026 Pattern</p>
 </header>
 <main>
+  <section class="panel common-entry">
+    <div class="common-title">Quick mark entry / விரைவு மதிப்பெண் பதிவு</div>
+    <div class="current-question" id="currentQuestion">Q1</div>
+    <div class="common-max" id="currentMax">Maximum: 1 mark</div>
+    <input id="commonMark" class="common-mark" type="text" inputmode="none" placeholder="0" aria-label="Mark for current question" readonly>
+    <div class="number-pad" aria-label="On-screen number keypad">
+      <button type="button" class="pad-key" data-key="7">7</button><button type="button" class="pad-key" data-key="8">8</button><button type="button" class="pad-key" data-key="9">9</button><button type="button" class="pad-key pad-action" data-key="back">⌫</button>
+      <button type="button" class="pad-key" data-key="4">4</button><button type="button" class="pad-key" data-key="5">5</button><button type="button" class="pad-key" data-key="6">6</button><button type="button" class="pad-key pad-action" data-key="clear">C</button>
+      <button type="button" class="pad-key" data-key="1">1</button><button type="button" class="pad-key" data-key="2">2</button><button type="button" class="pad-key" data-key="3">3</button><button type="button" class="pad-key pad-dot" data-key=".">.</button>
+      <button type="button" class="pad-key pad-zero" data-key="0">0</button><button type="button" class="pad-key pad-action" data-key="previous">◀</button><button type="button" class="pad-key pad-next" data-key="next">Next ▶</button>
+    </div>
+    <div class="common-hint" id="commonHint">Enter the mark for Q1, then tap Next to move to Q2.</div>
+  </section>
+
   <section class="panel">
     <div class="row" style="justify-content:space-between">
-      <div><h2>Voice mark entry / குரல் வழி மதிப்பெண் பதிவு</h2><div class="sub">Say a question number and the awarded mark. Example: “Question 12, one mark.”</div></div>
+      <div><h2>Voice mark entry / குரல் வழி மதிப்பெண் பதிவு</h2><div class="sub">Say “Q1, 1 mark”, then “next, 1 mark” to enter Q2, Q3, and so on.</div></div>
       <select id="language" aria-label="Voice language"><option value="en-IN">English voice</option><option value="ta-IN">தமிழ் குரல்</option></select>
     </div>
     <div class="row" style="margin-top:14px">
@@ -203,10 +262,21 @@ function wordNumber(t){
  if(parts.length===2 && enNums[parts[0]]!==undefined && enNums[parts[1]]!==undefined)return enNums[parts[0]]+enNums[parts[1]];
  return null;
 }
+let lastQuestionNumber = 0;
 function parseCommand(raw){
  let t=raw.toLowerCase().replace(/[,:;.!?]/g," ").replace(/\s+/g," ").trim();
- // English: question 12 five / q12 5 / question twelve five marks
- let m=t.match(/(?:question|ques|q)\s*([0-9]+|[a-z-]+(?:\s+[a-z-]+)?)\s+(?:to\s+)?([0-9]+(?:\.\d+)?|[a-z]+(?:\s+[a-z]+)?)/i);
+ // Sequential shorthand: after an explicit Q number, "next 1 mark" fills the next question.
+ let m=t.match(/^(?:next|அடுத்து)\\s*(?:question|q)?\\s*([0-9]+(?:\\.[0-9]+)?|[a-z]+)?\\s*(?:mark|marks|மதிப்பெண்)?$/i);
+ if(m && lastQuestionNumber>0){
+   let v=m[1] ? wordNumber(m[1]) : null;
+   if(v===null){
+     const vm=t.match(/([0-9]+(?:\\.[0-9]+)?|one|two|three|four|five|six|seven|eight|zero|half|ஒரு|இரண்டு|மூன்று|நான்கு|ஐந்து|ஆறு|ஏழு|எட்டு|பூஜ்ஜியம்)/i);
+     if(vm) v=wordNumber(vm[1]);
+   }
+   if(v!==null)return {q:lastQuestionNumber+1,v};
+ }
+ // Explicit number with optional "mark(s)": Q1 1 mark / question 1 one mark
+ m=t.match(/(?:question|ques|q)\s*([0-9]+|[a-z-]+(?:\s+[a-z-]+)?)\s+(?:to\s+)?([0-9]+(?:\.\d+)?|[a-z]+(?:\s+[a-z]+)?)/i);
  if(m){let q=wordNumber(m[1]),v=wordNumber(m[2]);if(q!==null&&v!==null)return {q, v};}
  // Tamil: கேள்வி பன்னிரண்டு ஒரு மதிப்பெண் / வினா 12 1
  m=t.match(/(?:கேள்வி|வினா)\s*([0-9]+|[\u0B80-\u0BFF]+)\s*([0-9]+(?:\.\d+)?|[\u0B80-\u0BFF]+)/);
@@ -216,6 +286,51 @@ function parseCommand(raw){
  if(m)return {q:Number(m[1]),v:Number(m[2])};
  return null;
 }
+let currentQ = 1;
+function showCurrentQuestion(){
+ const info=findQuestion(currentQ); if(!info)return;
+ const max=info[1];
+ $("currentQuestion").textContent=`Q${currentQ}`;
+ $("currentMax").textContent=`Maximum: ${max} mark${max===1?"":"s"}`;
+ $("commonMark").max=max;
+ $("commonMark").value=Number.isFinite(marks[currentQ])?marks[currentQ]:"";
+ $("previousQ").disabled=currentQ===1;
+ $("nextQ").textContent=currentQ===45?"Finish":"Next →";
+ $("commonHint").textContent=`Mark entry is linked to Q${currentQ}. Your entry is reflected in the question list and totals.`;
+}
+function saveCommonMark(){
+ const field=$("commonMark"), raw=field.value, info=findQuestion(currentQ), max=info[1];
+ if(raw===""){delete marks[currentQ];$("q"+currentQ).value="";}
+ else{
+  const v=Number(raw);
+  if(!Number.isFinite(v)||v<0||v>max){$("commonHint").textContent=`Enter a mark from 0 to ${max} for Q${currentQ}.`;return false;}
+  marks[currentQ]=v;$("q"+currentQ).value=v;
+ }
+ update();return true;
+}
+function setCommonMarkValue(value){
+ const field=$("commonMark");field.value=value;
+ const info=findQuestion(currentQ), max=info[1];
+ if(value===""){delete marks[currentQ];$("q"+currentQ).value="";update();return;}
+ const n=Number(value);
+ if(!Number.isFinite(n)||n<0||n>max){
+  $("commonHint").textContent=`Q${currentQ} accepts 0 to ${max} mark(s).`;
+  field.value=String(marks[currentQ]??"");return;
+ }
+ marks[currentQ]=n;$("q"+currentQ).value=n;update();
+}
+document.querySelectorAll(".pad-key").forEach(btn=>btn.addEventListener("click",()=>{
+ const key=btn.dataset.key,field=$("commonMark");
+ if(key==="next"){if(saveCommonMark()&&currentQ<45){currentQ++;showCurrentQuestion();}return;}
+ if(key==="previous"){if(saveCommonMark()&&currentQ>1){currentQ--;showCurrentQuestion();}return;}
+ if(key==="clear"){setCommonMarkValue("");return;}
+ if(key==="back"){setCommonMarkValue(field.value.slice(0,-1));return;}
+ let value=field.value;
+ if(key==="." && value.includes("."))return;
+ value+=key;setCommonMarkValue(value);
+}));
+$("commonMark").addEventListener("input",saveCommonMark);
+// Previous/Next navigation is handled by the on-screen keypad buttons.
 function applyCommand(){
  const raw=$("command").value;const parsed=parseCommand(raw);
  if(!parsed){$("status").textContent="Could not identify both question number and mark. Try: Question 12, 1 mark.";return;}
@@ -223,8 +338,9 @@ function applyCommand(){
  if(!info){$("status").textContent=`Question ${q} is not in this paper.`;return;}
  const max=info[1];
  if(v<0||v>max){$("status").textContent=`Question ${q} allows 0 to ${max} mark(s). You said ${v}.`;return;}
- marks[q]=v;$("q"+q).value=v;update();
- $("status").textContent=`Recorded: Question ${q} = ${v} mark(s).`;
+ marks[q]=v;$("q"+q).value=v;lastQuestionNumber=q;update();
+ if(q<45){currentQ=q+1;showCurrentQuestion();}
+ $("status").textContent=`Recorded: Question ${q} = ${v} mark(s). Say “next 1 mark” for Q${q+1}.`;
  const h=document.createElement("div");h.textContent=`✓ Q${q} → ${v}/${max}`;$("history").prepend(h);
  $("command").value="";
 }
@@ -235,8 +351,8 @@ $("clear").addEventListener("click",()=>{if(!confirm("Clear all entered marks?")
 let recognition=null,listening=false;
 const SpeechRecognition=window.SpeechRecognition||window.webkitSpeechRecognition;
 if(SpeechRecognition){
- recognition=new SpeechRecognition();recognition.continuous=false;recognition.interimResults=false;
- recognition.onresult=e=>{$("command").value=e.results[0][0].transcript;$("status").textContent="Recognised: "+e.results[0][0].transcript;applyCommand();};
+ recognition=new SpeechRecognition();recognition.continuous=true;recognition.interimResults=false;
+ recognition.onresult=e=>{for(let i=e.resultIndex;i<e.results.length;i++){const phrase=e.results[i][0].transcript;$("command").value=phrase;$("status").textContent="Recognised: "+phrase;applyCommand();}};
  recognition.onerror=e=>{$("status").textContent="Voice input error: "+e.error+". You can type the command instead.";};
  recognition.onend=()=>{listening=false;$("mic").classList.remove("listening");$("mic").textContent="🎙";};
 }else{$("mic").disabled=true;$("status").textContent="Voice recognition is not supported in this browser. Use Chrome or Edge, or type commands.";}
@@ -244,10 +360,11 @@ $("mic").addEventListener("click",()=>{
  if(!recognition)return;
  if(listening){recognition.stop();return;}
  recognition.lang=$("language").value;listening=true;$("mic").classList.add("listening");$("mic").textContent="■";
- $("status").textContent="Listening… speak one question and its mark.";
+ $("status").textContent="Listening… say “Q1, 1 mark”, then “next, 1 mark”.";
  try{recognition.start();}catch(e){listening=false;$("mic").classList.remove("listening");$("mic").textContent="🎙";}
 });
 build();
+showCurrentQuestion();
 </script>
 </body>
 </html>
