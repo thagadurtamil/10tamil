@@ -662,7 +662,7 @@ function showCurrentQuestion(){
   $("commonMark").max=100;
   $("commonMark").value=Number.isFinite(pageMarks[currentPage])?pageMarks[currentPage]:"";
   $("previousQ").disabled=false;
-  $("nextQ").textContent=currentPage===40?"Finish":"Next →";
+  $("nextQ").querySelector(".nav-label").textContent=currentPage===40?"Finish":"Next";
   $("commonHint").textContent=`Enter page-wise marks for P${currentPage}, then tap Next for P${currentPage+1}.`;
   return;
  }
@@ -680,7 +680,7 @@ function showCurrentQuestion(){
   $("commonMark").value=part1Total??"";
   $("currentMax").textContent="Maximum: 1 - 14 Marks";
   $("previousQ").disabled=true;
-  $("nextQ").textContent="Next →";
+  $("nextQ").querySelector(".nav-label").textContent="Next";
   $("commonHint").textContent="Enter the combined Part I total, then tap Next to move to Q15.";
   return;
  }
@@ -697,7 +697,7 @@ function showCurrentQuestion(){
  $("commonMark").max=max;
  $("commonMark").value=Number.isFinite(marks[currentQ])?marks[currentQ]:"";
  $("previousQ").disabled=currentQ===1 && part1EntryMode!=="single";
- $("nextQ").textContent=currentQ===47?"Finish":"Next →";
+ $("nextQ").querySelector(".nav-label").textContent=currentQ===47?"Finish":"Next";
  $("commonHint").textContent=`Mark entry is linked to Q${currentQ}. Your entry is reflected in the question list and totals.`;
 }
 function jumpToQuestion(){
