@@ -291,7 +291,7 @@ select,.command{padding:7px 8px;border-radius:8px;font-size:13px}
 }
 
 </style>
-<!-- Tamil Marks Calculator Version 50 -->
+<!-- Tamil Marks Calculator Version 52 -->
 </head>
 <body>
 <header>
@@ -331,10 +331,10 @@ select,.command{padding:7px 8px;border-radius:8px;font-size:13px}
     <div class="common-max" id="currentMax">Maximum: 1 mark</div>
     <input id="commonMark" class="common-mark" type="text" inputmode="none" placeholder="0" aria-label="Mark for current question" readonly>
     <div class="number-pad" aria-label="On-screen number keypad">
-      <button type="button" class="pad-key" data-key="7">7</button><button type="button" class="pad-key" data-key="8">8</button><button type="button" class="pad-key" data-key="9">9</button><button type="button" class="pad-key" data-key="0">0</button>
+      <button type="button" class="pad-key" data-key="7">7</button><button type="button" class="pad-key" data-key="8">8</button><button type="button" class="pad-key" data-key="9">9</button><button type="button" class="pad-key pad-reset nav-key" data-key="reset"><span class="nav-icon" aria-hidden="true">↻</span><span class="nav-label">Reset</span></button>
       <button type="button" class="pad-key" data-key="4">4</button><button type="button" class="pad-key" data-key="5">5</button><button type="button" class="pad-key" data-key="6">6</button><button type="button" class="pad-key pad-action" data-key="clear">C</button>
       <button type="button" class="pad-key" data-key="1">1</button><button type="button" class="pad-key" data-key="2">2</button><button type="button" class="pad-key" data-key="3">3</button><button type="button" class="pad-key pad-dot" data-key="half">½</button>
-      <button type="button" class="pad-key pad-zero show-marks-key" id="showMarksBtn" data-key="showMarks"><span class="show-marks-check" aria-hidden="true">✓</span><span class="show-marks-label">Show Marks</span></button><button type="button" class="pad-key pad-reset nav-key" data-key="reset"><span class="nav-icon" aria-hidden="true">↻</span><span class="nav-label">Reset</span></button><button type="button" class="pad-key pad-prev nav-key" data-key="previous"><span class="nav-icon" aria-hidden="true">◀</span><span class="nav-label">Previous</span></button><button type="button" class="pad-key pad-next nav-key" data-key="next"><span class="nav-icon" aria-hidden="true">▶</span><span class="nav-label">Next</span></button>
+      <button type="button" class="pad-key pad-zero show-marks-key" id="showMarksBtn" data-key="showMarks"><span class="show-marks-check" aria-hidden="true">✓</span><span class="show-marks-label">Show Marks</span></button><button type="button" class="pad-key" data-key="0">0</button><button type="button" class="pad-key pad-prev nav-key" data-key="previous"><span class="nav-icon" aria-hidden="true">◀</span><span class="nav-label">Previous</span></button><button type="button" class="pad-key pad-next nav-key" data-key="next"><span class="nav-icon" aria-hidden="true">▶</span><span class="nav-label">Next</span></button>
     </div>
     <div class="common-hint" id="commonHint">Enter the mark for Q1, then tap Next to move to Q2.</div>
   </section>
@@ -737,6 +737,36 @@ function saveCommonMark(){
  }
  update();return true;
 }
+function autoAdvanceOnFullMark(){
+ if(pageEntryMode) return;
+ const value=$("commonMark").value===""?null:Number($("commonMark").value);
+ if(value===null || !Number.isFinite(value)) return;
+ if(part1EntryMode==="total"){
+  if(value===15){
+   part1EntryMode="normal";
+   currentQ=16;
+   showCurrentQuestion();
+   $("commonHint").textContent="Part I full marks (15/15) recorded. Automatically moved to Q16.";
+  }
+  return;
+ }
+ if(part1EntryMode==="choose") return;
+ const info=findQuestion(currentQ);
+ if(info && value===info[1]){
+  const completed=currentQ;
+  if(currentQ<45){
+   if(currentQ===1 && part1EntryMode==="single") part1EntryMode="normal";
+   currentQ++;
+   showCurrentQuestion();
+   $("commonHint").textContent=`Full marks for Q${completed} recorded. Automatically moved to Q${currentQ}.`;
+  }else{
+   pageEntryMode=true;
+   currentPage=1;
+   showCurrentQuestion();
+   $("commonHint").textContent="Full marks for Q45 recorded. Automatically moved to page-wise entry.";
+  }
+ }
+}
 function setCommonMarkValue(value){
  const field=$("commonMark");field.value=value;
  if(pageEntryMode){
@@ -757,7 +787,9 @@ function setCommonMarkValue(value){
    if(!Number.isFinite(n)||n<0||n>15){showAlert("Invalid Part I Total","Part I total must be from 0 to 15 marks.","error");$("commonHint").textContent="Part I total must be from 0 to 15.";field.value=String(part1Total??"");return;}
    part1Total=n;
   }
-  update();return;
+  update();
+  autoAdvanceOnFullMark();
+  return;
  }
  if(part1AggregateLocksQuestions() && currentQ<=15){currentQ=16;showCurrentQuestion();return;}
  if(currentQ<=15 && part1Total!==null){part1Total=null;if($("part1Total"))$("part1Total").value="";}
@@ -770,6 +802,7 @@ function setCommonMarkValue(value){
   field.value=String(marks[currentQ]??"");return;
  }
  marks[currentQ]=n;$("q"+currentQ).value=n;update();
+ autoAdvanceOnFullMark();
 }
 function setupSectionToggle(buttonId, panelId, showText, hideText){
  const btn=$(buttonId), panel=$(panelId);
@@ -937,8 +970,18 @@ if(SpeechRecognition){
    if(currentQ<=15&&part1AggregateLocksQuestions()){$("commonHint").textContent="Part I is entered as a total. Change it to 0 to reopen Q1–Q15.";currentQ=16;showCurrentQuestion();continue;}
    if(value<0||value>info[1]){$("commonHint").textContent=`Q${currentQ} allows 0 to ${info[1]} marks. Heard ${value}; please repeat.`;continue;}
    if(currentQ<=15&&part1Total!==null){part1Total=null;if($("part1Total"))$("part1Total").value="";}
+   const completedQ=currentQ;
    marks[currentQ]=value;$("q"+currentQ).value=value;$("commonMark").value=value;update();
-   $("commonHint").textContent=`Recorded Q${currentQ} = ${value}/${info[1]}. Say “next” for Q${Math.min(45,currentQ+1)}; voice remains active.`;
+   if(value===info[1] && currentQ<45){
+    if(currentQ===1 && part1EntryMode==="single") part1EntryMode="normal";
+    currentQ++;showCurrentQuestion();
+    $("commonHint").textContent=`Full marks for Q${completedQ} recorded. Automatically moved to Q${currentQ}. Voice remains active.`;
+   }else if(value===info[1] && currentQ===45){
+    pageEntryMode=true;currentPage=1;showCurrentQuestion();
+    $("commonHint").textContent="Full marks for Q45 recorded. Automatically moved to page-wise entry. Voice remains active.";
+   }else{
+    $("commonHint").textContent=`Recorded Q${completedQ} = ${value}/${info[1]}. Say “next” for Q${Math.min(45,completedQ+1)}; voice remains active.`;
+   }
   }
  };
  keypadRecognition.onerror=e=>{
