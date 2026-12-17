@@ -96,6 +96,12 @@ select,.command{padding:7px 8px;border-radius:8px;font-size:13px}
 .common-entry{padding:16px;text-align:center;border:2px solid #b8dfcd}
 .common-title{font-size:15px;font-weight:750;color:var(--green);text-align:left}
 .current-question{font-size:clamp(26px,7vw,38px);font-weight:850;line-height:1.15;margin:10px 0 2px;color:var(--green)}
+.question-jump{display:flex;align-items:center;justify-content:center;gap:4px;margin:10px auto 4px;background:linear-gradient(110deg,#08684f,#07966d);border-radius:999px;min-height:116px;padding:8px 18px;box-sizing:border-box;width:100%;max-width:100%}
+.question-jump span{font-size:clamp(38px,11vw,76px);line-height:1;font-weight:900;color:#fff}
+.question-jump input{width:clamp(100px,30vw,190px);height:92px;border:0;border-radius:18px;text-align:center;font-size:clamp(48px,13vw,82px);line-height:1;font-weight:900;color:#fff;background:transparent;padding:0;box-sizing:border-box;outline:none;appearance:textfield;-moz-appearance:textfield}
+.question-jump input::-webkit-inner-spin-button,.question-jump input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+.question-jump input:focus{outline:3px solid rgba(255,255,255,.75);outline-offset:-5px;border-radius:18px}
+@media(max-width:420px){.question-jump{min-height:108px}.question-jump input{height:86px}}
 .common-max{font-size:13px;color:var(--muted);margin-bottom:9px}
 .common-mark{display:block;width:min(100%,360px);height:64px;margin:0 auto 12px;border:2px solid #9bcfb5;border-radius:12px;text-align:center;font-size:30px;font-weight:800;color:var(--green);background:#fbfffc}
 .nav-buttons{display:flex;justify-content:center;gap:12px}
@@ -188,7 +194,7 @@ select,.command{padding:7px 8px;border-radius:8px;font-size:13px}
 .group-exempt-message{display:none;margin:0 8px 9px;padding:7px 9px;border:1px solid #f0aaa5;border-radius:8px;background:#fff1f0;color:#b42318;font-size:11px;font-weight:700;line-height:1.3}
 .group-exempt-message.visible{display:block}
 </style>
-<!-- Version 12: retain excess answers in red and exclude them from totals -->
+<!-- Version 14: make the large Q-number display directly editable -->
 </head>
 <body>
 <header>
@@ -203,7 +209,7 @@ select,.command{padding:7px 8px;border-radius:8px;font-size:13px}
 <main>
   <section class="panel common-entry">
     <div class="common-title">Quick mark entry / விரைவு மதிப்பெண் பதிவு</div>
-    <div class="current-question" id="currentQuestion">Q1</div>
+    <div class="question-jump" aria-label="Edit current question number"><span>Q</span><input id="questionJump" type="number" min="1" max="45" step="1" value="1" inputmode="numeric" aria-label="Tap to edit question number" title="Tap the question number, enter 1–45, then press Enter or tap outside"></div>
     <div class="common-max" id="currentMax">Maximum: 1 mark</div>
     <input id="commonMark" class="common-mark" type="text" inputmode="none" placeholder="0" aria-label="Mark for current question" readonly>
     <div class="number-pad" aria-label="On-screen number keypad">
@@ -439,7 +445,7 @@ function showCurrentQuestion(){
  if(part1AggregateLocksQuestions() && currentQ<=15) currentQ=16;
  const info=findQuestion(currentQ); if(!info)return;
  const max=info[1];
- $("currentQuestion").textContent=`Q${currentQ}`;
+ $("questionJump").value=currentQ;
  $("currentMax").textContent=`Maximum: ${max} mark${max===1?"":"s"}`;
  $("commonMark").max=max;
  $("commonMark").value=Number.isFinite(marks[currentQ])?marks[currentQ]:"";
@@ -447,6 +453,16 @@ function showCurrentQuestion(){
  $("nextQ").textContent=currentQ===45?"Finish":"Next →";
  $("commonHint").textContent=`Mark entry is linked to Q${currentQ}. Your entry is reflected in the question list and totals.`;
 }
+function jumpToQuestion(){
+ const field=$("questionJump"), q=Number(field.value);
+ if(!Number.isInteger(q)||q<1||q>45){$("commonHint").textContent="Enter a question number from 1 to 45.";field.value=currentQ;return;}
+ if(q<=15 && part1AggregateLocksQuestions()){$("commonHint").textContent="Part I is entered as a total. Change its total to 0 to reopen Q1–Q15.";field.value=currentQ;return;}
+ currentQ=q;showCurrentQuestion();
+ $("commonHint").textContent=`Ready to enter marks for Q${currentQ}.`;
+}
+$("questionJump").addEventListener("keydown",e=>{if(e.key==="Enter"){jumpToQuestion();e.target.blur();}});
+$("questionJump").addEventListener("change",jumpToQuestion);
+$("questionJump").addEventListener("blur",()=>{if(Number($("questionJump").value)!==currentQ)jumpToQuestion();});
 function saveCommonMark(){
  if(part1AggregateLocksQuestions() && currentQ<=15){currentQ=16;showCurrentQuestion();return false;}
  const field=$("commonMark"), raw=field.value, info=findQuestion(currentQ), max=info[1];
