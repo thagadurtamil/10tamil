@@ -96,12 +96,13 @@ select,.command{padding:7px 8px;border-radius:8px;font-size:13px}
 .common-entry{padding:16px;text-align:center;border:2px solid #b8dfcd}
 .common-title{font-size:15px;font-weight:750;color:var(--green);text-align:left}
 .current-question{font-size:clamp(26px,7vw,38px);font-weight:850;line-height:1.15;margin:10px 0 2px;color:var(--green)}
-.question-jump{display:flex;align-items:center;justify-content:center;gap:4px;margin:10px auto 4px;background:linear-gradient(110deg,#08684f,#07966d);border-radius:999px;min-height:116px;padding:8px 18px;box-sizing:border-box;width:100%;max-width:100%}
-.question-jump span{font-size:clamp(38px,11vw,76px);line-height:1;font-weight:900;color:#fff}
-.question-jump input{width:clamp(100px,30vw,190px);height:92px;border:0;border-radius:18px;text-align:center;font-size:clamp(48px,13vw,82px);line-height:1;font-weight:900;color:#fff;background:transparent;padding:0;box-sizing:border-box;outline:none;appearance:textfield;-moz-appearance:textfield}
+.question-jump{display:flex;align-items:center;justify-content:center;gap:2px;margin:8px auto 4px;background:linear-gradient(110deg,#08684f,#07966d);border-radius:999px;min-height:64px;padding:5px 12px;box-sizing:border-box;width:fit-content;min-width:116px;max-width:100%}
+.question-jump span,.question-jump input{font-size:clamp(30px,8vw,48px);line-height:1;font-weight:900;color:#fff}
+.question-jump span{display:inline-block}
+.question-jump input{width:1.55em;height:1.15em;border:0;border-radius:10px;text-align:center;background:transparent;padding:0;box-sizing:border-box;outline:none;appearance:textfield;-moz-appearance:textfield}
 .question-jump input::-webkit-inner-spin-button,.question-jump input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
-.question-jump input:focus{outline:3px solid rgba(255,255,255,.75);outline-offset:-5px;border-radius:18px}
-@media(max-width:420px){.question-jump{min-height:108px}.question-jump input{height:86px}}
+.question-jump input:focus{outline:2px solid rgba(255,255,255,.75);outline-offset:1px;border-radius:8px}
+@media(max-width:420px){.question-jump{min-height:60px;padding:4px 10px}.question-jump span,.question-jump input{font-size:clamp(30px,8vw,44px)}}
 .common-max{font-size:13px;color:var(--muted);margin-bottom:9px}
 .common-mark{display:block;width:min(100%,360px);height:64px;margin:0 auto 12px;border:2px solid #9bcfb5;border-radius:12px;text-align:center;font-size:30px;font-weight:800;color:var(--green);background:#fbfffc}
 .nav-buttons{display:flex;justify-content:center;gap:12px}
