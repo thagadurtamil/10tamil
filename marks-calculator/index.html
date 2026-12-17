@@ -136,6 +136,41 @@ select,.command{padding:7px 8px;border-radius:8px;font-size:13px}
  .pad-next,.pad-prev{font-size:17px}
 }
 
+
+/* Mobile viewport fit: compact title bars while retaining the large Q number */
+@media(max-width:600px){
+ header{padding:7px 12px 8px}
+ header h1{font-size:clamp(17px,4.4vw,21px);line-height:1.12;margin:0 0 3px}
+ header p{font-size:11px;line-height:1.18;margin:0}
+ .common-entry{padding:7px 7px 9px}
+ .common-title{font-size:12px;line-height:1.15;padding:6px 4px;border-radius:9px}
+ /* Q18 size intentionally unchanged */
+ .common-max{margin:5px auto 7px;padding:5px;font-size:12px}
+ .common-mark{height:58px;margin-bottom:7px;font-size:34px}
+ .number-pad{gap:5px}
+ .pad-key{min-height:55px;font-size:27px;border-radius:11px}
+ .pad-prev,.pad-next{font-size:14px;white-space:nowrap}
+ .pad-zero{grid-column:span 1}
+ .pad-prev{grid-column:span 2;background:#ffe8e9;border-color:#e8a2a8;color:#a71924}
+ .pad-next{grid-column:span 1}
+ .common-hint{font-size:10px;margin-top:5px}
+}
+
+
+/* Part I aggregate score entry */
+.part-aggregate{margin:7px 6px 9px;padding:9px;border:1px solid #a9d9c2;border-radius:10px;background:#effaf3;display:grid;grid-template-columns:1fr auto;gap:5px 8px;align-items:center}
+.part-aggregate label{font-size:12px;font-weight:800;color:#075c42}
+.part-aggregate label span{display:block;font-size:10px;font-weight:650;color:#477260}
+.part-aggregate input{width:100%;max-width:112px;height:40px;border:2px solid #087a55;border-radius:9px;text-align:center;font-size:18px;font-weight:800;color:#075c42;background:white}
+.part-aggregate small{grid-column:1/-1;font-size:10px;line-height:1.25;color:#52675d}
+@media(max-width:600px){
+ .section-head{padding:7px 9px}
+ .part-aggregate{margin:6px 3px 7px;padding:7px;gap:4px 6px}
+ .part-aggregate label{font-size:11px}
+ .part-aggregate input{height:38px;font-size:17px}
+ .part-aggregate small{font-size:9px}
+}
+
 </style>
 </head>
 <body>
@@ -153,7 +188,7 @@ select,.command{padding:7px 8px;border-radius:8px;font-size:13px}
       <button type="button" class="pad-key" data-key="7">7</button><button type="button" class="pad-key" data-key="8">8</button><button type="button" class="pad-key" data-key="9">9</button><button type="button" class="pad-key pad-action" data-key="back">⌫</button>
       <button type="button" class="pad-key" data-key="4">4</button><button type="button" class="pad-key" data-key="5">5</button><button type="button" class="pad-key" data-key="6">6</button><button type="button" class="pad-key pad-action" data-key="clear">C</button>
       <button type="button" class="pad-key" data-key="1">1</button><button type="button" class="pad-key" data-key="2">2</button><button type="button" class="pad-key" data-key="3">3</button><button type="button" class="pad-key pad-dot" data-key=".">.</button>
-      <button type="button" class="pad-key pad-zero" data-key="0">0</button><button type="button" class="pad-key pad-action" data-key="previous">◀</button><button type="button" class="pad-key pad-next" data-key="next">Next ▶</button>
+      <button type="button" class="pad-key pad-zero" data-key="0">0</button><button type="button" class="pad-key pad-prev" data-key="previous">◀ Previous</button><button type="button" class="pad-key pad-next" data-key="next">Next ▶</button>
     </div>
     <div class="common-hint" id="commonHint">Enter the mark for Q1, then tap Next to move to Q2.</div>
   </section>
@@ -202,31 +237,48 @@ select,.command{padding:7px 8px;border-radius:8px;font-size:13px}
 const sections = [
  {id:1,name:"Part I / பகுதி I",max:15,groups:[{label:"Questions 1–15 · 15 × 1 = 15",qs:Array.from({length:15},(_,i)=>[i+1,1,null])}]},
  {id:2,name:"Part II / பகுதி II",max:18,groups:[
-  {label:"Division 1 · Answer any 4 · 4 × 2 = 8",choose:4,qs:Array.from({length:6},(_,i)=>[i+16,2,null])},
-  {label:"Division 2 · Answer any 5 · 5 × 2 = 10",choose:5,qs:Array.from({length:7},(_,i)=>[i+22,2,null])}
+  {label:"Division 1 · Q21 compulsory + any 3 from Q16–Q20",choose:4,required:[21],qs:Array.from({length:6},(_,i)=>[i+16,2,null])},
+  {label:"Division 2 · Answer any 5 · 5 × 2 = 10",choose:5,required:[],qs:Array.from({length:7},(_,i)=>[i+22,2,null])}
  ]},
  {id:3,name:"Part III / பகுதி III",max:18,groups:[
-  {label:"Division 1 · Answer any 2 · 2 × 3 = 6",choose:2,qs:Array.from({length:3},(_,i)=>[i+29,3,null])},
-  {label:"Division 2 · Answer any 2 · 2 × 3 = 6",choose:2,qs:Array.from({length:3},(_,i)=>[i+32,3,null])},
-  {label:"Division 3 · Answer any 2 · 2 × 3 = 6",choose:2,qs:Array.from({length:3},(_,i)=>[i+35,3,null])}
+  {label:"Division 1 · Answer any 2 · 2 × 3 = 6",choose:2,required:[],qs:Array.from({length:3},(_,i)=>[i+29,3,null])},
+  {label:"Division 2 · Q34 compulsory + either Q32 or Q33",choose:2,required:[34],qs:Array.from({length:3},(_,i)=>[i+32,3,null])},
+  {label:"Division 3 · Answer any 2 · 2 × 3 = 6",choose:2,required:[],qs:Array.from({length:3},(_,i)=>[i+35,3,null])}
  ]},
  {id:4,name:"Part IV / பகுதி IV",max:25,groups:[{label:"Questions 38–42 · 5 × 5 = 25",qs:Array.from({length:5},(_,i)=>[i+38,5,null])}]},
  {id:5,name:"Part V / பகுதி V",max:24,groups:[{label:"Questions 43–45 · 3 × 8 = 24",qs:Array.from({length:3},(_,i)=>[i+43,8,null])}]}
 ];
 const marks = {};
+let part1Total = null;
 const $ = id => document.getElementById(id);
 function build(){
  const root=$("sections"); root.innerHTML="";
  sections.forEach(s=>{
   const box=document.createElement("div");box.className="section";
-  box.innerHTML=`<div class="section-head"><strong>${s.name}</strong><span class="total" id="st${s.id}">0 / ${s.max}</span></div>`;
+  box.innerHTML=`<div class="section-head"><strong>${s.name}</strong></div>`;
+  if(s.id===1){
+   const aggregate=document.createElement("div");
+   aggregate.className="part-aggregate";
+   aggregate.innerHTML=`<label for="part1Total">Part I total marks / பகுதி I மொத்த மதிப்பெண் <span>Maximum: 15</span></label><input id="part1Total" type="number" min="0" max="15" step="0.5" inputmode="decimal" placeholder="Enter total out of 15"><small>If entered, this total is used instead of individual Q1–Q15 marks. Leave blank to calculate from individual questions.</small>`;
+   box.appendChild(aggregate);
+   aggregate.querySelector("input").addEventListener("input",()=>{
+    const input=aggregate.querySelector("input");
+    if(input.value===""){part1Total=null;}
+    else{
+     const n=Number(input.value);
+     if(!Number.isFinite(n)||n<0||n>15){input.setCustomValidity("Enter a total from 0 to 15.");input.reportValidity();input.value="15";}
+     input.setCustomValidity("");part1Total=Number(input.value);
+    }
+    update();
+   });
+  }
   s.groups.forEach((g,gi)=>{
    const gl=document.createElement("div");gl.className="group-label";gl.textContent=g.label;box.appendChild(gl);
    const grid=document.createElement("div");grid.className="qgrid";
    g.qs.forEach(([q,max])=>{
     const card=document.createElement("div");card.className="qcard";card.id="card"+q;
     card.innerHTML=`<label for="q${q}"><span>Q${q}</span><small>Max ${max}</small></label><input id="q${q}" type="number" min="0" max="${max}" step="0.5" inputmode="decimal" placeholder="—" aria-label="Question ${q} mark" />`;
-    const input=card.querySelector("input");input.addEventListener("input",()=>{if(input.value===""){delete marks[q];}else{const value=Number(input.value);if(value>max){input.setCustomValidity(`Maximum mark for Q${q} is ${max}.`);input.reportValidity();input.value=max;input.setCustomValidity("");marks[q]=max;}else if(value<0){input.value=0;marks[q]=0;}else{input.setCustomValidity("");marks[q]=value;}}update();});
+    const input=card.querySelector("input");input.addEventListener("input",()=>{if(input.value!=="" && !canEnterQuestion(q)){input.value="";delete marks[q];$("status").textContent=entryLimitMessage(q);update();return;}if(q<=15 && part1Total!==null){part1Total=null;const agg=$("part1Total");if(agg)agg.value="";}if(input.value===""){delete marks[q];}else{const value=Number(input.value);if(value>max){input.setCustomValidity(`Maximum mark for Q${q} is ${max}.`);input.reportValidity();input.value=max;input.setCustomValidity("");marks[q]=max;}else if(value<0){input.value=0;marks[q]=0;}else{input.setCustomValidity("");marks[q]=value;}}update();});
     grid.appendChild(card);
    });
    box.appendChild(grid);
@@ -235,16 +287,49 @@ function build(){
  });
  update();
 }
+function questionGroup(q){
+ for(const section of sections) for(const group of section.groups)
+  if(group.qs.some(([n])=>n===q)) return group;
+ return null;
+}
+function canEnterQuestion(q){
+ const g=questionGroup(q);
+ if(!g || !g.choose) return true;
+ const required=g.required||[];
+ if(required.includes(q)) return true;
+ const allowedOptional=g.choose-required.length;
+ const enteredOptional=g.qs
+  .filter(([n])=>!required.includes(n) && n!==q && Number.isFinite(marks[n]))
+  .length;
+ return Number.isFinite(marks[q]) || enteredOptional<allowedOptional;
+}
+function entryLimitMessage(q){
+ const g=questionGroup(q);
+ if(!g || !g.choose) return "";
+ const required=g.required||[];
+ const available=g.choose-required.length;
+ return required.length
+  ? `Q${q} cannot be entered: ${required.map(n=>"Q"+n+" is compulsory").join(" and ")}; only ${available} additional answer${available===1?"":"s"} allowed in this division.`
+  : `Only ${g.choose} answers are allowed in this division. Remove a mark from another question before entering Q${q}.`;
+}
+
 function groupScore(g){
  const vals=g.qs.map(([q,max])=>({q,max,v:marks[q]})).filter(x=>Number.isFinite(x.v));
- if(g.choose){return vals.sort((a,b)=>b.v-a.v).slice(0,g.choose).reduce((a,x)=>a+x.v,0);}
+ if(g.choose){
+  const required=g.required||[];
+  const compulsory=vals.filter(x=>required.includes(x.q));
+  const optional=vals.filter(x=>!required.includes(x.q)).sort((a,b)=>b.v-a.v);
+  return compulsory.reduce((a,x)=>a+x.v,0)+optional.slice(0,g.choose-required.length).reduce((a,x)=>a+x.v,0);
+ }
  return vals.reduce((a,x)=>a+x.v,0);
 }
 function update(){
  let grand=0;
  sections.forEach(s=>{
-  let sum=0;s.groups.forEach(g=>sum+=groupScore(g));
-  grand+=sum;$("st"+s.id).textContent=`${sum.toFixed( sum%1?1:0 )} / ${s.max}`;
+  let sum=0;
+  if(s.id===1 && part1Total!==null) sum=part1Total;
+  else s.groups.forEach(g=>sum+=groupScore(g));
+  grand+=sum;
   $("m"+s.id).textContent=`${sum.toFixed(sum%1?1:0)}/${s.max}`;
  });
  $("grand").textContent=`${grand.toFixed(grand%1?1:0)}/100`;
@@ -310,7 +395,13 @@ function saveCommonMark(){
 }
 function setCommonMarkValue(value){
  const field=$("commonMark");field.value=value;
+ if(currentQ<=15 && part1Total!==null){part1Total=null;if($("part1Total"))$("part1Total").value="";}
  const info=findQuestion(currentQ), max=info[1];
+ if(value!=="" && !canEnterQuestion(currentQ)){
+  field.value=String(marks[currentQ]??"");
+  $("commonHint").textContent=entryLimitMessage(currentQ);
+  return;
+ }
  if(value===""){delete marks[currentQ];$("q"+currentQ).value="";update();return;}
  const n=Number(value);
  if(!Number.isFinite(n)||n<0||n>max){
@@ -338,6 +429,8 @@ function applyCommand(){
  if(!info){$("status").textContent=`Question ${q} is not in this paper.`;return;}
  const max=info[1];
  if(v<0||v>max){$("status").textContent=`Question ${q} allows 0 to ${max} mark(s). You said ${v}.`;return;}
+ if(!canEnterQuestion(q)){$("status").textContent=entryLimitMessage(q);return;}
+ if(q<=15 && part1Total!==null){part1Total=null;if($("part1Total"))$("part1Total").value="";}
  marks[q]=v;$("q"+q).value=v;lastQuestionNumber=q;update();
  if(q<45){currentQ=q+1;showCurrentQuestion();}
  $("status").textContent=`Recorded: Question ${q} = ${v} mark(s). Say “next 1 mark” for Q${q+1}.`;
@@ -347,7 +440,7 @@ function applyCommand(){
 $("apply").addEventListener("click",applyCommand);
 $("command").addEventListener("keydown",e=>{if(e.key==="Enter")applyCommand();});
 $("calc").addEventListener("click",update);
-$("clear").addEventListener("click",()=>{if(!confirm("Clear all entered marks?"))return;Object.keys(marks).forEach(k=>delete marks[k]);document.querySelectorAll(".qcard input").forEach(i=>i.value="");$("history").innerHTML="";$("status").textContent="All marks cleared.";update();});
+$("clear").addEventListener("click",()=>{if(!confirm("Clear all entered marks?"))return;Object.keys(marks).forEach(k=>delete marks[k]);part1Total=null;if($("part1Total"))$("part1Total").value="";document.querySelectorAll(".qcard input").forEach(i=>i.value="");$("history").innerHTML="";$("status").textContent="All marks cleared.";update();});
 let recognition=null,listening=false;
 const SpeechRecognition=window.SpeechRecognition||window.webkitSpeechRecognition;
 if(SpeechRecognition){
