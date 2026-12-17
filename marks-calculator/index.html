@@ -281,7 +281,7 @@ select,.command{padding:7px 8px;border-radius:8px;font-size:13px}
     <div class="common-max" id="currentMax">Maximum: 1 mark</div>
     <input id="commonMark" class="common-mark" type="text" inputmode="none" placeholder="0" aria-label="Mark for current question" readonly>
     <div class="number-pad" aria-label="On-screen number keypad">
-      <button type="button" class="pad-key" data-key="7">7</button><button type="button" class="pad-key" data-key="8">8</button><button type="button" class="pad-key" data-key="9">9</button><button type="button" class="pad-key pad-action" data-key="back">⌫</button>
+      <button type="button" class="pad-key" data-key="7">7</button><button type="button" class="pad-key" data-key="8">8</button><button type="button" class="pad-key" data-key="9">9</button><button type="button" class="pad-key" data-key="0">0</button>
       <button type="button" class="pad-key" data-key="4">4</button><button type="button" class="pad-key" data-key="5">5</button><button type="button" class="pad-key" data-key="6">6</button><button type="button" class="pad-key pad-action" data-key="clear">C</button>
       <button type="button" class="pad-key" data-key="1">1</button><button type="button" class="pad-key" data-key="2">2</button><button type="button" class="pad-key" data-key="3">3</button><button type="button" class="pad-key pad-dot" data-key="half">½</button>
       <button type="button" class="pad-key pad-zero show-marks-key" id="showMarksBtn" data-key="showMarks"><span class="show-marks-check" aria-hidden="true">✓</span><span class="show-marks-label">Show Marks</span></button><button type="button" class="pad-key pad-reset nav-key" data-key="reset"><span class="nav-icon" aria-hidden="true">↻</span><span class="nav-label">Reset</span></button><button type="button" class="pad-key pad-prev nav-key" data-key="previous"><span class="nav-icon" aria-hidden="true">◀</span><span class="nav-label">Previous</span></button><button type="button" class="pad-key pad-next nav-key" data-key="next"><span class="nav-icon" aria-hidden="true">▶</span><span class="nav-label">Next</span></button>
@@ -748,7 +748,6 @@ document.querySelectorAll(".pad-key").forEach(btn=>btn.addEventListener("click",
   return;
  }
  if(key==="clear"){setCommonMarkValue("");return;}
- if(key==="back"){setCommonMarkValue(field.value.slice(0,-1));return;}
  let value=field.value;
  if(key==="." && value.includes("."))return;
  value+=key;
