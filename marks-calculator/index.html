@@ -206,7 +206,7 @@ select,.command{padding:7px 8px;border-radius:8px;font-size:13px}
 .group-exempt-message{display:none;margin:0 8px 9px;padding:7px 9px;border:1px solid #f0aaa5;border-radius:8px;background:#fff1f0;color:#b42318;font-size:11px;font-weight:700;line-height:1.3}
 .group-exempt-message.visible{display:block}
 </style>
-<!-- Version 21: independent headline keypad voice entry -->
+<!-- Version 22: explicit microphone permission and persistent headline keypad voice -->
 </head>
 <body>
 <header>
@@ -278,7 +278,7 @@ select,.command{padding:7px 8px;border-radius:8px;font-size:13px}
     <div class="sub">After Q45, enter page totals in order. Maximum 40 pages (P1–P40). Leave unused pages blank.</div>
     <div class="page-grid" id="pageGrid"></div>
   </section>
-  <div class="sub" style="text-align:center;padding:4px 0">Standalone offline calculator. Voice recognition availability depends on browser support and may require an internet connection.</div>
+  <div class="sub" style="text-align:center;padding:4px 0">Standalone calculator. Headline voice entry requests microphone permission when enabled; speech recognition requires a supported browser and may require internet.</div>
 </main>
 <script>
 const sections = [
@@ -565,6 +565,7 @@ $("clear").addEventListener("click",()=>{if(!confirm("Clear all entered marks?")
 const voiceIcon='<svg viewBox="0 0 48 48" aria-hidden="true"><rect x="17" y="5" width="14" height="24" rx="7"/><path d="M10 22a14 14 0 0 0 28 0M24 36v7"/></svg>';
 let recognition=null,listening=false;
 let keypadRecognition=null,keypadListening=false;
+let keypadVoiceWanted=false,keypadMicStream=null,keypadStarting=false;
 const SpeechRecognition=window.SpeechRecognition||window.webkitSpeechRecognition;
 function setMicState(id,on){const b=$(id);if(!b)return;b.classList.toggle("listening",on);b.innerHTML=voiceIcon;}
 function voiceErrorMessage(e){const messages={"not-allowed":"Microphone permission is blocked. Allow microphone access in browser settings.","service-not-allowed":"Speech service is blocked by the browser.","audio-capture":"No microphone was detected.","no-speech":"No speech detected.","network":"Speech recognition needs an internet connection in this browser."};return messages[e]||e;}
@@ -579,36 +580,64 @@ if(SpeechRecognition){
  // Independent headline voice recognition: keypad question mark entry.
  keypadRecognition=new SpeechRecognition();
  keypadRecognition.continuous=true;keypadRecognition.interimResults=false;keypadRecognition.maxAlternatives=3;
- keypadRecognition.onstart=()=>{$("commonHint").textContent=`Voice keypad is active for Q${currentQ}. Speak a mark, then say “next” to advance. Tap the green/red microphone to stop.`;};
- keypadRecognition.onresult=e=>{
-   for(let i=e.resultIndex;i<e.results.length;i++){
-     if(!e.results[i].isFinal)continue;
-     const phrase=e.results[i][0].transcript.trim();
-     const normalized=phrase.toLowerCase().replace(/[,:;.!?]/g," ").replace(/\s+/g," ").trim();
-     if(/^(next|next question|அடுத்து|அடுத்த கேள்வி)$/.test(normalized)){
-       if(currentQ<45){currentQ++;showCurrentQuestion();$("commonHint").textContent=`Moved to Q${currentQ}. Speak its mark, then say “next”.`;}
-       else $("commonHint").textContent="You are already at Q45.";
-       continue;
-     }
-     // Accept a bare mark, or a phrase such as “3 marks” / “மூன்று மதிப்பெண்”.
-     let markText=normalized.replace(/\b(mark|marks)\b/g,"").replace(/மதிப்பெண்கள்?|மதிப்பெண்/g,"").trim();
-     let value=wordNumber(markText);
-     if(value===null){
-       const m=normalized.match(/(?:mark|marks)\s*(\d+(?:\.\d+)?|[a-z]+|[\u0B80-\u0BFF]+)/i);
-       if(m)value=wordNumber(m[1]);
-     }
-     if(value===null){$("commonHint").textContent=`Heard “${phrase}”. Say only the mark for Q${currentQ}, or say “next”.`;continue;}
-     const info=findQuestion(currentQ);
-     if(!info){$("commonHint").textContent="No question is selected.";continue;}
-     if(currentQ<=15 && part1AggregateLocksQuestions()){$("commonHint").textContent="Part I is entered as a total. Change it to 0 to reopen Q1–Q15.";currentQ=16;showCurrentQuestion();continue;}
-     if(value<0||value>info[1]){$("commonHint").textContent=`Q${currentQ} allows 0 to ${info[1]} marks. Heard ${value}; please repeat.`;continue;}
-     if(currentQ<=15&&part1Total!==null){part1Total=null;if($("part1Total"))$("part1Total").value="";}
-     marks[currentQ]=value;$("q"+currentQ).value=value;$("commonMark").value=value;update();
-     $("commonHint").textContent=`Recorded Q${currentQ} = ${value}/${info[1]}. Say “next” for Q${Math.min(45,currentQ+1)}; voice remains active.`;
-   }
+ keypadRecognition.onstart=()=>{
+  keypadListening=true;keypadStarting=false;setMicState("micHeader",true);
+  $("commonHint").textContent=`Voice keypad is active for Q${currentQ}. Speak a mark, then say “next” to advance. Tap the microphone again to stop.`;
  };
- keypadRecognition.onerror=e=>{keypadListening=false;setMicState("micHeader",false);$("commonHint").textContent="Keypad voice: "+voiceErrorMessage(e.error);};
- keypadRecognition.onend=()=>{keypadListening=false;setMicState("micHeader",false);};
+ keypadRecognition.onresult=e=>{
+  for(let i=e.resultIndex;i<e.results.length;i++){
+   if(!e.results[i].isFinal)continue;
+   const phrase=e.results[i][0].transcript.trim();
+   const normalized=phrase.toLowerCase().replace(/[,:;.!?]/g," ").replace(/\s+/g," ").trim();
+   if(/^(next|next question|அடுத்து|அடுத்த கேள்வி|அடுத்தது)$/.test(normalized)){
+    if(currentQ<45){currentQ++;showCurrentQuestion();$("commonHint").textContent=`Moved to Q${currentQ}. Speak its mark, then say “next”.`;}
+    else $("commonHint").textContent="You are already at Q45.";
+    continue;
+   }
+   let markText=normalized.replace(/\b(mark|marks)\b/g,"").replace(/மதிப்பெண்கள்?|மதிப்பெண்/g,"").trim();
+   let value=wordNumber(markText);
+   if(value===null){
+    const m=normalized.match(/(?:mark|marks)\s*(\d+(?:\.\d+)?|[a-z]+|[\u0B80-\u0BFF]+)/i);
+    if(m)value=wordNumber(m[1]);
+   }
+   if(value===null){$("commonHint").textContent=`Heard “${phrase}”. Say only the mark for Q${currentQ}, or say “next”.`;continue;}
+   const info=findQuestion(currentQ);
+   if(!info){$("commonHint").textContent="No question is selected.";continue;}
+   if(currentQ<=15&&part1AggregateLocksQuestions()){$("commonHint").textContent="Part I is entered as a total. Change it to 0 to reopen Q1–Q15.";currentQ=16;showCurrentQuestion();continue;}
+   if(value<0||value>info[1]){$("commonHint").textContent=`Q${currentQ} allows 0 to ${info[1]} marks. Heard ${value}; please repeat.`;continue;}
+   if(currentQ<=15&&part1Total!==null){part1Total=null;if($("part1Total"))$("part1Total").value="";}
+   marks[currentQ]=value;$("q"+currentQ).value=value;$("commonMark").value=value;update();
+   $("commonHint").textContent=`Recorded Q${currentQ} = ${value}/${info[1]}. Say “next” for Q${Math.min(45,currentQ+1)}; voice remains active.`;
+  }
+ };
+ keypadRecognition.onerror=e=>{
+  const fatal=["not-allowed","service-not-allowed","audio-capture","network"].includes(e.error);
+  if(fatal){
+   keypadVoiceWanted=false;keypadListening=false;keypadStarting=false;
+   if(keypadMicStream){keypadMicStream.getTracks().forEach(t=>t.stop());keypadMicStream=null;}
+   setMicState("micHeader",false);
+  }
+  $("commonHint").textContent="Keypad voice: "+voiceErrorMessage(e.error)+(fatal?" Tap the microphone to try again.":"");
+ };
+ keypadRecognition.onend=()=>{
+  keypadListening=false;
+  if(keypadVoiceWanted){
+   setTimeout(()=>{
+    if(!keypadVoiceWanted||keypadStarting)return;
+    try{keypadStarting=true;keypadRecognition.start();}
+    catch(e){
+     keypadStarting=false;keypadVoiceWanted=false;
+     if(keypadMicStream){keypadMicStream.getTracks().forEach(t=>t.stop());keypadMicStream=null;}
+     setMicState("micHeader",false);
+     $("commonHint").textContent=`Keypad voice stopped (${e.name}). Tap the microphone to try again.`;
+    }
+   },350);
+  }else{
+   keypadStarting=false;setMicState("micHeader",false);
+   if(keypadMicStream){keypadMicStream.getTracks().forEach(t=>t.stop());keypadMicStream=null;}
+   $("commonHint").textContent="Keypad voice is OFF.";
+  }
+ };
 }else{
  $("mic").disabled=true;$("micHeader").disabled=true;$("micHeader").title="Voice input unavailable in this browser";
  $("status").textContent="Voice recognition is not supported here. Open this file in Chrome and allow microphone access.";
@@ -619,11 +648,37 @@ function toggleExistingVoice(){
  try{recognition.lang=$("language").value||"en-IN";listening=true;setMicState("mic",true);$("status").textContent="Starting microphone…";recognition.start();}
  catch(e){listening=false;setMicState("mic",false);$("status").textContent="Could not start voice input ("+e.name+"). Wait a moment and tap again.";}
 }
-function toggleKeypadVoice(){
- if(!keypadRecognition){$("commonHint").textContent="Voice recognition is unavailable. Open this page in Chrome and allow microphone access.";return;}
- if(keypadListening){try{keypadRecognition.stop();}catch(e){}return;}
- try{keypadRecognition.lang=$("language").value||"en-IN";keypadListening=true;setMicState("micHeader",true);$("commonHint").textContent="Starting keypad voice…";keypadRecognition.start();}
- catch(e){keypadListening=false;setMicState("micHeader",false);$("commonHint").textContent="Could not start keypad voice ("+e.name+"). Wait a moment and tap again.";}
+async function toggleKeypadVoice(){
+ if(!keypadRecognition){$("commonHint").textContent="Speech recognition is not supported in this browser. Open this file in a current version of Chrome.";return;}
+ if(keypadVoiceWanted){
+  keypadVoiceWanted=false;keypadListening=false;keypadStarting=false;
+  try{keypadRecognition.stop();}catch(e){}
+  if(keypadMicStream){keypadMicStream.getTracks().forEach(t=>t.stop());keypadMicStream=null;}
+  setMicState("micHeader",false);$("commonHint").textContent="Keypad voice is OFF.";return;
+ }
+ if(keypadStarting)return;
+ if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){
+  $("commonHint").textContent="This browser cannot request microphone access here. Open the HTML in Chrome using HTTPS or localhost, then try again.";return;
+ }
+ keypadStarting=true;keypadVoiceWanted=true;setMicState("micHeader",true);
+ $("commonHint").textContent="Requesting microphone permission… Please choose Allow if the browser asks.";
+ try{
+  keypadMicStream=await navigator.mediaDevices.getUserMedia({audio:true});
+  if(!keypadVoiceWanted){keypadMicStream.getTracks().forEach(t=>t.stop());keypadMicStream=null;keypadStarting=false;return;}
+  keypadRecognition.lang=$("language").value||"en-IN";
+  $("commonHint").textContent="Microphone allowed. Starting continuous keypad voice entry…";
+  keypadRecognition.start();
+ }catch(e){
+  keypadVoiceWanted=false;keypadListening=false;keypadStarting=false;
+  if(keypadMicStream){keypadMicStream.getTracks().forEach(t=>t.stop());keypadMicStream=null;}
+  setMicState("micHeader",false);
+  const message=e.name==="NotAllowedError"||e.name==="PermissionDeniedError"
+   ?"Microphone permission was denied. Allow microphone access for this site in Chrome site settings, then tap again."
+   :e.name==="NotFoundError"?"No microphone was found on this device."
+   :e.name==="NotReadableError"?"The microphone is busy or unavailable. Close other apps using it and try again."
+   :`Could not access the microphone (${e.name}). Use Chrome over HTTPS or localhost and try again.`;
+  $("commonHint").textContent=message;
+ }
 }
 $("mic").addEventListener("click",toggleExistingVoice);
 $("micHeader").addEventListener("click",toggleKeypadVoice);
