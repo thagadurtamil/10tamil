@@ -494,11 +494,9 @@ function setPart1EntryMode(mode){
  $("questionJumpWrap").classList.toggle("hidden",mode==="total");
  if(mode==="total"){
   currentQ=1;
-  $("currentMax").textContent="Maximum: 15 marks (Q1–Q15 total)";
-  $("commonMark").setAttribute("max","15");
+  $("currentMax").textContent="Maximum: 1 - 15 Marks";
   $("commonMark").max=15;
   $("commonMark").value=part1Total??"";
-  $("currentMax").textContent="Maximum: 15 marks";
   $("commonHint").textContent="Enter the combined Part I total (0–15), then tap Next to move to Q16.";
  }else{
   currentQ=1;
@@ -506,8 +504,18 @@ function setPart1EntryMode(mode){
   $("commonHint").textContent="Enter the mark for Q1, then tap Next to move to Q2.";
  }
 }
-$("part1TotalMode").addEventListener("click",()=>setPart1EntryMode("total"));
-$("part1SingleMode").addEventListener("click",()=>setPart1EntryMode("single"));
+$("part1TotalMode").onclick=()=>{
+ part1EntryMode="total";
+ currentQ=1;
+ $("part1EntryChoice").classList.remove("visible");
+ $("questionJumpWrap").classList.add("hidden");
+ $("commonMark").setAttribute("max","15");
+ $("commonMark").max=15;
+ $("commonMark").value=part1Total??"";
+ $("currentMax").textContent="Maximum: 1 - 15 Marks";
+ $("commonHint").textContent="Enter the combined Part I total (0–15), then tap Next to move to Q16.";
+};
+$("part1SingleMode").onclick=()=>setPart1EntryMode("single");
 function showCurrentQuestion(){
  if(part1AggregateLocksQuestions() && currentQ<=15) currentQ=16;
  if(part1EntryMode==="choose"){
@@ -535,7 +543,7 @@ function showCurrentQuestion(){
  if(part1EntryMode==="total"){
   $("commonMark").max=15;
   $("commonMark").value=part1Total??"";
-  $("currentMax").textContent="Maximum: 15 marks (Q1–Q15 total)";
+  $("currentMax").textContent="Maximum: 1 - 15 Marks";
   $("commonHint").textContent="Enter the combined Part I total (0–15), then tap Next to move to Q16.";
  }else{
   $("commonHint").textContent=`Mark entry is linked to Q${currentQ}. Your entry is reflected in the question list and totals.`;
@@ -554,17 +562,13 @@ $("questionJump").addEventListener("blur",()=>{if(Number($("questionJump").value
 function saveCommonMark(){
  const field=$("commonMark"), raw=field.value;
  if(part1EntryMode==="total"){
+  field.setAttribute("max","15");field.max=15;
   if(raw===""){part1Total=null;}
   else{
    const total=Number(raw);
-   if(!Number.isFinite(total)||total<0||total>15){
-    $("commonHint").textContent="Part I total must be between 0 and 15.";
-    field.value=String(part1Total??"");
-    return false;
-   }
+   if(!Number.isFinite(total)||total<0||total>15){$("commonHint").textContent="Enter a Part I total from 0 to 15.";return false;}
    part1Total=total;
   }
-  $("currentMax").textContent="Maximum: 15 marks";
   update();return true;
  }
  if(part1AggregateLocksQuestions() && currentQ<=15){currentQ=16;showCurrentQuestion();return false;}
@@ -580,18 +584,13 @@ function saveCommonMark(){
 function setCommonMarkValue(value){
  const field=$("commonMark");field.value=value;
  if(part1EntryMode==="total"){
+  field.setAttribute("max","15");field.max=15;
   if(value===""){part1Total=null;}
   else{
    const n=Number(value);
-   if(!Number.isFinite(n)||n<0||n>15){
-    $("commonHint").textContent="Part I total must be between 0 and 15.";
-    field.value=String(part1Total??"");return;
-   }
+   if(!Number.isFinite(n)||n<0||n>15){$("commonHint").textContent="Part I total must be from 0 to 15.";field.value=String(part1Total??"");return;}
    part1Total=n;
   }
-  $("commonMark").setAttribute("max","15");
-  $("commonMark").max=15;
-  $("currentMax").textContent="Maximum: 15 marks";
   update();return;
  }
  if(part1AggregateLocksQuestions() && currentQ<=15){currentQ=16;showCurrentQuestion();return;}
@@ -633,9 +632,13 @@ document.querySelectorAll(".pad-key").forEach(btn=>btn.addEventListener("click",
  let value=field.value;
  if(key==="." && value.includes("."))return;
  value+=key;
- if(part1EntryMode==="total"){
-  const n=Number(value);
-  if(!Number.isFinite(n)||n>15){$("commonHint").textContent="Part I total cannot exceed 15.";return;}
+ if(part1EntryMode==="choose"){
+  $("commonHint").textContent="First select Q1–Q15 Part I total or individual Q1.";
+  return;
+ }
+ if(part1EntryMode==="total" && Number(value)>15){
+  $("commonHint").textContent="Part I total cannot exceed 15 marks.";
+  return;
  }
  setCommonMarkValue(value);
 }));
