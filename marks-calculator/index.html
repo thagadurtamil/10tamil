@@ -157,6 +157,12 @@ select,.command{padding:7px 8px;border-radius:8px;font-size:13px}
 }
 
 
+/* Headline voice entry shortcut */
+.headline-row{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.headline-copy{min-width:0}
+.headline-mic{flex:0 0 auto;background:#fff;color:#075c42;border:1px solid #c7ead8;font-size:13px;font-weight:800;padding:8px 13px;border-radius:10px;white-space:nowrap}
+.headline-mic.listening{background:#c62828;color:#fff;border-color:#c62828;animation:pulse 1.2s infinite}
+@media(max-width:430px){.headline-row{gap:6px}.headline-mic{font-size:11px;padding:7px 9px}.headline-copy h1{font-size:16px}.headline-copy p{font-size:10px}}
 /* Part I aggregate score entry */
 .part-aggregate{margin:7px 6px 9px;padding:9px;border:1px solid #a9d9c2;border-radius:10px;background:#effaf3;display:grid;grid-template-columns:1fr auto;gap:5px 8px;align-items:center}
 .part-aggregate label{font-size:12px;font-weight:800;color:#075c42}
@@ -171,12 +177,20 @@ select,.command{padding:7px 8px;border-radius:8px;font-size:13px}
  .part-aggregate small{font-size:9px}
 }
 
+
+.part1-faded{opacity:.32;filter:grayscale(.75);pointer-events:none}
+.part1-faded input{background:#e8ece9!important;color:#89938d!important}
 </style>
 </head>
 <body>
 <header>
-  <h1>தமிழ் வினாத்தாள் மதிப்பெண் கணிப்பான்</h1>
-  <p>Tamil Question Paper · Voice Mark Calculator · March 2026 Pattern</p>
+  <div class="headline-row">
+    <div class="headline-copy">
+      <h1>தமிழ் வினாத்தாள் மதிப்பெண் கணிப்பான்</h1>
+      <p>Tamil Question Paper · Voice Mark Calculator · March 2026 Pattern</p>
+    </div>
+    <button id="micHeader" class="headline-mic" type="button" title="Start voice mark entry" aria-label="Start voice mark entry">🎙 Voice Entry</button>
+  </div>
 </header>
 <main>
   <section class="panel common-entry">
@@ -251,6 +265,17 @@ const sections = [
 const marks = {};
 let part1Total = null;
 const $ = id => document.getElementById(id);
+function part1AggregateLocksQuestions(){ return part1Total!==null && part1Total>0; }
+function syncPart1Lock(){
+ const locked=part1AggregateLocksQuestions();
+ for(let q=1;q<=15;q++){
+  const card=$("card"+q), input=$("q"+q);
+  if(card){card.classList.toggle("part1-faded",locked);if(input)input.disabled=locked;}
+ }
+ if(locked && currentQ<=15) currentQ=16;
+ if(!locked && currentQ===16 && $("commonHint") && $("commonHint").dataset.part1Jump==="yes") currentQ=1;
+ if($("commonHint")) $("commonHint").dataset.part1Jump=locked?"yes":"no";
+}
 function build(){
  const root=$("sections"); root.innerHTML="";
  sections.forEach(s=>{
@@ -278,7 +303,7 @@ function build(){
    g.qs.forEach(([q,max])=>{
     const card=document.createElement("div");card.className="qcard";card.id="card"+q;
     card.innerHTML=`<label for="q${q}"><span>Q${q}</span><small>Max ${max}</small></label><input id="q${q}" type="number" min="0" max="${max}" step="0.5" inputmode="decimal" placeholder="—" aria-label="Question ${q} mark" />`;
-    const input=card.querySelector("input");input.addEventListener("input",()=>{if(input.value!=="" && !canEnterQuestion(q)){input.value="";delete marks[q];$("status").textContent=entryLimitMessage(q);update();return;}if(q<=15 && part1Total!==null){part1Total=null;const agg=$("part1Total");if(agg)agg.value="";}if(input.value===""){delete marks[q];}else{const value=Number(input.value);if(value>max){input.setCustomValidity(`Maximum mark for Q${q} is ${max}.`);input.reportValidity();input.value=max;input.setCustomValidity("");marks[q]=max;}else if(value<0){input.value=0;marks[q]=0;}else{input.setCustomValidity("");marks[q]=value;}}update();});
+    const input=card.querySelector("input");input.addEventListener("input",()=>{if(q<=15 && part1AggregateLocksQuestions()){input.value="";$("status").textContent="Part I individual questions are disabled while a Part I total is entered.";return;}if(input.value!=="" && !canEnterQuestion(q)){input.value="";delete marks[q];$("status").textContent=entryLimitMessage(q);update();return;}if(q<=15 && part1Total!==null){part1Total=null;const agg=$("part1Total");if(agg)agg.value="";}if(input.value===""){delete marks[q];}else{const value=Number(input.value);if(value>max){input.setCustomValidity(`Maximum mark for Q${q} is ${max}.`);input.reportValidity();input.value=max;input.setCustomValidity("");marks[q]=max;}else if(value<0){input.value=0;marks[q]=0;}else{input.setCustomValidity("");marks[q]=value;}}update();});
     grid.appendChild(card);
    });
    box.appendChild(grid);
@@ -324,6 +349,7 @@ function groupScore(g){
  return vals.reduce((a,x)=>a+x.v,0);
 }
 function update(){
+ syncPart1Lock();
  let grand=0;
  sections.forEach(s=>{
   let sum=0;
@@ -373,17 +399,19 @@ function parseCommand(raw){
 }
 let currentQ = 1;
 function showCurrentQuestion(){
+ if(part1AggregateLocksQuestions() && currentQ<=15) currentQ=16;
  const info=findQuestion(currentQ); if(!info)return;
  const max=info[1];
  $("currentQuestion").textContent=`Q${currentQ}`;
  $("currentMax").textContent=`Maximum: ${max} mark${max===1?"":"s"}`;
  $("commonMark").max=max;
  $("commonMark").value=Number.isFinite(marks[currentQ])?marks[currentQ]:"";
- $("previousQ").disabled=currentQ===1;
+ $("previousQ").disabled=currentQ===1 || (part1AggregateLocksQuestions() && currentQ===16);
  $("nextQ").textContent=currentQ===45?"Finish":"Next →";
  $("commonHint").textContent=`Mark entry is linked to Q${currentQ}. Your entry is reflected in the question list and totals.`;
 }
 function saveCommonMark(){
+ if(part1AggregateLocksQuestions() && currentQ<=15){currentQ=16;showCurrentQuestion();return false;}
  const field=$("commonMark"), raw=field.value, info=findQuestion(currentQ), max=info[1];
  if(raw===""){delete marks[currentQ];$("q"+currentQ).value="";}
  else{
@@ -395,6 +423,7 @@ function saveCommonMark(){
 }
 function setCommonMarkValue(value){
  const field=$("commonMark");field.value=value;
+ if(part1AggregateLocksQuestions() && currentQ<=15){currentQ=16;showCurrentQuestion();return;}
  if(currentQ<=15 && part1Total!==null){part1Total=null;if($("part1Total"))$("part1Total").value="";}
  const info=findQuestion(currentQ), max=info[1];
  if(value!=="" && !canEnterQuestion(currentQ)){
@@ -413,7 +442,7 @@ function setCommonMarkValue(value){
 document.querySelectorAll(".pad-key").forEach(btn=>btn.addEventListener("click",()=>{
  const key=btn.dataset.key,field=$("commonMark");
  if(key==="next"){if(saveCommonMark()&&currentQ<45){currentQ++;showCurrentQuestion();}return;}
- if(key==="previous"){if(saveCommonMark()&&currentQ>1){currentQ--;showCurrentQuestion();}return;}
+ if(key==="previous"){if(part1AggregateLocksQuestions()&&currentQ===16){$("commonHint").textContent="Part I is already entered as a total. Change it to 0 to reopen Q1–Q15.";return;}if(saveCommonMark()&&currentQ>1){currentQ--;showCurrentQuestion();}return;}
  if(key==="clear"){setCommonMarkValue("");return;}
  if(key==="back"){setCommonMarkValue(field.value.slice(0,-1));return;}
  let value=field.value;
@@ -428,6 +457,7 @@ function applyCommand(){
  const {q,v}=parsed,info=findQuestion(q);
  if(!info){$("status").textContent=`Question ${q} is not in this paper.`;return;}
  const max=info[1];
+ if(q<=15 && part1AggregateLocksQuestions()){$("status").textContent="Part I individual questions are disabled while a Part I total is entered.";return;}
  if(v<0||v>max){$("status").textContent=`Question ${q} allows 0 to ${max} mark(s). You said ${v}.`;return;}
  if(!canEnterQuestion(q)){$("status").textContent=entryLimitMessage(q);return;}
  if(q<=15 && part1Total!==null){part1Total=null;if($("part1Total"))$("part1Total").value="";}
@@ -447,16 +477,20 @@ if(SpeechRecognition){
  recognition=new SpeechRecognition();recognition.continuous=true;recognition.interimResults=false;
  recognition.onresult=e=>{for(let i=e.resultIndex;i<e.results.length;i++){const phrase=e.results[i][0].transcript;$("command").value=phrase;$("status").textContent="Recognised: "+phrase;applyCommand();}};
  recognition.onerror=e=>{$("status").textContent="Voice input error: "+e.error+". You can type the command instead.";};
- recognition.onend=()=>{listening=false;$("mic").classList.remove("listening");$("mic").textContent="🎙";};
-}else{$("mic").disabled=true;$("status").textContent="Voice recognition is not supported in this browser. Use Chrome or Edge, or type commands.";}
-$("mic").addEventListener("click",()=>{
+ recognition.onend=()=>{listening=false;["mic","micHeader"].forEach(id=>{const b=$(id);if(b){b.classList.remove("listening");b.textContent=id==="mic"?"🎙":"🎙 Voice Entry";}});};
+}else{$("mic").disabled=true;$("micHeader").disabled=true;$("micHeader").textContent="Voice unavailable";$("status").textContent="Voice recognition is not supported in this browser. Use Chrome or Edge, or type commands.";}
+function toggleVoiceEntry(){
  if(!recognition)return;
  if(listening){recognition.stop();return;}
- recognition.lang=$("language").value;listening=true;$("mic").classList.add("listening");$("mic").textContent="■";
+ recognition.lang=$("language").value;listening=true;
+ ["mic","micHeader"].forEach(id=>{const b=$(id);if(b){b.classList.add("listening");b.textContent=id==="mic"?"■":"■ Listening";}});
  $("status").textContent="Listening… say “Q1, 1 mark”, then “next, 1 mark”.";
- try{recognition.start();}catch(e){listening=false;$("mic").classList.remove("listening");$("mic").textContent="🎙";}
-});
+ try{recognition.start();}catch(e){listening=false;["mic","micHeader"].forEach(id=>{const b=$(id);if(b){b.classList.remove("listening");b.textContent=id==="mic"?"🎙":"🎙 Voice Entry";}});}
+}
+$("mic").addEventListener("click",toggleVoiceEntry);
+$("micHeader").addEventListener("click",toggleVoiceEntry);
 build();
+syncPart1Lock();
 showCurrentQuestion();
 </script>
 </body>
