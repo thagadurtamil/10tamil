@@ -234,15 +234,6 @@ select,.command{padding:7px 8px;border-radius:8px;font-size:13px}
 .marks-row.total strong,.marks-row.total span{color:#fff}
 .marks-foot{margin-top:auto;padding-top:18px;font-size:14px;color:#52675d;text-align:center}
 @media(min-width:560px){.marks-list{grid-template-columns:1fr 1fr}.marks-row.total{grid-column:1/-1}}
-
-.pad-show-marks{background:linear-gradient(180deg,#1682ed,#0865ca)!important;border:2px solid #1673d5!important;color:#fff!important;display:flex;align-items:center;justify-content:center;padding:4px}
-.show-marks-icon{width:clamp(34px,10vw,52px);height:clamp(34px,10vw,52px);border-radius:50%;background:#24c653;border:4px solid #fff;color:#fff;display:flex;align-items:center;justify-content:center;font-size:clamp(25px,7vw,38px);font-weight:1000;line-height:1;box-shadow:0 1px 4px #064c2b}
-.marks-dialog-head{justify-content:flex-end;border:0;padding:0;margin:0 0 14px}
-.marks-list{gap:12px}
-.marks-row{min-height:clamp(72px,15vh,110px)}
-.marks-row span{background:#087a55;color:#fff;border-radius:16px;padding:12px 18px;min-width:42%;text-align:center}
-.marks-row.total{justify-content:center;min-height:clamp(88px,17vh,125px);background:#fff9b8;border:3px solid #087a55}
-.marks-row.total strong{font-size:clamp(38px,10vw,58px);color:#d41455}
 </style>
 <!-- Version 22: explicit microphone permission and persistent headline keypad voice -->
 </head>
@@ -270,7 +261,7 @@ select,.command{padding:7px 8px;border-radius:8px;font-size:13px}
       <button type="button" class="pad-key" data-key="7">7</button><button type="button" class="pad-key" data-key="8">8</button><button type="button" class="pad-key" data-key="9">9</button><button type="button" class="pad-key pad-action" data-key="back">⌫</button>
       <button type="button" class="pad-key" data-key="4">4</button><button type="button" class="pad-key" data-key="5">5</button><button type="button" class="pad-key" data-key="6">6</button><button type="button" class="pad-key pad-action" data-key="clear">C</button>
       <button type="button" class="pad-key" data-key="1">1</button><button type="button" class="pad-key" data-key="2">2</button><button type="button" class="pad-key" data-key="3">3</button><button type="button" class="pad-key pad-dot" data-key="half">½</button>
-      <button type="button" class="pad-key pad-show-marks" data-key="show-marks" aria-label="Show marks"><span class="show-marks-icon" aria-hidden="true">✓</span></button><button type="button" class="pad-key pad-reset nav-key" data-key="reset"><span class="nav-icon" aria-hidden="true">↻</span><span class="nav-label">Reset</span></button><button type="button" class="pad-key pad-prev nav-key" data-key="previous"><span class="nav-icon" aria-hidden="true">◀</span><span class="nav-label">Previous</span></button><button type="button" class="pad-key pad-next nav-key" data-key="next"><span class="nav-icon" aria-hidden="true">▶</span><span class="nav-label">Next</span></button>
+      <button type="button" class="pad-key pad-show-marks" data-key="show-marks"><span class="nav-icon" aria-hidden="true">▤</span><span class="nav-label">Show Marks</span></button><button type="button" class="pad-key pad-reset nav-key" data-key="reset"><span class="nav-icon" aria-hidden="true">↻</span><span class="nav-label">Reset</span></button><button type="button" class="pad-key pad-prev nav-key" data-key="previous"><span class="nav-icon" aria-hidden="true">◀</span><span class="nav-label">Previous</span></button><button type="button" class="pad-key pad-next nav-key" data-key="next"><span class="nav-icon" aria-hidden="true">▶</span><span class="nav-label">Next</span></button>
     </div>
     <div class="common-hint" id="commonHint">Enter the mark for Q1, then tap Next to move to Q2.</div>
   </section>
@@ -794,19 +785,21 @@ syncPart1Lock();
 showCurrentQuestion();
 </script>
 
-<div class="marks-overlay" id="marksOverlay" role="dialog" aria-modal="true" aria-label="Part-wise marks">
+<div class="marks-overlay" id="marksOverlay" role="dialog" aria-modal="true" aria-labelledby="marksTitle">
  <div class="marks-dialog">
   <div class="marks-dialog-head">
+   <h2 id="marksTitle">Part-wise Marks / பகுதிவாரி மதிப்பெண்கள்</h2>
    <button type="button" class="marks-close" id="closeMarks" aria-label="Close marks">✕</button>
   </div>
   <div class="marks-list">
-   <div class="marks-row"><span>Part I</span><strong id="popupM1">0/15</strong></div>
-   <div class="marks-row"><span>Part II</span><strong id="popupM2">0/18</strong></div>
-   <div class="marks-row"><span>Part III</span><strong id="popupM3">0/18</strong></div>
-   <div class="marks-row"><span>Part IV</span><strong id="popupM4">0/25</strong></div>
-   <div class="marks-row"><span>Part V</span><strong id="popupM5">0/24</strong></div>
-   <div class="marks-row total"><strong id="popupGrand">0/100</strong></div>
+   <div class="marks-row"><span>Part I / பகுதி I</span><strong id="popupM1">0/15</strong></div>
+   <div class="marks-row"><span>Part II / பகுதி II</span><strong id="popupM2">0/18</strong></div>
+   <div class="marks-row"><span>Part III / பகுதி III</span><strong id="popupM3">0/18</strong></div>
+   <div class="marks-row"><span>Part IV / பகுதி IV</span><strong id="popupM4">0/25</strong></div>
+   <div class="marks-row"><span>Part V / பகுதி V</span><strong id="popupM5">0/24</strong></div>
+   <div class="marks-row total"><span>Grand Total / மொத்தம்</span><strong id="popupGrand">0/100</strong></div>
   </div>
+  <div class="marks-foot">Marks update automatically as you enter them.</div>
  </div>
 </div>
 </body>
