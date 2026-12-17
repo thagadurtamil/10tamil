@@ -137,7 +137,9 @@ select,.command{padding:7px 8px;border-radius:8px;font-size:13px}
 .pad-next{background:linear-gradient(120deg,#087a55,#075c42);border-color:#087a55;color:white;font-size:19px}
 .pad-zero{grid-column:span 2}
 .pad-dot{font-size:34px;background:#e6f7ed;border:3px solid #087a55;color:#075c42}
-.pad-prev{grid-column:span 2;background:#f0f1f0;border-color:#b8c0bc;color:#1d2924;font-size:18px}
+.pad-prev{grid-column:span 1;background:#f0f1f0;border-color:#b8c0bc;color:#1d2924;font-size:18px}
+.pad-reset{background:#fff0e6;border-color:#e7b28d;color:#8a3d0b;font-size:18px}
+.pad-dot{font-size:27px;background:#e6f7ed;border:3px solid #087a55;color:#075c42}
 .common-hint{font-size:12px;color:var(--muted);margin-top:9px}
 .nav-buttons{display:none}
 @media(max-width:600px){
@@ -164,9 +166,10 @@ select,.command{padding:7px 8px;border-radius:8px;font-size:13px}
  .common-mark{height:58px;margin-bottom:7px;font-size:34px}
  .number-pad{gap:5px}
  .pad-key{min-height:55px;font-size:27px;border-radius:11px}
- .pad-prev,.pad-next{font-size:14px;white-space:nowrap}
+ .pad-prev,.pad-next,.pad-reset{font-size:13px;white-space:nowrap}
  .pad-zero{grid-column:span 1}
- .pad-prev{grid-column:span 2;background:#ffe8e9;border-color:#e8a2a8;color:#a71924}
+ .pad-prev{grid-column:span 1;background:#f0f1f0;border-color:#b8c0bc;color:#1d2924}
+ .pad-reset{grid-column:span 1;background:#fff0e6;border-color:#e7b28d;color:#8a3d0b}
  .pad-next{grid-column:span 1}
  .common-hint{font-size:10px;margin-top:5px}
 }
@@ -227,8 +230,8 @@ select,.command{padding:7px 8px;border-radius:8px;font-size:13px}
     <div class="number-pad" aria-label="On-screen number keypad">
       <button type="button" class="pad-key" data-key="7">7</button><button type="button" class="pad-key" data-key="8">8</button><button type="button" class="pad-key" data-key="9">9</button><button type="button" class="pad-key pad-action" data-key="back">⌫</button>
       <button type="button" class="pad-key" data-key="4">4</button><button type="button" class="pad-key" data-key="5">5</button><button type="button" class="pad-key" data-key="6">6</button><button type="button" class="pad-key pad-action" data-key="clear">C</button>
-      <button type="button" class="pad-key" data-key="1">1</button><button type="button" class="pad-key" data-key="2">2</button><button type="button" class="pad-key" data-key="3">3</button><button type="button" class="pad-key pad-dot" data-key=".">.</button>
-      <button type="button" class="pad-key pad-zero" data-key="0">0</button><button type="button" class="pad-key pad-prev" data-key="previous">◀ Previous</button><button type="button" class="pad-key pad-next" data-key="next">Next ▶</button>
+      <button type="button" class="pad-key" data-key="1">1</button><button type="button" class="pad-key" data-key="2">2</button><button type="button" class="pad-key" data-key="3">3</button><button type="button" class="pad-key pad-dot" data-key="half">½</button>
+      <button type="button" class="pad-key pad-zero" data-key="0">0</button><button type="button" class="pad-key pad-prev" data-key="previous">◀ Previous</button><button type="button" class="pad-key pad-reset" data-key="reset">Reset</button><button type="button" class="pad-key pad-next" data-key="next">Next ▶</button>
     </div>
     <div class="common-hint" id="commonHint">Enter the mark for Q1, then tap Next to move to Q2.</div>
   </section>
@@ -535,6 +538,8 @@ document.querySelectorAll(".pad-key").forEach(btn=>btn.addEventListener("click",
  const key=btn.dataset.key,field=$("commonMark");
  if(key==="next"){if(saveCommonMark()&&currentQ<45){currentQ++;showCurrentQuestion();}return;}
  if(key==="previous"){if(part1AggregateLocksQuestions()&&currentQ===16){$("commonHint").textContent="Part I is already entered as a total. Change it to 0 to reopen Q1–Q15.";return;}if(saveCommonMark()&&currentQ>1){currentQ--;showCurrentQuestion();}return;}
+ if(key==="reset"){clearAllMarks(true);return;}
+ if(key==="half"){setCommonMarkValue("0.5");return;}
  if(key==="clear"){setCommonMarkValue("");return;}
  if(key==="back"){setCommonMarkValue(field.value.slice(0,-1));return;}
  let value=field.value;
@@ -561,7 +566,8 @@ function applyCommand(){
 $("apply").addEventListener("click",applyCommand);
 $("command").addEventListener("keydown",e=>{if(e.key==="Enter")applyCommand();});
 $("calc").addEventListener("click",update);
-$("clear").addEventListener("click",()=>{if(!confirm("Clear all entered marks?"))return;Object.keys(marks).forEach(k=>delete marks[k]);Object.keys(pageMarks).forEach(k=>delete pageMarks[k]);document.querySelectorAll(".page-card input").forEach(i=>i.value="");part1Total=null;if($("part1Total"))$("part1Total").value="";document.querySelectorAll(".qcard input").forEach(i=>i.value="");$("history").innerHTML="";$("status").textContent="All marks cleared.";update();});
+function clearAllMarks(ask=true){if(ask&&!confirm("Clear all entered marks? This will erase question-wise, Part I total, and page-wise marks."))return;Object.keys(marks).forEach(k=>delete marks[k]);Object.keys(pageMarks).forEach(k=>delete pageMarks[k]);document.querySelectorAll(".page-card input").forEach(i=>i.value="");part1Total=null;if($("part1Total"))$("part1Total").value="";document.querySelectorAll(".qcard input").forEach(i=>i.value="");$("history").innerHTML="";currentQ=1;$("commonMark").value="";showCurrentQuestion();$("status").textContent="All marks cleared.";$("commonHint").textContent="All marks cleared. Ready to enter Q1.";update();}
+$("clear").addEventListener("click",()=>clearAllMarks(true));
 const voiceIcon='<svg viewBox="0 0 48 48" aria-hidden="true"><rect x="17" y="5" width="14" height="24" rx="7"/><path d="M10 22a14 14 0 0 0 28 0M24 36v7"/></svg>';
 let recognition=null,listening=false;
 let keypadRecognition=null,keypadListening=false;
