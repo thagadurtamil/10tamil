@@ -825,10 +825,10 @@ document.querySelectorAll(".pad-key").forEach(btn=>btn.addEventListener("click",
    return;
   }
   if(saveCommonMark()){
-   // Individual Part I entry joins the normal question sequence after Q14.
-   // Keep the navigation mode explicit so Q15 -> Q16 works identically
-   // whether entry began with the combined Part I total or individual Q1.
-   if(currentQ===14 && part1EntryMode==="single") part1EntryMode="normal";
+   // Match the proven Tamil v51 navigation: switch from individual Part I
+   // entry to normal sequential navigation immediately after saving Q1.
+   // This lets Q1 through Q47 advance continuously, including Q14 -> Q15 -> Q16.
+   if(currentQ===1 && part1EntryMode==="single") part1EntryMode="normal";
    if(currentQ<47){currentQ++;showCurrentQuestion();}
    else{pageEntryMode=true;currentPage=1;showCurrentQuestion();}
   }
