@@ -2,1117 +2,200 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>ID Card Studio – File Menu</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tamil Question Paper Voice Mark Calculator</title>
 <style>
-:root{
-  --emerald:#087443;--emerald-dark:#075b36;--emerald-deep:#064b2f;
-  --green:#159957;--mint:#e9f7ef;--mint-2:#d6f0e1;--pale:#f5fbf7;
-  --white:#fff;--text:#1f2d27;--muted:#68776f;--line:#dce9e1;
-  --shadow:0 14px 38px rgba(9,67,40,.17);--blue:#2f70c9;--red:#d84a4a;
-}
-*{box-sizing:border-box}
-body{margin:0;min-height:100vh;background:#eef5f0;color:var(--text);font:14px "Segoe UI",Arial,sans-serif}
-.titlebar{height:38px;background:linear-gradient(90deg,var(--emerald-deep),var(--emerald));color:white;display:flex;align-items:center;padding:0 14px;font-weight:600;letter-spacing:.2px}
-.window-controls{margin-left:auto;display:flex;gap:22px;font-size:15px;opacity:.9}
-.appbar{height:52px;display:flex;align-items:center;gap:5px;padding:0 14px;background:#fff;border-bottom:1px solid var(--line);box-shadow:0 2px 5px #174b2c0a}
-.brand{font-weight:700;color:var(--emerald-dark);font-size:16px;margin-right:18px;white-space:nowrap}
-.menu-wrap{height:100%;position:relative;display:flex;align-items:center}
-.menu-button{height:35px;padding:0 15px;border:0;border-radius:6px;background:transparent;color:var(--text);font:inherit;cursor:pointer}
-.menu-button:hover,.menu-button[aria-expanded=true]{background:var(--mint);color:var(--emerald-dark)}
-.dropdown{display:none;position:absolute;top:46px;left:0;width:285px;padding:7px;background:white;border:1px solid var(--line);border-radius:9px;box-shadow:var(--shadow);z-index:30}
-.dropdown.open{display:block}
-.menu-item{position:relative;width:100%;min-height:37px;border:0;border-radius:5px;padding:7px 9px;display:flex;align-items:center;gap:10px;text-align:left;background:transparent;color:var(--text);font:inherit;cursor:pointer}
-.menu-item:hover{background:var(--mint);color:var(--emerald-dark)}
-.menu-item:disabled{opacity:.42;cursor:not-allowed}
-.ico{width:20px;text-align:center;color:var(--emerald);font-size:16px}
-.item-label{flex:1}.shortcut{color:var(--muted);font-size:11px}.arrow{color:var(--muted);font-size:18px}
-.separator{height:1px;background:var(--line);margin:5px 3px}
-.submenu{display:none;position:absolute;left:calc(100% - 2px);top:-5px;width:230px;padding:6px;background:#fff;border:1px solid var(--line);border-radius:8px;box-shadow:var(--shadow);z-index:40}
-.has-submenu:hover>.submenu,.has-submenu:focus-within>.submenu{display:block}
-.workspace{max-width:1120px;margin:35px auto;padding:0 22px}
-.welcome{position:relative;overflow:hidden;min-height:410px;background:linear-gradient(120deg,#fff 10%,#f3fbf6 60%,#e5f8eb);border:1px solid #dceee2;border-radius:15px;padding:38px;box-shadow:0 8px 25px #1c68400b}
-.welcome:before{content:"";position:absolute;width:780px;height:220px;right:-130px;bottom:-115px;background:linear-gradient(100deg,#c5efd4,#54c77f);border-radius:50%;transform:rotate(-12deg);opacity:.7}
-.welcome:after{content:"";position:absolute;width:760px;height:130px;right:-170px;bottom:-92px;border:2px solid #fff;border-radius:50%;transform:rotate(-12deg)}
-.hero{position:relative;z-index:1;text-align:center;padding:25px 10px 32px}
-.logo{font-size:48px;color:var(--emerald);line-height:1.2}
-h1{margin:8px 0;color:var(--emerald-deep);font-size:34px}
-.tagline{margin:0;color:#60766a;font-size:17px}
-.tiles{position:relative;z-index:1;display:grid;grid-template-columns:repeat(5,minmax(110px,1fr));gap:14px;margin-top:25px}
-.tile{background:#ffffffd9;border:1px solid #d9eee1;border-radius:12px;min-height:112px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;color:var(--emerald);box-shadow:0 5px 15px #0b63310b}
-.tile b{color:var(--text);font-weight:600}
-.status{margin:17px 0 0;padding:10px 13px;background:#fff;border:1px solid var(--line);border-radius:8px;color:var(--muted);min-height:40px}
-.dialog-backdrop{display:none;position:fixed;inset:0;background:#10251a66;z-index:100;align-items:center;justify-content:center;padding:16px}
-.dialog-backdrop.show{display:flex}
-.dialog{width:min(520px,100%);max-height:88vh;overflow:auto;background:#fff;border-radius:13px;box-shadow:var(--shadow);padding:21px}
-.dialog h2{margin:0 0 8px;color:var(--emerald-dark);font-size:19px}
-.dialog p{color:var(--muted);line-height:1.5;margin:5px 0 15px}
-.dialog-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:18px}
-.btn{border:1px solid var(--line);border-radius:7px;padding:8px 14px;background:#fff;color:var(--text);cursor:pointer}
-.btn.primary{background:var(--emerald);border-color:var(--emerald);color:#fff}
-.btn:hover{filter:brightness(.97)}
-.field{display:flex;flex-direction:column;gap:5px;margin:11px 0}
-.field label{font-weight:600;color:#405148}
-.field input,.field select{width:100%;padding:9px;border:1px solid #cddbd2;border-radius:7px;font:inherit;background:#fff;color:var(--text)}
-.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.preview-sheet{background:#e9eeeb;padding:20px;border-radius:8px;display:flex;justify-content:center}
-.paper{background:white;box-shadow:0 2px 10px #0002;padding:20px;width:210px;min-height:297px;color:#526158;font-size:12px}
-.small{font-size:12px;color:var(--muted)}
-@media(max-width:650px){
- .appbar{overflow:visible;gap:0;padding:0 7px}.brand{font-size:13px;margin-right:5px}.menu-button{padding:0 9px;font-size:13px}
- .dropdown{width:min(285px,calc(100vw - 16px))}.submenu{left:0;top:100%;width:100%}
- .workspace{margin:18px auto;padding:0 12px}.welcome{padding:20px 13px}.hero{padding:18px 5px}.logo{font-size:36px}h1{font-size:26px}
- .tiles{grid-template-columns:repeat(2,1fr)}.tile:last-child{grid-column:span 2}
- .grid2{grid-template-columns:1fr}
-}
-
-.menu-wrap.edit-active .dropdown{display:block}
-.edit-test-panel{margin-top:14px;padding:13px 15px;background:#fff;border:1px solid var(--line);border-radius:10px;box-shadow:0 4px 14px #0b63310a}
-.edit-test-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:9px;color:var(--emerald-dark)}
-#editTestArea{min-height:76px;padding:11px 12px;border:1px dashed #a9cbb6;border-radius:7px;background:#fbfefc;color:#30483a;white-space:pre-wrap;outline:none;line-height:1.55}
-#editTestArea:focus{border:1px solid var(--green);box-shadow:0 0 0 3px #15995718}
-
-
-/* Template Workspace */
-.template-layout{display:grid;grid-template-columns:190px minmax(0,1fr) 300px;gap:12px;max-width:1500px;margin:18px auto;padding:0 14px;min-height:calc(100vh - 150px)}
-.side-nav,.gallery-panel,.preview-panel{background:#fff;border:1px solid var(--line);border-radius:13px;box-shadow:0 4px 15px #0b63310a}
-.side-nav{padding:12px 9px}
-.nav-heading{font-size:11px;text-transform:uppercase;letter-spacing:.8px;color:#839188;padding:8px 10px}
-.nav-link{width:100%;border:0;background:transparent;color:var(--text);display:flex;align-items:center;gap:11px;text-align:left;padding:12px 10px;border-radius:8px;font:inherit;cursor:pointer;margin:2px 0}
-.nav-link:hover{background:var(--mint);color:var(--emerald-dark)}
-.nav-link.active{background:linear-gradient(90deg,#0b854b,#159957);color:white;font-weight:600}
-.gallery-panel{padding:17px;min-width:0}
-.gallery-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:15px}
-.gallery-title{font-size:23px;font-weight:700;color:var(--emerald-deep);display:flex;align-items:center;gap:10px}
-.template-search{width:min(260px,100%);padding:10px 12px;border:1px solid #cfe2d6;border-radius:8px;font:inherit;outline:none}
-.template-search:focus{border-color:var(--green);box-shadow:0 0 0 3px #15995718}
-.category-tabs{display:flex;gap:7px;overflow-x:auto;padding:1px 1px 12px;margin-bottom:9px}
-.category-tab{white-space:nowrap;border:1px solid var(--line);background:#fff;border-radius:8px;padding:8px 13px;font:inherit;cursor:pointer;color:var(--text)}
-.category-tab.active,.category-tab:hover{background:var(--emerald);border-color:var(--emerald);color:white}
-.template-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(145px,1fr));gap:12px}
-.template-card{border:1px solid var(--line);background:#fff;border-radius:11px;padding:10px;cursor:pointer;min-width:0;transition:.15s;position:relative}
-.template-card:hover{border-color:#79c69a;box-shadow:0 5px 15px #0b633118;transform:translateY(-1px)}
-.template-card.selected{border:2px solid var(--green);background:#f0faf4;padding:9px}
-.template-card.selected:after{content:"✓";position:absolute;right:13px;top:12px;width:23px;height:23px;border-radius:50%;background:var(--green);color:#fff;display:grid;place-items:center;font-weight:700}
-.template-name{text-align:center;font-weight:600;margin-top:9px;font-size:13px}
-.id-preview{height:188px;border:1px solid #d7e1dc;border-radius:10px;overflow:hidden;background:#fff;box-shadow:0 3px 9px #00000012;position:relative;display:flex;flex-direction:column;align-items:center;color:#25352c;padding:0 9px 9px}
-.id-band{height:43px;width:calc(100% + 18px);background:var(--card-color,#087443);color:white;text-align:center;font-size:11px;font-weight:700;padding:8px 4px 4px;line-height:1.25}
-.id-emblem{position:absolute;top:8px;left:7px;width:22px;height:22px;border-radius:50%;background:#fff;color:var(--card-color,#087443);display:grid;place-items:center;font-size:12px;font-weight:800}
-.id-photo{width:54px;height:62px;margin-top:9px;border-radius:5px;background:linear-gradient(135deg,#dbe8e0,#a9c9b5);display:grid;place-items:center;color:#648a73;font-size:28px}
-.id-tag{margin-top:6px;background:var(--card-color,#087443);color:white;border-radius:12px;padding:3px 10px;font-size:9px;font-weight:700}
-.id-fields{align-self:stretch;font-size:9px;line-height:1.7;margin-top:7px}
-.id-barcode{height:18px;width:65%;margin-top:auto;background:repeating-linear-gradient(90deg,#222 0 2px,transparent 2px 4px,#222 4px 5px,transparent 5px 7px)}
-.preview-panel{padding:16px;display:flex;flex-direction:column;min-width:0}
-.preview-title{font-size:18px;font-weight:700;margin-bottom:13px}
-.side-toggle{display:flex;gap:7px;margin-bottom:12px}
-.side-toggle button{flex:1;border:1px solid var(--line);border-radius:8px;background:#fff;padding:8px;font:inherit;cursor:pointer}
-.side-toggle button.active{background:var(--emerald);border-color:var(--emerald);color:white}
-.large-preview-wrap{background:#f2f8f4;border-radius:10px;padding:16px;display:flex;justify-content:center;align-items:center;min-height:350px}
-.large-preview-wrap .id-preview{width:210px;height:300px;padding:0 15px 15px;border-radius:13px}
-.large-preview-wrap .id-band{height:68px;width:calc(100% + 30px);font-size:14px;padding-top:13px}
-.large-preview-wrap .id-emblem{width:30px;height:30px;font-size:16px;top:12px;left:12px}
-.large-preview-wrap .id-photo{width:86px;height:96px;font-size:43px;margin-top:15px}
-.large-preview-wrap .id-tag{font-size:12px;margin-top:10px;padding:5px 13px}
-.large-preview-wrap .id-fields{font-size:12px;line-height:1.9;margin-top:10px}
-.large-preview-wrap .id-barcode{height:25px}
-.preview-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
-.preview-actions .btn.primary{grid-column:1/-1;padding:11px}
-.blank-card{height:188px;border:1px dashed #8fc8a4;border-radius:10px;background:#f5fcf7;display:flex;flex-direction:column;align-items:center;justify-content:center;color:var(--emerald);gap:9px}
-.blank-card strong{color:var(--emerald-dark);font-size:13px}
-.empty-state{grid-column:1/-1;padding:35px 12px;text-align:center;color:var(--muted)}
-.bottom-status{max-width:1500px;margin:0 auto 14px;padding:0 14px}
-@media(max-width:1050px){.template-layout{grid-template-columns:155px minmax(0,1fr)}.preview-panel{grid-column:2;display:grid;grid-template-columns:1fr 1fr;gap:10px}.preview-title,.side-toggle,.preview-actions{grid-column:1/-1}.large-preview-wrap{min-height:280px}}
-@media(max-width:700px){.template-layout{grid-template-columns:1fr;margin:10px auto;padding:0 9px;gap:9px}.side-nav{display:flex;overflow-x:auto;gap:5px;padding:7px}.nav-heading{display:none}.nav-link{white-space:nowrap;width:auto;margin:0;padding:9px 11px}.gallery-panel{padding:12px}.gallery-title{font-size:20px}.template-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.template-card{padding:7px}.template-card.selected{padding:6px}.id-preview{height:180px}.preview-panel{grid-column:auto;display:flex}.large-preview-wrap{min-height:330px}.gallery-head{align-items:stretch}.template-search{width:100%}}
-
-
-.insert-layer{position:absolute;inset:0;pointer-events:none;overflow:hidden;border-radius:inherit}
-.inserted-object{position:absolute;pointer-events:auto;cursor:move;user-select:none;touch-action:none;box-sizing:border-box}
-.inserted-object.active{outline:2px dashed #159957;outline-offset:2px}
-.inserted-text{font-size:12px;color:#20352a;white-space:pre-wrap;min-width:25px;min-height:15px;padding:2px}
-.inserted-logo{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:#fff;color:var(--card-color);border:2px solid var(--card-color);font-size:19px;font-weight:800}
-.inserted-rectangle{width:65px;height:34px;border:2px solid var(--card-color);background:#15995718}
-.inserted-circle{width:40px;height:40px;border:2px solid var(--card-color);border-radius:50%;background:#15995718}
-.inserted-line{width:80px;height:3px;background:var(--card-color)}
-.inserted-barcode{width:76px;height:26px;background:repeating-linear-gradient(90deg,#111 0 2px,#fff 2px 4px,#111 4px 5px,#fff 5px 7px);border:3px solid white}
-.inserted-qrcode{width:43px;height:43px;border:4px solid white;outline:1px solid #222;background:repeating-conic-gradient(#111 0 25%,#fff 0 50%) 0/9px 9px}
-.inserted-image{width:58px;height:68px;object-fit:cover;border:2px solid white;border-radius:4px}
-#previewCard{position:relative}
-
-
-/* Reliable menu popup layering on desktop and mobile */
-.appbar{position:relative;z-index:5000;overflow:visible!important}
-.menu-wrap{position:relative;z-index:5001;flex:0 0 auto}
-.menu-wrap{z-index:5001}
-.menu-wrap>.dropdown{position:absolute;display:none;visibility:hidden;opacity:0;pointer-events:none;top:calc(100% - 3px);left:0;z-index:5020;max-height:calc(100vh - 110px);overflow-y:auto;overscroll-behavior:contain}
-.menu-wrap:focus-within>.dropdown.open,.menu-wrap>.dropdown.open{display:block!important;visibility:visible!important;opacity:1!important;pointer-events:auto!important}
-.menu-wrap>.dropdown .submenu{z-index:5030;max-height:70vh;overflow-y:auto}
-.has-submenu{position:relative}
-.has-submenu.submenu-open>.submenu{display:block!important}
-@media(max-width:700px){
- .appbar{overflow:visible!important;z-index:5000}
- .menu-wrap>.dropdown{top:calc(100% - 2px);left:0;width:min(285px,calc(100vw - 18px));max-height:calc(100dvh - 145px)}
- .menu-wrap>.dropdown .submenu{position:static;width:100%;box-shadow:none;border:0;border-left:2px solid var(--mint-2);border-radius:0;margin-left:8px;padding:3px 4px;max-height:none}
-}
-
-
-/* Permanent Format ribbon */
-.format-ribbon{position:sticky;top:0;z-index:20;display:flex;align-items:stretch;gap:14px;min-height:76px;padding:7px 15px;background:#f8fcf9;border-bottom:1px solid #cfe3d6;box-shadow:0 3px 9px #174b2c0a;overflow-x:auto}
-.ribbon-group{display:flex;flex-direction:column;justify-content:center;gap:5px;flex-shrink:0}.ribbon-label{font-size:10px;color:#6d8175;text-align:center;text-transform:uppercase;letter-spacing:.65px}
-.ribbon-controls{display:flex;align-items:center;gap:4px}.ribbon-btn{height:31px;min-width:32px;padding:0 8px;border:1px solid transparent;border-radius:5px;background:transparent;color:#174b32;font:inherit;cursor:pointer}
-.ribbon-btn:hover,.ribbon-btn:focus{background:#e3f4e9;border-color:#b8dec6}.ribbon-controls select{height:30px;border:1px solid #cfe0d5;border-radius:5px;background:white;padding:0 5px;color:#20352a}
-.ribbon-color{height:30px;display:flex;align-items:center;gap:4px;padding:0 5px;border:1px solid #cfe0d5;border-radius:5px;background:white;font-weight:700}
-.ribbon-color input{width:23px;height:23px;padding:0;border:0;background:transparent}.ribbon-divider{width:1px;background:#d6e5dc;margin:5px 0;flex-shrink:0}
-.ribbon-hint{align-self:center;margin-left:auto;color:#829187;font-size:11px;white-space:nowrap}
-@media(max-width:800px){.format-ribbon{position:relative;gap:9px;padding:7px 8px}.ribbon-hint{display:none}.appbar{overflow-x:auto;white-space:nowrap}.menu-wrap{flex-shrink:0}}
-
-
-.data-table{width:100%;border-collapse:collapse;font-size:12px}.data-table th,.data-table td{padding:6px;border:1px solid #dce9e1;text-align:left;white-space:nowrap}.data-table th{background:#e9f7ef;color:#075b36}
-.object-locked{outline:1px dashed #d28b20!important;cursor:not-allowed!important}
-#largePreview.show-rulers:before{content:"0%       25%       50%       75%      100%";display:block;position:absolute;top:-18px;left:0;right:0;font-size:9px;color:#668273;letter-spacing:2px}
-#largePreview.show-guides #insertLayer:after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,transparent 49.7%,#e04444aa 50%,transparent 50.3%),linear-gradient(transparent 49.7%,#e04444aa 50%,transparent 50.3%)}
-.qr-pattern{display:block;font-size:15px;line-height:1.1;background:#fff;color:#111;padding:2px}
-
+:root{--green:#087a55;--green2:#0c9b6b;--pale:#e9f7f0;--ink:#17352b;--muted:#64766e;--line:#dce9e2;--bg:#f4f8f5;--white:#fff;--red:#b42318}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,"Noto Sans Tamil","Latha",sans-serif}
+header{background:linear-gradient(120deg,#075c42,#0b9568);color:white;padding:22px max(18px,calc((100vw - 1100px)/2));}
+header h1{font-size:clamp(21px,3vw,30px);margin:0 0 5px}header p{margin:0;opacity:.9}
+main{max-width:1100px;margin:20px auto;padding:0 16px 40px}
+.panel{background:var(--white);border:1px solid var(--line);border-radius:16px;padding:18px;margin-bottom:16px;box-shadow:0 4px 18px #16432d08}
+h2{font-size:18px;margin:0 0 12px}.sub{font-size:13px;color:var(--muted)}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.grow{flex:1}
+button,select,input{font:inherit}button{border:0;border-radius:10px;padding:10px 14px;background:var(--green);color:white;font-weight:650;cursor:pointer}
+button.secondary{background:#e8f3ed;color:var(--green)}button.outline{background:white;color:var(--green);border:1px solid var(--line)}
+button.danger{background:#fff0ef;color:var(--red)}button:disabled{opacity:.5;cursor:not-allowed}
+select,.command{border:1px solid var(--line);border-radius:10px;padding:10px;background:white;color:var(--ink)}
+.command{width:100%;font-size:16px}
+.mic{width:54px;height:54px;border-radius:50%;font-size:22px;display:grid;place-items:center}
+.mic.listening{background:#c62828;animation:pulse 1.2s infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 9px #c6282820}}
+.metrics{display:grid;grid-template-columns:repeat(6,1fr);gap:10px}
+.metric{background:var(--pale);border-radius:12px;padding:12px}.metric span{display:block;color:var(--muted);font-size:12px}.metric strong{font-size:22px;color:var(--green);font-variant-numeric:tabular-nums}
+.section{border:1px solid var(--line);border-radius:13px;margin-top:12px;overflow:hidden}
+.section-head{background:#eff8f3;padding:12px 14px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.section-head strong{font-size:16px}.section-head .total{font-size:20px;color:var(--green);font-weight:800}
+.group-label{padding:9px 14px 3px;color:var(--muted);font-size:12px;font-weight:700;background:#fbfdfb}
+.qgrid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;padding:10px 12px 14px}
+.qcard{border:1px solid var(--line);border-radius:10px;padding:8px;min-width:0}
+.qcard label{display:flex;justify-content:space-between;gap:4px;font-weight:700;font-size:13px}
+.qcard small{color:var(--muted);font-size:11px}
+.qcard input{width:100%;margin-top:6px;padding:8px 5px;border:1px solid var(--line);border-radius:8px;text-align:center;font-size:17px;font-weight:700;color:var(--green)}
+.qcard input:focus{outline:2px solid #8bd5b6;border-color:var(--green)}
+.qcard.filled{background:#f3fbf6;border-color:#9ed8bb}
+.note{background:#fff9e8;border:1px solid #f2dfaa;border-radius:10px;padding:10px 12px;color:#6b5315;font-size:13px}
+.status{min-height:22px;color:var(--muted);font-size:13px;margin-top:7px}
+.history{max-height:120px;overflow:auto;font-size:13px;color:var(--muted)}
+@media(max-width:760px){.metrics{grid-template-columns:repeat(3,1fr)}.qgrid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:430px){.qgrid{grid-template-columns:repeat(2,minmax(0,1fr))}.panel{padding:13px}}
 </style>
 </head>
 <body>
-<div class="titlebar"><span>▣ &nbsp;ID Card Studio</span><div class="window-controls"><span>—</span><span>□</span><span>×</span></div></div>
-<nav class="appbar" aria-label="Application menu">
-  <div class="brand">ID Card Studio</div>
-  <div class="menu-wrap">
-    <button class="menu-button" id="fileButton" aria-haspopup="true" aria-expanded="false">File</button>
-    <div class="dropdown" id="fileMenu" role="menu">
-      <button class="menu-item" data-action="new"><span class="ico">＋</span><span class="item-label">New Project…</span><span class="shortcut">Ctrl+N</span></button>
-      <button class="menu-item" data-action="open"><span class="ico">📂</span><span class="item-label">Open Project…</span><span class="shortcut">Ctrl+O</span></button>
-      <button class="menu-item" data-action="save"><span class="ico">💾</span><span class="item-label">Save Project</span><span class="shortcut">Ctrl+S</span></button>
-      <button class="menu-item" data-action="saveas"><span class="ico">▣</span><span class="item-label">Save Project As…</span><span class="shortcut">Ctrl+Shift+S</span></button>
-      <div class="separator"></div>
-      <div class="has-submenu">
-        <button class="menu-item"><span class="ico">⇧</span><span class="item-label">Import</span><span class="arrow">›</span></button>
-        <div class="submenu">
-          <button class="menu-item" data-action="importstudents"><span class="ico">▦</span><span class="item-label">Student Data (CSV)…</span></button>
-          <button class="menu-item" data-action="importproject"><span class="ico">▤</span><span class="item-label">Project / Backup…</span></button>
-          <button class="menu-item" data-action="importtemplate"><span class="ico">▧</span><span class="item-label">Card Template (JSON)…</span></button>
-        </div>
+<header>
+  <h1>தமிழ் வினாத்தாள் மதிப்பெண் கணிப்பான்</h1>
+  <p>Tamil Question Paper · Voice Mark Calculator · March 2026 Pattern</p>
+</header>
+<main>
+  <section class="panel">
+    <div class="row" style="justify-content:space-between">
+      <div><h2>Voice mark entry / குரல் வழி மதிப்பெண் பதிவு</h2><div class="sub">Say a question number and the awarded mark. Example: “Question 12, one mark.”</div></div>
+      <select id="language" aria-label="Voice language"><option value="en-IN">English voice</option><option value="ta-IN">தமிழ் குரல்</option></select>
+    </div>
+    <div class="row" style="margin-top:14px">
+      <button id="mic" class="mic" title="Start voice input" aria-label="Start voice input">🎙</button>
+      <div class="grow">
+        <input id="command" class="command" placeholder='Example: Question 12, one mark / கேள்வி பன்னிரண்டு, ஒரு மதிப்பெண்' />
+        <div class="status" id="status">Press the microphone and speak, or type a command above.</div>
       </div>
-      <div class="has-submenu">
-        <button class="menu-item"><span class="ico">⇩</span><span class="item-label">Export</span><span class="arrow">›</span></button>
-        <div class="submenu">
-          <button class="menu-item" data-action="exportproject"><span class="ico">▤</span><span class="item-label">Project File (JSON)…</span></button>
-          <button class="menu-item" data-action="exportstudents"><span class="ico">▦</span><span class="item-label">Student Data (CSV)…</span></button>
-          <button class="menu-item" data-action="exporttemplate"><span class="ico">▧</span><span class="item-label">Card Template (JSON)…</span></button>
-        </div>
-      </div>
-      <div class="separator"></div>
-      <button class="menu-item" data-action="recent"><span class="ico">◷</span><span class="item-label">Recent Projects</span><span class="arrow">›</span></button>
-      <div class="separator"></div>
-      <button class="menu-item" data-action="pagesetup"><span class="ico">▤</span><span class="item-label">Page Setup…</span></button>
-      <button class="menu-item" data-action="preview"><span class="ico">⌕</span><span class="item-label">Print Preview</span></button>
-      <button class="menu-item" data-action="print"><span class="ico">🖨</span><span class="item-label">Print…</span><span class="shortcut">Ctrl+P</span></button>
-      <button class="menu-item" data-action="pdf"><span class="ico">▧</span><span class="item-label">Export as PDF…</span></button>
-      <div class="separator"></div>
-      <button class="menu-item" data-action="backup"><span class="ico">⤓</span><span class="item-label">Backup Project…</span></button>
-      <button class="menu-item" data-action="restore"><span class="ico">⤒</span><span class="item-label">Restore Project…</span></button>
-      <div class="separator"></div>
-      <button class="menu-item" data-action="exit"><span class="ico">⏻</span><span class="item-label">Exit</span><span class="shortcut">Alt+F4</span></button>
+      <button id="apply">Enter mark</button>
     </div>
-  </div>
-
-  <div class="menu-wrap">
-    <button class="menu-button" id="editButton" aria-haspopup="true" aria-expanded="false">Edit</button>
-    <div class="dropdown" id="editMenu" role="menu" aria-label="Edit menu">
-      <button class="menu-item" data-edit="undo"><span class="ico">↶</span><span class="item-label">Undo</span><span class="shortcut">Ctrl+Z</span></button>
-      <button class="menu-item" data-edit="redo"><span class="ico">↷</span><span class="item-label">Redo</span><span class="shortcut">Ctrl+Y</span></button>
-      <div class="separator"></div>
-      <button class="menu-item" data-edit="cut"><span class="ico">✂</span><span class="item-label">Cut</span><span class="shortcut">Ctrl+X</span></button>
-      <button class="menu-item" data-edit="copy"><span class="ico">▢</span><span class="item-label">Copy</span><span class="shortcut">Ctrl+C</span></button>
-      <button class="menu-item" data-edit="paste"><span class="ico">▣</span><span class="item-label">Paste</span><span class="shortcut">Ctrl+V</span></button>
-      <button class="menu-item" data-edit="delete"><span class="ico">⌫</span><span class="item-label">Delete</span><span class="shortcut">Del</span></button>
-      <div class="separator"></div>
-      <button class="menu-item" data-edit="selectall"><span class="ico">▧</span><span class="item-label">Select All</span><span class="shortcut">Ctrl+A</span></button>
-      <button class="menu-item" data-edit="deselect"><span class="ico">↖</span><span class="item-label">Deselect</span><span class="shortcut">Esc</span></button>
-      <div class="separator"></div>
-      <button class="menu-item" data-edit="find"><span class="ico">⌕</span><span class="item-label">Find…</span><span class="shortcut">Ctrl+F</span></button>
-      <button class="menu-item" data-edit="replace"><span class="ico">⇄</span><span class="item-label">Find and Replace…</span><span class="shortcut">Ctrl+H</span></button>
+    <div class="row" style="margin-top:10px">
+      <button class="secondary" id="calc">Recalculate totals</button>
+      <button class="outline" id="clear">Clear all marks</button>
+      <span class="sub">Voice recognition requires a supported browser and microphone permission.</span>
     </div>
-  </div>
+    <div class="history" id="history" aria-live="polite"></div>
+  </section>
 
-  <div class="menu-wrap">
-    <button class="menu-button" id="insertButton" aria-haspopup="true" aria-expanded="false">Insert</button>
-    <div class="dropdown" id="insertMenu" role="menu" aria-label="Insert menu">
-      <button class="menu-item" data-insert="text"><span class="ico">T</span><span class="item-label">Text…</span></button>
-      <button class="menu-item" data-insert="image"><span class="ico">▧</span><span class="item-label">Image / Photo…</span></button>
-      <button class="menu-item" data-insert="logo"><span class="ico">✦</span><span class="item-label">School Logo</span></button>
-      <div class="separator"></div>
-      <div class="has-submenu">
-        <button class="menu-item"><span class="ico">□</span><span class="item-label">Shape</span><span class="arrow">›</span></button>
-        <div class="submenu">
-          <button class="menu-item" data-insert="rectangle"><span class="ico">▭</span><span class="item-label">Rectangle</span></button>
-          <button class="menu-item" data-insert="circle"><span class="ico">○</span><span class="item-label">Circle</span></button>
-          <button class="menu-item" data-insert="line"><span class="ico">／</span><span class="item-label">Line</span></button>
-        </div>
-      </div>
-      <button class="menu-item" data-insert="barcode"><span class="ico">▥</span><span class="item-label">Barcode</span></button>
-      <button class="menu-item" data-insert="qrcode"><span class="ico">▦</span><span class="item-label">QR Code Placeholder</span></button>
-      <div class="separator"></div>
-      <button class="menu-item" data-insert="delete"><span class="ico">⌫</span><span class="item-label">Delete Selected Object</span><span class="shortcut">Del</span></button>
+  <section class="panel">
+    <h2>Overall result / மொத்த மதிப்பெண்</h2>
+    <div class="metrics">
+      <div class="metric"><span>Part I / பகுதி I</span><strong id="m1">0/15</strong></div>
+      <div class="metric"><span>Part II / பகுதி II</span><strong id="m2">0/18</strong></div>
+      <div class="metric"><span>Part III / பகுதி III</span><strong id="m3">0/18</strong></div>
+      <div class="metric"><span>Part IV / பகுதி IV</span><strong id="m4">0/25</strong></div>
+      <div class="metric"><span>Part V / பகுதி V</span><strong id="m5">0/24</strong></div>
+      <div class="metric"><span>Grand Total</span><strong id="grand">0/100</strong></div>
     </div>
-  </div>
+  </section>
 
-<div class="menu-wrap"><button class="menu-button" id="viewButton" aria-haspopup="true" aria-expanded="false">View</button><div class="dropdown" id="viewMenu" role="menu" aria-label="View menu"><button class="menu-item" data-extra-menu="view" data-extra-action="zoomIn"><span class="ico">•</span><span class="item-label">Zoom In</span></button><button class="menu-item" data-extra-menu="view" data-extra-action="zoomOut"><span class="ico">•</span><span class="item-label">Zoom Out</span></button><button class="menu-item" data-extra-menu="view" data-extra-action="fitCard"><span class="ico">•</span><span class="item-label">Fit Card to Workspace</span></button><button class="menu-item" data-extra-menu="view" data-extra-action="grid"><span class="ico">•</span><span class="item-label">Show Grid</span></button><button class="menu-item" data-extra-menu="view" data-extra-action="rulers"><span class="ico">•</span><span class="item-label">Show Rulers</span></button><button class="menu-item" data-extra-menu="view" data-extra-action="guides"><span class="ico">•</span><span class="item-label">Show Guides</span></button></div></div>
-<div class="menu-wrap"><button class="menu-button" id="arrangeButton" aria-haspopup="true" aria-expanded="false">Arrange</button><div class="dropdown" id="arrangeMenu" role="menu" aria-label="Arrange menu"><button class="menu-item" data-extra-menu="arrange" data-extra-action="alignLeft"><span class="ico">•</span><span class="item-label">Align Left</span></button><button class="menu-item" data-extra-menu="arrange" data-extra-action="alignCenter"><span class="ico">•</span><span class="item-label">Align Centre</span></button><button class="menu-item" data-extra-menu="arrange" data-extra-action="alignRight"><span class="ico">•</span><span class="item-label">Align Right</span></button><button class="menu-item" data-extra-menu="arrange" data-extra-action="alignTop"><span class="ico">•</span><span class="item-label">Align Top</span></button><button class="menu-item" data-extra-menu="arrange" data-extra-action="alignMiddle"><span class="ico">•</span><span class="item-label">Align Middle</span></button><button class="menu-item" data-extra-menu="arrange" data-extra-action="alignBottom"><span class="ico">•</span><span class="item-label">Align Bottom</span></button><button class="menu-item" data-extra-menu="arrange" data-extra-action="group"><span class="ico">•</span><span class="item-label">Group Objects</span></button><button class="menu-item" data-extra-menu="arrange" data-extra-action="ungroup"><span class="ico">•</span><span class="item-label">Ungroup Objects</span></button><button class="menu-item" data-extra-menu="arrange" data-extra-action="lock"><span class="ico">•</span><span class="item-label">Lock / Unlock Object</span></button></div></div>
-<div class="menu-wrap"><button class="menu-button" id="dataButton" aria-haspopup="true" aria-expanded="false">Data</button><div class="dropdown" id="dataMenu" role="menu" aria-label="Data menu"><button class="menu-item" data-extra-menu="data" data-extra-action="importCSV"><span class="ico">•</span><span class="item-label">Import Student CSV…</span></button><button class="menu-item" data-extra-menu="data" data-extra-action="manageFields"><span class="ico">•</span><span class="item-label">Manage Student Fields</span></button><button class="menu-item" data-extra-menu="data" data-extra-action="mapFields"><span class="ico">•</span><span class="item-label">Map Data Fields</span></button><button class="menu-item" data-extra-menu="data" data-extra-action="previewRecords"><span class="ico">•</span><span class="item-label">Preview Student Records</span></button><button class="menu-item" data-extra-menu="data" data-extra-action="mergeFields"><span class="ico">•</span><span class="item-label">Insert Data Field</span></button></div></div>
-<div class="menu-wrap"><button class="menu-button" id="cardButton" aria-haspopup="true" aria-expanded="false">Card</button><div class="dropdown" id="cardMenu" role="menu" aria-label="Card menu"><button class="menu-item" data-extra-menu="card" data-extra-action="frontSide"><span class="ico">•</span><span class="item-label">Edit Front Side</span></button><button class="menu-item" data-extra-menu="card" data-extra-action="backSide"><span class="ico">•</span><span class="item-label">Edit Back Side</span></button><button class="menu-item" data-extra-menu="card" data-extra-action="orientation"><span class="ico">•</span><span class="item-label">Card Orientation</span></button><button class="menu-item" data-extra-menu="card" data-extra-action="dimensions"><span class="ico">•</span><span class="item-label">Card Dimensions…</span></button><button class="menu-item" data-extra-menu="card" data-extra-action="background"><span class="ico">•</span><span class="item-label">Card Background…</span></button><button class="menu-item" data-extra-menu="card" data-extra-action="duplicateSide"><span class="ico">•</span><span class="item-label">Duplicate Side</span></button></div></div>
-<div class="menu-wrap"><button class="menu-button" id="toolsButton" aria-haspopup="true" aria-expanded="false">Tools</button><div class="dropdown" id="toolsMenu" role="menu" aria-label="Tools menu"><button class="menu-item" data-extra-menu="tools" data-extra-action="photo"><span class="ico">•</span><span class="item-label">Photo Tools</span></button><button class="menu-item" data-extra-menu="tools" data-extra-action="qr"><span class="ico">•</span><span class="item-label">QR Code Generator</span></button><button class="menu-item" data-extra-menu="tools" data-extra-action="barcode"><span class="ico">•</span><span class="item-label">Barcode Generator</span></button><button class="menu-item" data-extra-menu="tools" data-extra-action="image"><span class="ico">•</span><span class="item-label">Image Tools</span></button><button class="menu-item" data-extra-menu="tools" data-extra-action="batch"><span class="ico">•</span><span class="item-label">Batch Card Generation</span></button></div></div>
-<div class="menu-wrap"><button class="menu-button" id="windowButton" aria-haspopup="true" aria-expanded="false">Window</button><div class="dropdown" id="windowMenu" role="menu" aria-label="Window menu"><button class="menu-item" data-extra-menu="window" data-extra-action="workspace"><span class="ico">•</span><span class="item-label">Templates Workspace</span></button><button class="menu-item" data-extra-menu="window" data-extra-action="designer"><span class="ico">•</span><span class="item-label">Card Designer</span></button><button class="menu-item" data-extra-menu="window" data-extra-action="students"><span class="ico">•</span><span class="item-label">Student Manager</span></button><button class="menu-item" data-extra-menu="window" data-extra-action="printStudio"><span class="ico">•</span><span class="item-label">Print Studio</span></button><button class="menu-item" data-extra-menu="window" data-extra-action="resetLayout"><span class="ico">•</span><span class="item-label">Reset Workspace Layout</span></button></div></div>
-  <div class="menu-wrap">
-    <button class="menu-button" id="formatButton" aria-haspopup="true" aria-expanded="false">Format</button>
-    <div class="dropdown" id="formatMenu" role="menu" aria-label="Format menu">
-      <button class="menu-item" data-format="bold"><span class="ico">B</span><span class="item-label">Bold</span><span class="shortcut">Ctrl+B</span></button>
-      <button class="menu-item" data-format="italic"><span class="ico"><i>I</i></span><span class="item-label">Italic</span><span class="shortcut">Ctrl+I</span></button>
-      <button class="menu-item" data-format="underline"><span class="ico"><u>U</u></span><span class="item-label">Underline</span><span class="shortcut">Ctrl+U</span></button>
-      <div class="separator"></div>
-      <button class="menu-item" data-format="font"><span class="ico">Aa</span><span class="item-label">Font Size…</span></button>
-      <button class="menu-item" data-format="color"><span class="ico">◉</span><span class="item-label">Text Colour…</span></button>
-      <div class="separator"></div>
-      <button class="menu-item" data-format="alignleft"><span class="ico">☰</span><span class="item-label">Align Left</span></button>
-      <button class="menu-item" data-format="aligncenter"><span class="ico">≡</span><span class="item-label">Align Center</span></button>
-      <button class="menu-item" data-format="alignright"><span class="ico">☷</span><span class="item-label">Align Right</span></button>
-      <div class="separator"></div>
-      <button class="menu-item" data-format="front"><span class="ico">⇧</span><span class="item-label">Bring to Front</span></button>
-      <button class="menu-item" data-format="back"><span class="ico">⇩</span><span class="item-label">Send to Back</span></button>
-    </div>
-  </div>
-
-  <div class="menu-wrap">
-    <button class="menu-button" id="helpButton" aria-haspopup="true" aria-expanded="false">Help</button>
-    <div class="dropdown" id="helpMenu" role="menu" aria-label="Help menu">
-      <button class="menu-item" data-help="gettingstarted"><span class="ico">⌂</span><span class="item-label">Getting Started</span></button>
-      <button class="menu-item" data-help="shortcuts"><span class="ico">⌨</span><span class="item-label">Keyboard Shortcuts</span></button>
-      <button class="menu-item" data-help="templates"><span class="ico">▣</span><span class="item-label">Working with Templates</span></button>
-      <button class="menu-item" data-help="designer"><span class="ico">✎</span><span class="item-label">Card Designer Guide</span></button>
-      <div class="separator"></div>
-      <button class="menu-item" data-help="about"><span class="ico">ⓘ</span><span class="item-label">About ID Card Studio</span></button>
-    </div>
-  </div>
-</nav>
-<section class="format-ribbon" aria-label="Permanent formatting ribbon">
- <div class="ribbon-group"><div class="ribbon-label">Text Style</div><div class="ribbon-controls">
-  <button class="ribbon-btn" data-format="bold" title="Bold"><b>B</b></button><button class="ribbon-btn" data-format="italic" title="Italic"><i>I</i></button><button class="ribbon-btn" data-format="underline" title="Underline"><u>U</u></button>
-  <select id="ribbonFontSize" aria-label="Font size"><option>10</option><option selected>12</option><option>14</option><option>16</option><option>18</option><option>20</option><option>24</option><option>28</option><option>32</option><option>36</option><option>48</option></select>
-  <label class="ribbon-color">A <input id="ribbonTextColor" type="color" value="#20352a" aria-label="Text colour"></label>
- </div></div><div class="ribbon-divider"></div>
- <div class="ribbon-group"><div class="ribbon-label">Paragraph</div><div class="ribbon-controls">
-  <button class="ribbon-btn" data-format="alignleft" title="Align Left">☰</button><button class="ribbon-btn" data-format="aligncenter" title="Align Centre">≡</button><button class="ribbon-btn" data-format="alignright" title="Align Right">☷</button>
- </div></div><div class="ribbon-divider"></div>
- <div class="ribbon-group"><div class="ribbon-label">Arrange</div><div class="ribbon-controls">
-  <button class="ribbon-btn" data-format="front" title="Bring to Front">⇧</button><button class="ribbon-btn" data-format="back" title="Send to Back">⇩</button>
- </div></div><div class="ribbon-hint">Select an object to format</div>
-</section>
-<main class="template-layout">
- <aside class="side-nav">
-  <div class="nav-heading">Workspace</div>
-  <button class="nav-link"><span>⌂</span> Dashboard</button>
-  <button class="nav-link active"><span>▣</span> Templates</button>
-  <button class="nav-link"><span>♟</span> Students</button>
-  <button class="nav-link"><span>✎</span> Card Designer</button>
-  <button class="nav-link"><span>▤</span> Print Studio</button>
-  <button class="nav-link"><span>⚙</span> Settings</button>
- </aside>
-
- <section class="gallery-panel">
-  <div class="gallery-head">
-   <div class="gallery-title"><span>▣</span> Templates</div>
-   <input class="template-search" id="templateSearch" placeholder="Search templates..." aria-label="Search templates">
-  </div>
-  <div class="category-tabs" id="categoryTabs">
-   <button class="category-tab active" data-category="All">All Templates</button>
-   <button class="category-tab" data-category="School">School</button>
-   <button class="category-tab" data-category="Student">Student</button>
-   <button class="category-tab" data-category="Staff">Staff</button>
-   <button class="category-tab" data-category="Visitor">Visitor</button>
-   <button class="category-tab" data-category="Event">Event</button>
-   <button class="category-tab" data-category="Library">Library</button>
-   <button class="category-tab" data-category="Transport">Transport</button>
-   <button class="category-tab" data-category="My Templates">My Templates</button>
-  </div>
-  <div class="template-grid" id="templateGrid">
-   <article class="template-card selected" data-id="school-student-v1" data-name="School Student (V1)" data-category="School Student" data-color="#087443">
-    <div class="id-preview" style="--card-color:#087443"><div class="id-band">Government<br>Higher Secondary School</div><div class="id-emblem">✦</div><div class="id-photo">♟</div><div class="id-tag">STUDENT ID CARD</div><div class="id-fields">Name : K. Kavitha<br>Class : X - A<br>Roll No : 1001</div><div class="id-barcode"></div></div>
-    <div class="template-name">School Student (V1)</div>
-   </article>
-   <article class="template-card" data-id="school-student-v2" data-name="School Student (V2)" data-category="School Student" data-color="#9b3154">
-    <div class="id-preview" style="--card-color:#9b3154"><div class="id-band">GHSS - Thagadur</div><div class="id-emblem">✦</div><div class="id-photo">♟</div><div class="id-tag">STUDENT ID CARD</div><div class="id-fields">Name : R. Arjun<br>Class : X - B<br>Roll No : 1002</div><div class="id-barcode"></div></div>
-    <div class="template-name">School Student (V2)</div>
-   </article>
-   <article class="template-card" data-id="staff-card" data-name="Staff ID Card" data-category="Staff" data-color="#5546a5">
-    <div class="id-preview" style="--card-color:#5546a5"><div class="id-band">GHSS - Thagadur</div><div class="id-emblem">✦</div><div class="id-photo">♟</div><div class="id-tag">STAFF ID CARD</div><div class="id-fields">Name : M. Ravi<br>Designation : PGT<br>Department : English</div><div class="id-barcode"></div></div>
-    <div class="template-name">Staff ID Card</div>
-   </article>
-   <article class="template-card" data-id="visitor-pass" data-name="Visitor Pass" data-category="Visitor" data-color="#159957">
-    <div class="id-preview" style="--card-color:#159957"><div class="id-band">GHSS - Thagadur</div><div class="id-emblem">✦</div><div class="id-photo">●</div><div class="id-tag">VISITOR PASS</div><div class="id-fields">Name : __________<br>Purpose : _________<br>Date : ___________</div><div class="id-barcode"></div></div>
-    <div class="template-name">Visitor Pass</div>
-   </article>
-   <article class="template-card" data-id="event-pass" data-name="Event Pass" data-category="Event" data-color="#7746a8">
-    <div class="id-preview" style="--card-color:#7746a8"><div class="id-band">GHSS - Thagadur</div><div class="id-emblem">✦</div><div class="id-photo">★</div><div class="id-tag">EVENT PASS</div><div class="id-fields">Event : ___________<br>Date : ____________<br>Entry : Authorized</div><div class="id-barcode"></div></div>
-    <div class="template-name">Event Pass</div>
-   </article>
-   <article class="template-card" data-id="library-card" data-name="Library Card" data-category="Library" data-color="#087b8d">
-    <div class="id-preview" style="--card-color:#087b8d"><div class="id-band">GHSS - Thagadur<br>LIBRARY CARD</div><div class="id-emblem">✦</div><div class="id-photo">▤</div><div class="id-tag">LIBRARY MEMBER</div><div class="id-fields">Name : K. Kavitha<br>Member No : L-1001<br>Valid Until : 2027</div><div class="id-barcode"></div></div>
-    <div class="template-name">Library Card</div>
-   </article>
-   <article class="template-card" data-id="transport-card" data-name="Transport Card" data-category="Transport" data-color="#d6a300">
-    <div class="id-preview" style="--card-color:#d6a300"><div class="id-band">GHSS - Thagadur<br>TRANSPORT CARD</div><div class="id-emblem">✦</div><div class="id-photo">▰</div><div class="id-tag">BUS PASS</div><div class="id-fields">Name : K. Kavitha<br>Route : Route 04<br>Stop : Thagadur</div><div class="id-barcode"></div></div>
-    <div class="template-name">Transport Card</div>
-   </article>
-   <article class="template-card" data-id="blank-design" data-name="Create Blank Design" data-category="My Templates" data-color="#087443">
-    <div class="blank-card"><span style="font-size:38px">＋</span><strong>Create Blank Design</strong><span class="small">Start from scratch</span></div>
-    <div class="template-name">Blank Design</div>
-   </article>
-  </div>
- </section>
-
- <aside class="preview-panel">
-  <div class="preview-title">Template Preview</div>
-  <div class="side-toggle">
-   <button class="active" id="frontTab">Front</button>
-   <button id="backTab">Back</button>
-  </div>
-  <div class="large-preview-wrap" id="largePreview">
-   <div class="id-preview" id="previewCard" style="--card-color:#087443"><div id="insertLayer" class="insert-layer"></div>
-    <div class="id-band" id="previewBand">Government<br>Higher Secondary School</div>
-    <div class="id-emblem">✦</div><div class="id-photo">♟</div>
-    <div class="id-tag" id="previewTag">STUDENT ID CARD</div>
-    <div class="id-fields" id="previewFields">Name : K. Kavitha<br>Class : X - A<br>Roll No : 1001</div>
-    <div class="id-barcode"></div>
-   </div>
-  </div>
-  <div class="preview-actions">
-   <button class="btn primary" id="useTemplate">✓ &nbsp;Use This Template</button>
-   <button class="btn" id="editTemplate">✎ &nbsp;Edit Template</button>
-   <button class="btn" id="duplicateTemplate">▢ &nbsp;Duplicate</button>
-  </div>
- </aside>
+  <section class="panel">
+    <h2>Question-wise marks / வினா வாரியான மதிப்பெண்கள்</h2>
+    <div class="note">Enter only the marks awarded for the student's attempted questions. For “answer any” groups, the calculator counts the highest permitted number of entered answers. Unattempted questions can remain blank; enter 0 only when you want to record an attempted question awarded zero.</div>
+    <div id="sections"></div>
+  </section>
+  <div class="sub" style="text-align:center;padding:4px 0">Standalone offline calculator. Voice recognition availability depends on browser support and may require an internet connection.</div>
 </main>
-<div class="bottom-status"><div class="status" id="status">Ready. Select a template to preview it, then choose Use This Template.</div></div>
-
-<div class="dialog-backdrop" id="dialogBackdrop">
- <section class="dialog" role="dialog" aria-modal="true" aria-labelledby="dialogTitle">
-  <h2 id="dialogTitle">File</h2><div id="dialogBody"></div>
-  <div class="dialog-actions" id="dialogActions"><button class="btn" id="cancelDialog">Close</button></div>
- </section>
-</div>
-<input type="file" id="fileInput" hidden>
-<input type="file" id="csvInput" accept=".csv,text/csv" hidden>
-<input type="file" id="jsonInput" accept=".json,application/json" hidden>
-<input type="file" id="insertImageInput" accept="image/*" hidden>
-
 <script>
-(() => {
-'use strict';
+const sections = [
+ {id:1,name:"Part I / பகுதி I",max:15,groups:[{label:"Questions 1–15 · 15 × 1 = 15",qs:Array.from({length:15},(_,i)=>[i+1,1,null])}]},
+ {id:2,name:"Part II / பகுதி II",max:18,groups:[
+  {label:"Division 1 · Answer any 4 · 4 × 2 = 8",choose:4,qs:Array.from({length:6},(_,i)=>[i+16,2,null])},
+  {label:"Division 2 · Answer any 5 · 5 × 2 = 10",choose:5,qs:Array.from({length:7},(_,i)=>[i+22,2,null])}
+ ]},
+ {id:3,name:"Part III / பகுதி III",max:18,groups:[
+  {label:"Division 1 · Answer any 2 · 2 × 3 = 6",choose:2,qs:Array.from({length:3},(_,i)=>[i+29,3,null])},
+  {label:"Division 2 · Answer any 2 · 2 × 3 = 6",choose:2,qs:Array.from({length:3},(_,i)=>[i+32,3,null])},
+  {label:"Division 3 · Answer any 2 · 2 × 3 = 6",choose:2,qs:Array.from({length:3},(_,i)=>[i+35,3,null])}
+ ]},
+ {id:4,name:"Part IV / பகுதி IV",max:25,groups:[{label:"Questions 38–42 · 5 × 5 = 25",qs:Array.from({length:5},(_,i)=>[i+38,5,null])}]},
+ {id:5,name:"Part V / பகுதி V",max:24,groups:[{label:"Questions 43–45 · 3 × 8 = 24",qs:Array.from({length:3},(_,i)=>[i+43,8,null])}]}
+];
+const marks = {};
 const $ = id => document.getElementById(id);
-const menu = $('fileMenu'), fileButton = $('fileButton'), status = $('status');
-const editMenu = $('editMenu'), editButton = $('editButton'), editArea = $('editTestArea');
-const insertMenu = $('insertMenu'), insertButton = $('insertButton'), insertLayer = $('insertLayer');
-const formatMenu = $('formatMenu'), formatButton = $('formatButton');
-const helpMenu = $('helpMenu'), helpButton = $('helpButton');
-const viewMenu = $('viewMenu'), viewButton = $('viewButton');
-const arrangeMenu = $('arrangeMenu'), arrangeButton = $('arrangeButton');
-const dataMenu = $('dataMenu'), dataButton = $('dataButton');
-const cardMenu = $('cardMenu'), cardButton = $('cardButton');
-const toolsMenu = $('toolsMenu'), toolsButton = $('toolsButton');
-const windowMenu = $('windowMenu'), windowButton = $('windowButton');
-const backdrop = $('dialogBackdrop'), dialogTitle = $('dialogTitle'), dialogBody = $('dialogBody'), dialogActions = $('dialogActions');
-const fileInput = $('fileInput'), csvInput = $('csvInput'), jsonInput = $('jsonInput');
-let project = freshProject(), currentName = 'Untitled Project', currentHandle = null, dirty = false;
-let pageSettings = {paper:'A4',orientation:'portrait',margin:10};
-let pendingJSONAction = null;
-
-function freshProject(){return {app:'ID Card Studio',formatVersion:1,name:'Untitled Project',students:[],templates:[],createdAt:new Date().toISOString(),updatedAt:new Date().toISOString()};}
-function setStatus(message){status.textContent=message;}
-function closeMenu(){menu.classList.remove('open');fileButton.setAttribute('aria-expanded','false');}
-function toggleMenu(){toggleOnlyMenu('file');}
-function showDialog(title,html,buttons){
- dialogTitle.textContent=title;dialogBody.innerHTML=html;dialogActions.innerHTML='';
- (buttons||[{label:'Close',className:'btn',action:closeDialog}]).forEach(b=>{
-  const el=document.createElement('button');el.className=b.className||'btn';el.textContent=b.label;el.addEventListener('click',b.action);dialogActions.appendChild(el);
- });
- backdrop.classList.add('show');
-}
-function closeDialog(){backdrop.classList.remove('show');}
-function askConfirm(title,message,onYes){
- showDialog(title,`<p>${escapeHTML(message)}</p>`,[
-  {label:'Cancel',className:'btn',action:closeDialog},
-  {label:'Continue',className:'btn primary',action:()=>{closeDialog();onYes();}}
- ]);
-}
-function escapeHTML(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
-function downloadBlob(blob,filename){
- const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1200);
-}
-function downloadJSON(data,filename){downloadBlob(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),filename);}
-function safeName(s){return (s||'ID-Card-Studio').replace(/[\\/:*?"<>|]+/g,'_').trim()||'ID-Card-Studio';}
-function markSaved(){dirty=false;project.updatedAt=new Date().toISOString();}
-function rememberProject(){let list=[];try{list=JSON.parse(localStorage.getItem('idcs_recent')||'[]')}catch{};list=list.filter(x=>x.name!==currentName);list.unshift({name:currentName,data:project,savedAt:new Date().toISOString()});localStorage.setItem('idcs_recent',JSON.stringify(list.slice(0,8)));}
-function saveDownload(name){if(typeof editArea!=='undefined'&&editArea)project.editText=editArea.innerText;if(typeof cardConfig!=='undefined')project.cardConfig=cardConfig;if(typeof selectedTemplate!=='undefined'&&selectedTemplate){project.selectedTemplate={...selectedTemplate};project.activeCardDesign={...selectedTemplate};}project.name=name;currentName=name;project.updatedAt=new Date().toISOString();downloadJSON(project,safeName(name)+'.idcs.json');markSaved();rememberProject();setStatus('Project saved as '+name+'.');}
-function saveProject(){if(currentHandle){saveDownload(currentName);return;}saveDownload(currentName==='Untitled Project'?'ID Card Studio Project':currentName);}
-function getRecent(){try{return JSON.parse(localStorage.getItem('idcs_recent')||'[]')}catch{return[]}}
-function loadProject(data,name){
- if(!data||data.app!=='ID Card Studio'||!Array.isArray(data.students))throw new Error('This file is not a valid ID Card Studio project.');
- project=data;cardConfig=data.cardConfig||cardConfig;currentName=name||data.name||'Imported Project';project.name=currentName;if(typeof restoreSavedTemplates==='function')restoreSavedTemplates();if(typeof editArea!=='undefined'&&editArea)editArea.innerText=project.editText||'Student Name: Sample Student\\nClass: X - A\\nSchool: ID Card Studio Demo';markSaved();rememberProject();setStatus('Opened project: '+currentName);
-}
-function guardUnsaved(next){if(dirty)askConfirm('Unsaved changes','There are unsaved changes. Continue and discard them?',next);else next();}
-function openProjectPicker(){guardUnsaved(()=>{pendingJSONAction='open';jsonInput.click();});}
-function newProject(){guardUnsaved(()=>{project=freshProject();currentName='Untitled Project';currentHandle=null;if(typeof editArea!=='undefined'&&editArea)editArea.innerText='Student Name: Sample Student\\nClass: X - A\\nSchool: ID Card Studio Demo';dirty=false;setStatus('New project created.');});}
-function promptSaveAs(){showDialog('Save Project As',`<div class="field"><label for="projectName">Project name</label><input id="projectName" value="${escapeHTML(currentName)}" autofocus></div>`,[
- {label:'Cancel',className:'btn',action:closeDialog},
- {label:'Save',className:'btn primary',action:()=>{const n=$('projectName').value.trim();if(!n){$('projectName').focus();return;}closeDialog();saveDownload(n);}}
-]);setTimeout(()=>$('projectName')?.focus(),30);}
-function parseCSV(text){
- const rows=[];let row=[],field='',quoted=false;
- for(let i=0;i<text.length;i++){const c=text[i],n=text[i+1];if(quoted){if(c==='"'&&n==='"'){field+='"';i++;}else if(c==='"')quoted=false;else field+=c;}else if(c==='"')quoted=true;else if(c===','){row.push(field);field='';}else if(c==='\n'){row.push(field);rows.push(row);row=[];field='';}else if(c!=='\r')field+=c;}
- if(field.length||row.length){row.push(field);rows.push(row);}
- if(!rows.length)return [];
- const headers=rows.shift().map(x=>x.trim());
- return rows.filter(r=>r.some(v=>v.trim())).map(r=>Object.fromEntries(headers.map((h,i)=>[h,r[i]??''])));
-}
-function csvEscape(v){const s=String(v??'');return /[",\n\r]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s;}
-function exportCSV(){const rows=project.students;if(!rows.length){showDialog('Export Student Data','<p>There are no student records to export yet. Import a CSV file first.</p>');return;}const headers=[...new Set(rows.flatMap(o=>Object.keys(o)))];const csv=[headers.map(csvEscape).join(','),...rows.map(o=>headers.map(h=>csvEscape(o[h])).join(','))].join('\r\n');downloadBlob(new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'}),safeName(currentName)+'-students.csv');setStatus('Student data exported as CSV.');}
-function importCSV(file){const reader=new FileReader();reader.onload=()=>{try{const rows=parseCSV(String(reader.result||''));if(!rows.length)throw new Error('No student rows were found.');project.students=rows;dirty=true;setStatus(rows.length+' student records imported. Save the project to keep the changes.');showDialog('Import complete',`<p>Successfully imported <b>${rows.length}</b> student records.</p><p class="small">Column headings from the CSV have been preserved.</p>`);}catch(e){showDialog('Import failed','<p>'+escapeHTML(e.message)+'</p>');}};reader.onerror=()=>showDialog('Import failed','<p>Could not read the selected file.</p>');reader.readAsText(file);}
-function importJSON(file,action){const reader=new FileReader();reader.onload=()=>{try{const data=JSON.parse(reader.result);if(action==='template'){if(!data||typeof data!=='object')throw new Error('Invalid template file.');project.templates.push(data);dirty=true;setStatus('Template imported. Save the project to keep it.');showDialog('Template imported','<p>The template data has been added to this project.</p>');}else{loadProject(data,data.name||file.name.replace(/\.json$/i,''));showDialog('Project opened','<p>Project <b>'+escapeHTML(currentName)+'</b> is now open.</p>');}}catch(e){showDialog('Import failed','<p>'+escapeHTML(e.message)+'</p>');}};reader.onerror=()=>showDialog('Import failed','<p>Could not read the selected file.</p>');reader.readAsText(file);}
-function exportProject(){project.name=currentName;project.cardConfig=cardConfig;downloadJSON(project,safeName(currentName)+'.idcs.json');setStatus('Project exported.');}
-function exportTemplate(){if(!project.templates.length){showDialog('Export Template','<p>No card templates are stored in this project yet.</p>');return;}downloadJSON(project.templates[project.templates.length-1],safeName(currentName)+'-template.json');setStatus('Latest template exported.');}
-function showRecent(){const list=getRecent();if(!list.length){showDialog('Recent Projects','<p>No recently saved projects are available in this browser yet.</p>');return;}const html='<p>Select a project saved in this browser.</p>'+list.map((x,i)=>`<button class="menu-item recent-choice" data-index="${i}"><span class="ico">◷</span><span class="item-label">${escapeHTML(x.name)}</span><span class="small">${new Date(x.savedAt).toLocaleDateString()}</span></button>`).join('');showDialog('Recent Projects',html,[{label:'Close',className:'btn',action:closeDialog}]);dialogBody.querySelectorAll('.recent-choice').forEach(b=>b.addEventListener('click',()=>{const item=list[Number(b.dataset.index)];guardUnsaved(()=>{project=item.data;currentName=item.name;markSaved();closeDialog();setStatus('Opened recent project: '+currentName);});}));}
-function pageSetup(){showDialog('Page Setup',`
- <div class="grid2">
-  <div class="field"><label for="paper">Paper size</label><select id="paper"><option>A4</option><option>A3</option><option>Letter</option><option>Custom</option></select></div>
-  <div class="field"><label for="orientation">Orientation</label><select id="orientation"><option value="portrait">Portrait</option><option value="landscape">Landscape</option></select></div>
- </div>
- <div class="field"><label for="margin">Margins (mm)</label><input id="margin" type="number" min="0" max="40" value="${pageSettings.margin}"></div>
- <p class="small">These settings are used by the print preview and print/PDF output in this test.</p>`,[
- {label:'Cancel',className:'btn',action:closeDialog},
- {label:'Apply',className:'btn primary',action:()=>{pageSettings={paper:$('paper').value,orientation:$('orientation').value,margin:Math.max(0,Math.min(40,Number($('margin').value)||0))};closeDialog();setStatus('Page setup updated: '+pageSettings.paper+', '+pageSettings.orientation+'.');}}
- ]);$('paper').value=pageSettings.paper;$('orientation').value=pageSettings.orientation;}
-function printDocument(previewOnly){
- const old=document.getElementById('printStyle');if(old)old.remove();
- const style=document.createElement('style');style.id='printStyle';style.textContent=`@page{size:${pageSettings.paper} ${pageSettings.orientation};margin:${pageSettings.margin}mm}@media print{body>*:not(#printRoot){display:none!important}#printRoot{display:block!important}}#printRoot{display:none}`;
- document.head.appendChild(style);
- let root=document.getElementById('printRoot');if(root)root.remove();root=document.createElement('div');root.id='printRoot';
- root.innerHTML=`<h2 style="font-family:Arial;color:#087443">ID Card Studio – ${escapeHTML(currentName)}</h2><p>Student records: ${project.students.length}</p><hr><p>This is the current project print summary. Card layouts will be printed here once the Card Designer module is connected.</p>`;
- document.body.appendChild(root);
- if(previewOnly){showDialog('Print Preview',`<p>Print preview summary for <b>${escapeHTML(currentName)}</b>.</p><div class="preview-sheet"><div class="paper"><b style="color:#087443">ID Card Studio</b><hr><p>Project: ${escapeHTML(currentName)}</p><p>Student records: ${project.students.length}</p><p>Paper: ${pageSettings.paper} (${pageSettings.orientation})</p><p>Margins: ${pageSettings.margin} mm</p><p class="small">Card artwork will appear here after the Card Designer is implemented.</p></div></div>`,[{label:'Close',className:'btn',action:()=>{closeDialog();root.remove();style.remove();}},{label:'Print',className:'btn primary',action:()=>{closeDialog();window.print();setTimeout(()=>{root.remove();style.remove();},1000);}}]);}
- else{window.print();setTimeout(()=>{root.remove();style.remove();},1500);}
-}
-function backup(){project.name=currentName;downloadJSON({backupType:'ID Card Studio Backup',backupVersion:1,createdAt:new Date().toISOString(),project},safeName(currentName)+'-backup.json');setStatus('Backup file created.');}
-function restorePicker(){guardUnsaved(()=>{pendingJSONAction='restore';jsonInput.click();});}
-function exitApp(){askConfirm('Exit ID Card Studio','This browser preview cannot close its own tab automatically. You can close the tab after saving your project.',()=>setStatus('Exit requested. Save your work and close this browser tab.'));}
-function runAction(action){
- closeMenu();
- switch(action){
- case 'new':newProject();break;
- case 'open':openProjectPicker();break;
- case 'save':saveProject();break;
- case 'saveas':promptSaveAs();break;
- case 'importstudents':csvInput.click();break;
- case 'importproject':pendingJSONAction='open';jsonInput.click();break;
- case 'importtemplate':pendingJSONAction='template';jsonInput.click();break;
- case 'exportproject':exportProject();break;
- case 'exportstudents':exportCSV();break;
- case 'exporttemplate':exportTemplate();break;
- case 'recent':showRecent();break;
- case 'pagesetup':pageSetup();break;
- case 'preview':printDocument(true);break;
- case 'print':printDocument(false);break;
- case 'pdf':showDialog('Export as PDF','<p>Choose <b>Save as PDF</b> as the destination in the system print dialog.</p><p class="small">The PDF output uses the current page setup. Actual ID card artwork will be connected when the designer module is built.</p>',[{label:'Cancel',className:'btn',action:closeDialog},{label:'Continue',className:'btn primary',action:()=>{closeDialog();printDocument(false);}}]);break;
- case 'backup':backup();break;
- case 'restore':restorePicker();break;
- case 'exit':exitApp();break;
- }
-}
-
-function openOnlyMenu(which){
- closeMenu();closeEditMenu();closeInsertMenu();
- const pairs={file:[menu,fileButton],edit:[editMenu,editButton],insert:[insertMenu,insertButton],format:[formatMenu,formatButton],help:[helpMenu,helpButton],view:[viewMenu,viewButton],arrange:[arrangeMenu,arrangeButton],data:[dataMenu,dataButton],card:[cardMenu,cardButton],tools:[toolsMenu,toolsButton],window:[windowMenu,windowButton]};
- const pair=pairs[which];if(!pair)return;
- pair[0].classList.add('open');pair[1].setAttribute('aria-expanded','true');
-}
-function toggleOnlyMenu(which){
- const pairs={file:[menu,fileButton],edit:[editMenu,editButton],insert:[insertMenu,insertButton],format:[formatMenu,formatButton],help:[helpMenu,helpButton],view:[viewMenu,viewButton],arrange:[arrangeMenu,arrangeButton],data:[dataMenu,dataButton],card:[cardMenu,cardButton],tools:[toolsMenu,toolsButton],window:[windowMenu,windowButton]};
- const pair=pairs[which];if(!pair)return;
- const wasOpen=pair[0].classList.contains('open');
- closeMenu();closeEditMenu();closeInsertMenu();closeFormatMenu();closeHelpMenu();closeExtraMenus();
- if(!wasOpen){pair[0].classList.add('open');pair[1].setAttribute('aria-expanded','true');}
-}
-fileButton.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();toggleOnlyMenu('file');});
-editButton.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();toggleOnlyMenu('edit');});
-insertButton.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();toggleOnlyMenu('insert');});
-formatButton.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();toggleOnlyMenu('format');});
-helpButton.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();toggleOnlyMenu('help');});
-viewButton.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();toggleOnlyMenu('view');});
-arrangeButton.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();toggleOnlyMenu('arrange');});
-dataButton.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();toggleOnlyMenu('data');});
-cardButton.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();toggleOnlyMenu('card');});
-toolsButton.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();toggleOnlyMenu('tools');});
-windowButton.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();toggleOnlyMenu('window');});
-menu.addEventListener('click',e=>{const b=e.target.closest('[data-action]');if(b)runAction(b.dataset.action);});
-editMenu.addEventListener('click',e=>{const b=e.target.closest('[data-edit]');if(b)editCommand(b.dataset.edit);});
-insertMenu.addEventListener('click',e=>{
- const sub=e.target.closest('.has-submenu > .menu-item');
- if(sub){e.preventDefault();e.stopPropagation();const wrap=sub.parentElement;wrap.classList.toggle('submenu-open');return;}
- const b=e.target.closest('[data-insert]');if(b)insertAction(b.dataset.insert);
-});
-document.addEventListener('click',e=>{
- if(!e.target.closest('.appbar')){closeMenu();closeEditMenu();closeInsertMenu();closeFormatMenu();closeHelpMenu();closeExtraMenus();}
-});
-document.addEventListener('keydown',e=>{
- if(e.key==='Escape'){closeMenu();closeEditMenu();closeInsertMenu();closeFormatMenu();closeHelpMenu();closeExtraMenus();}
-});
-$('cancelDialog').addEventListener('click',closeDialog);
-backdrop.addEventListener('click',e=>{if(e.target===backdrop)closeDialog();});
-csvInput.addEventListener('change',()=>{if(csvInput.files[0])importCSV(csvInput.files[0]);csvInput.value='';});
-jsonInput.addEventListener('change',()=>{if(jsonInput.files[0]){let action=pendingJSONAction||'open';if(action==='restore'){const f=jsonInput.files[0],r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);const p=d.project||d;if(!p||!Array.isArray(p.students))throw new Error('Backup file is not valid.');loadProject(p,p.name||'Restored Project');showDialog('Restore complete','<p>Project backup restored successfully.</p>');}catch(e){showDialog('Restore failed','<p>'+escapeHTML(e.message)+'</p>');}};r.readAsText(f);}else importJSON(jsonInput.files[0],action);}jsonInput.value='';pendingJSONAction=null;});
-window.addEventListener('beforeunload',e=>{if(dirty){e.preventDefault();e.returnValue='';}});
-
-// Edit menu prototype: commands operate on the editable sample area until Card Designer objects exist.
-function closeEditMenu(){editMenu.classList.remove('open');editButton.setAttribute('aria-expanded','false');}
-function closeFormatMenu(){formatMenu.classList.remove('open');formatButton.setAttribute('aria-expanded','false');}
-function closeHelpMenu(){helpMenu.classList.remove('open');helpButton.setAttribute('aria-expanded','false');}
-function closeExtraMenus(){viewMenu.classList.remove('open');viewButton.setAttribute('aria-expanded','false');arrangeMenu.classList.remove('open');arrangeButton.setAttribute('aria-expanded','false');dataMenu.classList.remove('open');dataButton.setAttribute('aria-expanded','false');cardMenu.classList.remove('open');cardButton.setAttribute('aria-expanded','false');toolsMenu.classList.remove('open');toolsButton.setAttribute('aria-expanded','false');windowMenu.classList.remove('open');windowButton.setAttribute('aria-expanded','false');}
-function toggleEditMenu(){toggleOnlyMenu('edit');}
-function focusEditArea(){editArea.focus();}
-function editCommand(cmd){
- closeMenu();closeEditMenu();
- if(cmd==='find'||cmd==='replace'){showFindDialog(cmd);return;}
- const active=document.activeElement;
- const inEditor=active===editArea||editArea.contains(active);
- if(!inEditor)focusEditArea();
- if(cmd==='selectall'){
-   const r=document.createRange();r.selectNodeContents(editArea);
-   const sel=window.getSelection();sel.removeAllRanges();sel.addRange(r);
-   setStatus('All text in the editable area selected.');return;
- }
- if(cmd==='deselect'){
-   window.getSelection().removeAllRanges();setStatus('Selection cleared.');return;
- }
- const map={undo:'undo',redo:'redo',cut:'cut',copy:'copy',paste:'paste',delete:'delete'};
- if(map[cmd]){
-   let ok=false;
-   try{ok=document.execCommand(map[cmd],false,null);}catch(e){}
-   if(cmd==='paste'&&!ok){
-     setStatus('Paste is restricted by this browser. Focus the editing area and use Ctrl+V, or paste using the context menu.');
-   }else if((cmd==='cut'||cmd==='copy')&&!window.getSelection().toString()){
-     setStatus('Select text in the editing area before using '+cmd+'.');
-   }else{
-     if(cmd==='cut'||cmd==='paste'||cmd==='delete'||cmd==='undo'||cmd==='redo')dirty=true;
-     setStatus(cmd.charAt(0).toUpperCase()+cmd.slice(1)+' completed in the editing area.');
-   }
- }
-}
-function showFindDialog(mode){
- const replace=mode==='replace';
- showDialog(replace?'Find and Replace':'Find',`
-  <div class="field"><label for="findText">Find</label><input id="findText" placeholder="Enter text to find"></div>
-  ${replace?'<div class="field"><label for="replaceText">Replace with</label><input id="replaceText" placeholder="Replacement text"></div>':''}
-  <p class="small">Searches the editable sample text in this menu test.</p>`,[
-   {label:'Cancel',className:'btn',action:closeDialog},
-   {label:replace?'Replace All':'Find Next',className:'btn primary',action:()=>{
-     const needle=$('findText').value;if(!needle){$('findText').focus();return;}
-     if(replace){
-       const replacement=$('replaceText').value;
-       const before=editArea.innerText;
-       const escaped=needle.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
-       const after=before.replace(new RegExp(escaped,'gi'),replacement);
-       if(after===before){setStatus('No matching text found.');}
-       else{editArea.innerText=after;dirty=true;setStatus('Matching text replaced in the test area.');}
-       closeDialog();
-     }else{
-       const text=editArea.innerText, lower=text.toLowerCase(), at=lower.indexOf(needle.toLowerCase());
-       if(at<0){setStatus('No matching text found.');closeDialog();return;}
-       const walker=document.createTreeWalker(editArea,NodeFilter.SHOW_TEXT);let node,offset=at;
-       while((node=walker.nextNode())){if(offset<=node.nodeValue.length){const r=document.createRange();r.setStart(node,offset);r.setEnd(node,Math.min(node.nodeValue.length,offset+needle.length));const sel=window.getSelection();sel.removeAllRanges();sel.addRange(r);focusEditArea();break;}offset-=node.nodeValue.length;}
-       setStatus('Found: '+needle);closeDialog();
-     }
-   }}
-  ]);
-}
-
-editMenu.addEventListener('click',e=>{const b=e.target.closest('[data-edit]');if(b)editCommand(b.dataset.edit);});
-editArea.addEventListener('input',()=>{dirty=true;project.editText=editArea.innerText;setStatus('Text changed. Use File > Save Project to save your changes.');});
-
-document.addEventListener('click',e=>{if(!e.target.closest('#editMenu')&&!e.target.closest('#editButton'))closeEditMenu();if(!e.target.closest('#insertMenu')&&!e.target.closest('#insertButton'))closeInsertMenu();});
-
-// Template gallery interactions (template artwork is a preview prototype; full designer comes later).
-const templateGrid=$('templateGrid'), searchBox=$('templateSearch');
-let activeCategory='All', selectedTemplate=null, previewSide='front';
-function cardData(card){
- return {id:card.dataset.id,name:card.dataset.name,category:card.dataset.category,color:card.dataset.color||'#087443',
-  band:card.querySelector('.id-band')?.innerHTML||'ID Card Studio',tag:card.querySelector('.id-tag')?.textContent||'ID CARD',
-  fields:card.querySelector('.id-fields')?.innerHTML||'Name : __________<br>Class : __________'};
-}
-function selectTemplate(card){
- if(!card)return;
- selectedTemplate=cardData(card);
- templateGrid.querySelectorAll('.template-card').forEach(c=>c.classList.toggle('selected',c===card));
- updateTemplatePreview();
-}
-function updateTemplatePreview(){
- if(!selectedTemplate)return;
- const t=selectedTemplate, card=$('previewCard');
- card.style.setProperty('--card-color',t.color);
- $('previewBand').innerHTML=previewSide==='front'?t.band:(t.backBand||'ID CARD STUDIO');
- $('previewTag').textContent=previewSide==='front'?t.tag:(t.backTag||'IMPORTANT INFORMATION');
- $('previewFields').innerHTML=previewSide==='front'?t.fields:(t.backFields||'Address : ___________<br>Phone : ____________<br>Emergency : ________');
- card.querySelector('.id-photo').style.display=previewSide==='front'?'grid':'none';
- card.querySelector('.id-emblem').style.display='grid';
- card.querySelector('.id-barcode').style.display='block';
-}
-function filterTemplates(){
- const q=searchBox.value.trim().toLowerCase();
- let visible=0;
- templateGrid.querySelectorAll('.template-card').forEach(card=>{
-  const category=card.dataset.category||'';
-  const categoryMatch=activeCategory==='All'||(activeCategory==='Student'?category.includes('Student'):activeCategory==='School'?category.includes('School')||category.includes('Student'):activeCategory==='My Templates'?category==='My Templates':category===activeCategory);
-  const textMatch=(card.dataset.name+' '+category).toLowerCase().includes(q);
-  card.hidden=!(categoryMatch&&textMatch);
-  if(!card.hidden)visible++;
- });
- let empty=templateGrid.querySelector('.empty-state');
- if(!visible&&!empty){empty=document.createElement('div');empty.className='empty-state';empty.textContent='No templates match your search.';templateGrid.appendChild(empty);}
- if(visible&&empty)empty.remove();
-}
-templateGrid.addEventListener('click',e=>{
- const card=e.target.closest('.template-card');if(!card)return;
- selectTemplate(card);
-});
-$('categoryTabs').addEventListener('click',e=>{
- const b=e.target.closest('[data-category]');if(!b)return;
- activeCategory=b.dataset.category;
- $('categoryTabs').querySelectorAll('.category-tab').forEach(x=>x.classList.toggle('active',x===b));
- filterTemplates();
-});
-searchBox.addEventListener('input',filterTemplates);
-$('frontTab').addEventListener('click',()=>{previewSide='front';$('frontTab').classList.add('active');$('backTab').classList.remove('active');updateTemplatePreview();renderInsertedObjects();});
-$('backTab').addEventListener('click',()=>{previewSide='back';$('backTab').classList.add('active');$('frontTab').classList.remove('active');updateTemplatePreview();});
-function persistTemplate(t){
- project.templates=project.templates||[];
- const i=project.templates.findIndex(x=>x.id===t.id);
- if(i>=0)project.templates[i]={...t};else project.templates.push({...t});
- dirty=true;
-}
-function applySelectedTemplate(){
- if(!selectedTemplate)return;
- project.selectedTemplate={...selectedTemplate};
- project.activeCardDesign={...selectedTemplate,front:{band:selectedTemplate.band,tag:selectedTemplate.tag,fields:selectedTemplate.fields},
- back:{band:selectedTemplate.backBand||'ID CARD STUDIO',tag:selectedTemplate.backTag||'INFORMATION',
- fields:selectedTemplate.backFields||'Address : ______<br>Phone : ______'}};
- persistTemplate(selectedTemplate);
- setStatus('Template "'+selectedTemplate.name+'" applied to this project. Save Project to keep it.');
-}
-$('useTemplate').addEventListener('click',applySelectedTemplate);
-
-$('editTemplate').addEventListener('click',()=>{
- if(!selectedTemplate)return;
- const t={...selectedTemplate};
- showDialog('Edit Template',`
- <div class="field"><label for="tplName">Template name</label><input id="tplName" value="${escapeHTML(t.name)}"></div>
- <div class="field"><label for="tplSchool">School / Header name</label><input id="tplSchool" value="${escapeHTML((t.band||'School Name').replace(/<br>/gi,' '))}"></div>
- <div class="field"><label for="tplTag">Card heading</label><input id="tplTag" value="${escapeHTML(t.tag||'STUDENT ID CARD')}"></div>
- <div class="grid2">
- <div class="field"><label for="tplStudent">Sample student name</label><input id="tplStudent" value="K. Kavitha"></div>
- <div class="field"><label for="tplClass">Class / Details</label><input id="tplClass" value="X - A"></div></div>
- <div class="grid2">
- <div class="field"><label for="tplColor">Theme colour</label><input id="tplColor" type="color" value="${/^#[0-9a-f]{6}$/i.test(t.color)?t.color:'#087443'}"></div>
- <div class="field"><label for="tplOrientation">Orientation</label><select id="tplOrientation"><option value="vertical">Vertical</option><option value="horizontal">Horizontal</option></select></div></div>
- <div class="field"><label for="tplBack">Back-side information</label><textarea id="tplBack" rows="3">${escapeHTML((t.backFields||'Address : ______\\nPhone : ______\\nEmergency : ______').replace(/<br>/gi,'\n'))}</textarea></div>
- <p class="small">Edit the template content, colour and orientation. Save the project to retain your changes.</p>`,
- [{label:'Cancel',className:'btn',action:closeDialog},{label:'Apply Changes',className:'btn primary',action:()=>{
- const nm=$('tplName').value.trim()||t.name, school=$('tplSchool').value.trim()||'School Name';
- selectedTemplate={...t,name:nm,band:escapeHTML(school).replace(/\\n/g,'<br>'),
- tag:$('tplTag').value.trim()||'ID CARD',
- fields:`Name : ${escapeHTML($('tplStudent').value)}<br>Class : ${escapeHTML($('tplClass').value)}<br>Roll No : 1001`,
- color:$('tplColor').value,orientation:$('tplOrientation').value,
- backFields:escapeHTML($('tplBack').value).replace(/\\n/g,'<br>')};
- const card=templateGrid.querySelector(`[data-id="${CSS.escape(selectedTemplate.id)}"]`);
- if(card){card.dataset.name=selectedTemplate.name;card.dataset.color=selectedTemplate.color;card.querySelector('.template-name').textContent=selectedTemplate.name;
- card.querySelector('.id-preview').style.setProperty('--card-color',selectedTemplate.color);
- card.querySelector('.id-band').innerHTML=selectedTemplate.band;card.querySelector('.id-tag').textContent=selectedTemplate.tag;card.querySelector('.id-fields').innerHTML=selectedTemplate.fields;}
- updateTemplatePreview();persistTemplate(selectedTemplate);closeDialog();setStatus('Template updated. Save Project to retain changes.');
- }}]);
- $('tplOrientation').value=t.orientation||'vertical';
-});
-
-$('duplicateTemplate').addEventListener('click',()=>{
- if(!selectedTemplate)return;
- const t={...selectedTemplate,id:'custom-'+Date.now(),name:selectedTemplate.name+' (Copy)',category:'My Templates'};
- const card=document.createElement('article');card.className='template-card';
- card.dataset.id=t.id;card.dataset.name=t.name;card.dataset.category=t.category;card.dataset.color=t.color;
- card.innerHTML=`<div class="id-preview" style="--card-color:${t.color}"><div class="id-band">${t.band}</div><div class="id-emblem">✦</div><div class="id-photo">♟</div><div class="id-tag">${escapeHTML(t.tag)}</div><div class="id-fields">${t.fields}</div><div class="id-barcode"></div></div><div class="template-name">${escapeHTML(t.name)}</div>`;
- templateGrid.insertBefore(card,templateGrid.lastElementChild);persistTemplate(t);selectTemplate(card);
- activeCategory='My Templates';$('categoryTabs').querySelectorAll('.category-tab').forEach(x=>x.classList.toggle('active',x.dataset.category==='My Templates'));filterTemplates();
- setStatus('Duplicated into My Templates. Save Project to retain it.');
-});
-function createBlankTemplate(){
- const t={id:'blank-'+Date.now(),name:'My Blank Design',category:'My Templates',color:'#087443',orientation:'vertical',
- band:'School Name',tag:'STUDENT ID CARD',fields:'Name : __________<br>Class : __________<br>Roll No : __________',
- backFields:'Address : __________<br>Phone : __________<br>Emergency : __________'};
- const card=document.createElement('article');card.className='template-card';
- card.dataset.id=t.id;card.dataset.name=t.name;card.dataset.category=t.category;card.dataset.color=t.color;
- card.innerHTML=`<div class="id-preview" style="--card-color:${t.color}"><div class="id-band">${t.band}</div><div class="id-emblem">✦</div><div class="id-photo">♟</div><div class="id-tag">${t.tag}</div><div class="id-fields">${t.fields}</div><div class="id-barcode"></div></div><div class="template-name">${t.name}</div>`;
- templateGrid.insertBefore(card,templateGrid.lastElementChild);persistTemplate(t);selectTemplate(card);
- activeCategory='My Templates';$('categoryTabs').querySelectorAll('.category-tab').forEach(x=>x.classList.toggle('active',x.dataset.category==='My Templates'));filterTemplates();
- setStatus('Blank template created. Choose Edit Template to customize it.');
-}
-templateGrid.querySelector('[data-id="blank-design"]')?.addEventListener('click',e=>{e.stopPropagation();createBlankTemplate();});
-
-// Insert menu: adds movable design objects to the selected template front or back.
-let selectedInsertedObject=null,dragObject=null,dragOffset={x:0,y:0};
-function closeInsertMenu(){insertMenu.classList.remove('open');insertButton.setAttribute('aria-expanded','false');}
-function toggleInsertMenu(){toggleOnlyMenu('insert');}
-function objectList(){
- if(!selectedTemplate)return [];
- selectedTemplate.objects=selectedTemplate.objects||{front:[],back:[]};
- const side=previewSide==='front'?'front':'back';
- selectedTemplate.objects[side]=selectedTemplate.objects[side]||[];
- return selectedTemplate.objects[side];
-}
-function renderInsertedObjects(){
- insertLayer.innerHTML='';selectedInsertedObject=null;
- objectList().forEach((obj,index)=>{
-  let el;
-  if(obj.type==='image'){el=document.createElement('img');el.src=obj.src;el.alt='Inserted image';el.className='inserted-object inserted-image';}
-  else{el=document.createElement('div');el.className='inserted-object inserted-'+obj.type;
-   if(obj.type==='text')el.textContent=obj.text||'Text';
-   if(obj.type==='logo')el.textContent=obj.text||'✦';
-   if(obj.type==='barcode'){el.textContent=obj.text||'||||||||||||';el.style.background='repeating-linear-gradient(90deg,#111 0 2px,#fff 2px 4px)';el.style.color='transparent';}
-   if(obj.type==='qrcode'){el.innerHTML='<span class="qr-pattern">▦ ▪ ▦<br>▪ ▦ ▪<br>▦ ▪ ▦</span>';el.title=obj.text||'QR placeholder';}
-  }
-  el.dataset.objectIndex=index;if(obj.locked)el.classList.add('object-locked');
-  el.style.left=(obj.x??8)+'%';el.style.top=(obj.y??18)+'%';
-  if(obj.width)el.style.width=obj.width+'px';if(obj.height)el.style.height=obj.height+'px';
-  if(obj.color){el.style.color=obj.color;el.style.borderColor=obj.color;el.style.backgroundColor=obj.type==='text'?'transparent':obj.background||'transparent';}
-  if(obj.fontSize)el.style.fontSize=obj.fontSize+'px';
-  if(obj.fontWeight)el.style.fontWeight=obj.fontWeight;
-  if(obj.fontStyle)el.style.fontStyle=obj.fontStyle;
-  if(obj.textDecoration)el.style.textDecoration=obj.textDecoration;
-  if(obj.textAlign)el.style.textAlign=obj.textAlign;
-  el.addEventListener('pointerdown',e=>{
-   e.preventDefault();e.stopPropagation();selectInsertedObject(el);if(obj.locked){setStatus('This object is locked. Unlock it from Arrange.');return;}
-   const rect=insertLayer.getBoundingClientRect();const r=el.getBoundingClientRect();
-   dragObject={el,obj,rect};dragOffset={x:e.clientX-r.left,y:e.clientY-r.top};
-   el.setPointerCapture?.(e.pointerId);
+function build(){
+ const root=$("sections"); root.innerHTML="";
+ sections.forEach(s=>{
+  const box=document.createElement("div");box.className="section";
+  box.innerHTML=`<div class="section-head"><strong>${s.name}</strong><span class="total" id="st${s.id}">0 / ${s.max}</span></div>`;
+  s.groups.forEach((g,gi)=>{
+   const gl=document.createElement("div");gl.className="group-label";gl.textContent=g.label;box.appendChild(gl);
+   const grid=document.createElement("div");grid.className="qgrid";
+   g.qs.forEach(([q,max])=>{
+    const card=document.createElement("div");card.className="qcard";card.id="card"+q;
+    card.innerHTML=`<label for="q${q}"><span>Q${q}</span><small>Max ${max}</small></label><input id="q${q}" type="number" min="0" max="${max}" step="0.5" inputmode="decimal" placeholder="—" aria-label="Question ${q} mark" />`;
+    const input=card.querySelector("input");input.addEventListener("input",()=>{if(input.value===""){delete marks[q];}else{const value=Number(input.value);if(value>max){input.setCustomValidity(`Maximum mark for Q${q} is ${max}.`);input.reportValidity();input.value=max;input.setCustomValidity("");marks[q]=max;}else if(value<0){input.value=0;marks[q]=0;}else{input.setCustomValidity("");marks[q]=value;}}update();});
+    grid.appendChild(card);
+   });
+   box.appendChild(grid);
   });
-  el.addEventListener('pointermove',e=>{
-   if(!dragObject||dragObject.el!==el)return;
-   const x=Math.max(0,Math.min(100,(e.clientX-dragObject.rect.left-dragOffset.x)/dragObject.rect.width*100));
-   const y=Math.max(0,Math.min(100,(e.clientY-dragObject.rect.top-dragOffset.y)/dragObject.rect.height*100));
-   obj.x=x;obj.y=y;el.style.left=x+'%';el.style.top=y+'%';
-  });
-  el.addEventListener('pointerup',()=>{if(dragObject?.el===el){dragObject=null;dirty=true;project.templates=project.templates||[];setStatus('Object moved. Save Project to keep the change.');}});
-  insertLayer.appendChild(el);
+  root.appendChild(box);
  });
+ update();
 }
-function selectInsertedObject(el){
- insertLayer.querySelectorAll('.inserted-object').forEach(x=>x.classList.toggle('active',x===el));
- selectedInsertedObject=el;
+function groupScore(g){
+ const vals=g.qs.map(([q,max])=>({q,max,v:marks[q]})).filter(x=>Number.isFinite(x.v));
+ if(g.choose){return vals.sort((a,b)=>b.v-a.v).slice(0,g.choose).reduce((a,x)=>a+x.v,0);}
+ return vals.reduce((a,x)=>a+x.v,0);
 }
-function addInsertedObject(obj){
- if(!selectedTemplate){setStatus('Select a template first.');return;}
- const list=objectList();list.push({x:8,y:20,...obj});
- dirty=true;renderInsertedObjects();const el=insertLayer.lastElementChild;if(el)selectInsertedObject(el);
- setStatus(obj.type+' added to '+previewSide+' side. Drag it to position it; save the project to keep it.');
-}
-function insertTextDialog(){
- showDialog('Insert Text',`<div class="field"><label for="insertTextValue">Text</label><textarea id="insertTextValue" rows="3" placeholder="Enter text to place on the card"></textarea></div>
- <div class="grid2"><div class="field"><label for="insertTextSize">Font size (px)</label><input id="insertTextSize" type="number" min="6" max="48" value="12"></div>
- <div class="field"><label for="insertTextColor">Text colour</label><input id="insertTextColor" type="color" value="#20352a"></div></div>`,
- [{label:'Cancel',className:'btn',action:closeDialog},{label:'Insert',className:'btn primary',action:()=>{
-  const text=$('insertTextValue').value.trim();if(!text){$('insertTextValue').focus();return;}
-  const obj={type:'text',text,fontSize:Math.max(6,Math.min(48,Number($('insertTextSize').value)||12)),color:$('insertTextColor').value};
-  closeDialog();addInsertedObject(obj);
- }}]);
-}
-
-function getSelectedObject(){
- if(!selectedInsertedObject)return null;
- const index=Number(selectedInsertedObject.dataset.objectIndex);
- const list=objectList();
- return {obj:list[index],el:selectedInsertedObject,index,list};
-}
-function formatAction(action){
- closeFormatMenu();
- const selected=getSelectedObject();
- if(!selected||!selected.obj){setStatus('Select an inserted card object first to use Format.');return;}
- const {obj,el,index,list}=selected;
- if(['bold','italic','underline'].includes(action)){
-  const key=action==='bold'?'fontWeight':action==='italic'?'fontStyle':'textDecoration';
-  const cssKey=key==='fontWeight'?'fontWeight':key==='fontStyle'?'fontStyle':'textDecoration';
-  const on=key==='fontWeight'?(obj[key]!=='bold'):key==='fontStyle'?(obj[key]!=='italic'):(obj[key]!=='underline');
-  obj[key]=on?(key==='fontWeight'?'bold':key==='fontStyle'?'italic':'underline'):'normal';
-  el.style[cssKey]=obj[key];
- }else if(action==='font'||action==='color'){
-  const isFont=action==='font';
-  showDialog(isFont?'Font Size':'Text Colour',isFont?
-   `<div class="field"><label for="formatFontSize">Font size (px)</label><input id="formatFontSize" type="number" min="6" max="72" value="${Number(obj.fontSize)||12}"></div>`:
-   `<div class="field"><label for="formatTextColor">Text colour</label><input id="formatTextColor" type="color" value="${/^#[0-9a-f]{6}$/i.test(obj.color||'')?obj.color:'#20352a'}"></div>`,
-   [{label:'Cancel',className:'btn',action:closeDialog},{label:'Apply',className:'btn primary',action:()=>{
-    if(isFont){obj.fontSize=Math.max(6,Math.min(72,Number($('formatFontSize').value)||12));el.style.fontSize=obj.fontSize+'px';}
-    else{obj.color=$('formatTextColor').value;el.style.color=obj.color;}
-    dirty=true;closeDialog();setStatus('Formatting applied. Save Project to keep the change.');
-   }}]);return;
- }else if(action.startsWith('align')){
-  const value=action==='alignleft'?'left':action==='aligncenter'?'center':'right';
-  obj.textAlign=value;el.style.textAlign=value;
- }else if(action==='front'){
-  list.splice(index,1);list.push(obj);renderInsertedObjects();
-  selectedInsertedObject=insertLayer.lastElementChild; if(selectedInsertedObject)selectInsertedObject(selectedInsertedObject);
- }else if(action==='back'){
-  list.splice(index,1);list.unshift(obj);renderInsertedObjects();
-  selectedInsertedObject=insertLayer.firstElementChild; if(selectedInsertedObject)selectInsertedObject(selectedInsertedObject);
- }
- dirty=true;setStatus('Format applied. Save Project to keep the change.');
-}
-formatMenu.addEventListener('click',e=>{const b=e.target.closest('[data-format]');if(b)formatAction(b.dataset.format);});
-
-document.querySelector('.format-ribbon').addEventListener('click',e=>{const b=e.target.closest('[data-format]');if(b)formatAction(b.dataset.format);});
-$('ribbonFontSize').addEventListener('change',e=>{const x=getSelectedObject();if(!x||!x.obj){setStatus('Select an object before changing font size.');return;}x.obj.fontSize=Number(e.target.value);x.el.style.fontSize=e.target.value+'px';dirty=true;setStatus('Font size updated. Save Project to keep the change.');});
-$('ribbonTextColor').addEventListener('input',e=>{const x=getSelectedObject();if(!x||!x.obj){setStatus('Select an object before changing text colour.');return;}x.obj.color=e.target.value;x.el.style.color=e.target.value;dirty=true;setStatus('Text colour updated. Save Project to keep the change.');});
-
-function helpAction(topic){
- closeHelpMenu();
- const pages={
-  gettingstarted:['Getting Started','<ol><li>Choose a template from the Templates gallery.</li><li>Use <b>Edit Template</b> to change its basic details.</li><li>Use <b>Insert</b> to add text, photos, logos and shapes.</li><li>Drag inserted objects to position them on the card.</li><li>Use <b>File → Save Project</b> to save your work as a project file.</li></ol>'],
-  shortcuts:['Keyboard Shortcuts','<ul><li><b>Ctrl+N</b> — New Project</li><li><b>Ctrl+O</b> — Open Project</li><li><b>Ctrl+S</b> — Save Project</li><li><b>Ctrl+Shift+S</b> — Save Project As</li><li><b>Ctrl+P</b> — Print</li><li><b>Ctrl+Z / Ctrl+Y</b> — Undo / Redo in the Edit workspace</li><li><b>Esc</b> — Close an open menu or dialog</li></ul>'],
-  templates:['Working with Templates','<p>Browse or search the template gallery, select a card to preview its front and back, and use <b>Edit Template</b> or <b>Duplicate</b> to customize it. Use <b>Blank Design</b> to start from a simple layout.</p>'],
-  designer:['Card Designer Guide','<p>Select a template first. Switch between the front and back preview, then use <b>Insert</b> to add design elements. Select an inserted object to move it. Use <b>Format</b> to adjust supported text styling and layer order.</p><p class="small">Advanced photo tools, data binding and batch card production will be added in later modules.</p>'],
-  about:['About ID Card Studio','<p><b>ID Card Studio</b><br>Local school and student ID card design workspace.</p><p class="small">Prototype build — Emerald Green &amp; White theme. Project files are saved locally by downloading a project JSON file.</p>']
- };
- const item=pages[topic]||pages.about;
- showDialog(item[0],item[1],[{label:'Close',className:'btn primary',action:closeDialog}]);
-}
-helpMenu.addEventListener('click',e=>{const b=e.target.closest('[data-help]');if(b)helpAction(b.dataset.help);});
-
-
-
-let workspaceZoom=1, showDesignerGrid=false, showDesignerRulers=false, showDesignerGuides=false;
-let cardConfig={width:54,height:86,orientation:'portrait',background:'#ffffff'};
-let selectedStudentIndex=0;
-
-function setPreviewZoom(value){
- workspaceZoom=Math.max(.5,Math.min(2,Number(value)||1));
- $('previewCard').style.transform=`scale(${workspaceZoom})`;
- $('previewCard').style.transformOrigin='center center';
- setStatus('Preview zoom: '+Math.round(workspaceZoom*100)+'%.');
-}
-function applyViewFlags(){
- insertLayer.style.backgroundImage=showDesignerGrid?'linear-gradient(to right, #15995730 1px, transparent 1px),linear-gradient(to bottom, #15995730 1px, transparent 1px)':'none';
- insertLayer.style.backgroundSize='10% 10%';
- $('largePreview').classList.toggle('show-rulers',showDesignerRulers);
- $('largePreview').classList.toggle('show-guides',showDesignerGuides);
-}
-function selectedObjectOrWarn(){
- const x=getSelectedObject();
- if(!x||!x.obj){setStatus('Select an object on the card first.');return null;}
- return x;
-}
-function moveSelectedTo(prop,value){
- const x=selectedObjectOrWarn();if(!x)return;
- x.obj[prop]=value;x.el.style[prop==='x'?'left':'top']=value+'%';dirty=true;
- setStatus('Object position updated. Save Project to keep the change.');
-}
-function arrangeCommand(action){
- const x=selectedObjectOrWarn();if(!x)return;
- const {obj,el}=x;
- if(action==='alignLeft'){obj.x=0;el.style.left='0%';}
- else if(action==='alignCenter'){obj.x=50;el.style.left='50%';el.style.transform='translateX(-50%)';}
- else if(action==='alignRight'){obj.x=100;el.style.left='100%';el.style.transform='translateX(-100%)';}
- else if(action==='alignTop'){obj.y=0;el.style.top='0%';}
- else if(action==='alignMiddle'){obj.y=50;el.style.top='50%';el.style.transform='translateY(-50%)';}
- else if(action==='alignBottom'){obj.y=100;el.style.top='100%';el.style.transform='translateY(-100%)';}
- else if(action==='lock'){obj.locked=!obj.locked;el.classList.toggle('object-locked',!!obj.locked);setStatus(obj.locked?'Object locked.':'Object unlocked.');}
- else if(action==='group'||action==='ungroup'){
-  showDialog(action==='group'?'Group Objects':'Ungroup Objects',
-   '<p>'+ (action==='group'?'Grouping requires selecting two or more objects. Multi-selection is not yet enabled in this prototype.':'There are no grouped objects to ungroup yet.')+'</p>');
-  return;
- }
- dirty=true;
-}
-function showStudentManager(){
- const rows=project.students||[];
- const headers=[...new Set(rows.flatMap(r=>Object.keys(r)))];
- const table=rows.length?`<div style="max-height:280px;overflow:auto"><table class="data-table"><thead><tr><th>#</th>${headers.map(h=>`<th>${escapeHTML(h)}</th>`).join('')}<th>Action</th></tr></thead><tbody>${rows.map((r,i)=>`<tr><td>${i+1}</td>${headers.map(h=>`<td>${escapeHTML(r[h]??'')}</td>`).join('')}<td><button class="btn" data-student-delete="${i}">Delete</button></td></tr>`).join('')}</tbody></table></div>`:'<p>No student records yet. Add one or import a CSV using File → Import.</p>';
- showDialog('Student Manager',table+`
- <h3>Add Student</h3><div class="grid2"><div class="field"><label>Name</label><input id="newStudentName" placeholder="Student name"></div><div class="field"><label>Class</label><input id="newStudentClass" placeholder="Class / Section"></div><div class="field"><label>Register Number</label><input id="newStudentReg" placeholder="Register number"></div><div class="field"><label>Other detail</label><input id="newStudentOther" placeholder="Optional"></div></div>`,
- [{label:'Close',className:'btn',action:closeDialog},{label:'Add Student',className:'btn primary',action:()=>{
-  const name=$('newStudentName').value.trim();if(!name){$('newStudentName').focus();return;}
-  project.students=project.students||[];project.students.push({Name:name,Class:$('newStudentClass').value.trim(),RegisterNumber:$('newStudentReg').value.trim(),Other:$('newStudentOther').value.trim()});
-  dirty=true;closeDialog();setStatus('Student record added. Save Project to keep it.');showStudentManager();
- }}]);
- dialogBody.querySelectorAll('[data-student-delete]').forEach(b=>b.addEventListener('click',()=>{
-  project.students.splice(Number(b.dataset.studentDelete),1);dirty=true;closeDialog();showStudentManager();setStatus('Student record deleted.');
- }));
-}
-function showFieldMapper(){
- const headers=[...new Set((project.students||[]).flatMap(r=>Object.keys(r)))];
- if(!headers.length){showDialog('Data Field Mapping','<p>Import student records first using File → Import → Student Data (CSV), or add records in Data → Manage Student Fields.</p>');return;}
- showDialog('Insert Student Data Field',`<p>Choose a field from the first student record to place on the selected card side.</p><div class="field"><label>Student field</label><select id="dataField">${headers.map(h=>`<option value="${escapeHTML(h)}">${escapeHTML(h)}</option>`).join('')}</select></div><div class="field"><label>Preview value</label><input id="dataFieldPreview" readonly></div>`,
- [{label:'Cancel',className:'btn',action:closeDialog},{label:'Insert Field',className:'btn primary',action:()=>{
-  const key=$('dataField').value, value=(project.students[0]||{})[key]??`{{${key}}}`;
-  closeDialog();addInsertedObject({type:'text',text:String(value),dataField:key,fontSize:11,color:'#20352a'});setStatus('Field sample inserted. Batch data replacement will use the mapped field.');
- }}]);
- const refresh=()=>{$('dataFieldPreview').value=(project.students[0]||{})[$('dataField').value]??'';};
- $('dataField').addEventListener('change',refresh);refresh();
-}
-function showCardSetup(){
- showDialog('Card Setup',`<div class="grid2">
- <div class="field"><label>Width (mm)</label><input id="cardWidth" type="number" min="25" max="150" value="${cardConfig.width}"></div>
- <div class="field"><label>Height (mm)</label><input id="cardHeight" type="number" min="25" max="200" value="${cardConfig.height}"></div>
- <div class="field"><label>Orientation</label><select id="cardOrientation"><option value="portrait">Portrait</option><option value="landscape">Landscape</option></select></div>
- <div class="field"><label>Background</label><input id="cardBackground" type="color" value="${cardConfig.background}"></div></div>
- <p class="small">Dimensions update the live preview proportions. Standard ID-1 size is approximately 54 × 86 mm.</p>`,
- [{label:'Cancel',className:'btn',action:closeDialog},{label:'Apply',className:'btn primary',action:()=>{
-  let w=Math.max(25,Math.min(150,Number($('cardWidth').value)||54)),h=Math.max(25,Math.min(200,Number($('cardHeight').value)||86));
-  const orientation=$('cardOrientation').value;if(orientation==='landscape'&&w<h)[w,h]=[h,w];if(orientation==='portrait'&&w>h)[w,h]=[h,w];
-  cardConfig={width:w,height:h,orientation,background:$('cardBackground').value};
-  $('previewCard').style.aspectRatio=`${w}/${h}`;$('previewCard').style.background=cardConfig.background;
-  dirty=true;closeDialog();setStatus('Card dimensions and background updated.');
- }}]);
- $('cardOrientation').value=cardConfig.orientation;
-}
-function addToolObject(type){
- if(type==='qr'||type==='barcode'){
-  showDialog(type==='qr'?'QR Code Generator':'Barcode Generator',`<div class="field"><label>${type==='qr'?'Text or URL':'Code value'}</label><input id="toolCodeValue" placeholder="${type==='qr'?'https://example.com':'Student ID'}"></div><p class="small">${type==='qr'?'Adds a QR-style placeholder; a scannable QR encoder is not bundled in this offline prototype.':'Adds a barcode-style placeholder; a standards-compliant barcode encoder is not bundled in this offline prototype.'}</p>`,
-  [{label:'Cancel',className:'btn',action:closeDialog},{label:'Insert',className:'btn primary',action:()=>{const v=$('toolCodeValue').value.trim();if(!v){$('toolCodeValue').focus();return;}closeDialog();addInsertedObject({type:type==='qr'?'qrcode':'barcode',text:v,width:54,height:34});}}]);
- }else if(type==='photo'){
-  $('insertImageInput').click();
- }else if(type==='image'){
-  const x=selectedObjectOrWarn();if(!x)return;
-  showDialog('Image Size',`<div class="grid2"><div class="field"><label>Width (px)</label><input id="toolImgW" type="number" value="${x.obj.width||58}"></div><div class="field"><label>Height (px)</label><input id="toolImgH" type="number" value="${x.obj.height||68}"></div></div>`,
-  [{label:'Cancel',className:'btn',action:closeDialog},{label:'Apply',className:'btn primary',action:()=>{x.obj.width=Math.max(10,Number($('toolImgW').value)||58);x.obj.height=Math.max(10,Number($('toolImgH').value)||68);x.el.style.width=x.obj.width+'px';x.el.style.height=x.obj.height+'px';dirty=true;closeDialog();}}]);
- }
-}
-function batchGenerate(){
- if(!project.students?.length){showDialog('Batch Card Generation','<p>Import or add student records first.</p>');return;}
- const htmlDoc=`<!doctype html><html><head><meta charset="utf-8"><title>Student ID Cards</title><style>@page{size:A4;margin:10mm}.cards{display:grid;grid-template-columns:repeat(2,54mm);gap:5mm}.card{width:54mm;height:86mm;border:1px solid #888;box-sizing:border-box;padding:5mm;font:10pt Arial;page-break-inside:avoid}.school{background:#087443;color:white;padding:4mm;margin:-5mm -5mm 5mm}.photo{width:22mm;height:25mm;border:1px solid #aaa;margin:4mm auto}</style></head><body><div class="cards">${project.students.map((r,i)=>`<div class="card"><div class="school">${escapeHTML(selectedTemplate?.band?.replace(/<[^>]*>/g,' ')||'School Name')}</div><div class="photo"></div><b>${escapeHTML(r.Name||r.name||'')}</b><p>Class: ${escapeHTML(r.Class||r.class||'')}</p><p>Register No: ${escapeHTML(r.RegisterNumber||r['Register Number']||r.RollNo||'')}</p></div>`).join('')}</div><script>window.onload=()=>window.print()<\\/script></body></html>`;
- downloadBlob(new Blob([htmlDoc],{type:'text/html'}),'ID-Card-Batch-Preview.html');
- setStatus('Batch card print file generated. Open it and use Print / Save as PDF.');
-}
-function handleExtraMenu(group,action,title){
- closeMenu();closeEditMenu();closeInsertMenu();closeFormatMenu();closeHelpMenu();closeExtraMenus();
- if(group==='view'){
-  if(action==='zoomIn'){setPreviewZoom(workspaceZoom+.1);return;}
-  if(action==='zoomOut'){setPreviewZoom(workspaceZoom-.1);return;}
-  if(action==='fitCard'){setPreviewZoom(1);return;}
-  if(action==='grid'){showDesignerGrid=!showDesignerGrid;applyViewFlags();setStatus('Grid '+(showDesignerGrid?'shown':'hidden')+'.');return;}
-  if(action==='rulers'){showDesignerRulers=!showDesignerRulers;applyViewFlags();setStatus('Rulers '+(showDesignerRulers?'shown':'hidden')+'.');return;}
-  if(action==='guides'){showDesignerGuides=!showDesignerGuides;applyViewFlags();setStatus('Guides '+(showDesignerGuides?'shown':'hidden')+'.');return;}
- }
- if(group==='arrange'){arrangeCommand(action);return;}
- if(group==='data'){
-  if(action==='importCSV'){csvInput.click();return;}
-  if(action==='manageFields'||action==='previewRecords'){showStudentManager();return;}
-  if(action==='mapFields'||action==='mergeFields'){showFieldMapper();return;}
- }
- if(group==='card'){
-  if(action==='orientation'||action==='dimensions'||action==='background'){showCardSetup();return;}
-  if(action==='frontSide'){$('frontTab').click();setStatus('Front side selected.');return;}
-  if(action==='backSide'){$('backTab').click();setStatus('Back side selected.');return;}
-  if(action==='duplicateSide'){
-   if(!selectedTemplate)return;selectedTemplate.objects=selectedTemplate.objects||{front:[],back:[]};
-   selectedTemplate.objects[previewSide==='front'?'back':'front']=JSON.parse(JSON.stringify(objectList()));
-   dirty=true;setStatus('Current side objects duplicated to the opposite side.');return;
-  }
- }
- if(group==='tools'){
-  if(action==='photo'||action==='qr'||action==='barcode'||action==='image'){addToolObject(action);return;}
-  if(action==='batch'){batchGenerate();return;}
- }
- if(group==='window'){
-  const map={workspace:1,designer:3,students:2,printStudio:4};
-  if(action==='resetLayout'){document.querySelectorAll('.side-nav .nav-link').forEach((b,i)=>b.classList.toggle('active',i===1));setStatus('Workspace navigation reset to Templates.');return;}
-  const index=map[action];const nav=document.querySelectorAll('.side-nav .nav-link')[index];
-  if(nav){nav.click();setStatus(nav.textContent.trim()+' workspace selected.');return;}
- }
- showDialog(title||'Command','<p>This command is not available for the current selection.</p>');
-}
-document.querySelectorAll('[data-extra-menu]').forEach(btn=>btn.addEventListener('click',()=>{
- handleExtraMenu(btn.dataset.extraMenu,btn.dataset.extraAction,btn.querySelector('.item-label')?.textContent||'Command');
-}));
-
-function insertAction(action){
- closeInsertMenu();
- if(action==='text'){insertTextDialog();return;}
- if(action==='image'){$('insertImageInput').click();return;}
- if(action==='delete'){
-  if(!selectedInsertedObject){setStatus('Select an inserted object first.');return;}
-  const idx=Number(selectedInsertedObject.dataset.objectIndex);objectList().splice(idx,1);dirty=true;renderInsertedObjects();setStatus('Selected object deleted.');return;
- }
- if(action==='logo'){addInsertedObject({type:'logo',text:'✦',width:34,height:34});return;}
- if(['rectangle','circle','line','barcode','qrcode'].includes(action)){addInsertedObject({type:action});return;}
-}
-
-insertMenu.addEventListener('click',e=>{const b=e.target.closest('[data-insert]');if(b)insertAction(b.dataset.insert);});
-$('insertImageInput').addEventListener('change',()=>{
- const f=$('insertImageInput').files[0];$('insertImageInput').value='';if(!f)return;
- if(!f.type.startsWith('image/')){showDialog('Insert Image','<p>Please select an image file.</p>');return;}
- const reader=new FileReader();reader.onload=()=>addInsertedObject({type:'image',src:String(reader.result),width:58,height:68});
- reader.onerror=()=>showDialog('Insert Image','<p>Could not read this image.</p>');reader.readAsDataURL(f);
-});
-
-selectTemplate(templateGrid.querySelector('.template-card'));
-
-function restoreSavedTemplates(){
- (project.templates||[]).forEach(t=>{
- if(!t||!t.id||templateGrid.querySelector(`[data-id="${CSS.escape(t.id)}"]`))return;
- const c=document.createElement('article');c.className='template-card';c.dataset.id=t.id;c.dataset.name=t.name;c.dataset.category=t.category||'My Templates';c.dataset.color=t.color||'#087443';
- c.innerHTML=`<div class="id-preview" style="--card-color:${c.dataset.color}"><div class="id-band">${t.band||'School Name'}</div><div class="id-emblem">✦</div><div class="id-photo">♟</div><div class="id-tag">${escapeHTML(t.tag||'ID CARD')}</div><div class="id-fields">${t.fields||'Name : ______'}</div><div class="id-barcode"></div></div><div class="template-name">${escapeHTML(t.name||'Custom Template')}</div>`;
- templateGrid.insertBefore(c,templateGrid.lastElementChild);
+function update(){
+ let grand=0;
+ sections.forEach(s=>{
+  let sum=0;s.groups.forEach(g=>sum+=groupScore(g));
+  grand+=sum;$("st"+s.id).textContent=`${sum.toFixed( sum%1?1:0 )} / ${s.max}`;
+  $("m"+s.id).textContent=`${sum.toFixed(sum%1?1:0)}/${s.max}`;
  });
- if(project.selectedTemplate){const c=templateGrid.querySelector(`[data-id="${CSS.escape(project.selectedTemplate.id)}"]`);if(c)selectTemplate(c);}
+ $("grand").textContent=`${grand.toFixed(grand%1?1:0)}/100`;
+ document.querySelectorAll(".qcard").forEach(card=>{const inp=card.querySelector("input");card.classList.toggle("filled",inp.value!=="");});
 }
-
-
-
-document.addEventListener('keydown',e=>{
- const mod=e.ctrlKey||e.metaKey;
- const key=e.key.toLowerCase();
- const active=document.activeElement;
- const typingInField=active&&(active.tagName==='INPUT'||active.tagName==='TEXTAREA'||active.isContentEditable&&active!==editArea);
- if(e.key==='Escape'){
-   if(active===editArea){editCommand('deselect');}
-   else{closeMenu();closeEditMenu();closeDialog();}
-   return;
- }
- if(e.altKey&&e.key==='F4'){e.preventDefault();exitApp();return;}
- if(!mod||e.altKey)return;
-
- // File menu standard shortcuts.
- if(key==='n'){e.preventDefault();runAction('new');return;}
- if(key==='o'){e.preventDefault();runAction('open');return;}
- if(key==='s'){e.preventDefault();runAction(e.shiftKey?'saveas':'save');return;}
- if(key==='p'){e.preventDefault();runAction('print');return;}
-
- // Do not steal shortcuts while the user is typing in a dialog field.
- if(typingInField)return;
-
- // Edit menu standard shortcuts. Use the browser editing engine for undo/redo and clipboard.
- const commands={
-   z: e.shiftKey?'redo':'undo',
-   y:'redo',
-   x:'cut',
-   c:'copy',
-   v:'paste',
-   a:'selectall',
-   f:'find',
-   h:'replace'
- };
- const command=commands[key];
- if(command){
-   e.preventDefault();
-   editCommand(command);
- }
+function findQuestion(n){return sections.flatMap(s=>s.groups.flatMap(g=>g.qs)).find(q=>q[0]===n);}
+const enNums={zero:0,oh:0,one:1,two:2,three:3,four:4,five:5,six:6,seven:7,eight:8,nine:9,ten:10,eleven:11,twelve:12,thirteen:13,fourteen:14,fifteen:15,sixteen:16,seventeen:17,eighteen:18,nineteen:19,twenty:20,thirty:30,forty:40};
+const taNums={"பூஜ்ஜியம்":0,"பூஜ்யம்":0,"சுழியம்":0,"ஒன்று":1,"ஒரு":1,"ஒன்றரை":1.5,"இரண்டு":2,"இரண்டரை":2.5,"மூன்று":3,"மூன்றரை":3.5,"நான்கு":4,"ஐந்து":5,"ஆறு":6,"ஏழு":7,"எட்டு":8,"ஒன்பது":9,"பத்து":10,"பதினொன்று":11,"பன்னிரண்டு":12,"பதிமூன்று":13,"பதின்மூன்று":13,"பதினான்கு":14,"பதினைந்து":15,"பதினாறு":16,"பதினேழு":17,"பதினெட்டு":18,"பத்தொன்பது":19,"இருபது":20,"முப்பது":30,"நாற்பது":40};
+function wordNumber(t){
+ t=t.toLowerCase().trim();
+ if(/^\d+(\.\d+)?$/.test(t))return Number(t);
+ if(enNums[t]!==undefined)return enNums[t];
+ if(taNums[t]!==undefined)return taNums[t];
+ const parts=t.split(/[\s-]+/);
+ if(parts.length===2 && enNums[parts[0]]!==undefined && enNums[parts[1]]!==undefined)return enNums[parts[0]]+enNums[parts[1]];
+ return null;
+}
+function parseCommand(raw){
+ let t=raw.toLowerCase().replace(/[,:;.!?]/g," ").replace(/\s+/g," ").trim();
+ // English: question 12 five / q12 5 / question twelve five marks
+ let m=t.match(/(?:question|ques|q)\s*([0-9]+|[a-z-]+(?:\s+[a-z-]+)?)\s+(?:to\s+)?([0-9]+(?:\.\d+)?|[a-z]+(?:\s+[a-z]+)?)/i);
+ if(m){let q=wordNumber(m[1]),v=wordNumber(m[2]);if(q!==null&&v!==null)return {q, v};}
+ // Tamil: கேள்வி பன்னிரண்டு ஒரு மதிப்பெண் / வினா 12 1
+ m=t.match(/(?:கேள்வி|வினா)\s*([0-9]+|[\u0B80-\u0BFF]+)\s*([0-9]+(?:\.\d+)?|[\u0B80-\u0BFF]+)/);
+ if(m){let q=wordNumber(m[1]),v=wordNumber(m[2]);if(q!==null&&v!==null)return {q,v};}
+ // Flexible: question number 12 mark 5
+ m=t.match(/(?:question|q)\s*(?:number\s*)?(\d+).*?(?:mark|marks)\s*(\d+(?:\.\d+)?)/);
+ if(m)return {q:Number(m[1]),v:Number(m[2])};
+ return null;
+}
+function applyCommand(){
+ const raw=$("command").value;const parsed=parseCommand(raw);
+ if(!parsed){$("status").textContent="Could not identify both question number and mark. Try: Question 12, 1 mark.";return;}
+ const {q,v}=parsed,info=findQuestion(q);
+ if(!info){$("status").textContent=`Question ${q} is not in this paper.`;return;}
+ const max=info[1];
+ if(v<0||v>max){$("status").textContent=`Question ${q} allows 0 to ${max} mark(s). You said ${v}.`;return;}
+ marks[q]=v;$("q"+q).value=v;update();
+ $("status").textContent=`Recorded: Question ${q} = ${v} mark(s).`;
+ const h=document.createElement("div");h.textContent=`✓ Q${q} → ${v}/${max}`;$("history").prepend(h);
+ $("command").value="";
+}
+$("apply").addEventListener("click",applyCommand);
+$("command").addEventListener("keydown",e=>{if(e.key==="Enter")applyCommand();});
+$("calc").addEventListener("click",update);
+$("clear").addEventListener("click",()=>{if(!confirm("Clear all entered marks?"))return;Object.keys(marks).forEach(k=>delete marks[k]);document.querySelectorAll(".qcard input").forEach(i=>i.value="");$("history").innerHTML="";$("status").textContent="All marks cleared.";update();});
+let recognition=null,listening=false;
+const SpeechRecognition=window.SpeechRecognition||window.webkitSpeechRecognition;
+if(SpeechRecognition){
+ recognition=new SpeechRecognition();recognition.continuous=false;recognition.interimResults=false;
+ recognition.onresult=e=>{$("command").value=e.results[0][0].transcript;$("status").textContent="Recognised: "+e.results[0][0].transcript;applyCommand();};
+ recognition.onerror=e=>{$("status").textContent="Voice input error: "+e.error+". You can type the command instead.";};
+ recognition.onend=()=>{listening=false;$("mic").classList.remove("listening");$("mic").textContent="🎙";};
+}else{$("mic").disabled=true;$("status").textContent="Voice recognition is not supported in this browser. Use Chrome or Edge, or type commands.";}
+$("mic").addEventListener("click",()=>{
+ if(!recognition)return;
+ if(listening){recognition.stop();return;}
+ recognition.lang=$("language").value;listening=true;$("mic").classList.add("listening");$("mic").textContent="■";
+ $("status").textContent="Listening… speak one question and its mark.";
+ try{recognition.start();}catch(e){listening=false;$("mic").classList.remove("listening");$("mic").textContent="🎙";}
 });
-
-
-})();
+build();
 </script>
 </body>
 </html>
