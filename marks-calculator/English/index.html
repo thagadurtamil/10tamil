@@ -707,6 +707,46 @@ function jumpToQuestion(){
 $("questionJump").addEventListener("keydown",e=>{if(e.key==="Enter"){jumpToQuestion();e.target.blur();}});
 $("questionJump").addEventListener("change",jumpToQuestion);
 $("questionJump").addEventListener("blur",()=>{if(Number($("questionJump").value)!==currentQ)jumpToQuestion();});
+function autoAdvanceOnFullMark(){
+ if(pageEntryMode) return;
+ const raw=$("commonMark").value;
+ if(raw==="") return;
+ const value=Number(raw);
+ if(!Number.isFinite(value)) return;
+ if(part1EntryMode==="total"){
+  if(value===14){
+   part1EntryMode="normal";
+   currentQ=15;
+   showCurrentQuestion();
+   $("commonHint").textContent="Part I full marks (14/14) recorded. Automatically moved to Q15.";
+  }
+  return;
+ }
+ if(part1EntryMode==="single" && currentQ===1){
+  const info=findQuestion(1);
+  if(info && value===info[1]){
+   part1EntryMode="normal";
+   currentQ=2;
+   showCurrentQuestion();
+   $("commonHint").textContent="Full marks recorded. Automatically moved to Q2.";
+  }
+  return;
+ }
+ const info=findQuestion(currentQ);
+ if(info && value===info[1]){
+  const completedQ=currentQ;
+  if(currentQ<47){
+   currentQ++;
+   showCurrentQuestion();
+   $("commonHint").textContent=`Full marks for Q${completedQ} recorded. Automatically moved to Q${currentQ}.`;
+  }else{
+   pageEntryMode=true;
+   currentPage=1;
+   showCurrentQuestion();
+   $("commonHint").textContent="Full marks for Q47 recorded. Automatically moved to page-wise entry.";
+  }
+ }
+}
 function saveCommonMark(){
  const field=$("commonMark"), raw=field.value;
  if(pageEntryMode){
@@ -728,7 +768,9 @@ function saveCommonMark(){
    if(!Number.isFinite(total)||total<0||total>14){showAlert("Invalid Part I Total","Part I total must be from 0 to 14 marks.","error");$("commonHint").textContent="Enter a Part I total from 0 to 14.";return false;}
    part1Total=total;
   }
-  update();return true;
+  update();
+  autoAdvanceOnFullMark();
+  return true;
  }
  if(part1AggregateLocksQuestions() && currentQ<=14){currentQ=15;showCurrentQuestion();return false;}
  const info=findQuestion(currentQ), max=info[1];
@@ -738,7 +780,9 @@ function saveCommonMark(){
   if(!Number.isFinite(v)||v<0||v>max){showAlert("Invalid Question Mark",`Q${currentQ} accepts 0 to ${max} marks.`,"error");$("commonHint").textContent=`Enter a mark from 0 to ${max} for Q${currentQ}.`;return false;}
   marks[currentQ]=v;$("q"+currentQ).value=v;
  }
- update();return true;
+ update();
+ autoAdvanceOnFullMark();
+ return true;
 }
 function setCommonMarkValue(value){
  const field=$("commonMark");field.value=value;
@@ -760,7 +804,9 @@ function setCommonMarkValue(value){
    if(!Number.isFinite(n)||n<0||n>14){showAlert("Invalid Part I Total","Part I total must be from 0 to 14 marks.","error");$("commonHint").textContent="Part I total must be from 0 to 14.";field.value=String(part1Total??"");return;}
    part1Total=n;
   }
-  update();return;
+  update();
+  autoAdvanceOnFullMark();
+  return;
  }
  if(part1AggregateLocksQuestions() && currentQ<=14){currentQ=15;showCurrentQuestion();return;}
  if(currentQ<=14 && part1Total!==null){part1Total=null;if($("part1Total"))$("part1Total").value="";}
@@ -773,6 +819,7 @@ function setCommonMarkValue(value){
   field.value=String(marks[currentQ]??"");return;
  }
  marks[currentQ]=n;$("q"+currentQ).value=n;update();
+ autoAdvanceOnFullMark();
 }
 function setupSectionToggle(buttonId, panelId, showText, hideText){
  const btn=$(buttonId), panel=$(panelId);
