@@ -362,17 +362,22 @@ select,.command{padding:7px 8px;border-radius:8px;font-size:13px}
     </div>
   </section>
 
-  <section class="panel">
+  <div class="entry-section-controls" style="display:grid;grid-template-columns:1fr;gap:10px;margin:12px 0">
+    <button type="button" class="show-breakup-btn" id="toggleQuestionEntry" aria-expanded="false" aria-controls="questionEntryPanel">＋ &nbsp; Show Question-wise Marks Entry</button>
+    <button type="button" class="show-breakup-btn" id="togglePageEntry" aria-expanded="false" aria-controls="pageMarksPanel">＋ &nbsp; Show Page-wise Marks Entry</button>
+  </div>
+
+  <section class="panel" id="questionEntryPanel" hidden>
     <h2>Question-wise marks / வினா வாரியான மதிப்பெண்கள்</h2>
     <div class="note">Enter only the marks awarded for the student's attempted questions. For “answer any” groups, enter all answers if needed. If answers exceed the permitted number, the extra question entries remain visible in red and are excluded from the total; the section displays their question numbers. A mark of 0 is retained for reference but is ignored when counting how many questions were answered. Unattempted questions can remain blank.</div>
     <div id="sections"></div>
   </section>
-  <section class="panel" id="pageMarksPanel">
+  <section class="panel" id="pageMarksPanel" hidden>
     <h2>Page-wise marks / பக்க வாரியான மதிப்பெண்கள்</h2>
     <div class="sub">After Q45, enter page totals in order. Maximum 40 pages (P1–P40). Leave unused pages blank.</div>
     <div class="page-grid" id="pageGrid"></div>
   </section>
-  <div class="sub" style="text-align:center;padding:4px 0">Standalone calculator. Voice entry uses the browser speech-recognition service; allow microphone access when prompted. Speech recognition may require internet.</div>
+
 </main>
 <script>
 const sections = [
@@ -748,6 +753,17 @@ function setCommonMarkValue(value){
  }
  marks[currentQ]=n;$("q"+currentQ).value=n;update();
 }
+function setupSectionToggle(buttonId, panelId, showText, hideText){
+ const btn=$(buttonId), panel=$(panelId);
+ btn.addEventListener("click",()=>{
+  const opening=panel.hidden; panel.hidden=!opening;
+  btn.setAttribute("aria-expanded",String(opening));
+  btn.innerHTML=opening?"− &nbsp; "+hideText:"＋ &nbsp; "+showText;
+ });
+}
+setupSectionToggle("toggleQuestionEntry","questionEntryPanel","Show Question-wise Marks Entry","Hide Question-wise Marks Entry");
+setupSectionToggle("togglePageEntry","pageMarksPanel","Show Page-wise Marks Entry","Hide Page-wise Marks Entry");
+
 const breakupDetails=$("breakupDetails");
 $("showBreakupBtn").addEventListener("click",()=>{
   const opening=breakupDetails.hidden;
