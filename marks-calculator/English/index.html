@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Tamil Nadu Class 10 English March 2026 Public Exam Marks Calculator, Eng 0.2"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Class 10 English Marks Calculator – Eng 0.2</title>
 <style>
 :root{--green:#087a55;--green2:#0c9b6b;--pale:#e9f7f0;--ink:#17352b;--muted:#64766e;--line:#dce9e2;--bg:#f4f8f5;--white:#fff;--red:#b42318}
@@ -272,35 +272,344 @@ select,.command{padding:7px 8px;border-radius:8px;font-size:13px}
 @media(max-width:390px){.overall-result-row{gap:7px}.overall-result-score{min-width:105px;padding:12px 8px}.breakup-line{font-size:13px;padding:8px}.breakup-line strong{min-width:88px;font-size:17px}.breakup-total,.breakup-page{padding:9px}.breakup-total span,.breakup-page span{font-size:12px}}
 
 
-/* Version 51: slightly shorter mobile keypad so Overall Total is visible */
-@media(max-width:600px){
-  .common-entry{padding:6px 7px 7px!important}
-  .common-title{padding:5px 4px!important;font-size:12px!important}
-  .part1-entry-choice{margin:5px 5px 7px!important;gap:6px!important}
-  .part1-choice{min-height:48px!important;padding:5px 6px!important;font-size:17px!important;line-height:1.05!important}
-  .part1-choice small{font-size:10px!important;margin-top:2px!important}
-  .common-max{margin:4px auto 6px!important;padding:4px!important;font-size:12px!important}
-  .common-mark{height:52px!important;margin-bottom:6px!important;font-size:32px!important}
-  .number-pad{gap:4px!important}
-  .pad-key{min-height:48px!important;font-size:25px!important;border-radius:10px!important}
-  .nav-key{min-height:56px!important;padding:2px 1px!important}
-  .nav-icon{font-size:clamp(24px,7vw,31px)!important}
-  .nav-label{font-size:clamp(9px,2.5vw,11px)!important}
-  .show-marks-check{width:30px!important;height:30px!important;font-size:24px!important}
-  .common-hint{font-size:9px!important;margin-top:4px!important;line-height:1.15!important}
+/* Version 45: Dark blue theme */
+:root{color-scheme:dark;--green:#10a875;--green2:#16bd88;--pale:#173b30;--ink:#e5f2ec;--muted:#a5b9af;--line:#355247;--bg:#101a16;--white:#192720;--red:#ff7770}
+body{background:#101a16;color:#e5f2ec}
+header{background:linear-gradient(120deg,#071f18,#075c42);color:#f3fff8}
+header h1{color:#fff;margin:0;font-size:clamp(23px,5vw,32px);line-height:1.2}
+header p{display:none}
+.panel{background:#192720;border-color:#355247;color:#e5f2ec;box-shadow:0 4px 18px #0005}
+h2,.section-head strong{color:#e5f2ec}
+button{background:#087a55;color:#fff}
+button.secondary{background:#244638;color:#b9f0d7}
+button.outline{background:#1d3027;color:#9ce5c4;border-color:#456457}
+select,.command,.common-mark,.qcard input,.page-card input{background:#111d17;color:#e5f2ec;border-color:#456457}
+.metrics .metric{background:#203d31}
+.metric span,.sub,.status,.common-hint{color:#a5b9af}
+.metric strong,.qcard input,.page-card label,.page-card input{color:#43d6a0}
+.section{border-color:#355247;background:#192720}
+.section-head{background:#20392e}
+.group-label{background:#1b2d24;color:#b0c2b8}
+.qcard{background:#1d3027;border-color:#456457}
+.qcard.filled{background:#214536;border-color:#10a875}
+.qcard small{color:#a5b9af}
+.note{background:#3a321d;border-color:#79652c;color:#f1dfa1}
+.page-card{background:#1d3027;border-color:#456457}
+.page-summary{background:#203d31;border-color:#3d8064;color:#7ce0b5}
+.page-summary.mismatch{background:#482523;border-color:#a94b45;color:#ffaaa4}
+.common-entry{background:#192720;border-color:#087a55}
+.common-title,.current-question{color:#46d6a1}
+.question-jump{background:linear-gradient(110deg,#075c42,#087a55)}
+.common-mark{border-color:#087a55;background:#111d17;color:#46d6a1}
+.common-max{color:#a5b9af}
+.number-pad .pad-key{background:#203d31;color:#e5f2ec;border-color:#087a55}
+.pad-key.pad-action{background:#482326;color:#ffaaa4}
+.pad-key.pad-reset{background:#1767b8;color:#fff}
+.pad-key.show-marks-key,.pad-key.pad-next,.pad-key.pad-prev{background:#087a55;color:#fff}
+.overall-result-score,.show-breakup-btn{background:linear-gradient(120deg,#087a55,#0c9b6b);color:#fff}
+.alert-dialog,.marks-dialog{background:#192720!important;color:#e5f2ec!important;border-color:#087a55!important}
+.alert-dialog h3{color:#ffaaa4}
+.alert-dialog p{color:#e5f2ec}
+.breakup-line{background:#1d3027;border-color:#456457;color:#e5f2ec}
+.breakup-line strong{background:#244638;color:#b9f0d7}
+.breakup-page{background:#244638;color:#b9f0d7}
+.breakup-page strong{background:#111d17;color:#b9f0d7}
+.breakup-tally{background:#214536;color:#9ce5c4}
+.breakup-tally.mismatch{background:#482523;color:#ffaaa4}
+
+
+
+/* Version 45: Dark blue theme */
+:root{
+  color-scheme:dark;
+  --green:#3185f5; --green2:#55a3ff; --pale:#172d49;
+  --ink:#e8f1ff; --muted:#a8bad3; --line:#365477;
+  --bg:#0b1422; --white:#142238; --red:#ff7777;
+}
+body{background:#0b1422!important;color:#e8f1ff!important}
+header{background:linear-gradient(120deg,#07152b,#123f78)!important;color:#f4f8ff!important}
+header h1{color:#fff!important}
+.panel{background:#142238!important;border-color:#365477!important;color:#e8f1ff!important;box-shadow:0 4px 18px #0006}
+h2,.section-head strong{color:#e8f1ff!important}
+button{background:linear-gradient(120deg,#1763c4,#2785f4)!important;color:#fff!important;border-color:#3b8cf0!important}
+button.secondary{background:#203b5e!important;color:#c9e0ff!important}
+button.outline{background:#182d48!important;color:#b9d7ff!important;border-color:#49698f!important}
+select,.command,.common-mark,.qcard input,.page-card input{
+ background:#0d1b2e!important;color:#e8f1ff!important;border-color:#49698f!important
+}
+.metrics .metric{background:#1b3555!important}
+.metric span,.sub,.status,.common-hint{color:#a8bad3!important}
+.metric strong,.qcard input,.page-card label,.page-card input{color:#72b4ff!important}
+.section{border-color:#365477!important;background:#142238!important}
+.section-head{background:#1b3555!important}
+.group-label{background:#182d48!important;color:#c2d7f1!important}
+.qcard{background:#192e49!important;border-color:#49698f!important}
+.qcard.filled{background:#1b416b!important;border-color:#3185f5!important}
+.qcard small{color:#a8bad3!important}
+.note{background:#302b1c!important;border-color:#76643a!important;color:#f1e5bd!important}
+.show-breakup-btn,.breakup-ok{background:linear-gradient(120deg,#1763c4,#2785f4)!important;color:#fff!important}
+.overall-result-score{background:#1a477b!important;color:#fff!important}
+.page-summary,.breakup-page{background:#1b3555!important;color:#d8eaff!important;border-color:#49698f!important}
+.breakup-total{background:#1763c4!important;color:#fff!important}
+.breakup-total strong,.breakup-page strong{background:#eaf3ff!important;color:#12345a!important}
+.breakup-tally{background:#173c35!important;color:#9ce8d0!important}
+.breakup-tally.mismatch{background:#4a2228!important;color:#ffb8b8!important}
+.marks-dialog,.marks-modal{background:#142238!important;color:#e8f1ff!important}
+.marks-dialog-head{background:#1b3555!important;color:#e8f1ff!important}
+input,textarea{color-scheme:dark}
+
+
+/* Version 46: blue Part-I buttons and headline light/dark switch */
+#part1TotalMode,#part1SingleMode{
+  background:linear-gradient(135deg,#1763c4,#2785f4)!important;
+  color:#fff!important;border:2px solid #4b9aff!important;
+}
+#part1TotalMode.active,#part1SingleMode.active,
+#part1TotalMode.selected,#part1SingleMode.selected{
+  background:linear-gradient(135deg,#0e58b5,#1678e8)!important;
+  color:#fff!important;box-shadow:0 0 0 3px #8fc5ff,0 0 16px #2785f477!important;
+}
+.headline-actions{display:flex;align-items:center;gap:9px;flex:0 0 auto}
+.theme-toggle{
+  width:42px;height:42px;border-radius:50%;display:inline-flex;align-items:center;
+  justify-content:center;padding:0;font-size:21px;line-height:1;
+  background:#1763c4!important;color:#fff!important;border:2px solid #8fc5ff!important;
+  box-shadow:0 2px 8px #0004
+}
+body.light-mode{background:#f2f7fc!important;color:#17304b!important;color-scheme:light}
+body.light-mode header{background:linear-gradient(120deg,#dcecff,#a9d1ff)!important;color:#12345a!important}
+body.light-mode header h1{color:#12345a!important}
+body.light-mode .panel{background:#fff!important;border-color:#c8d9ec!important;color:#17304b!important;box-shadow:0 3px 12px #183b5b12}
+body.light-mode h2,body.light-mode .section-head strong{color:#17304b!important}
+body.light-mode .section{background:#fff!important;border-color:#c8d9ec!important}
+body.light-mode .section-head{background:#e5f1ff!important}
+body.light-mode .group-label{background:#f0f6ff!important;color:#345574!important}
+body.light-mode .qcard{background:#f7fbff!important;border-color:#c8d9ec!important}
+body.light-mode .qcard.filled{background:#e3f0ff!important;border-color:#3989e8!important}
+body.light-mode .qcard small,body.light-mode .metric span,body.light-mode .sub,body.light-mode .status{color:#60758b!important}
+body.light-mode select,body.light-mode .command,body.light-mode .common-mark,
+body.light-mode .qcard input,body.light-mode .page-card input{
+ background:#fff!important;color:#17304b!important;border-color:#b7cce2!important
+}
+body.light-mode .metrics .metric{background:#edf5ff!important}
+body.light-mode .metric strong,body.light-mode .qcard input,body.light-mode .page-card label,
+body.light-mode .page-card input{color:#1763b5!important}
+body.light-mode .note{background:#fff9e8!important;border-color:#eadba9!important;color:#66572c!important}
+body.light-mode .page-summary,body.light-mode .breakup-page{background:#eaf3ff!important;color:#244b76!important;border-color:#c5d9f0!important}
+body.light-mode .breakup-tally{background:#e2f5ed!important;color:#176348!important}
+body.light-mode .marks-dialog,body.light-mode .marks-modal{background:#fff!important;color:#17304b!important}
+body.light-mode .marks-dialog-head{background:#e5f1ff!important;color:#17304b!important}
+body.light-mode input,body.light-mode textarea{color-scheme:light}
+body.light-mode #part1TotalMode,body.light-mode #part1SingleMode{
+ background:linear-gradient(135deg,#1763c4,#2785f4)!important;color:#fff!important
 }
 
+
+/* Version 47: restore the original green appearance in Light Mode */
+body.light-mode{
+  background:#f4f8f5!important;color:#17352b!important;color-scheme:light!important;
+}
+body.light-mode header{
+  background:linear-gradient(120deg,#075c42,#0b9568)!important;color:#fff!important;
+}
+body.light-mode header h1{color:#fff!important}
+body.light-mode .panel,
+body.light-mode .section,
+body.light-mode .qcard,
+body.light-mode .page-card{
+  background:#fff!important;color:#17352b!important;border-color:#dce9e2!important;
+}
+body.light-mode .section-head{background:#eff8f3!important;color:#17352b!important}
+body.light-mode .group-label{background:#fbfdfb!important;color:#64766e!important}
+body.light-mode .qcard.filled{background:#f3fbf6!important;border-color:#9ed8bb!important}
+body.light-mode .metrics .metric{background:#e9f7f0!important}
+body.light-mode .metric strong,
+body.light-mode .qcard input,
+body.light-mode .page-card label,
+body.light-mode .page-card input{color:#087a55!important}
+body.light-mode .metric span,
+body.light-mode .qcard small,
+body.light-mode .sub,
+body.light-mode .status{color:#64766e!important}
+body.light-mode button,
+body.light-mode .pad-key,
+body.light-mode .nav-key,
+body.light-mode .show-breakup-btn,
+body.light-mode .breakup-ok,
+body.light-mode #part1TotalMode,
+body.light-mode #part1SingleMode{
+  background:linear-gradient(120deg,#087a55,#0c9b6b)!important;
+  color:#fff!important;border-color:#65b99a!important;
+}
+body.light-mode button.secondary{
+  background:#e8f3ed!important;color:#087a55!important;border-color:#dce9e2!important;
+}
+body.light-mode button.outline{
+  background:#fff!important;color:#087a55!important;border:1px solid #dce9e2!important;
+}
+body.light-mode .pad-key.active,
+body.light-mode #part1TotalMode.active,
+body.light-mode #part1SingleMode.active,
+body.light-mode #part1TotalMode.selected,
+body.light-mode #part1SingleMode.selected{
+  background:linear-gradient(120deg,#075c42,#087a55)!important;
+  color:#fff!important;border-color:#70c5a3!important;
+  box-shadow:0 0 0 3px #b8e8d2,0 0 15px #087a5540!important;
+}
+body.light-mode input,
+body.light-mode textarea,
+body.light-mode select,
+body.light-mode .command,
+body.light-mode .common-mark,
+body.light-mode .qcard input,
+body.light-mode .page-card input{
+  background:#fff!important;color:#17352b!important;border-color:#dce9e2!important;color-scheme:light!important;
+}
+body.light-mode .note{background:#fff9e8!important;border-color:#f2dfaa!important;color:#6b5315!important}
+body.light-mode .page-summary{background:#eff8f3!important;border-color:#b7dfca!important;color:#087a55!important}
+body.light-mode .page-tally{color:#17352b!important}
+body.light-mode .overall-result-score{background:#087a55!important;color:#fff!important}
+body.light-mode .breakup-details,
+body.light-mode .page-summary,
+body.light-mode .breakup-page{color:#17352b!important}
+body.light-mode .breakup-tally{background:#e9f7f0!important;color:#087a55!important}
+body.light-mode .breakup-tally.mismatch{background:#fff1f0!important;color:#b42318!important}
+body.light-mode .theme-toggle{
+  background:#087a55!important;color:#fff!important;border-color:#9ed8bb!important;
+}
+
+
+/* Version 48: screenshot-matched Emerald Green + White Light Mode */
+body.light-mode{
+  background:#f3f8f5!important;
+  color:#17382d!important;
+  color-scheme:light!important;
+}
+body.light-mode header{
+  background:linear-gradient(110deg,#006548 0%,#008b61 55%,#07996b 100%)!important;
+  color:#fff!important;
+}
+body.light-mode header h1{color:#fff!important}
+body.light-mode .panel{
+  background:#fff!important;
+  border:3px solid #b9dfcf!important;
+  color:#17382d!important;
+  box-shadow:0 2px 10px #075c4210!important;
+}
+body.light-mode .section,
+body.light-mode .qcard,
+body.light-mode .page-card{
+  background:#fff!important;color:#17382d!important;border-color:#d7e7df!important;
+}
+body.light-mode .section-head{
+  background:#edf8f2!important;color:#17382d!important;
+}
+body.light-mode .group-label{background:#fbfdfb!important;color:#687b72!important}
+body.light-mode .qcard.filled{background:#effaf4!important;border-color:#91cbb0!important}
+body.light-mode .metrics .metric{background:#eaf7f1!important}
+body.light-mode .metric strong,
+body.light-mode .qcard input,
+body.light-mode .page-card label,
+body.light-mode .page-card input{color:#087b56!important}
+body.light-mode .metric span,
+body.light-mode .qcard small,
+body.light-mode .sub,
+body.light-mode .status{color:#687b72!important}
+
+/* Numeric keypad: soft mint keys, with the screenshot's green action keys */
+body.light-mode .pad-key,
+body.light-mode .nav-key{
+  background:linear-gradient(180deg,#f0fbf5 0%,#dcf4e7 100%)!important;
+  color:#123a2d!important;
+  border:2px solid #91c9b0!important;
+  box-shadow:0 3px 0 #b4d9c8!important;
+}
+body.light-mode .pad-key.clear,
+body.light-mode .pad-key.danger{
+  background:#fdebed!important;color:#a51f2b!important;border-color:#e6a9b1!important;
+}
+body.light-mode .pad-key.half{
+  background:#e5f7ee!important;color:#087b56!important;border-color:#087b56!important;
+}
+body.light-mode #part1TotalMode,
+body.light-mode #part1SingleMode{
+  background:linear-gradient(135deg,#eaf8f1,#f5fcf8)!important;
+  color:#075c42!important;
+  border:3px solid #9acdb8!important;
+  box-shadow:0 3px 0 #c7e4d6!important;
+}
+body.light-mode #part1TotalMode.active,
+body.light-mode #part1TotalMode.selected{
+  background:linear-gradient(135deg,#075c42,#07845d)!important;
+  color:#fff!important;
+  border:3px solid #32d58a!important;
+  box-shadow:0 0 0 4px #c8f4df,0 0 15px #0a9b6540!important;
+}
+body.light-mode #part1SingleMode.active,
+body.light-mode #part1SingleMode.selected{
+  background:linear-gradient(135deg,#075c42,#07845d)!important;
+  color:#fff!important;border-color:#32d58a!important;
+}
+body.light-mode .show-breakup-btn,
+body.light-mode .breakup-ok,
+body.light-mode .nav-key,
+body.light-mode button.primary{
+  background:linear-gradient(135deg,#087b56,#079b6c)!important;
+  color:#fff!important;border-color:#78c5a5!important;
+}
+body.light-mode button#resetBtn,
+body.light-mode .reset-btn{
+  background:linear-gradient(135deg,#0877df,#168ff0)!important;
+  color:#fff!important;border-color:#7dbbfa!important;
+}
+body.light-mode button.secondary{
+  background:#e8f5ee!important;color:#087b56!important;border-color:#c8e3d6!important;
+}
+body.light-mode button.outline{
+  background:#fff!important;color:#087b56!important;border:1px solid #d7e7df!important;
+}
+body.light-mode input,
+body.light-mode textarea,
+body.light-mode select,
+body.light-mode .command,
+body.light-mode .common-mark,
+body.light-mode .qcard input,
+body.light-mode .page-card input{
+  background:#fff!important;color:#17382d!important;border-color:#d7e7df!important;color-scheme:light!important;
+}
+body.light-mode .note{background:#fff9e8!important;border-color:#f0dfa9!important;color:#6b5315!important}
+body.light-mode .page-summary{background:#eaf7f1!important;border-color:#b9dfcf!important;color:#087b56!important}
+body.light-mode .page-tally{color:#17382d!important}
+body.light-mode .overall-result-score{background:#087b56!important;color:#fff!important}
+body.light-mode .breakup-details,
+body.light-mode .breakup-page{color:#17382d!important}
+body.light-mode .breakup-tally{background:#eaf7f1!important;color:#087b56!important}
+body.light-mode .breakup-tally.mismatch{background:#fff0ef!important;color:#b42318!important}
+body.light-mode .theme-toggle{
+  background:#087b56!important;color:#fff!important;border-color:#b4e1ce!important;
+}
+body.light-mode .headline-mic{
+  background:transparent!important;color:#fff!important;border-color:#d5f2e5!important;
+}
+
+
+.version-tag{font-size:12px;font-weight:800;color:#fff;background:#087b56;border:1px solid #b4e1ce;border-radius:20px;padding:5px 10px;margin-left:8px;white-space:nowrap}
+header .headline-row{align-items:center}
 </style>
-<!-- Tamil Marks Calculator Version 50 -->
-<!-- English Marks Calculator Eng 0.2; design baseline Tamil v51 -->\n</head>
+<!-- Version 42: Overall result details expand below Show Break-up button; based on Version 41 -->
+</head>
 <body>
 <header>
   <div class="headline-row">
     <div class="headline-copy">
-      <h1>தமிழ் மதிப்பெண் கணிப்பான்</h1>
+      <h1>English Marks Calculator</h1>
     </div>
+    <div class="headline-actions">
+    <button id="themeToggle" class="theme-toggle" type="button" title="Switch to light mode" aria-label="Switch to light mode">☀</button>
     <button id="micHeader" class="headline-mic" type="button" title="Start voice mark entry" aria-label="Start voice mark entry"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="17" y="5" width="14" height="24" rx="7"/><path d="M10 22a14 14 0 0 0 28 0M24 36v7"/></svg></button>
+    </div>
   </div>
+<div class="version-tag">Eng 0.2</div>
 </header>
 <main>
 
@@ -311,16 +620,17 @@ select,.command{padding:7px 8px;border-radius:8px;font-size:13px}
    <button type="button" class="marks-close" id="closeMarksBtn" aria-label="Close">×</button>
   </div>
   <div class="marks-list">
-   <div class="marks-line"><div class="marks-line-label">Part I · Questions 1–14</div><div class="marks-line-value" id="popupM1">0 / 14</div></div>
-   <div class="marks-line"><div class="marks-line-label">Part II · Questions 15–28</div><div class="marks-line-value" id="popupM2">0 / 20</div></div>
-   <div class="marks-line"><div class="marks-line-label">Part III · Questions 29–45</div><div class="marks-line-value" id="popupM3">0 / 50</div></div>
-   <div class="marks-line"><div class="marks-line-label">Part IV · Questions 46–47</div><div class="marks-line-value" id="popupM4">0 / 16</div></div>
-   <div class="marks-line"><div class="marks-line-label">Grand Total</div><div class="marks-line-value" id="popupGrand">0 / 100</div></div>
+   <div class="marks-line"><div class="marks-line-label">Part I · Q1–Q14</div><div class="marks-line-value" id="popupM1">0 / 14</div></div>
+   <div class="marks-line"><div class="marks-line-label">Part II · Q15–Q28</div><div class="marks-line-value" id="popupM2">0 / 20</div></div>
+   <div class="marks-line"><div class="marks-line-label">Part III · Q29–Q45</div><div class="marks-line-value" id="popupM3">0 / 50</div></div>
+   <div class="marks-line"><div class="marks-line-label">Part IV · Q46–Q47</div><div class="marks-line-value" id="popupM4">0 / 16</div></div>
   </div>
+  <div class="marks-grand" id="popupGrand">0 / 100</div>
+ </div>
 </div>
 
   <section class="panel common-entry">
-    <div class="common-title">Quick mark entry / விரைவு மதிப்பெண் பதிவு</div>
+    <div class="common-title">Quick Mark Entry</div>
     <div id="part1EntryChoice" class="part1-entry-choice visible" aria-label="Part I total entry">
       <button type="button" id="part1TotalMode" class="part1-choice total-choice">Q1–Q14 <small>Part I total</small></button>
       <button type="button" id="part1SingleMode" class="part1-choice single-choice">Q1 <small>Individual question</small></button>
@@ -359,17 +669,17 @@ select,.command{padding:7px 8px;border-radius:8px;font-size:13px}
   </section>
 
   <section class="panel overall-result-card">
-    <h2>Overall result / மொத்த மதிப்பெண்</h2>
+    <h2>Overall Result</h2>
     <div class="overall-result-row">
       <div class="overall-result-score" id="overallScore">0 / 100</div>
       <button type="button" class="show-breakup-btn" id="showBreakupBtn" aria-expanded="false" aria-controls="breakupDetails">▥ &nbsp; Show Break-up</button>
     </div>
     <div class="breakup-details" id="breakupDetails" hidden>
       <div class="metrics">
-        <div class="metric"><span>Part I</span><strong id="m1">0/14</strong></div>
-        <div class="metric"><span>Part II</span><strong id="m2">0/20</strong></div>
-        <div class="metric"><span>Part III</span><strong id="m3">0/50</strong></div>
-        <div class="metric"><span>Part IV</span><strong id="m4">0/16</strong></div>
+        <div class="metric"><span>Part I · Q1–Q14</span><strong id="m1">0/14</strong></div>
+        <div class="metric"><span>Part II · Q15–Q28</span><strong id="m2">0/20</strong></div>
+        <div class="metric"><span>Part III · Q29–Q45</span><strong id="m3">0/50</strong></div>
+        <div class="metric"><span>Part IV · Q46–Q47</span><strong id="m4">0/16</strong></div>
         <div class="metric"><span>Question-wise Total</span><strong id="grand">0/100</strong></div>
       </div>
       <div class="page-summary" id="pageSummary">Page-wise Total: <strong id="pageTotal">0</strong> / 100</div>
@@ -383,12 +693,12 @@ select,.command{padding:7px 8px;border-radius:8px;font-size:13px}
   </div>
 
   <section class="panel" id="questionEntryPanel" hidden>
-    <h2>Question-wise marks / வினா வாரியான மதிப்பெண்கள்</h2>
+    <h2>Question-wise Marks</h2>
     <div class="note">Enter only the marks awarded for the student's attempted questions. For “answer any” groups, enter all answers if needed. If answers exceed the permitted number, the extra question entries remain visible in red and are excluded from the total; the section displays their question numbers. A mark of 0 is retained for reference but is ignored when counting how many questions were answered. Unattempted questions can remain blank.</div>
     <div id="sections"></div>
   </section>
   <section class="panel" id="pageMarksPanel" hidden>
-    <h2>Page-wise marks / பக்க வாரியான மதிப்பெண்கள்</h2>
+    <h2>Page-wise Marks</h2>
     <div class="sub">After Q47, enter page totals in order. Maximum 40 pages (P1–P40). Leave unused pages blank.</div>
     <div class="page-grid" id="pageGrid"></div>
   </section>
@@ -396,22 +706,25 @@ select,.command{padding:7px 8px;border-radius:8px;font-size:13px}
 </main>
 <script>
 const sections = [
- {id:1,name:"Part I / Section I",max:14,groups:[{label:"Questions 1–14 · 14 × 1 = 14",qs:Array.from({length:14},(_,i)=>[i+1,1,null])}]},
- {id:2,name:"Part II / Section II",max:20,groups:[
-  {label:"Division 1 · Answer any 3 · 3 × 2 = 6",choose:3,required:[],qs:Array.from({length:4},(_,i)=>[i+15,2,null])},
-  {label:"Division 2 · Answer any 3 · 3 × 2 = 6",choose:3,required:[],qs:Array.from({length:4},(_,i)=>[i+19,2,null])},
-  {label:"Division 3 · Answer any 3 · 3 × 2 = 6",choose:3,required:[],qs:Array.from({length:5},(_,i)=>[i+23,2,null])},
-  {label:"Question 28 · Compulsory · 1 × 2 = 2",qs:[[28,2,null]]}
+ {id:1,name:"Part I",max:14,groups:[
+  {label:"Questions 1–14 · 14 × 1 = 14",qs:Array.from({length:14},(_,i)=>[i+1,1,null])}
  ]},
- {id:3,name:"Part III / Section III",max:50,groups:[
-  {label:"Division 1 · Answer any 2 · 2 × 5 = 10",choose:2,required:[],qs:Array.from({length:4},(_,i)=>[i+29,5,null])},
-  {label:"Division 2 · Answer any 2 · 2 × 5 = 10",choose:2,required:[],qs:Array.from({length:4},(_,i)=>[i+33,5,null])},
-  {label:"Division 3 · Answer any 1 · 1 × 5 = 5",choose:1,required:[],qs:[[37,5,null],[38,5,null]]},
-  {label:"Division 4 · Answer any 4 · 4 × 5 = 20",choose:4,required:[],qs:Array.from({length:6},(_,i)=>[i+39,5,null])},
-  {label:"Question 45 · Compulsory · 1 × 5 = 5",qs:[[45,5,null]]}
+ {id:2,name:"Part II",max:20,groups:[
+  {label:"Section 1 · Answer any 3 · 3 × 2 = 6",choose:3,required:[],qs:Array.from({length:4},(_,i)=>[i+15,2,null])},
+  {label:"Section 2 · Answer any 3 · 3 × 2 = 6",choose:3,required:[],qs:Array.from({length:4},(_,i)=>[i+19,2,null])},
+  {label:"Section 3 · Answer any 3 · 3 × 2 = 6",choose:3,required:[],qs:Array.from({length:5},(_,i)=>[i+23,2,null])},
+  {label:"Section 4 · Compulsory · 1 × 2 = 2",qs:[[28,2,null]]}
  ]},
- {id:4,name:"Part IV / Section IV",max:16,groups:[
-  {label:"Questions 46–47 · 2 × 8 = 16 · Each question has an internal OR choice",qs:[[46,8,null],[47,8,null]]}
+ {id:3,name:"Part III",max:50,groups:[
+  {label:"Section 1 · Answer any 2 · 2 × 5 = 10",choose:2,required:[],qs:Array.from({length:4},(_,i)=>[i+29,5,null])},
+  {label:"Section 2 · Answer any 2 · 2 × 5 = 10",choose:2,required:[],qs:Array.from({length:4},(_,i)=>[i+33,5,null])},
+  {label:"Section 3 · Answer any 1 · 1 × 5 = 5",choose:1,required:[],qs:[[37,5,null],[38,5,null]]},
+  {label:"Section 4 · Answer any 4 · 4 × 5 = 20",choose:4,required:[],qs:Array.from({length:6},(_,i)=>[i+39,5,null])},
+  {label:"Section 5 · Compulsory · 1 × 5 = 5",qs:[[45,5,null]]}
+ ]},
+ {id:4,name:"Part IV",max:16,groups:[
+  {label:"Q46 · Choose either (a) or (b) · 8 marks",qs:[[46,8,null]]},
+  {label:"Q47 · Choose either (a) or (b) · 8 marks",qs:[[47,8,null]]}
  ]}
 ];
 const marks = {};
@@ -821,7 +1134,7 @@ document.querySelectorAll(".pad-key").forEach(btn=>btn.addEventListener("click",
    return;
   }
   if(saveCommonMark()){
-   if(currentQ<47){if(currentQ===1&&part1EntryMode==="single")part1EntryMode="normal";currentQ++;showCurrentQuestion();}
+   if(currentQ<47){currentQ++;showCurrentQuestion();}
    else{pageEntryMode=true;currentPage=1;showCurrentQuestion();}
   }
   return;
@@ -999,6 +1312,21 @@ function toggleKeypadVoice(){
 }
 $("mic").addEventListener("click",toggleExistingVoice);
 $("micHeader").addEventListener("click",toggleKeypadVoice);
+
+const themeToggle=$("themeToggle");
+function applyTheme(mode){
+  const light=mode==="light";
+  document.body.classList.toggle("light-mode",light);
+  themeToggle.textContent=light?"☾":"☀";
+  themeToggle.title=light?"Switch to dark mode":"Switch to light mode";
+  themeToggle.setAttribute("aria-label",themeToggle.title);
+  try{localStorage.setItem("tqpmc-theme",light?"light":"dark");}catch(e){}
+}
+let savedTheme="dark";
+try{savedTheme=localStorage.getItem("tqpmc-theme")||"dark";}catch(e){}
+applyTheme(savedTheme);
+themeToggle.addEventListener("click",()=>applyTheme(document.body.classList.contains("light-mode")?"dark":"light"));
+
 build();
 syncPart1Lock();
 showCurrentQuestion();
