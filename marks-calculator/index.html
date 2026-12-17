@@ -134,11 +134,14 @@ select,.command{padding:7px 8px;border-radius:8px;font-size:13px}
 .pad-key{min-width:0;min-height:66px;border:2px solid #7fbea0;border-radius:16px;background:linear-gradient(180deg,#f4fff8,#d8f4e4);color:#102d21;font-size:30px;font-weight:850;box-shadow:0 2px 0 #a9d8bd}
 .pad-key:active{transform:scale(.97);background:#bfead1}
 .pad-action{background:#ffe8e9;border-color:#e8a2a8;color:#a71924}
-.pad-next{background:linear-gradient(120deg,#087a55,#075c42);border-color:#087a55;color:white;font-size:19px}
-.pad-zero{grid-column:span 2}
+.pad-next{background:linear-gradient(120deg,#087a55,#075c42);border-color:#087a55;color:white}
+.pad-zero{grid-column:span 1}
 .pad-dot{font-size:34px;background:#e6f7ed;border:3px solid #087a55;color:#075c42}
-.pad-prev{grid-column:span 1;background:#f0f1f0;border-color:#b8c0bc;color:#1d2924;font-size:18px}
-.pad-reset{background:#fff0e6;border-color:#e7b28d;color:#8a3d0b;font-size:18px}
+.pad-prev{grid-column:span 1;background:linear-gradient(120deg,#087a55,#075c42);border-color:#087a55;color:white}
+.pad-reset{grid-column:span 1;background:linear-gradient(120deg,#1684ed,#075ed1);border-color:#0874e8;color:#fff}
+.nav-key{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;padding:4px 2px;line-height:1.02}
+.nav-icon{font-size:clamp(27px,6vw,38px);font-weight:900;line-height:1.05}
+.nav-label{font-size:clamp(10px,2.7vw,14px);font-weight:750;line-height:1.1}
 .pad-dot{font-size:27px;background:#e6f7ed;border:3px solid #087a55;color:#075c42}
 .common-hint{font-size:12px;color:var(--muted);margin-top:9px}
 .nav-buttons{display:none}
@@ -166,11 +169,11 @@ select,.command{padding:7px 8px;border-radius:8px;font-size:13px}
  .common-mark{height:58px;margin-bottom:7px;font-size:34px}
  .number-pad{gap:5px}
  .pad-key{min-height:55px;font-size:27px;border-radius:11px}
- .pad-prev,.pad-next,.pad-reset{font-size:13px;white-space:nowrap}
+ .pad-prev,.pad-next,.pad-reset{font-size:inherit;white-space:normal}
+ .nav-key{min-height:68px;padding:3px 1px}
+ .nav-icon{font-size:clamp(27px,8vw,36px)}
+ .nav-label{font-size:clamp(9px,2.8vw,12px)}
  .pad-zero{grid-column:span 1}
- .pad-prev{grid-column:span 1;background:#f0f1f0;border-color:#b8c0bc;color:#1d2924}
- .pad-reset{grid-column:span 1;background:#fff0e6;border-color:#e7b28d;color:#8a3d0b}
- .pad-next{grid-column:span 1}
  .common-hint{font-size:10px;margin-top:5px}
 }
 
@@ -231,7 +234,7 @@ select,.command{padding:7px 8px;border-radius:8px;font-size:13px}
       <button type="button" class="pad-key" data-key="7">7</button><button type="button" class="pad-key" data-key="8">8</button><button type="button" class="pad-key" data-key="9">9</button><button type="button" class="pad-key pad-action" data-key="back">⌫</button>
       <button type="button" class="pad-key" data-key="4">4</button><button type="button" class="pad-key" data-key="5">5</button><button type="button" class="pad-key" data-key="6">6</button><button type="button" class="pad-key pad-action" data-key="clear">C</button>
       <button type="button" class="pad-key" data-key="1">1</button><button type="button" class="pad-key" data-key="2">2</button><button type="button" class="pad-key" data-key="3">3</button><button type="button" class="pad-key pad-dot" data-key="half">½</button>
-      <button type="button" class="pad-key pad-zero" data-key="0">0</button><button type="button" class="pad-key pad-prev" data-key="previous">◀ Previous</button><button type="button" class="pad-key pad-reset" data-key="reset">Reset</button><button type="button" class="pad-key pad-next" data-key="next">Next ▶</button>
+      <button type="button" class="pad-key pad-zero" data-key="0">0</button><button type="button" class="pad-key pad-reset nav-key" data-key="reset"><span class="nav-icon" aria-hidden="true">↻</span><span class="nav-label">Reset</span></button><button type="button" class="pad-key pad-prev nav-key" data-key="previous"><span class="nav-icon" aria-hidden="true">◀</span><span class="nav-label">Previous</span></button><button type="button" class="pad-key pad-next nav-key" data-key="next"><span class="nav-icon" aria-hidden="true">▶</span><span class="nav-label">Next</span></button>
     </div>
     <div class="common-hint" id="commonHint">Enter the mark for Q1, then tap Next to move to Q2.</div>
   </section>
