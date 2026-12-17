@@ -250,7 +250,7 @@ select,.command{padding:7px 8px;border-radius:8px;font-size:13px}
 .alert-dialog.error{border-color:#c62828}.alert-dialog.error h3{color:#b42318}
 
 </style>
-<!-- Version 38: universal error and tally popups; based on Version 37 -->
+<!-- Version 39: keypad replaces existing mark on first digit; preserves multi-digit entry -->
 </head>
 <body>
 <header>
@@ -364,6 +364,7 @@ const sections = [
 const marks = {};
 const pageMarks = {};
 let part1Total = null;
+let keypadEntryStarted = false;
 const $ = id => document.getElementById(id);
 let lastExcessSignature="";
 function showAlert(title,message,type="warning"){
@@ -590,6 +591,7 @@ function setPart1EntryMode(mode){
 $("part1TotalMode").onclick=()=>setPart1EntryMode("total");
 $("part1SingleMode").onclick=()=>setPart1EntryMode("single");
 function showCurrentQuestion(){
+ keypadEntryStarted = false;
  if(pageEntryMode){
   $("part1EntryChoice").classList.remove("visible");
   $("questionJumpWrap").classList.remove("hidden");
@@ -782,10 +784,11 @@ document.querySelectorAll(".pad-key").forEach(btn=>btn.addEventListener("click",
   setCommonMarkValue(String(next));
   return;
  }
- if(key==="clear"){setCommonMarkValue("");return;}
- let value=field.value;
+ if(key==="clear"){setCommonMarkValue("");keypadEntryStarted=true;return;}
+ let value=keypadEntryStarted?field.value:"";
  if(key==="." && value.includes("."))return;
  value+=key;
+ keypadEntryStarted=true;
  if(part1EntryMode==="choose"){
   $("commonHint").textContent="First select Q1–Q15 Part I total or individual Q1.";
   return;
