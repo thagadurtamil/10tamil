@@ -160,9 +160,10 @@ select,.command{padding:7px 8px;border-radius:8px;font-size:13px}
 /* Headline voice entry shortcut */
 .headline-row{display:flex;align-items:center;justify-content:space-between;gap:10px}
 .headline-copy{min-width:0}
-.headline-mic{flex:0 0 auto;background:#fff;color:#075c42;border:1px solid #c7ead8;font-size:13px;font-weight:800;padding:8px 13px;border-radius:10px;white-space:nowrap}
-.headline-mic.listening{background:#c62828;color:#fff;border-color:#c62828;animation:pulse 1.2s infinite}
-@media(max-width:430px){.headline-row{gap:6px}.headline-mic{font-size:11px;padding:7px 9px}.headline-copy h1{font-size:16px}.headline-copy p{font-size:10px}}
+.headline-mic{flex:0 0 42px;width:42px;height:42px;display:inline-flex;align-items:center;justify-content:center;background:#087a55;color:#fff;border:2px solid #d5f0e2;font-size:23px;line-height:1;padding:0;border-radius:50%;white-space:nowrap;box-shadow:0 2px 6px #064e3b30}
+.headline-mic.listening{background:#c62828;color:#fff;border-color:#ffd5d5;animation:pulse 1.2s infinite}
+.headline-mic:disabled{opacity:.45;cursor:not-allowed}
+@media(max-width:430px){.headline-row{gap:6px}.headline-mic{flex-basis:38px;width:38px;height:38px;font-size:21px}.headline-copy h1{font-size:16px}.headline-copy p{font-size:10px}}
 /* Part I aggregate score entry */
 .part-aggregate{margin:7px 6px 9px;padding:9px;border:1px solid #a9d9c2;border-radius:10px;background:#effaf3;display:grid;grid-template-columns:1fr auto;gap:5px 8px;align-items:center}
 .part-aggregate label{font-size:12px;font-weight:800;color:#075c42}
@@ -189,7 +190,7 @@ select,.command{padding:7px 8px;border-radius:8px;font-size:13px}
       <h1>தமிழ் வினாத்தாள் மதிப்பெண் கணிப்பான்</h1>
       <p>Tamil Question Paper · Voice Mark Calculator · March 2026 Pattern</p>
     </div>
-    <button id="micHeader" class="headline-mic" type="button" title="Start voice mark entry" aria-label="Start voice mark entry">🎙 Voice Entry</button>
+    <button id="micHeader" class="headline-mic" type="button" title="Start voice mark entry" aria-label="Start voice mark entry">🎙</button>
   </div>
 </header>
 <main>
@@ -477,15 +478,15 @@ if(SpeechRecognition){
  recognition=new SpeechRecognition();recognition.continuous=true;recognition.interimResults=false;
  recognition.onresult=e=>{for(let i=e.resultIndex;i<e.results.length;i++){const phrase=e.results[i][0].transcript;$("command").value=phrase;$("status").textContent="Recognised: "+phrase;applyCommand();}};
  recognition.onerror=e=>{$("status").textContent="Voice input error: "+e.error+". You can type the command instead.";};
- recognition.onend=()=>{listening=false;["mic","micHeader"].forEach(id=>{const b=$(id);if(b){b.classList.remove("listening");b.textContent=id==="mic"?"🎙":"🎙 Voice Entry";}});};
-}else{$("mic").disabled=true;$("micHeader").disabled=true;$("micHeader").textContent="Voice unavailable";$("status").textContent="Voice recognition is not supported in this browser. Use Chrome or Edge, or type commands.";}
+ recognition.onend=()=>{listening=false;["mic","micHeader"].forEach(id=>{const b=$(id);if(b){b.classList.remove("listening");b.textContent="🎙";}});};
+}else{$("mic").disabled=true;$("micHeader").disabled=true;$("micHeader").title="Voice input unavailable in this browser";$("status").textContent="Voice recognition is not supported in this browser. Use Chrome or Edge, or type commands.";}
 function toggleVoiceEntry(){
  if(!recognition)return;
  if(listening){recognition.stop();return;}
  recognition.lang=$("language").value;listening=true;
- ["mic","micHeader"].forEach(id=>{const b=$(id);if(b){b.classList.add("listening");b.textContent=id==="mic"?"■":"■ Listening";}});
+ ["mic","micHeader"].forEach(id=>{const b=$(id);if(b){b.classList.add("listening");b.textContent="🎙";}});
  $("status").textContent="Listening… say “Q1, 1 mark”, then “next, 1 mark”.";
- try{recognition.start();}catch(e){listening=false;["mic","micHeader"].forEach(id=>{const b=$(id);if(b){b.classList.remove("listening");b.textContent=id==="mic"?"🎙":"🎙 Voice Entry";}});}
+ try{recognition.start();}catch(e){listening=false;["mic","micHeader"].forEach(id=>{const b=$(id);if(b){b.classList.remove("listening");b.textContent="🎙";}});}
 }
 $("mic").addEventListener("click",toggleVoiceEntry);
 $("micHeader").addEventListener("click",toggleVoiceEntry);
