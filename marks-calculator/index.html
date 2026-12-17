@@ -236,6 +236,7 @@ select,.command{padding:7px 8px;border-radius:8px;font-size:13px}
     <div class="common-title">Quick mark entry / விரைவு மதிப்பெண் பதிவு</div>
     <div id="part1EntryChoice" class="part1-entry-choice visible" aria-label="Part I total entry">
       <button type="button" id="part1TotalMode" class="part1-choice total-choice">Q1–Q15 <small>Part I total</small></button>
+      <button type="button" id="part1SingleMode" class="part1-choice single-choice">Q1 <small>Individual question</small></button>
     </div>
     <div class="question-jump" id="questionJumpWrap" aria-label="Edit current question number"><span>Q</span><input id="questionJump" type="number" min="1" max="45" step="1" value="1" inputmode="numeric" aria-label="Tap to edit question number" title="Tap the question number, enter 1–45, then press Enter or tap outside"></div>
     <div class="common-max" id="currentMax">Maximum: 1 mark</div>
@@ -486,7 +487,7 @@ function parseCommand(raw){
  return null;
 }
 let currentQ = 1;
-let part1EntryMode = "total"; // Part I aggregate entry is the default on first load
+let part1EntryMode = "choose"; // choose | total | single | normal
 function setPart1EntryMode(mode){
  part1EntryMode=mode;
  $("part1EntryChoice").classList.remove("visible");
@@ -504,10 +505,18 @@ function setPart1EntryMode(mode){
  }
 }
 $("part1TotalMode").addEventListener("click",()=>setPart1EntryMode("total"));
+$("part1SingleMode").addEventListener("click",()=>setPart1EntryMode("single"));
 function showCurrentQuestion(){
  if(part1AggregateLocksQuestions() && currentQ<=15) currentQ=16;
- if(part1EntryMode==="total"){
+ if(part1EntryMode==="choose"){
   $("part1EntryChoice").classList.add("visible");
+  $("questionJumpWrap").classList.add("hidden");
+  $("currentMax").textContent="Choose Part I entry method";
+  $("commonMark").max=15;
+  $("commonMark").value="";
+  $("commonHint").textContent="Choose Q1–Q15 for the combined total, or Q1 for individual entry.";
+ }else if(part1EntryMode==="total"){
+  $("part1EntryChoice").classList.remove("visible");
   $("questionJumpWrap").classList.add("hidden");
  }else{
   $("part1EntryChoice").classList.remove("visible");
@@ -594,10 +603,10 @@ document.querySelectorAll(".pad-key").forEach(btn=>btn.addEventListener("click",
    }
    return;
   }
-  if(saveCommonMark()&&currentQ<45){if(currentQ===1&&part1EntryMode==="choose")part1EntryMode="single";currentQ++;showCurrentQuestion();}
+  if(saveCommonMark()&&currentQ<45){if(currentQ===1&&part1EntryMode==="single")part1EntryMode="normal";currentQ++;showCurrentQuestion();}
   return;
  }
- if(key==="previous"){if(part1EntryMode==="total"){ $("commonHint").textContent="Enter the combined Part I total (0–15), then tap Next to move to Q16.";return;}if(part1AggregateLocksQuestions()&&currentQ===16){$("commonHint").textContent="Part I is already entered as a total. Change it to 0 to reopen Q1–Q15.";return;}if(saveCommonMark()&&currentQ>1){currentQ--;showCurrentQuestion();}return;}
+ if(key==="previous"){if(part1EntryMode==="total"){part1EntryMode="choose";showCurrentQuestion();return;}if(currentQ===1&&part1EntryMode==="single"){part1EntryMode="choose";showCurrentQuestion();return;}if(part1AggregateLocksQuestions()&&currentQ===16){$("commonHint").textContent="Part I is already entered as a total. Change it to 0 to reopen Q1–Q15.";return;}if(saveCommonMark()&&currentQ>1){currentQ--;showCurrentQuestion();}return;}
  if(key==="reset"){clearAllMarks(true);return;}
  if(key==="half"){
   const existing=field.value.trim()===""?0:Number(field.value);
@@ -632,7 +641,7 @@ function applyCommand(){
 $("apply").addEventListener("click",applyCommand);
 $("command").addEventListener("keydown",e=>{if(e.key==="Enter")applyCommand();});
 $("calc").addEventListener("click",update);
-function clearAllMarks(ask=true){if(ask&&!confirm("Clear all entered marks? This will erase question-wise, Part I total, and page-wise marks."))return;Object.keys(marks).forEach(k=>delete marks[k]);Object.keys(pageMarks).forEach(k=>delete pageMarks[k]);document.querySelectorAll(".page-card input").forEach(i=>i.value="");part1Total=null;if($("part1Total"))$("part1Total").value="";document.querySelectorAll(".qcard input").forEach(i=>i.value="");$("history").innerHTML="";currentQ=1;part1EntryMode="total";$("commonMark").value=part1Total??"";$("currentMax").textContent="Maximum: 15 marks (Q1–Q15 total)";$("commonMark").max=15;$("part1EntryChoice").classList.add("visible");$("questionJumpWrap").classList.add("hidden");$("status").textContent="All marks cleared.";$("commonHint").textContent="All marks cleared. Ready to enter Q1.";update();}
+function clearAllMarks(ask=true){if(ask&&!confirm("Clear all entered marks? This will erase question-wise, Part I total, and page-wise marks."))return;Object.keys(marks).forEach(k=>delete marks[k]);Object.keys(pageMarks).forEach(k=>delete pageMarks[k]);document.querySelectorAll(".page-card input").forEach(i=>i.value="");part1Total=null;if($("part1Total"))$("part1Total").value="";document.querySelectorAll(".qcard input").forEach(i=>i.value="");$("history").innerHTML="";currentQ=1;part1EntryMode="choose";$("commonMark").value="";$("currentMax").textContent="Choose Part I entry method";$("commonMark").max=15;$("part1EntryChoice").classList.add("visible");$("questionJumpWrap").classList.add("hidden");$("status").textContent="All marks cleared.";$("commonHint").textContent="All marks cleared. Ready to enter Q1.";update();}
 $("clear").addEventListener("click",()=>clearAllMarks(true));
 const voiceIcon='<svg viewBox="0 0 48 48" aria-hidden="true"><rect x="17" y="5" width="14" height="24" rx="7"/><path d="M10 22a14 14 0 0 0 28 0M24 36v7"/></svg>';
 let recognition=null,listening=false;
