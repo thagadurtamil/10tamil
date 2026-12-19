@@ -27,13 +27,10 @@ button:disabled{opacity:.45;cursor:not-allowed}.row{display:flex;gap:10px;align-
 .result{background:#eaf7f0;border:1px solid #b9dfcb;border-radius:14px;padding:16px}.total{font-size:34px;font-weight:800;color:var(--green);line-height:1.15}.muted{color:var(--muted);font-size:12px}.result-row{display:flex;justify-content:space-between;border-bottom:1px solid #d4e9dc;padding:7px 0;gap:10px}
 .hidden{display:none!important}.warn{color:var(--red);font-size:12px;margin-top:8px}.scanner{position:relative;display:inline-block;max-width:100%;touch-action:none;user-select:none}
 #scanCanvas{display:block;max-width:100%;max-height:440px;object-fit:contain}
-.corner{position:absolute;width:22px;height:22px;border:3px solid #fff;background:var(--green2);border-radius:50%;box-shadow:0 1px 7px #0008;transform:translate(-50%,-50%);touch-action:none;z-index:3}
-.corner:after{content:"";position:absolute;inset:-10px}
-.scan-shade{position:absolute;inset:0;pointer-events:none;border:1px solid #ffffffaa}
-.scan-line{position:absolute;height:2px;background:#fff;opacity:.95;transform-origin:0 0;pointer-events:none;box-shadow:0 0 3px #000}
+
 .footer{text-align:center;color:var(--muted);font-size:12px;padding:10px}
 @media print{header,.tools,.upload,.note,.footer,#subject,.corner,.scan-line,.scan-shade{display:none!important}body{background:white}.card{box-shadow:none;border:0}}
-@media(max-width:560px){#scanCanvas{max-height:390px}.corner{width:24px;height:24px}}
+@media(max-width:560px){#scanCanvas{max-height:390px}}
 @media(max-width:560px){header{padding:15px}main{margin-top:12px}.card{padding:14px}.row>*{min-width:100%}.entry-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 </style>
 </head>
@@ -59,20 +56,20 @@ button:disabled{opacity:.45;cursor:not-allowed}.row{display:flex;gap:10px;align-
 <div id="previewWrap">
 <div class="scanner" id="scanner">
 <canvas id="scanCanvas"></canvas>
-<div class="scan-shade"></div>
-<div class="corner" data-corner="0" aria-label="Top left corner"></div>
-<div class="corner" data-corner="1" aria-label="Top right corner"></div>
-<div class="corner" data-corner="2" aria-label="Bottom right corner"></div>
-<div class="corner" data-corner="3" aria-label="Bottom left corner"></div>
+
+
+
+
+
 </div>
 <div class="tools">
 <button class="secondary" id="rotate">Rotate 90°</button>
 <button class="secondary" id="enhance">Enhance contrast</button>
-<button class="secondary" id="resetCorners">Reset corners</button>
+
 <button class="secondary" id="resetImage">Reset image</button>
-<button id="applyCrop">Apply straighten & crop</button>
+
 </div>
-<p class="muted">Drag the four green corner handles onto the four corners of the notebook page. Then tap “Apply straighten & crop”.</p>
+<p class="muted">Photo is ready for recognition. No manual cropping is required.</p>
 </div>
 <div class="note"><b>Recognition status:</b> Experimental handwriting recognition is available below. It requires an internet connection to load the OCR engine. Detected marks must be checked and confirmed by the teacher before importing. No marks will be guessed.</div>
 </section>
@@ -84,7 +81,7 @@ button:disabled{opacity:.45;cursor:not-allowed}.row{display:flex;gap:10px;align-
 <button id="recognize" disabled>Recognise handwriting</button>
 <button class="secondary" id="stopOcr" disabled>Cancel</button>
 </div>
-<div id="ocrStatus" class="muted" style="margin-top:10px">Upload and straighten a page to enable recognition.</div>
+<div id="ocrStatus" class="muted" style="margin-top:10px">Take or upload a photo to enable recognition.</div>
 <div id="ocrProgress" style="height:7px;background:#e7eee9;border-radius:20px;overflow:hidden;margin-top:8px"><div id="ocrBar" style="height:100%;width:0;background:var(--green);transition:width .2s"></div></div>
 <div id="ocrResults" style="margin-top:12px"></div>
 <div class="note">Recognition runs in your browser using a downloadable OCR engine. Handwriting recognition is experimental and may miss or misread entries. Always verify every result before calculating. Internet access is required to load the OCR engine the first time.</div>
@@ -156,7 +153,7 @@ maxByQ:q=>q<=14?1:q<=28?2:q<=42?5:8}
 };
 function range(a,b){return Array.from({length:b-a+1},(_,i)=>a+i)}
 const subject=document.getElementById('subject'),entries=document.getElementById('entries'),meta=document.getElementById('meta');
-let imageUrl=null,rotation=0,enhanced=false,sourceImage=null,corners=[],dragCorner=-1,displayScale=1,displayOffset={x:0,y:0},croppedCanvas=null;
+let imageUrl=null,rotation=0,enhanced=false,sourceImage=null,displayScale=1,displayOffset={x:0,y:0},croppedCanvas=null;
 function current(){return patterns[subject.value]}
 function render(){
  const p=current();meta.innerHTML=`<span class="pill">${p.total} marks</span><span class="pill">${p.questions} questions</span><span class="pill">${p.duration}</span>`;
@@ -176,37 +173,27 @@ function fitScanCanvas(){
  if(enhanced){const d=scanCtx.getImageData(0,0,scanCanvas.width,scanCanvas.height),a=d.data;for(let i=0;i<a.length;i+=4){let y=(a[i]*.299+a[i+1]*.587+a[i+2]*.114-128)*1.45+128;y=Math.max(0,Math.min(255,y));a[i]=a[i+1]=a[i+2]=y;}scanCtx.putImageData(d,0,0);}
  positionCorners();
 }
-function defaultCorners(){const w=scanCanvas.width,h=scanCanvas.height;corners=[[w*.08,h*.06],[w*.92,h*.06],[w*.92,h*.94],[w*.08,h*.94]];}
-function positionCorners(){if(!scanCanvas.width)return;document.querySelectorAll('.corner').forEach(el=>{const i=+el.dataset.corner;el.style.left=corners[i][0]+'px';el.style.top=corners[i][1]+'px';});drawGuides();}
-function drawGuides(){document.querySelectorAll('.scan-line').forEach(x=>x.remove());for(let i=0;i<4;i++){const a=corners[i],b=corners[(i+1)%4],line=document.createElement('div');line.className='scan-line';const dx=b[0]-a[0],dy=b[1]-a[1];line.style.left=a[0]+'px';line.style.top=a[1]+'px';line.style.width=Math.hypot(dx,dy)+'px';line.style.transform=`rotate(${Math.atan2(dy,dx)}rad)`;scanner.appendChild(line);}}
-photo.addEventListener('change',e=>{const f=e.target.files&&e.target.files[0];if(!f)return;if(imageUrl)URL.revokeObjectURL(imageUrl);imageUrl=URL.createObjectURL(f);sourceImage=new Image();sourceImage.onload=()=>{rotation=0;enhanced=false;croppedCanvas=null;wrap.style.display='block';fitScanCanvas();defaultCorners();positionCorners();document.getElementById('recognize').disabled=false;document.getElementById('ocrStatus').textContent='Page ready. Tap Recognise handwriting.';};sourceImage.src=imageUrl;});
-document.querySelectorAll('.corner').forEach(el=>{
- const start=(ev)=>{ev.preventDefault();dragCorner=+el.dataset.corner;el.setPointerCapture?.(ev.pointerId);};
- const move=(ev)=>{if(dragCorner<0)return;const r=scanCanvas.getBoundingClientRect();const x=Math.max(0,Math.min(scanCanvas.width,(ev.clientX-r.left)*scanCanvas.width/r.width));const y=Math.max(0,Math.min(scanCanvas.height,(ev.clientY-r.top)*scanCanvas.height/r.height));corners[dragCorner]=[x,y];positionCorners();};
- const end=()=>{dragCorner=-1;};
- el.addEventListener('pointerdown',start);el.addEventListener('pointermove',move);el.addEventListener('pointerup',end);el.addEventListener('pointercancel',end);
+
+photo.addEventListener('change',e=>{
+ const f=e.target.files&&e.target.files[0];if(!f)return;
+ if(imageUrl)URL.revokeObjectURL(imageUrl);
+ imageUrl=URL.createObjectURL(f);sourceImage=new Image();
+ sourceImage.onload=()=>{
+  rotation=0;enhanced=false;croppedCanvas=null;wrap.style.display='block';
+  fitScanCanvas();
+  document.getElementById('recognize').disabled=false;
+  document.getElementById('ocrStatus').textContent='Photo loaded. Tap Recognise handwriting.';
+  document.getElementById('ocrResults').innerHTML='';
+ };
+ sourceImage.onerror=()=>{
+  document.getElementById('ocrStatus').textContent='Could not open this photo. Please choose another image.';
+  document.getElementById('recognize').disabled=true;
+ };
+ sourceImage.src=imageUrl;
 });
-document.getElementById('rotate').onclick=()=>{if(!sourceImage)return;const c=document.createElement('canvas'),ctx=c.getContext('2d');const w=sourceImage.width,h=sourceImage.height;c.width=h;c.height=w;ctx.translate(c.width/2,c.height/2);ctx.rotate(Math.PI/2);ctx.drawImage(sourceImage,-w/2,-h/2);sourceImage=new Image();sourceImage.onload=()=>{fitScanCanvas();defaultCorners();positionCorners();};sourceImage.src=c.toDataURL('image/jpeg',.92);};
+document.getElementById('rotate').onclick=()=>{if(!sourceImage)return;const c=document.createElement('canvas'),ctx=c.getContext('2d');const w=sourceImage.width,h=sourceImage.height;c.width=h;c.height=w;ctx.translate(c.width/2,c.height/2);ctx.rotate(Math.PI/2);ctx.drawImage(sourceImage,-w/2,-h/2);sourceImage=new Image();sourceImage.onload=()=>{fitScanCanvas();document.getElementById('recognize').disabled=false;};sourceImage.src=c.toDataURL('image/jpeg',.92);};
 document.getElementById('enhance').onclick=()=>{enhanced=!enhanced;fitScanCanvas();};
-document.getElementById('resetCorners').onclick=()=>{defaultCorners();positionCorners();};
-document.getElementById('resetImage').onclick=()=>{rotation=0;enhanced=false;if(sourceImage){fitScanCanvas();defaultCorners();positionCorners();}};
-function solveLinear(A,b){const n=b.length;for(let i=0;i<n;i++){let max=i;for(let j=i+1;j<n;j++)if(Math.abs(A[j][i])>Math.abs(A[max][i]))max=j;[A[i],A[max]]=[A[max],A[i]];[b[i],b[max]]=[b[max],b[i]];let d=A[i][i];if(Math.abs(d)<1e-10)throw Error('Please adjust the corners.');for(let k=i;k<n;k++)A[i][k]/=d;b[i]/=d;for(let j=0;j<n;j++)if(j!==i){let f=A[j][i];for(let k=i;k<n;k++)A[j][k]-=f*A[i][k];b[j]-=f*b[i];}}return b;}
-function homography(src,dst){let A=[],b=[];for(let i=0;i<4;i++){let [x,y]=src[i],[u,v]=dst[i];A.push([x,y,1,0,0,0,-u*x,-u*y]);b.push(u);A.push([0,0,0,x,y,1,-v*x,-v*y]);b.push(v);}return solveLinear(A,b);}
-document.getElementById('applyCrop').onclick=()=>{
- if(!sourceImage)return;
- try{
- const [tl,tr,br,bl]=corners,dist=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
- const W=Math.max(dist(tl,tr),dist(bl,br))* (1/displayScale),H=Math.max(dist(tl,bl),dist(tr,br))*(1/displayScale);
- const outW=Math.max(1,Math.min(2400,Math.round(W))),outH=Math.max(1,Math.min(3200,Math.round(H)));
- const src=corners.map(([x,y])=>[x/displayScale,y/displayScale]),dst=[[0,0],[outW,0],[outW,outH],[0,outH]],h=homography(dst,src);
- const a=h[0],b=h[1],c=h[2],d=h[3],e=h[4],f=h[5],g=h[6],hh=h[7];
- const temp=document.createElement('canvas');temp.width=outW;temp.height=outH;const tctx=temp.getContext('2d'),out=tctx.createImageData(outW,outH);
- const raw=document.createElement('canvas');raw.width=sourceImage.width;raw.height=sourceImage.height;raw.getContext('2d').drawImage(sourceImage,0,0);
- const input=raw.getContext('2d',{willReadFrequently:true}).getImageData(0,0,raw.width,raw.height),id=input.data,od=out.data;
- for(let y=0;y<outH;y++){for(let x=0;x<outW;x++){const z=g*x+hh*y+1,sx=(a*x+b*y+c)/z,sy=(d*x+e*y+f)/z,ix=Math.max(0,Math.min(raw.width-1,Math.round(sx))),iy=Math.max(0,Math.min(raw.height-1,Math.round(sy))),si=(iy*raw.width+ix)*4,oi=(y*outW+x)*4;od[oi]=id[si];od[oi+1]=id[si+1];od[oi+2]=id[si+2];od[oi+3]=255;}}
- tctx.putImageData(out,0,0);croppedCanvas=temp;sourceImage=new Image();sourceImage.onload=()=>{fitScanCanvas();defaultCorners();positionCorners();document.getElementById('recognize').disabled=false;document.getElementById('ocrStatus').textContent='Straightened page ready for recognition.';};sourceImage.src=temp.toDataURL('image/jpeg',.94);
- }catch(err){alert(err.message||'Unable to straighten this image.');}
-};
+document.getElementById('resetImage').onclick=()=>{rotation=0;enhanced=false;if(sourceImage){fitScanCanvas();document.getElementById('recognize').disabled=false;}};
 document.getElementById('clearMarks').onclick=()=>{entries.querySelectorAll('input').forEach(x=>x.value='');document.getElementById('validation').textContent='';document.getElementById('total').textContent='0';document.getElementById('breakdown').innerHTML='';};
 function calculate(){
  const p=current(),vals={},errors=[],warnings=[];
@@ -262,7 +249,7 @@ function calculate(){
 }
 document.getElementById('calculate').onclick=calculate;
 document.getElementById('print').onclick=()=>{calculate();window.print();};
-document.getElementById('resetAll').onclick=()=>{document.getElementById('clearMarks').click();photo.value='';wrap.style.display='none';document.getElementById('recognize').disabled=true;document.getElementById('ocrResults').innerHTML='';document.getElementById('ocrStatus').textContent='Upload and straighten a page to enable recognition.';document.getElementById('ocrBar').style.width='0';sourceImage=null;corners=[];scanCtx.clearRect(0,0,scanCanvas.width,scanCanvas.height);if(imageUrl){URL.revokeObjectURL(imageUrl);imageUrl=null;}rotation=0;enhanced=false;};
+document.getElementById('resetAll').onclick=()=>{document.getElementById('clearMarks').click();photo.value='';wrap.style.display='none';document.getElementById('recognize').disabled=true;document.getElementById('ocrResults').innerHTML='';document.getElementById('ocrStatus').textContent='Take or upload a photo to enable recognition.';document.getElementById('ocrBar').style.width='0';sourceImage=null;scanCtx.clearRect(0,0,scanCanvas.width,scanCanvas.height);if(imageUrl){URL.revokeObjectURL(imageUrl);imageUrl=null;}rotation=0;enhanced=false;};
 
 let ocrWorker=null,ocrCancel=false;
 function makeOcrImage(){
