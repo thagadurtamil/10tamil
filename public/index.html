@@ -76,7 +76,7 @@ button:disabled{opacity:.45;cursor:not-allowed}.row{display:flex;gap:10px;align-
 
 <section class="card">
 <h2>3. Recognise Handwritten Marks</h2>
-<p class="sub">Experimental browser OCR. Write each question number followed by its mark, for example: 1 1, 2 1, 3 1. You may write one pair per line or several comma-separated pairs.</p>
+<p class="sub">Experimental browser OCR. Supports your notebook layout: question numbers in the left column and marks in the right column on the same row. Verify all detected entries.</p>
 <div class="row">
 <button id="recognize" disabled>Recognise handwriting</button>
 <button class="secondary" id="stopOcr" disabled>Cancel</button>
@@ -171,13 +171,13 @@ function fitScanCanvas(){
  scanCanvas.style.width=scanCanvas.width+'px';scanCanvas.style.height=scanCanvas.height+'px';
  displayScale=scale;scanCtx.clearRect(0,0,scanCanvas.width,scanCanvas.height);scanCtx.drawImage(sourceImage,0,0,scanCanvas.width,scanCanvas.height);
  if(enhanced){const d=scanCtx.getImageData(0,0,scanCanvas.width,scanCanvas.height),a=d.data;for(let i=0;i<a.length;i+=4){let y=(a[i]*.299+a[i+1]*.587+a[i+2]*.114-128)*1.45+128;y=Math.max(0,Math.min(255,y));a[i]=a[i+1]=a[i+2]=y;}scanCtx.putImageData(d,0,0);}
- positionCorners();
+ 
 }
 
 photo.addEventListener('change',e=>{
  const f=e.target.files&&e.target.files[0];if(!f)return;
  if(imageUrl)URL.revokeObjectURL(imageUrl);
- imageUrl=URL.createObjectURL(f);sourceImage=new Image();
+ imageUrl=URL.createObjectURL(f);document.getElementById('recognize').disabled=false;sourceImage=new Image();
  sourceImage.onload=()=>{
   rotation=0;enhanced=false;croppedCanvas=null;wrap.style.display='block';
   fitScanCanvas();
