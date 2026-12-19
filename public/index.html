@@ -78,13 +78,26 @@ button:disabled{opacity:.45;cursor:not-allowed}.row{display:flex;gap:10px;align-
 </section>
 
 <section class="card">
-<div class="entry-head"><div><h2 style="margin-bottom:3px">3. Verify Question-wise Marks</h2><div class="sub" style="margin:0">Enter the mark awarded for each question. Leave unanswered questions blank.</div></div><button class="secondary" id="clearMarks">Clear entries</button></div>
+<h2>3. Recognise Handwritten Marks</h2>
+<p class="sub">Experimental browser OCR. It works best when question numbers and marks are written clearly on separate lines, for example: Q1 - 1.</p>
+<div class="row">
+<button id="recognize" disabled>Recognise handwriting</button>
+<button class="secondary" id="stopOcr" disabled>Cancel</button>
+</div>
+<div id="ocrStatus" class="muted" style="margin-top:10px">Upload and straighten a page to enable recognition.</div>
+<div id="ocrProgress" style="height:7px;background:#e7eee9;border-radius:20px;overflow:hidden;margin-top:8px"><div id="ocrBar" style="height:100%;width:0;background:var(--green);transition:width .2s"></div></div>
+<div id="ocrResults" style="margin-top:12px"></div>
+<div class="note">Recognition runs in your browser using a downloadable OCR engine. Handwriting recognition is experimental and may miss or misread entries. Always verify every result before calculating. Internet access is required to load the OCR engine the first time.</div>
+</section>
+
+<section class="card">
+<div class="entry-head"><div><h2 style="margin-bottom:3px">4. Verify Question-wise Marks</h2><div class="sub" style="margin:0">Enter the mark awarded for each question. Leave unanswered questions blank.</div></div><button class="secondary" id="clearMarks">Clear entries</button></div>
 <div id="entries"></div>
 <div id="validation" class="warn"></div>
 </section>
 
 <section class="card">
-<h2>4. Calculated Result</h2>
+<h2>5. Calculated Result</h2>
 <div class="result">
 <div class="muted">Total marks awarded</div>
 <div class="total" id="total">0</div>
@@ -124,16 +137,16 @@ english:{name:"English",total:100,duration:"3 hours",questions:47,parts:[
 maxByQ:q=>q<=14?1:q<=28?2:q<=45?5:8},
 maths:{name:"Mathematics",total:100,duration:"3 hours",questions:44,parts:[
 {name:"Part I",qs:range(1,14),max:14,rule:"All compulsory · 1 mark each"},
-{name:"Part II",qs:range(15,28),max:18,rule:"First 9 attempted from Q15–Q27, plus Q28 compulsory"},
-{name:"Part III",qs:range(29,42),max:36,rule:"First 9 attempted from Q29–Q41, plus Q42 compulsory"},
+{name:"Part II",qs:range(15,28),max:20,rule:"Answer 9 from Q15–Q27, plus Q28 compulsory"},
+{name:"Part III",qs:range(29,42),max:50,rule:"Answer 9 from Q29–Q41, plus Q42 compulsory"},
 {name:"Part IV",qs:[43,44],max:32,rule:"Both questions · 8 marks each with internal Either/Or"}],
-maxByQ:q=>q<=14?1:q<=28?2:q<=42?4:8},
+maxByQ:q=>q<=14?1:q<=28?2:q<=42?5:8},
 science:{name:"Science",total:75,duration:"3 hours",questions:35,parts:[
 {name:"Part I",qs:range(1,12),max:12,rule:"All compulsory · 1 mark each"},
-{name:"Part II",qs:range(13,22),max:18,rule:"Any 6 from Q13–Q21, plus Q22 compulsory · 2 marks each"},
-{name:"Part III",qs:range(23,32),max:18,rule:"Any 6 from Q23–Q31, plus Q32 compulsory · 2 marks each"},
-{name:"Part IV",qs:range(33,35),max:27,rule:"All three · internal Either/Or · 7 marks each"}],
-maxByQ:q=>q<=12?1:q<=32?2:7},
+{name:"Part II",qs:range(13,22),max:14,rule:"Any 6 from Q13–Q21, plus Q22 compulsory · 2 marks each"},
+{name:"Part III",qs:range(23,32),max:28,rule:"Any 6 from Q23–Q31, plus Q32 compulsory · 4 marks each"},
+{name:"Part IV",qs:range(33,36),max:21,rule:"All three · internal Either/Or · 7 marks each"}],
+maxByQ:q=>q<=12?1:q<=22?2:q<=32?4:7},
 social:{name:"Social Science",total:100,duration:"3 hours",questions:44,parts:[
 {name:"Part I",qs:range(1,14),max:14,rule:"All compulsory · 1 mark each"},
 {name:"Part II",qs:range(15,28),max:20,rule:"Any 10, with Q28 compulsory · 2 marks each"},
@@ -166,7 +179,7 @@ function fitScanCanvas(){
 function defaultCorners(){const w=scanCanvas.width,h=scanCanvas.height;corners=[[w*.08,h*.06],[w*.92,h*.06],[w*.92,h*.94],[w*.08,h*.94]];}
 function positionCorners(){if(!scanCanvas.width)return;document.querySelectorAll('.corner').forEach(el=>{const i=+el.dataset.corner;el.style.left=corners[i][0]+'px';el.style.top=corners[i][1]+'px';});drawGuides();}
 function drawGuides(){document.querySelectorAll('.scan-line').forEach(x=>x.remove());for(let i=0;i<4;i++){const a=corners[i],b=corners[(i+1)%4],line=document.createElement('div');line.className='scan-line';const dx=b[0]-a[0],dy=b[1]-a[1];line.style.left=a[0]+'px';line.style.top=a[1]+'px';line.style.width=Math.hypot(dx,dy)+'px';line.style.transform=`rotate(${Math.atan2(dy,dx)}rad)`;scanner.appendChild(line);}}
-photo.addEventListener('change',e=>{const f=e.target.files&&e.target.files[0];if(!f)return;if(imageUrl)URL.revokeObjectURL(imageUrl);imageUrl=URL.createObjectURL(f);sourceImage=new Image();sourceImage.onload=()=>{rotation=0;enhanced=false;croppedCanvas=null;wrap.style.display='block';fitScanCanvas();defaultCorners();positionCorners();};sourceImage.src=imageUrl;});
+photo.addEventListener('change',e=>{const f=e.target.files&&e.target.files[0];if(!f)return;if(imageUrl)URL.revokeObjectURL(imageUrl);imageUrl=URL.createObjectURL(f);sourceImage=new Image();sourceImage.onload=()=>{rotation=0;enhanced=false;croppedCanvas=null;wrap.style.display='block';fitScanCanvas();defaultCorners();positionCorners();document.getElementById('recognize').disabled=false;document.getElementById('ocrStatus').textContent='Page ready. Tap Recognise handwriting.';};sourceImage.src=imageUrl;});
 document.querySelectorAll('.corner').forEach(el=>{
  const start=(ev)=>{ev.preventDefault();dragCorner=+el.dataset.corner;el.setPointerCapture?.(ev.pointerId);};
  const move=(ev)=>{if(dragCorner<0)return;const r=scanCanvas.getBoundingClientRect();const x=Math.max(0,Math.min(scanCanvas.width,(ev.clientX-r.left)*scanCanvas.width/r.width));const y=Math.max(0,Math.min(scanCanvas.height,(ev.clientY-r.top)*scanCanvas.height/r.height));corners[dragCorner]=[x,y];positionCorners();};
@@ -191,20 +204,115 @@ document.getElementById('applyCrop').onclick=()=>{
  const raw=document.createElement('canvas');raw.width=sourceImage.width;raw.height=sourceImage.height;raw.getContext('2d').drawImage(sourceImage,0,0);
  const input=raw.getContext('2d',{willReadFrequently:true}).getImageData(0,0,raw.width,raw.height),id=input.data,od=out.data;
  for(let y=0;y<outH;y++){for(let x=0;x<outW;x++){const z=g*x+hh*y+1,sx=(a*x+b*y+c)/z,sy=(d*x+e*y+f)/z,ix=Math.max(0,Math.min(raw.width-1,Math.round(sx))),iy=Math.max(0,Math.min(raw.height-1,Math.round(sy))),si=(iy*raw.width+ix)*4,oi=(y*outW+x)*4;od[oi]=id[si];od[oi+1]=id[si+1];od[oi+2]=id[si+2];od[oi+3]=255;}}
- tctx.putImageData(out,0,0);croppedCanvas=temp;sourceImage=new Image();sourceImage.onload=()=>{fitScanCanvas();defaultCorners();positionCorners();};sourceImage.src=temp.toDataURL('image/jpeg',.94);
+ tctx.putImageData(out,0,0);croppedCanvas=temp;sourceImage=new Image();sourceImage.onload=()=>{fitScanCanvas();defaultCorners();positionCorners();document.getElementById('recognize').disabled=false;document.getElementById('ocrStatus').textContent='Straightened page ready for recognition.';};sourceImage.src=temp.toDataURL('image/jpeg',.94);
  }catch(err){alert(err.message||'Unable to straighten this image.');}
 };
 document.getElementById('clearMarks').onclick=()=>{entries.querySelectorAll('input').forEach(x=>x.value='');document.getElementById('validation').textContent='';document.getElementById('total').textContent='0';document.getElementById('breakdown').innerHTML='';};
 function calculate(){
- const p=current(),vals={},errors=[];entries.querySelectorAll('input[data-q]').forEach(el=>{let v=el.value.trim();if(v==='')return;let n=Number(v),q=Number(el.dataset.q),m=p.maxByQ(q);if(!Number.isFinite(n)||n<0||n>m){errors.push(`Q${q}: enter a mark from 0 to ${m}.`);return;}vals[q]=n;});
+ const p=current(),vals={},errors=[],warnings=[];
+ entries.querySelectorAll('input[data-q]').forEach(el=>{let v=el.value.trim();if(v==='')return;let n=Number(v),q=Number(el.dataset.q),m=p.maxByQ(q);if(!Number.isFinite(n)||n<0||n>m){errors.push(`Q${q}: enter a mark from 0 to ${m}.`);return;}vals[q]=n;});
  if(errors.length){document.getElementById('validation').textContent=errors.join(' ');return;}
- let total=0,html='';p.parts.forEach(part=>{let sum=part.qs.reduce((s,q)=>s+(vals[q]||0),0);total+=sum;html+=`<div class="result-row"><span>${part.name}</span><b>${sum} / ${part.max}</b></div>`;});
- document.getElementById('validation').textContent='';document.getElementById('total').textContent=total;document.getElementById('outof').textContent=`Out of ${p.total} · ${p.name}`;document.getElementById('breakdown').innerHTML=html;
- if(total>p.total)document.getElementById('validation').textContent='Warning: entered total exceeds the subject maximum. Check the question entries and selection rules.';
+ const attempted=q=>Object.prototype.hasOwnProperty.call(vals,q);
+ const count=(a,b)=>range(a,b).filter(attempted).length;
+ if(subject.value==='tamil'){
+   if(!attempted(21))warnings.push('Tamil Part II: Q21 is compulsory.');
+   const g1=count(16,21),g2=count(22,28);
+   if(g1!==4)warnings.push(`Tamil Part II: enter exactly 4 answers in Q16–Q21 (including compulsory Q21); currently ${g1}.`);
+   if(g2!==5)warnings.push(`Tamil Part II: enter exactly 5 answers in Q22–Q28; currently ${g2}.`);
+   [[29,31],[32,34],[35,37]].forEach((g,i)=>{let c=count(g[0],g[1]);if(c!==2)warnings.push(`Tamil Part III group ${i+1}: enter exactly 2 answers from Q${g[0]}–Q${g[1]}; currently ${c}.`);});
+   if(!attempted(34))warnings.push('Tamil Part III: Q34 is compulsory.');
+   if(count(38,42)!==5)warnings.push('Tamil Part IV: all five questions must be attempted.');
+   if(count(43,45)!==3)warnings.push('Tamil Part V: all three questions must be attempted.');
+ }
+ if(subject.value==='english'){
+   [[15,18,3],[19,22,3],[23,27,3],[29,32,2],[33,36,2],[37,38,1],[39,44,4]].forEach(([a,b,n])=>{let c=count(a,b);if(c!==n)warnings.push(`English: select exactly ${n} questions from Q${a}–Q${b}; currently ${c}.`);});
+   [28,45,46,47].forEach(q=>{if(!attempted(q))warnings.push(`English: Q${q} is compulsory.`);});
+ }
+ if(subject.value==='maths'){
+   if(count(15,27)!==9)warnings.push(`Mathematics: answer exactly 9 questions from Q15–Q27; currently ${count(15,27)}.`);
+   if(!attempted(28))warnings.push('Mathematics: Q28 is compulsory.');
+   if(count(29,41)!==9)warnings.push(`Mathematics: answer exactly 9 questions from Q29–Q41; currently ${count(29,41)}.`);
+   if(!attempted(42))warnings.push('Mathematics: Q42 is compulsory.');
+   if(!attempted(43)||!attempted(44))warnings.push('Mathematics: Q43 and Q44 are both compulsory.');
+ }
+ if(subject.value==='science'){
+   if(count(13,21)!==6)warnings.push(`Science: answer exactly 6 questions from Q13–Q21; currently ${count(13,21)}.`);
+   if(!attempted(22))warnings.push('Science: Q22 is compulsory.');
+   if(count(23,31)!==6)warnings.push(`Science: answer exactly 6 questions from Q23–Q31; currently ${count(23,31)}.`);
+   if(!attempted(32))warnings.push('Science: Q32 is compulsory.');
+   if(count(33,35)!==3)warnings.push('Science: all three Part IV questions must be attempted.');
+ }
+ if(subject.value==='social'){
+   if(count(15,28)!==10)warnings.push(`Social Science: answer exactly 10 questions from Q15–Q28; currently ${count(15,28)}.`);
+   if(!attempted(28))warnings.push('Social Science: Q28 is compulsory.');
+   if(count(29,42)!==10)warnings.push(`Social Science: answer exactly 10 questions from Q29–Q42; currently ${count(29,42)}.`);
+   if(!attempted(42))warnings.push('Social Science: Q42 is compulsory.');
+   if(!attempted(43)||!attempted(44))warnings.push('Social Science: Q43 and Q44 are both compulsory.');
+ }
+ let total=0,html='';
+ p.parts.forEach(part=>{
+   let sum=part.qs.reduce((v,q)=>v+(vals[q]||0),0);total+=sum;
+   html+=`<div class="result-row"><span>${part.name}</span><b>${sum} / ${part.max}</b></div>`;
+ });
+ document.getElementById('total').textContent=total;
+ document.getElementById('outof').textContent=`Out of ${p.total} · ${p.name}`;
+ document.getElementById('breakdown').innerHTML=html;
+ document.getElementById('validation').textContent=warnings.length?('Please check selection rules: '+warnings.join(' ')):'Selection rules satisfied for the entered questions.';
+ document.getElementById('validation').style.color=warnings.length?'var(--red)':'var(--green)';
 }
 document.getElementById('calculate').onclick=calculate;
 document.getElementById('print').onclick=()=>{calculate();window.print();};
-document.getElementById('resetAll').onclick=()=>{document.getElementById('clearMarks').click();photo.value='';wrap.style.display='none';sourceImage=null;corners=[];scanCtx.clearRect(0,0,scanCanvas.width,scanCanvas.height);if(imageUrl){URL.revokeObjectURL(imageUrl);imageUrl=null;}rotation=0;enhanced=false;};
+document.getElementById('resetAll').onclick=()=>{document.getElementById('clearMarks').click();photo.value='';wrap.style.display='none';document.getElementById('recognize').disabled=true;document.getElementById('ocrResults').innerHTML='';document.getElementById('ocrStatus').textContent='Upload and straighten a page to enable recognition.';document.getElementById('ocrBar').style.width='0';sourceImage=null;corners=[];scanCtx.clearRect(0,0,scanCanvas.width,scanCanvas.height);if(imageUrl){URL.revokeObjectURL(imageUrl);imageUrl=null;}rotation=0;enhanced=false;};
+
+let ocrWorker=null,ocrCancel=false;
+function makeOcrImage(){
+ const c=document.createElement('canvas'),ctx=c.getContext('2d');
+ const scale=Math.min(2,2400/scanCanvas.width);
+ c.width=Math.round(scanCanvas.width*scale);c.height=Math.round(scanCanvas.height*scale);
+ ctx.drawImage(scanCanvas,0,0,c.width,c.height);
+ const im=ctx.getImageData(0,0,c.width,c.height),d=im.data;
+ for(let i=0;i<d.length;i+=4){let v=.299*d[i]+.587*d[i+1]+.114*d[i+2];v=Math.max(0,Math.min(255,(v-145)*1.65+145));d[i]=d[i+1]=d[i+2]=v;}
+ ctx.putImageData(im,0,0);return c;
+}
+function parseRecognizedText(text){
+ const p=current(),found={},lines=text.split(/\n+/);
+ for(const line of lines){
+   const clean=line.replace(/[|]/g,'1').replace(/[：:]/g,' ').replace(/[—–]/g,'-');
+   let m=clean.match(/(?:Q|O|0)?\s*(\d{1,2})\s*[-.)=:]?\s+([0-8])\b/i);
+   if(!m)m=clean.match(/^\s*(\d{1,2})\s+([0-8])\s*$/);
+   if(m){const q=Number(m[1]),mark=Number(m[2]);if(q>=1&&q<=p.questions&&mark<=p.maxByQ(q))found[q]=mark;}
+ }
+ return found;
+}
+function showOcrResults(found){
+ const box=document.getElementById('ocrResults'),keys=Object.keys(found).map(Number).sort((a,b)=>a-b);
+ if(!keys.length){box.innerHTML='<div class="note">No clear question-number and mark pairs were detected. Try a clearer photo, improve the contrast, or enter marks manually.</div>';return;}
+ box.innerHTML='<div class="muted" style="margin-bottom:8px">Detected entries — review these before importing.</div><div class="entry-grid">'+keys.map(q=>`<div class="entry"><label>Q${q} · recognised</label><input type="number" min="0" max="${current().maxByQ(q)}" step="1" inputmode="numeric" data-ocr-q="${q}" value="${found[q]}"></div>`).join('')+'</div><div class="tools"><button id="importOcr">Import verified entries</button><button class="secondary" id="discardOcr">Discard</button></div>';
+ document.getElementById('importOcr').onclick=()=>{document.querySelectorAll('[data-ocr-q]').forEach(el=>{const q=el.dataset.ocrQ,target=document.getElementById('q'+q);if(target)target.value=el.value;});box.innerHTML='<div class="pill">Entries imported. Please check all marks.</div>';};
+ document.getElementById('discardOcr').onclick=()=>box.innerHTML='';
+}
+document.getElementById('recognize').onclick=async()=>{
+ if(!scanCanvas.width)return;
+ const status=document.getElementById('ocrStatus'),bar=document.getElementById('ocrBar'),btn=document.getElementById('recognize');
+ btn.disabled=true;document.getElementById('stopOcr').disabled=false;ocrCancel=false;status.textContent='Loading OCR engine…';bar.style.width='3%';
+ try{
+   if(!window.Tesseract){
+     await new Promise((resolve,reject)=>{const sc=document.createElement('script');sc.src='https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js';sc.onload=resolve;sc.onerror=()=>reject(Error('Could not load the OCR library. Check your internet connection.'));document.head.appendChild(sc);});
+   }
+   if(!ocrWorker)ocrWorker=await Tesseract.createWorker('eng',1,{logger:m=>{if(m.status){status.textContent=m.status+(m.progress!=null?' · '+Math.round(m.progress*100)+'%':'');if(m.progress!=null)bar.style.width=Math.max(4,Math.round(m.progress*100))+'%';}}});
+   if(ocrCancel)throw Error('Recognition cancelled.');
+   await ocrWorker.setParameters({tessedit_pageseg_mode:Tesseract.PSM.SPARSE_TEXT, preserve_interword_spaces:'1'});
+   const result=await ocrWorker.recognize(makeOcrImage());
+   if(ocrCancel)throw Error('Recognition cancelled.');
+   const found=parseRecognizedText(result.data.text||'');
+   showOcrResults(found);
+   status.textContent=`Recognition finished. ${Object.keys(found).length} possible question-and-mark pairs found.`;
+   bar.style.width='100%';
+ }catch(err){status.textContent=err.message||'Recognition failed.';}
+ finally{btn.disabled=!sourceImage;document.getElementById('stopOcr').disabled=true;}
+};
+document.getElementById('stopOcr').onclick=()=>{ocrCancel=true;document.getElementById('ocrStatus').textContent='Cancelling recognition…';};
+
 render();
 </script>
 </body></html>
