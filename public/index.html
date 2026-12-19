@@ -79,7 +79,7 @@ button:disabled{opacity:.45;cursor:not-allowed}.row{display:flex;gap:10px;align-
 
 <section class="card">
 <h2>3. Recognise Handwritten Marks</h2>
-<p class="sub">Experimental browser OCR. It works best when question numbers and marks are written clearly on separate lines, for example: Q1 - 1.</p>
+<p class="sub">Experimental browser OCR. Write each question number followed by its mark, for example: 1 1, 2 1, 3 1. You may write one pair per line or several comma-separated pairs.</p>
 <div class="row">
 <button id="recognize" disabled>Recognise handwriting</button>
 <button class="secondary" id="stopOcr" disabled>Cancel</button>
@@ -267,22 +267,54 @@ document.getElementById('resetAll').onclick=()=>{document.getElementById('clearM
 let ocrWorker=null,ocrCancel=false;
 function makeOcrImage(){
  const c=document.createElement('canvas'),ctx=c.getContext('2d');
- const scale=Math.min(2,2400/scanCanvas.width);
- c.width=Math.round(scanCanvas.width*scale);c.height=Math.round(scanCanvas.height*scale);
- ctx.drawImage(scanCanvas,0,0,c.width,c.height);
+ const base=sourceImage||scanCanvas;
+ const scale=Math.min(1.5,2600/Math.max(base.width,base.height));
+ c.width=Math.max(1,Math.round(base.width*scale));c.height=Math.max(1,Math.round(base.height*scale));
+ ctx.drawImage(base,0,0,c.width,c.height);
  const im=ctx.getImageData(0,0,c.width,c.height),d=im.data;
- for(let i=0;i<d.length;i+=4){let v=.299*d[i]+.587*d[i+1]+.114*d[i+2];v=Math.max(0,Math.min(255,(v-145)*1.65+145));d[i]=d[i+1]=d[i+2]=v;}
+ for(let i=0;i<d.length;i+=4){let v=.299*d[i]+.587*d[i+1]+.114*d[i+2];v=Math.max(0,Math.min(255,(v-138)*1.8+138));d[i]=d[i+1]=d[i+2]=v;}
  ctx.putImageData(im,0,0);return c;
 }
-function parseRecognizedText(text){
- const p=current(),found={},lines=text.split(/\n+/);
- for(const line of lines){
-   const clean=line.replace(/[|]/g,'1').replace(/[：:]/g,' ').replace(/[—–]/g,'-');
-   let m=clean.match(/(?:Q|O|0)?\s*(\d{1,2})\s*[-.)=:]?\s+([0-8])\b/i);
-   if(!m)m=clean.match(/^\s*(\d{1,2})\s+([0-8])\s*$/);
-   if(m){const q=Number(m[1]),mark=Number(m[2]);if(q>=1&&q<=p.questions&&mark<=p.maxByQ(q))found[q]=mark;}
- }
- return found;
+function parseRecognizedText(text, words){
+  const p=current(),found={};
+
+  // Pair question numbers in the left column with marks in the right column
+  // when they share approximately the same horizontal notebook row.
+  if(Array.isArray(words)&&words.length){
+    const tokens=words.map(w=>{
+      const s=String(w.text||'').trim().replace(/[|Il]/g,'1');
+      const m=s.match(/^\d{1,2}$/);
+      if(!m||!w.bbox)return null;
+      return {n:Number(m[0]),x:(w.bbox.x0+w.bbox.x1)/2,
+        y:(w.bbox.y0+w.bbox.y1)/2,h:Math.max(1,w.bbox.y1-w.bbox.y0)};
+    }).filter(Boolean);
+    const qs=tokens.filter(t=>t.n>=1&&t.n<=p.questions);
+    const marks=tokens.filter(t=>t.n>=0&&t.n<=8);
+    const used=new Set();
+    for(const q of qs){
+      const candidates=marks.filter(m=>m.x>q.x&&!used.has(m)&&
+        Math.abs(m.y-q.y)<=Math.max(q.h,m.h)*0.9&&
+        m.x-q.x<Math.max(220,q.h*16));
+      candidates.sort((a,b)=>Math.abs(a.y-q.y)-Math.abs(b.y-q.y)||
+        (a.x-q.x)-(b.x-q.x));
+      const mark=candidates[0];
+      if(mark&&mark.n<=p.maxByQ(q.n)){found[q.n]=mark.n;used.add(mark);}
+    }
+  }
+
+  // Fallback for OCR text that already presents each pair on one line.
+  if(!Object.keys(found).length){
+    for(const line of String(text||'').split(/\n+/)){
+      const clean=line.replace(/[|]/g,'1').replace(/[：:]/g,' : ').replace(/[—–]/g,'-');
+      const re=/(?:Q|O|0)?\s*(\d{1,2})(?:\s*[-.)=:]\s*|\s+)([0-8])\b/gi;
+      let m;
+      while((m=re.exec(clean))!==null){
+        const q=Number(m[1]),mark=Number(m[2]);
+        if(q>=1&&q<=p.questions&&mark<=p.maxByQ(q))found[q]=mark;
+      }
+    }
+  }
+  return found;
 }
 function showOcrResults(found){
  const box=document.getElementById('ocrResults'),keys=Object.keys(found).map(Number).sort((a,b)=>a-b);
@@ -304,7 +336,7 @@ document.getElementById('recognize').onclick=async()=>{
    await ocrWorker.setParameters({tessedit_pageseg_mode:Tesseract.PSM.SPARSE_TEXT, preserve_interword_spaces:'1'});
    const result=await ocrWorker.recognize(makeOcrImage());
    if(ocrCancel)throw Error('Recognition cancelled.');
-   const found=parseRecognizedText(result.data.text||'');
+   const found=parseRecognizedText(result.data.text||'',result.data.words||[]);
    showOcrResults(found);
    status.textContent=`Recognition finished. ${Object.keys(found).length} possible question-and-mark pairs found.`;
    bar.style.width='100%';
