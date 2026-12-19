@@ -321,6 +321,44 @@ select,.command{padding:7px 8px;border-radius:8px;font-size:13px}
  .part-calculated-total label{font-size:11px}
  .part-calculated-total output{min-width:52px;height:38px;font-size:22px}
 }
+
+/* Viewport-fitted pop-ups: responsive on mobile, tablet and desktop */
+.marks-modal,.alert-modal{
+ box-sizing:border-box;
+ padding: max(8px, env(safe-area-inset-top)) 10px max(8px, env(safe-area-inset-bottom));
+}
+.marks-dialog,.alert-dialog,.breakup-dialog{
+ box-sizing:border-box;
+ max-height:calc(100dvh - 20px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+ overflow-y:auto;
+ overscroll-behavior:contain;
+ -webkit-overflow-scrolling:touch;
+}
+.marks-dialog{width:min(440px,100%);margin:auto}
+.alert-dialog{width:min(430px,100%);margin:auto}
+.breakup-dialog{width:min(520px,100%);margin:auto}
+.marks-dialog-head,.breakup-head{position:sticky;top:0;z-index:3}
+@supports(height:100svh){
+ .marks-dialog,.alert-dialog,.breakup-dialog{
+  max-height:calc(100svh - 20px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+ }
+}
+@media(max-width:600px){
+ .marks-modal,.alert-modal{align-items:center;padding:8px}
+ .marks-dialog,.alert-dialog,.breakup-dialog{
+  width:100%;
+  max-height:calc(100dvh - 16px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+  border-radius:16px;
+  padding:12px;
+ }
+ .marks-dialog-head h2,.alert-dialog h3{font-size:clamp(16px,4.5vw,19px)}
+}
+@media(max-height:620px){
+ .marks-modal,.alert-modal{align-items:flex-start;padding-top:6px;padding-bottom:6px}
+ .marks-dialog,.alert-dialog,.breakup-dialog{
+  max-height:calc(100dvh - 12px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+ }
+}
 </style>
 <!-- Tamil Marks Calculator Version 52 -->
 </head>
