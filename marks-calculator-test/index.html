@@ -31,7 +31,7 @@ select,.command{border:1px solid var(--line);border-radius:10px;padding:10px;bac
 .qcard{border:1px solid var(--line);border-radius:10px;padding:8px;min-width:0}
 .qcard label{display:flex;justify-content:space-between;gap:4px;font-weight:700;font-size:13px}
 .qcard small{color:var(--muted);font-size:11px}
-.qcard input{width:100%;margin-top:6px;padding:8px 5px;border:1px solid var(--line);border-radius:8px;text-align:center;font-size:17px;font-weight:700;color:var(--green)}
+.qcard input{width:100%;margin-top:6px;padding:10px 5px;min-height:44px;border:1px solid var(--line);border-radius:8px;text-align:center;font-size:19px;font-weight:700;color:var(--green)}
 .qcard input:focus{outline:2px solid #8bd5b6;border-color:var(--green)}
 .qcard.filled{background:#f3fbf6;border-color:#9ed8bb}
 .note{background:#fff9e8;border:1px solid #f2dfaa;border-radius:10px;padding:10px 12px;color:#6b5315;font-size:13px}
@@ -74,7 +74,7 @@ select,.command{padding:7px 8px;border-radius:8px;font-size:13px}
 .qcard{padding:3px 4px;border-radius:6px;display:flex;align-items:center;gap:4px}
 .qcard label{align-items:center;flex:0 0 auto;font-size:11px;gap:2px}
 .qcard small{font-size:8px}
-.qcard input{margin:0;min-width:0;width:100%;padding:3px 1px;height:27px;border-radius:5px;font-size:13px}
+.qcard input{margin:0;min-width:0;width:100%;padding:5px 2px;height:42px;min-height:42px;border-radius:7px;font-size:17px}
 .note{padding:6px 8px;font-size:10px;line-height:1.25}
 .status{min-height:0;margin-top:3px;font-size:10px}
 .history{max-height:45px;font-size:10px}
@@ -89,7 +89,7 @@ select,.command{padding:7px 8px;border-radius:8px;font-size:13px}
  .qcard{padding:2px;gap:2px}
  .qcard label{font-size:10px}
  .qcard small{font-size:7px}
- .qcard input{height:25px;font-size:12px}
+ .qcard input{height:44px;min-height:44px;font-size:18px}
  .section-head strong{font-size:11px}
  .section-head .total{font-size:12px}
 }
@@ -188,16 +188,6 @@ select,.command{padding:7px 8px;border-radius:8px;font-size:13px}
 .mic{background:#087a55;color:#fff;border:2px solid #d5f0e2}
 .mic.listening{background:#c62828;color:#fff;border-color:#ffd5d5}
 @media(max-width:430px){.headline-row{gap:6px}.headline-mic{flex-basis:38px;width:38px;height:38px;font-size:21px}.headline-copy h1{font-size:16px}.headline-copy p{font-size:10px}}
-/* Part I total entry placed in the Part I heading */
-.section-head .part1-heading-total{display:flex;align-items:center;gap:7px;margin-left:auto;flex:0 0 auto}
-.part1-heading-total label{font-size:11px;font-weight:800;color:#075c42;white-space:nowrap}
-.part1-heading-total input{width:76px;height:38px;border:2px solid #087a55;border-radius:9px;background:#fff;color:#075c42;text-align:center;font-size:18px;font-weight:850;padding:2px}
-.part1-heading-total input:focus{outline:2px solid #8bd5b6;border-color:#087a55}
-@media(max-width:600px){
- .section-head .part1-heading-total{gap:4px}
- .part1-heading-total label{font-size:10px}
- .part1-heading-total input{width:68px;height:34px;font-size:16px}
-}
 /* Part I aggregate score entry */
 .part-aggregate{margin:7px 6px 9px;padding:9px;border:1px solid #a9d9c2;border-radius:10px;background:#effaf3;display:grid;grid-template-columns:1fr auto;gap:5px 8px;align-items:center}
 .part-aggregate label{font-size:12px;font-weight:800;color:#075c42}
@@ -460,14 +450,14 @@ function build(){
  const root=$("sections"); root.innerHTML="";
  sections.forEach(s=>{
   const box=document.createElement("div");box.className="section";
-  box.innerHTML=`<div class="section-head"><strong>${s.name}</strong>${s.id===1?'<div class="part1-heading-total"><label for="part1Total">மொத்தம் / Total (15)</label><input id="part1Total" type="number" min="0" max="15" step="0.5" inputmode="decimal" placeholder="—" aria-label="Part I total marks"></div>':''}</div>`;
+  box.innerHTML=`<div class="section-head"><strong>${s.name}</strong></div>`;
   // Part I total entry is provided in the quick-entry keypad above.
   s.groups.forEach((g,gi)=>{
    const gl=document.createElement("div");gl.className="group-label";gl.textContent=g.label;box.appendChild(gl);
    const grid=document.createElement("div");grid.className="qgrid";
    g.qs.forEach(([q,max])=>{
     const card=document.createElement("div");card.className="qcard";card.id="card"+q;
-    card.innerHTML=`<label for="q${q}"><span>Q${q}</span><small>Max ${max}</small></label><input id="q${q}" type="number" min="0" max="${max}" step="0.5" inputmode="decimal" placeholder="—" aria-label="Question ${q} mark" />`;
+    card.innerHTML=`<label for="q${q}"><span>Q${q}</span></label><input id="q${q}" type="number" min="0" max="${max}" step="0.5" inputmode="decimal" placeholder="—" aria-label="Question ${q} mark" />`;
     const input=card.querySelector("input");input.addEventListener("input",()=>{if(q<=15 && part1AggregateLocksQuestions()){input.value="";$("status").textContent="Part I individual questions are disabled while a Part I total is entered.";return;}if(q<=15 && part1Total!==null){part1Total=null;const agg=$("part1Total");if(agg)agg.value="";}if(input.value===""){delete marks[q];}else{const value=Number(input.value);if(value>max){showAlert("Invalid Question Mark",`Q${q} accepts a maximum of ${max} marks. The entry has been corrected to ${max}.`,"error");input.setCustomValidity(`Maximum mark for Q${q} is ${max}.`);input.value=max;input.setCustomValidity("");marks[q]=max;}else if(value<0){input.value=0;marks[q]=0;}else{input.setCustomValidity("");marks[q]=value;}}update();});
     grid.appendChild(card);
    });
@@ -541,8 +531,6 @@ function groupScore(g){
 }
 
 function update(){
- const part1HeadingField=$("part1Total");
- if(part1HeadingField) part1HeadingField.value=part1Total??"";
  syncPart1Lock();
  let grand=0;
  sections.forEach(s=>{
@@ -1053,22 +1041,6 @@ function toggleKeypadVoice(){
 $("mic").addEventListener("click",toggleExistingVoice);
 $("micHeader").addEventListener("click",toggleKeypadVoice);
 build();
-const part1HeadingField=$("part1Total");
-if(part1HeadingField){
- part1HeadingField.addEventListener("input",()=>{
-  const raw=part1HeadingField.value;
-  if(raw===""){part1Total=null;update();return;}
-  const value=Number(raw);
-  if(!Number.isFinite(value)||value<0||value>15){
-   showAlert("Invalid Part I Total","Part I total must be from 0 to 15 marks.","error");
-   part1HeadingField.value=String(part1Total??"");
-   return;
-  }
-  part1Total=value;
-  update();
- });
-}
-
 syncPart1Lock();
 showCurrentQuestion();
 </script>
