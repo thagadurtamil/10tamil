@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#087a55">
+<title>Handwritten Marks Calculator</title>
+<style>
+:root{--green:#087a55;--green2:#0b9668;--pale:#e9f7f0;--ink:#17352b;--muted:#64756e;--line:#dce9e2;--bg:#f5faf7;--white:#fff;--red:#b42318}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+header{background:linear-gradient(120deg,#066746,#0b9668);color:white;padding:18px max(16px,calc((100% - 980px)/2));}
+header h1{font-size:21px;margin:0 0 3px}header p{margin:0;opacity:.9;font-size:13px}
+main{max-width:980px;margin:18px auto;padding:0 14px 40px}.card{background:var(--white);border:1px solid var(--line);border-radius:16px;padding:17px;margin-bottom:14px;box-shadow:0 3px 12px #174b3210}
+h2{font-size:17px;margin:0 0 12px}.sub{color:var(--muted);font-size:13px;margin-top:-5px;margin-bottom:13px}
+label{display:block;font-weight:650;font-size:13px;margin-bottom:6px}select,input,button{font:inherit}
+select,input[type=text],input[type=number]{width:100%;border:1px solid #cbdcd2;border-radius:10px;padding:11px;background:#fff;color:var(--ink);min-height:43px}
+button{border:0;border-radius:10px;padding:11px 15px;background:var(--green);color:white;font-weight:650;cursor:pointer}
+button.secondary{background:var(--pale);color:var(--green)}button.outline{background:#fff;color:var(--green);border:1px solid var(--green)}
+button:disabled{opacity:.45;cursor:not-allowed}.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.row>*{flex:1}
+.subject-meta{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.pill{font-size:12px;background:var(--pale);color:var(--green);border-radius:30px;padding:5px 9px;font-weight:650}
+.upload{border:2px dashed #a9cbbb;background:#f8fcf9;border-radius:13px;padding:18px;text-align:center}.upload input{display:none}.upload strong{display:block;margin-bottom:4px}.upload small{color:var(--muted)}
+#previewWrap{display:none;margin-top:12px;text-align:center;background:#edf4ef;border-radius:12px;padding:10px;overflow:hidden}#preview{max-width:100%;max-height:440px;object-fit:contain;transform-origin:center}
+.tools{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.tools button{padding:8px 11px;font-size:13px}
+.note{background:#fff8e8;border:1px solid #f0d9a7;color:#735016;border-radius:10px;padding:11px;font-size:13px;margin-top:12px}
+.entry-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}.entry-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(105px,1fr));gap:9px}.entry{border:1px solid var(--line);border-radius:10px;padding:9px;background:#fcfefd}.entry label{font-size:12px;margin-bottom:4px}.entry input{padding:8px;min-height:38px}
+.part{border:1px solid var(--line);border-radius:12px;margin:12px 0;overflow:hidden}.part-title{background:#eff8f3;padding:10px 12px;font-weight:750;display:flex;justify-content:space-between;gap:8px}.part-body{padding:12px}
+.result{background:#eaf7f0;border:1px solid #b9dfcb;border-radius:14px;padding:16px}.total{font-size:34px;font-weight:800;color:var(--green);line-height:1.15}.muted{color:var(--muted);font-size:12px}.result-row{display:flex;justify-content:space-between;border-bottom:1px solid #d4e9dc;padding:7px 0;gap:10px}
+.hidden{display:none!important}.warn{color:var(--red);font-size:12px;margin-top:8px}.footer{text-align:center;color:var(--muted);font-size:12px;padding:10px}
+@media(max-width:560px){header{padding:15px}main{margin-top:12px}.card{padding:14px}.row>*{min-width:100%}.entry-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+</style>
+</head>
+<body>
+<header><h1>Handwritten Marks Calculator</h1><p>Single-page assessment · Five fixed subject patterns</p></header>
+<main>
+<section class="card">
+<h2>1. Select Subject</h2>
+<label for="subject">Subject</label>
+<select id="subject">
+<option value="tamil">Tamil</option><option value="english">English</option><option value="maths">Mathematics</option><option value="science">Science</option><option value="social">Social Science</option>
+</select>
+<div class="subject-meta" id="meta"></div>
+</section>
+
+<section class="card">
+<h2>2. Photograph / Upload Notebook Page</h2>
+<p class="sub">Use one page containing question numbers and marks written beside them.</p>
+<div class="upload">
+<label for="photo" style="cursor:pointer"><strong>Choose or take a photo</strong><small>Camera or gallery · One image only</small></label>
+<input id="photo" type="file" accept="image/*" capture="environment">
+</div>
+<div id="previewWrap">
+<img id="preview" alt="Notebook page preview">
+<div class="tools">
+<button class="secondary" id="rotate">Rotate 90°</button>
+<button class="secondary" id="enhance">Enhance contrast</button>
+<button class="secondary" id="resetImage">Reset image</button>
+</div>
+</div>
+<div class="note"><b>Recognition status:</b> Automatic handwriting recognition is not connected in this build. After image preparation, enter or correct the marks in the verification section below. No marks will be guessed.</div>
+</section>
+
+<section class="card">
+<div class="entry-head"><div><h2 style="margin-bottom:3px">3. Verify Question-wise Marks</h2><div class="sub" style="margin:0">Enter the mark awarded for each question. Leave unanswered questions blank.</div></div><button class="secondary" id="clearMarks">Clear entries</button></div>
+<div id="entries"></div>
+<div id="validation" class="warn"></div>
+</section>
+
+<section class="card">
+<h2>4. Calculated Result</h2>
+<div class="result">
+<div class="muted">Total marks awarded</div>
+<div class="total" id="total">0</div>
+<div class="muted" id="outof">Out of 100</div>
+<div id="breakdown"></div>
+</div>
+<div class="tools">
+<button id="calculate">Calculate Marks</button>
+<button class="outline" id="print">Print Result</button>
+<button class="secondary" id="resetAll">Start New Student</button>
+</div>
+<div class="note">This page does not save student details, photos or marks. Closing or refreshing the page clears the entries.</div>
+</section>
+<div class="footer">Handwritten Marks Calculator · Emerald Green & White</div>
+</main>
+<script>
+const patterns={
+tamil:{name:"Tamil",total:100,duration:"3 hours",questions:45,parts:[
+{name:"Part I",qs:range(1,15),max:15,rule:"All compulsory · 1 mark each"},
+{name:"Part II",qs:range(16,28),max:18,rule:"Q16–Q21: any 4 (Q21 compulsory); Q22–Q28: any 5 · 2 marks each"},
+{name:"Part III",qs:range(29,37),max:18,rule:"Three groups of 3: any 2 in each; Q34 compulsory in its group · 3 marks each"},
+{name:"Part IV",qs:range(38,42),max:25,rule:"All five · internal Either/Or · 5 marks each"},
+{name:"Part V",qs:range(43,45),max:24,rule:"All three · internal Either/Or · 8 marks each"}],
+maxByQ:q=>q<=15?1:q<=28?2:q<=37?3:q<=42?5:8},
+english:{name:"English",total:100,duration:"3 hours",questions:47,parts:[
+{name:"Part I",qs:range(1,14),max:14,rule:"All compulsory · 1 mark each"},
+{name:"Part II · Group A",qs:range(15,18),max:6,rule:"Any 3 × 2"},
+{name:"Part II · Group B",qs:range(19,22),max:6,rule:"Any 3 × 2"},
+{name:"Part II · Group C",qs:range(23,27),max:6,rule:"Any 3 × 2"},
+{name:"Part II · Compulsory",qs:[28],max:2,rule:"Compulsory · 2 marks"},
+{name:"Part III · Group A",qs:range(29,32),max:10,rule:"Any 2 × 5"},
+{name:"Part III · Group B",qs:range(33,36),max:10,rule:"Any 2 × 5"},
+{name:"Part III · Group C",qs:range(37,38),max:5,rule:"Any 1 × 5"},
+{name:"Part III · Group D",qs:range(39,44),max:20,rule:"Any 4 × 5"},
+{name:"Part III · Compulsory",qs:[45],max:5,rule:"Compulsory · 5 marks"},
+{name:"Part IV",qs:[46,47],max:16,rule:"Both compulsory · internal Either/Or · 8 marks each"}],
+maxByQ:q=>q<=14?1:q<=28?2:q<=45?5:8},
+maths:{name:"Mathematics",total:100,duration:"3 hours",questions:44,parts:[
+{name:"Part I",qs:range(1,14),max:14,rule:"All compulsory · 1 mark each"},
+{name:"Part II",qs:range(15,28),max:18,rule:"First 9 attempted from Q15–Q27, plus Q28 compulsory"},
+{name:"Part III",qs:range(29,42),max:36,rule:"First 9 attempted from Q29–Q41, plus Q42 compulsory"},
+{name:"Part IV",qs:[43,44],max:32,rule:"Both questions · 8 marks each with internal Either/Or"}],
+maxByQ:q=>q<=14?1:q<=28?2:q<=42?4:8},
+science:{name:"Science",total:75,duration:"3 hours",questions:35,parts:[
+{name:"Part I",qs:range(1,12),max:12,rule:"All compulsory · 1 mark each"},
+{name:"Part II",qs:range(13,22),max:18,rule:"Any 6 from Q13–Q21, plus Q22 compulsory · 2 marks each"},
+{name:"Part III",qs:range(23,32),max:18,rule:"Any 6 from Q23–Q31, plus Q32 compulsory · 2 marks each"},
+{name:"Part IV",qs:range(33,35),max:27,rule:"All three · internal Either/Or · 7 marks each"}],
+maxByQ:q=>q<=12?1:q<=32?2:7},
+social:{name:"Social Science",total:100,duration:"3 hours",questions:44,parts:[
+{name:"Part I",qs:range(1,14),max:14,rule:"All compulsory · 1 mark each"},
+{name:"Part II",qs:range(15,28),max:20,rule:"Any 10, with Q28 compulsory · 2 marks each"},
+{name:"Part III",qs:range(29,42),max:50,rule:"Any 10, with Q42 compulsory · 5 marks each"},
+{name:"Part IV",qs:[43,44],max:16,rule:"Both compulsory · internal Either/Or · 8 marks each; Q44 includes map"}],
+maxByQ:q=>q<=14?1:q<=28?2:q<=42?5:8}
+};
+function range(a,b){return Array.from({length:b-a+1},(_,i)=>a+i)}
+const subject=document.getElementById('subject'),entries=document.getElementById('entries'),meta=document.getElementById('meta');
+let imageUrl=null,rotation=0,enhanced=false;
+function current(){return patterns[subject.value]}
+function render(){
+ const p=current();meta.innerHTML=`<span class="pill">${p.total} marks</span><span class="pill">${p.questions} questions</span><span class="pill">${p.duration}</span>`;
+ entries.innerHTML=p.parts.map((part,i)=>`<div class="part"><div class="part-title"><span>${part.name}</span><span>${part.max} marks</span></div><div class="part-body"><div class="muted" style="margin-bottom:10px">${part.rule}</div><div class="entry-grid">${part.qs.map(q=>`<div class="entry"><label for="q${q}">Q${q} · max ${p.maxByQ(q)}</label><input id="q${q}" type="number" min="0" max="${p.maxByQ(q)}" step="1" inputmode="numeric" placeholder="—" data-q="${q}"></div>`).join('')}</div></div></div>`).join('');
+ document.getElementById('total').textContent='0';document.getElementById('outof').textContent=`Out of ${p.total}`;document.getElementById('breakdown').innerHTML='';document.getElementById('validation').textContent='';
+}
+subject.addEventListener('change',render);
+const photo=document.getElementById('photo'),preview=document.getElementById('preview'),wrap=document.getElementById('previewWrap');
+photo.addEventListener('change',e=>{const f=e.target.files&&e.target.files[0];if(!f)return;if(imageUrl)URL.revokeObjectURL(imageUrl);imageUrl=URL.createObjectURL(f);preview.src=imageUrl;rotation=0;enhanced=false;preview.style.transform='';preview.style.filter='';wrap.style.display='block';});
+document.getElementById('rotate').onclick=()=>{rotation=(rotation+90)%360;preview.style.transform=`rotate(${rotation}deg)`;};
+document.getElementById('enhance').onclick=()=>{enhanced=!enhanced;preview.style.filter=enhanced?'contrast(1.45) brightness(1.08) grayscale(1)':'none';};
+document.getElementById('resetImage').onclick=()=>{rotation=0;enhanced=false;preview.style.transform='';preview.style.filter='';};
+document.getElementById('clearMarks').onclick=()=>{entries.querySelectorAll('input').forEach(x=>x.value='');document.getElementById('validation').textContent='';document.getElementById('total').textContent='0';document.getElementById('breakdown').innerHTML='';};
+function calculate(){
+ const p=current(),vals={},errors=[];entries.querySelectorAll('input[data-q]').forEach(el=>{let v=el.value.trim();if(v==='')return;let n=Number(v),q=Number(el.dataset.q),m=p.maxByQ(q);if(!Number.isFinite(n)||n<0||n>m){errors.push(`Q${q}: enter a mark from 0 to ${m}.`);return;}vals[q]=n;});
+ if(errors.length){document.getElementById('validation').textContent=errors.join(' ');return;}
+ let total=0,html='';p.parts.forEach(part=>{let sum=part.qs.reduce((s,q)=>s+(vals[q]||0),0);total+=sum;html+=`<div class="result-row"><span>${part.name}</span><b>${sum} / ${part.max}</b></div>`;});
+ document.getElementById('validation').textContent='';document.getElementById('total').textContent=total;document.getElementById('outof').textContent=`Out of ${p.total} · ${p.name}`;document.getElementById('breakdown').innerHTML=html;
+ if(total>p.total)document.getElementById('validation').textContent='Warning: entered total exceeds the subject maximum. Check the question entries and selection rules.';
+}
+document.getElementById('calculate').onclick=calculate;
+document.getElementById('print').onclick=()=>{calculate();window.print();};
+document.getElementById('resetAll').onclick=()=>{document.getElementById('clearMarks').click();photo.value='';wrap.style.display='none';if(imageUrl){URL.revokeObjectURL(imageUrl);imageUrl=null;}rotation=0;enhanced=false;};
+render();
+</script>
+</body></html>
