@@ -528,7 +528,10 @@ function build(){
     const card=document.createElement("div");card.className="qcard";card.id="card"+q;
     card.innerHTML=`<label for="q${q}"><span>${q}</span></label><input id="q${q}" type="number" min="0" max="${max}" step="0.5" inputmode="decimal" placeholder="—" aria-label="Question ${q} mark" />`;
     const input=card.querySelector("input");
-    const keepQuestionVisible=()=>{requestAnimationFrame(()=>input.scrollIntoView({block:"center",inline:"nearest",behavior:"smooth"}));};
+    const keepQuestionVisible=()=>{requestAnimationFrame(()=>{
+      if($("alertModal")?.classList.contains("open") || $("marksModal")?.classList.contains("open")) return;
+      input.scrollIntoView({block:"center",inline:"nearest",behavior:"smooth"});
+     });};
     input.addEventListener("focus",keepQuestionVisible);
     input.addEventListener("input",()=>{if(q<=15 && part1AggregateLocksQuestions()){input.value="";$("status").textContent="Part I individual questions are disabled while a Part I total is entered.";return;}if(q<=15 && part1Total!==null){part1Total=null;const agg=$("part1Total");if(agg)agg.value="";}if(input.value===""){delete marks[q];}else{const value=Number(input.value);if(value>max){showAlert("Invalid Question Mark",`Q${q} accepts a maximum of ${max} marks. The entry has been corrected to ${max}.`,"error");input.setCustomValidity(`Maximum mark for Q${q} is ${max}.`);input.value=max;input.setCustomValidity("");marks[q]=max;}else if(value<0){input.value=0;marks[q]=0;}else{input.setCustomValidity("");marks[q]=value;}}
      update();
@@ -536,7 +539,12 @@ function build(){
      if(input.value!=="" && entered===max && q<45){
       const nextInput=$("q"+(q+1));
       if(nextInput && !nextInput.disabled){
-       requestAnimationFrame(()=>{nextInput.focus({preventScroll:true});nextInput.scrollIntoView({block:"center",inline:"nearest",behavior:"smooth"});});
+       requestAnimationFrame(()=>{
+         nextInput.focus({preventScroll:true});
+         if(!$("alertModal")?.classList.contains("open") && !$("marksModal")?.classList.contains("open")){
+          nextInput.scrollIntoView({block:"center",inline:"nearest",behavior:"smooth"});
+         }
+        });
       }
      }
     });
@@ -1130,7 +1138,11 @@ if(window.visualViewport){
  window.visualViewport.addEventListener("resize",()=>{
   const active=document.activeElement;
   if(active && (active.matches(".qcard input") || active.id==="part1HeadingTotal")){
-   requestAnimationFrame(()=>active.scrollIntoView({block:"center",inline:"nearest",behavior:"smooth"}));
+   if($("alertModal")?.classList.contains("open") || $("marksModal")?.classList.contains("open")) return;
+   requestAnimationFrame(()=>{
+    if($("alertModal")?.classList.contains("open") || $("marksModal")?.classList.contains("open")) return;
+    active.scrollIntoView({block:"center",inline:"nearest",behavior:"smooth"});
+   });
   }
  });
 }
