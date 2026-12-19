@@ -311,6 +311,16 @@ select,.command{padding:7px 8px;border-radius:8px;font-size:13px}
 @media(max-width:600px){
  .qcard input{font-size:28px!important;font-weight:900!important}
 }
+
+/* Combined calculated totals displayed in Part II–V headings */
+.part-calculated-total{display:flex;align-items:center;gap:8px;margin-left:auto;flex:0 0 auto;background:#075c42;color:#fff;border-radius:10px;padding:5px 7px}
+.part-calculated-total label{font-size:12px;line-height:1.15;font-weight:800;text-align:center;white-space:nowrap}
+.part-calculated-total output{display:flex;align-items:center;justify-content:center;min-width:58px;height:42px;padding:0 8px;border:2px solid #087a55;border-radius:9px;background:#fff;color:#075c42;font-size:24px;font-weight:900}
+@media(max-width:600px){
+ .part-calculated-total{gap:5px;padding:4px 5px}
+ .part-calculated-total label{font-size:11px}
+ .part-calculated-total output{min-width:52px;height:38px;font-size:22px}
+}
 </style>
 <!-- Tamil Marks Calculator Version 52 -->
 </head>
@@ -471,7 +481,7 @@ function build(){
  const root=$("sections"); root.innerHTML="";
  sections.forEach(s=>{
   const box=document.createElement("div");box.className="section";
-  box.innerHTML=`<div class="section-head"><strong>${s.name}</strong>${s.id===1?'<div class="part1-heading-total"><label for="part1HeadingTotal">Part I Total (15)</label><input id="part1HeadingTotal" type="number" min="0" max="15" step="0.5" inputmode="decimal" placeholder="—" aria-label="Part I total marks"></div>':''}</div>`;
+  box.innerHTML=`<div class="section-head"><strong>${s.name}</strong>${s.id===1?'<div class="part1-heading-total"><label for="part1HeadingTotal">Part I Total (15)</label><input id="part1HeadingTotal" type="number" min="0" max="15" step="0.5" inputmode="decimal" placeholder="—" aria-label="Part I total marks"></div>':`<div class="part-calculated-total"><label>மொத்தம் (${s.max})</label><output id="partHeadingTotal${s.id}">0</output></div>`}</div>`;
   // Part I total entry is provided in the quick-entry keypad above.
   s.groups.forEach((g,gi)=>{
    const gl=document.createElement("div");gl.className="group-label";gl.textContent=g.label;box.appendChild(gl);
@@ -479,7 +489,19 @@ function build(){
    g.qs.forEach(([q,max])=>{
     const card=document.createElement("div");card.className="qcard";card.id="card"+q;
     card.innerHTML=`<label for="q${q}"><span>${q}</span></label><input id="q${q}" type="number" min="0" max="${max}" step="0.5" inputmode="decimal" placeholder="—" aria-label="Question ${q} mark" />`;
-    const input=card.querySelector("input");input.addEventListener("input",()=>{if(q<=15 && part1AggregateLocksQuestions()){input.value="";$("status").textContent="Part I individual questions are disabled while a Part I total is entered.";return;}if(q<=15 && part1Total!==null){part1Total=null;const agg=$("part1Total");if(agg)agg.value="";}if(input.value===""){delete marks[q];}else{const value=Number(input.value);if(value>max){showAlert("Invalid Question Mark",`Q${q} accepts a maximum of ${max} marks. The entry has been corrected to ${max}.`,"error");input.setCustomValidity(`Maximum mark for Q${q} is ${max}.`);input.value=max;input.setCustomValidity("");marks[q]=max;}else if(value<0){input.value=0;marks[q]=0;}else{input.setCustomValidity("");marks[q]=value;}}update();});
+    const input=card.querySelector("input");
+    const keepQuestionVisible=()=>{requestAnimationFrame(()=>input.scrollIntoView({block:"center",inline:"nearest",behavior:"smooth"}));};
+    input.addEventListener("focus",keepQuestionVisible);
+    input.addEventListener("input",()=>{if(q<=15 && part1AggregateLocksQuestions()){input.value="";$("status").textContent="Part I individual questions are disabled while a Part I total is entered.";return;}if(q<=15 && part1Total!==null){part1Total=null;const agg=$("part1Total");if(agg)agg.value="";}if(input.value===""){delete marks[q];}else{const value=Number(input.value);if(value>max){showAlert("Invalid Question Mark",`Q${q} accepts a maximum of ${max} marks. The entry has been corrected to ${max}.`,"error");input.setCustomValidity(`Maximum mark for Q${q} is ${max}.`);input.value=max;input.setCustomValidity("");marks[q]=max;}else if(value<0){input.value=0;marks[q]=0;}else{input.setCustomValidity("");marks[q]=value;}}
+     update();
+     const entered=Number(input.value);
+     if(input.value!=="" && entered===max && q<45){
+      const nextInput=$("q"+(q+1));
+      if(nextInput && !nextInput.disabled){
+       requestAnimationFrame(()=>{nextInput.focus({preventScroll:true});nextInput.scrollIntoView({block:"center",inline:"nearest",behavior:"smooth"});});
+      }
+     }
+    });
     grid.appendChild(card);
    });
    box.appendChild(grid);
@@ -562,6 +584,8 @@ function update(){
   else s.groups.forEach(g=>sum+=groupScore(g));
   grand+=sum;
   $("m"+s.id).textContent=`${sum.toFixed(sum%1?1:0)}/${s.max}`;
+  const headingTotal=$("partHeadingTotal"+s.id);
+  if(headingTotal) headingTotal.textContent=sum.toFixed(sum%1?1:0);
   s.groups.forEach((g,gi)=>{
    const counted=new Set(groupCountedQuestions(g));
    const excess=groupExemptions(g);
@@ -1064,8 +1088,17 @@ function toggleKeypadVoice(){
 $("mic").addEventListener("click",toggleExistingVoice);
 $("micHeader").addEventListener("click",toggleKeypadVoice);
 build();
+if(window.visualViewport){
+ window.visualViewport.addEventListener("resize",()=>{
+  const active=document.activeElement;
+  if(active && (active.matches(".qcard input") || active.id==="part1HeadingTotal")){
+   requestAnimationFrame(()=>active.scrollIntoView({block:"center",inline:"nearest",behavior:"smooth"}));
+  }
+ });
+}
 const part1HeadingTotal=$("part1HeadingTotal");
 if(part1HeadingTotal){
+ part1HeadingTotal.addEventListener("focus",()=>requestAnimationFrame(()=>part1HeadingTotal.scrollIntoView({block:"center",behavior:"smooth"})));
  part1HeadingTotal.addEventListener("input",()=>{
   const raw=part1HeadingTotal.value;
   if(raw===""){part1Total=null;update();return;}
