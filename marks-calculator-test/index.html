@@ -359,6 +359,37 @@ select,.command{padding:7px 8px;border-radius:8px;font-size:13px}
   max-height:calc(100dvh - 12px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
  }
 }
+
+/* Android keyboard-aware modal positioning */
+.alert-modal,.marks-modal{
+ position:fixed !important;
+ inset:auto 0 auto 0 !important;
+ top:var(--vv-top, 0px) !important;
+ height:var(--vv-height, 100dvh) !important;
+ min-height:0 !important;
+ max-height:none !important;
+ box-sizing:border-box !important;
+ display:none;
+ align-items:center !important;
+ justify-content:center !important;
+ overflow:hidden !important;
+ padding:8px 10px !important;
+}
+.alert-modal.open,.marks-modal.open{display:flex !important}
+.alert-dialog,.marks-dialog,.breakup-dialog{
+ max-height:100% !important;
+ min-height:0 !important;
+ overflow-y:auto !important;
+ overscroll-behavior:contain !important;
+ -webkit-overflow-scrolling:touch !important;
+ margin:auto !important;
+}
+@media(max-width:600px){
+ .alert-dialog,.marks-dialog,.breakup-dialog{
+  width:100% !important;
+  max-width:520px !important;
+ }
+}
 </style>
 <!-- Tamil Marks Calculator Version 52 -->
 </head>
@@ -1177,3 +1208,37 @@ showCurrentQuestion();
 <script>document.getElementById("alertOk").addEventListener("click",()=>{const m=document.getElementById("alertModal");m.classList.remove("open");m.setAttribute("aria-hidden","true");});document.getElementById("alertModal").addEventListener("click",e=>{if(e.target.id==="alertModal"){e.currentTarget.classList.remove("open");e.currentTarget.setAttribute("aria-hidden","true");}});document.addEventListener("keydown",e=>{if(e.key==="Escape"){const m=document.getElementById("alertModal");if(m)m.classList.remove("open");}});</script>
 </body>
 </html>
+
+<script>
+(function(){
+ const root=document.documentElement;
+ let raf=0;
+ function syncVisibleViewport(){
+  cancelAnimationFrame(raf);
+  raf=requestAnimationFrame(()=>{
+   const vv=window.visualViewport;
+   const top=vv ? vv.offsetTop : 0;
+   const height=vv ? vv.height : window.innerHeight;
+   root.style.setProperty('--vv-top',Math.max(0,top)+'px');
+   root.style.setProperty('--vv-height',Math.max(1,height)+'px');
+  });
+ }
+ syncVisibleViewport();
+ if(window.visualViewport){
+  visualViewport.addEventListener('resize',syncVisibleViewport,{passive:true});
+  visualViewport.addEventListener('scroll',syncVisibleViewport,{passive:true});
+ }
+ window.addEventListener('resize',syncVisibleViewport,{passive:true});
+ document.addEventListener('focusin',syncVisibleViewport);
+ document.addEventListener('focusout',()=>setTimeout(syncVisibleViewport,80));
+ const observer=new MutationObserver(syncVisibleViewport);
+ function observeModals(){
+  ['alertModal','marksModal'].forEach(id=>{
+   const el=document.getElementById(id);
+   if(el) observer.observe(el,{attributes:true,attributeFilter:['class','style']});
+  });
+ }
+ if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',observeModals);
+ else observeModals();
+})();
+</script>
