@@ -6120,7 +6120,7 @@ UI UPDATE:
 }
 
 </style>
-<span id="appVersionBadge" aria-label="Version 2026.12.20.219"><span>Version</span><span class="version-number">2026.12.20.216</span></span>
+<span id="appVersionBadge" aria-label="Version 2026.12.20.220"><span>Version</span><span class="version-number">2026.12.20.220</span></span>
 
 <style id="v20261220-216-custom-pattern-layout">
 /* v2026.12.20.216: equal selection columns, centered numeric fields,
@@ -6216,7 +6216,7 @@ UI UPDATE:
 
 
 <style id="v20261220-filter-panels-fix">
-/* 2026.12.20.219 - filters remain hidden until confirmation; five-row paged lists. */
+/* 2026.12.20.220 - filters remain hidden until confirmation; five-row paged lists. */
 #customQuestionFilters[hidden] { display:none !important; }
 #customQuestionFilters {
   grid-template-columns:repeat(3,minmax(0,1fr)) !important;
@@ -6310,29 +6310,17 @@ body.dark #customQuestionFilters .filter-panel-pagination button {background:#26
    const next=document.createElement('button');next.type='button';next.textContent='›';next.setAttribute('aria-label','Next page');
    controls.append(prev,next);pager.append(count,controls);
    field.insertBefore(head,list);field.insertBefore(search,list);field.appendChild(pager);
-   let page=0;const pageSize=5;
    function options(){return [...list.querySelectorAll('.multi-filter-option')];}
-   function checkboxes(){return [...list.querySelectorAll('.multi-filter-option input[type=checkbox]')];}
    function refresh(){
     const q=search.value.trim().toLocaleLowerCase();
-    const matched=options().filter(row=>row.textContent.toLocaleLowerCase().includes(q));
-    const pages=Math.max(1,Math.ceil(matched.length/pageSize));page=Math.min(page,pages-1);
-    options().forEach(row=>row.hidden=true);
-    matched.forEach((row,i)=>row.hidden=!(i>=page*pageSize&&i<(page+1)*pageSize));
-    count.textContent=matched.length?`Showing ${page*pageSize+1}–${Math.min((page+1)*pageSize,matched.length)} of ${matched.length}`:'No matches';
-    prev.disabled=page===0;next.disabled=page>=pages-1;
-    const cb=checkboxes();all.checked=cb.length>0&&cb.every(x=>x.checked);all.indeterminate=cb.some(x=>x.checked)&&!all.checked;
+    options().forEach(row=>{row.hidden=!row.textContent.toLocaleLowerCase().includes(q);});
+    count.textContent=options().length?`${options().filter(row=>!row.hidden).length} of ${options().length} options`:'No options';
    }
-   all.addEventListener('change',()=>{
-    // Unchecking Select All clears the explicit filter; an empty selection means all records.
-    checkboxes().forEach(input=>{input.checked=all.checked;input.dispatchEvent(new Event('change',{bubbles:true}));});
-    refresh();
-   });
-   search.addEventListener('input',()=>{page=0;refresh();});
-   prev.addEventListener('click',()=>{page=Math.max(0,page-1);refresh();});
-   next.addEventListener('click',()=>{page++;refresh();});
+   search.addEventListener('input',refresh);
    list.addEventListener('change',refresh);
-   new MutationObserver(()=>{page=0;refresh();}).observe(list,{childList:true,subtree:true});
+   new MutationObserver(refresh).observe(list,{childList:true,subtree:true});
+   // All options stay in the list; the list itself scrolls instead of hiding later rows behind pages.
+   pager.remove();
    refresh();
   });
   // The confirm-pattern handler sets hidden=false; only then are panels shown.
@@ -6368,6 +6356,35 @@ body.dark #customQuestionFilters .multi-filter-option:last-child {
  if(panel)new MutationObserver(removeSelectAll).observe(panel,{childList:true,subtree:true});
 })();
 </script>
+
+
+<style id="v20261220-filter-scroll-220">
+/* Keep the first five options visible and allow vertical scrolling to every remaining option. */
+#customQuestionFilters .filter-dropdown-options {
+  display:block !important;
+  height:auto !important;
+  max-height:258px !important;
+  overflow-y:auto !important;
+  overflow-x:hidden !important;
+  overscroll-behavior:contain;
+  scrollbar-width:thin;
+  scrollbar-color:#718096 #263244;
+  padding:2px 7px 2px 4px !important;
+  -webkit-overflow-scrolling:touch;
+}
+#customQuestionFilters .multi-filter-option[hidden] {display:none!important;}
+#customQuestionFilters .filter-panel-pagination {display:none!important;}
+@media(max-width:760px) {
+  #customQuestionFilters .filter-dropdown-options {max-height:460px !important;}
+}
+body.dark #customQuestionFilters .filter-dropdown-options {
+  scrollbar-color:#66758a #202b3b;
+}
+body.dark #customQuestionFilters .multi-filter-option {
+  border-bottom-color:#3b4657 !important;
+}
+#appVersionBadge .version-number {font-size:inherit;}
+</style>
 
 </body></html>
 
