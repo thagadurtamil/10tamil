@@ -1,4 +1,14 @@
 <!--
+VERSION 2026.12.20.241
+BASE: User-uploaded Version 2026.12.20.241 (index (4).html).
+FIX: Floating question editor toolbar now anchors to the exact selected question row,
+not the containing .paperq block. This keeps Q12-Q15 poem child controls anchored
+beside their own selected question. Toolbar position is recalculated on captured
+scroll, resize, and mobile visual viewport changes. Existing toolbar actions unchanged.
+PRESERVED: All other generator, question bank, Q41 attachment, question selection,
+parent-child, lock, swap, choose, preview, layout, font and print behavior.
+-->
+<!--
 VERSION 2026.12.11.170
 BASE: Uploaded Version 2026.12.11.169.
 FIX: Q16 now uses the same shared parent/child slot workflow as Q24-Q27.
@@ -5057,7 +5067,25 @@ window.addEventListener('afterprint',()=>{restorePaperPreviewMode();document.tit
  function showMore(){const r=toolbar.getBoundingClientRect();morePanel.style.display='grid';const w=morePanel.offsetWidth;morePanel.style.left=Math.max(8,Math.min(window.innerWidth-w-8,r.right-w))+'px';morePanel.style.top=Math.max(8,Math.min(window.innerHeight-morePanel.offsetHeight-8,r.bottom+6))+'px';}
  const labels=()=>{const locked=selectedBlock?.dataset.slot?isFloatingQuestionLocked(selectedBlock.dataset.slot,selectedBlock.dataset.custom==='1'):false;return uiLanguage==='en'?[(locked?'🔓 Unlock':'🔒 Lock'),'↻ Swap','☰ Choose','↑ Up','↓ Down','✎ Edit Question','▧ Image Edit','More ▾','✕ Close']:[(locked?'🔓 திற':'🔒 பூட்டு'),'↻ மாற்று','☰ தேர்வு','↑ மேலே','↓ கீழே','✎ வினாவைத் திருத்து','▧ படத்தைத் திருத்து','மேலும் ▾','✕ மூடு'];};
  function drawToolbar(){const names=labels();const actions=['lock','swap','choose','up','down','edit','image','more','close'];const locked=!!(selectedBlock?.dataset.slot&&isFloatingQuestionLocked(selectedBlock.dataset.slot,selectedBlock.dataset.custom==='1'));toolbar.classList.toggle('fq-tools-locked',locked);toolbar.innerHTML=actions.map((a,i)=>{const disabled=locked&&!['lock','close'].includes(a);const classes=[a==='lock'?'fq-lock-state':'',disabled?'fq-disabled-tool':''].filter(Boolean).join(' ');return `<button type="button" data-fq-action="${a}"${disabled?' disabled aria-disabled="true" title="Unlock this question to use tools"':''}${a==='image'&&!selectedBlock?.querySelector('img')?' style="display:none"':''}${classes?' class="'+classes+'"':''}>${names[i]}</button>`;}).join('');morePanel.classList.toggle('fq-tools-locked',locked);morePanel.querySelectorAll('button[data-more]').forEach(b=>{b.disabled=locked;b.setAttribute('aria-disabled',String(locked));});if(locked)closeMore();}
- function positionToolbar(block){const r=block.getBoundingClientRect();toolbar.style.display='flex';const w=toolbar.offsetWidth,h=toolbar.offsetHeight;let left=Math.max(8,Math.min(window.innerWidth-w-8,r.left));let top=r.top-h-8;if(top<8)top=Math.min(window.innerHeight-h-8,r.bottom+8);toolbar.style.left=left+'px';toolbar.style.top=top+'px';positionPickerToToolbar();}
+ function positionToolbar(block){
+  // Anchor to the exact clicked question row (especially important for Q12-Q15,
+  // where several child questions share one .paperq parent container).
+  const anchor=(selectedQuestionRow&&selectedQuestionRow.isConnected&&block.contains(selectedQuestionRow))?selectedQuestionRow:block;
+  const r=anchor.getBoundingClientRect();
+  toolbar.style.display='flex';
+  const w=toolbar.offsetWidth,h=toolbar.offsetHeight;
+  const viewportWidth=document.documentElement.clientWidth||window.innerWidth;
+  const viewportHeight=window.visualViewport?.height||window.innerHeight;
+  const margin=8,gap=8;
+  let left=Math.max(margin,Math.min(viewportWidth-w-margin,r.left));
+  // Prefer immediately above the selected row; if there is not enough room,
+  // place immediately below it. Clamp only as a final safeguard.
+  let top=r.top-h-gap;
+  if(top<margin)top=r.bottom+gap;
+  top=Math.max(margin,Math.min(Math.max(margin,viewportHeight-h-margin),top));
+  toolbar.style.left=left+'px';toolbar.style.top=top+'px';
+  positionPickerToToolbar();
+ }
  function closeToolbar(){restorePicker();toolbar.style.display='none';if(selectedBlock)selectedBlock.classList.remove('fq-selected');selectedBlock=null;selectedBody=null;selectedImage=null;selectedSwapControl=null;selectedQuestionRow=null;selectedSwapTarget=null;}
  // A poem question block contains one parent control plus several child controls.
  // Remember the exact control in the clicked question row so toolbar actions do
@@ -5444,8 +5472,10 @@ function getParentChildGroup(){
  });
  document.addEventListener('click',e=>{if(toolbar.contains(e.target)||morePanel.contains(e.target)||editPanel.contains(e.target)||activePicker?.sel===e.target||activePicker?.sel.contains(e.target)||e.target.closest('#paper .paperq'))return;if(selectedBlock)closeToolbar();});
  document.addEventListener('keydown',e=>{if(e.key==='Escape'){editPanel.style.display='none';closeImageEditor();closeMore();closeToolbar();}});
- window.addEventListener('scroll',()=>{if(selectedBlock&&toolbar.style.display!=='none')positionToolbar(selectedBlock);},{passive:true});
+ window.addEventListener('scroll',()=>{if(selectedBlock&&toolbar.style.display!=='none')positionToolbar(selectedBlock);},{passive:true,capture:true});
  window.addEventListener('resize',()=>{if(selectedBlock&&toolbar.style.display!=='none')positionToolbar(selectedBlock);});
+ window.visualViewport?.addEventListener('resize',()=>{if(selectedBlock&&toolbar.style.display!=='none')positionToolbar(selectedBlock);},{passive:true});
+ window.visualViewport?.addEventListener('scroll',()=>{if(selectedBlock&&toolbar.style.display!=='none')positionToolbar(selectedBlock);},{passive:true});
  const observer=new MutationObserver(()=>{if(selectedBlock&&!paper.contains(selectedBlock))closeToolbar();});
  observer.observe(paper,{childList:true,subtree:true});
  const previewCard=document.getElementById('previewCard');
@@ -6194,7 +6224,7 @@ selected Q41 record by its Question Bank heading (R), then use the same existing
 q41FormCategory resolution and embedded PDF rendering. No question selection,
 Firebase, paper layout, or other generator logic changed.
 -->
-<span id="appVersionBadge" aria-label="Version 2026.12.20.239"><span>Version</span><span class="version-number">2026.12.20.239</span></span>
+<span id="appVersionBadge" aria-label="Version 2026.12.20.241"><span>Version</span><span class="version-number">2026.12.20.241</span></span>
 
 <style id="v20261220-216-custom-pattern-layout">
 /* v2026.12.20.216: equal selection columns, centered numeric fields,
