@@ -3981,7 +3981,14 @@ function q41FormCategoryFromRecord(r){
  return '';
 }
 function q41AppendixHtml(slots){
- const slot=(slots||[]).find(x=>Number(x.n)===41);
+ // Standard 100-mark papers retain the fixed Q41 slot. In 50/25/custom
+ // papers, slots are renumbered, so locate the selected Q41 record by its
+ // Question Bank heading (R) instead of assuming its displayed number is 41.
+ const slot=(slots||[]).find(x=>Number(x.n)===41) ||
+  (slots||[]).find(x=>(x.items||[]).some(entry=>{
+   const record=entry?.record || entry?.visual?.record || entry;
+   return record && heading(record)==='R';
+  }));
  if(!slot)return '';
 
  // Q41 is a single-record slot. Resolve the selected record using every
@@ -6180,6 +6187,13 @@ UI UPDATE:
 </style>
 
 
+<!-- TARGETED UPDATE BASED ON V2026.12.20.239:
+Q41 FORM ATTACHMENT: Preserve the existing fixed Q41 lookup for 100-mark papers.
+For 50-mark, 25-mark and custom papers whose slots are renumbered, locate the
+selected Q41 record by its Question Bank heading (R), then use the same existing
+q41FormCategory resolution and embedded PDF rendering. No question selection,
+Firebase, paper layout, or other generator logic changed.
+-->
 <span id="appVersionBadge" aria-label="Version 2026.12.20.239"><span>Version</span><span class="version-number">2026.12.20.239</span></span>
 
 <style id="v20261220-216-custom-pattern-layout">
