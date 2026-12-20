@@ -6120,9 +6120,9 @@ UI UPDATE:
 }
 
 </style>
-<span \g<1>2026.12.20.228\g<2>2026.12.20.228</span></span>
+<span \g<1>2026.12.20.229\g<2>2026.12.20.229</span></span>
 
-<span id="appVersionBadge" aria-label="Version 2026.12.20.228"><span>Version</span><span class="version-number">2026.12.20.228</span></span>
+<span id="appVersionBadge" aria-label="Version 2026.12.20.229"><span>Version</span><span class="version-number">2026.12.20.229</span></span>
 
 <style id="v20261220-216-custom-pattern-layout">
 /* v2026.12.20.216: equal selection columns, centered numeric fields,
@@ -6744,7 +6744,19 @@ body.dark #previewEditControls #previewEditToolbar .preview-action-caption {
   }
 }
 </style>
-<!-- VERSION 2026.12.20.228: Center-aligned the enlarged Print button within the paper action area; retained desktop one-third width and mobile full-width sizing. -->
+<!-- VERSION 2026.12.20.229: Center-aligned the enlarged Print button within the paper action area; retained desktop one-third width and mobile full-width sizing. -->
+
+<style id="v20261220-remove-preview-blue-outline-229">
+/* Remove the blue dotted editing/selection frame around the question-paper preview. */
+#paper.preview-content-edit,
+#paper.preview-content-edit:focus,
+#paper.preview-content-edit:focus-visible {
+  outline: none !important;
+  outline-offset: 0 !important;
+}
+</style>
+<!-- VERSION 2026.12.20.229: Removed the blue dotted outline around the question-paper preview without changing paper content or editing behaviour. -->
+
 </body></html>
 
 <!-- 2026.12.06.14 | BUG FIX CONFIRMED: Dark-mode Class/Subject selector container now follows dark theme. -->
