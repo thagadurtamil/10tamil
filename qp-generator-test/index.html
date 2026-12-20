@@ -6120,7 +6120,7 @@ UI UPDATE:
 }
 
 </style>
-<span id="appVersionBadge" aria-label="Version 2026.12.20.223"><span>Version</span><span class="version-number">2026.12.20.223</span></span>
+<span id="appVersionBadge" aria-label="Version 2026.12.20.224"><span>Version</span><span class="version-number">2026.12.20.224</span></span>
 
 <style id="v20261220-216-custom-pattern-layout">
 /* v2026.12.20.216: equal selection columns, centered numeric fields,
@@ -6600,6 +6600,112 @@ body.dark #previewEditControls #previewEditToolbar .preview-action-caption {
   }
 }
 </style>
+
+
+<style id="v20261220-set-dialog-224">
+.tqpg-set-dialog-backdrop{position:fixed;inset:0;z-index:200000;display:none;align-items:center;justify-content:center;padding:16px;background:rgba(7,18,33,.62);backdrop-filter:blur(3px)}
+.tqpg-set-dialog-backdrop.open{display:flex}
+.tqpg-set-dialog{width:min(620px,100%);max-height:90vh;overflow:auto;background:#142a43;color:#f4f8ff;border:2px solid #b8d8f5;border-radius:18px;box-shadow:0 18px 55px #0008}
+.tqpg-set-dialog-head{display:flex;align-items:center;gap:14px;padding:16px 20px;background:#075ca8;border-bottom:1px solid #7ba7ce;font-size:clamp(18px,3vw,25px);font-weight:800}
+.tqpg-set-dialog-head .dlg-icon{font-size:30px}
+.tqpg-set-dialog-head button{margin-left:auto;background:transparent;border:0;color:white;font-size:30px;line-height:1;cursor:pointer}
+.tqpg-set-dialog-body{padding:20px 22px}
+.tqpg-set-dialog-info{padding:13px 15px;background:#e3f2ff;color:#12365c;border-radius:10px;margin-bottom:22px;line-height:1.5}
+.tqpg-set-dialog-label{font-size:18px;font-weight:800;margin-bottom:14px}
+.tqpg-set-options{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.tqpg-set-option{display:flex;align-items:center;gap:9px;font-size:17px;font-weight:700;cursor:pointer}
+.tqpg-set-option input{width:20px;height:20px;accent-color:#0878df}
+.tqpg-set-custom{display:flex;align-items:center;gap:10px}
+.tqpg-set-custom input{width:100px;min-height:48px;padding:8px 12px;border:1px solid #8daac5;border-radius:9px;background:#0e1d30;color:#fff;font-size:20px;text-align:center}
+.tqpg-set-dialog-foot{display:flex;justify-content:flex-end;gap:12px;padding:16px 20px;border-top:1px solid #55728e}
+.tqpg-set-dialog-foot button{min-height:48px;padding:10px 22px;border:1px solid #c5d8eb;border-radius:10px;font-size:16px;font-weight:800;cursor:pointer}
+.tqpg-set-cancel{background:transparent;color:#fff}
+.tqpg-set-confirm{background:#0875d1;color:#fff;border-color:#8bc5ff!important}
+.tqpg-set-dialog-error{color:#ffc2c2;min-height:20px;margin-top:10px;font-size:13px}
+@media(max-width:560px){.tqpg-set-dialog-body{padding:16px}.tqpg-set-options{justify-content:flex-start;gap:18px}.tqpg-set-dialog-foot button{flex:1;padding:10px 8px}}
+</style>
+<div class="tqpg-set-dialog-backdrop" id="tqpgSetDialog" aria-hidden="true">
+ <section class="tqpg-set-dialog" role="dialog" aria-modal="true" aria-labelledby="tqpgSetDialogTitle">
+  <header class="tqpg-set-dialog-head"><span class="dlg-icon" id="tqpgSetDialogIcon">▤</span><span id="tqpgSetDialogTitle">Generate All in One PDF</span><button type="button" id="tqpgSetDialogClose" aria-label="Close">×</button></header>
+  <div class="tqpg-set-dialog-body">
+   <div class="tqpg-set-dialog-info" id="tqpgSetDialogInfo"></div>
+   <div class="tqpg-set-dialog-label" id="tqpgSetDialogLabel">Number of Sets</div>
+   <div class="tqpg-set-options">
+    <label class="tqpg-set-option"><input type="radio" name="tqpgSetChoice" value="2" checked> 2 Sets</label>
+    <label class="tqpg-set-option"><input type="radio" name="tqpgSetChoice" value="4"> 4 Sets</label>
+    <label class="tqpg-set-option"><input type="radio" name="tqpgSetChoice" value="custom"> Enter</label>
+    <div class="tqpg-set-custom"><input id="tqpgSetCustomCount" type="number" min="1" max="50" value="5" aria-label="Custom number of sets"></div>
+   </div>
+   <div class="tqpg-set-dialog-error" id="tqpgSetDialogError"></div>
+  </div>
+  <footer class="tqpg-set-dialog-foot"><button type="button" class="tqpg-set-cancel" id="tqpgSetDialogCancel">Cancel</button><button type="button" class="tqpg-set-confirm" id="tqpgSetDialogGo">Generate</button></footer>
+ </section>
+</div>
+<script id="v20261220-set-dialog-224">
+(function(){
+ const $=id=>document.getElementById(id);
+ let mode='bulk';
+ function openDialog(which){
+  mode=which;
+  const bulk=which==='bulk';
+  $('tqpgSetDialogTitle').textContent=bulk?'Generate All in One PDF':'Generate More Sets';
+  $('tqpgSetDialogIcon').textContent=bulk?'▤':'▣';
+  $('tqpgSetDialogInfo').textContent=bulk
+   ?'Generate multiple independent question papers in one PDF. Each paper will have different questions wherever the question bank allows.'
+   :'Generate Set A, B and D using the same question selection with shuffled section order, as applicable.';
+  $('tqpgSetDialogLabel').textContent='Number of Sets';
+  $('tqpgSetCustomCount').value=bulk?($('teacherPaperCount')?.value||'5'):'2';
+  document.querySelectorAll('input[name="tqpgSetChoice"]').forEach(r=>r.checked=r.value===(bulk?'custom':'2'));
+  $('tqpgSetDialogError').textContent='';
+  $('tqpgSetDialog').classList.add('open');$('tqpgSetDialog').setAttribute('aria-hidden','false');
+ }
+ function closeDialog(){$('tqpgSetDialog').classList.remove('open');$('tqpgSetDialog').setAttribute('aria-hidden','true');}
+ function chosenCount(){
+  const choice=document.querySelector('input[name="tqpgSetChoice"]:checked')?.value;
+  const n=choice==='custom'?Number($('tqpgSetCustomCount').value):Number(choice);
+  const max=mode==='bulk'?50:4,min=mode==='bulk'?1:2;
+  if(!Number.isInteger(n)||n<min||n>max){
+   $('tqpgSetDialogError').textContent=mode==='bulk'?'Enter a whole number from 1 to 50.':'Enter 2, 3 or 4 sets.';
+   return null;
+  }
+  return n;
+ }
+ function run(){
+  const n=chosenCount();if(n===null)return;
+  closeDialog();
+  if(mode==='bulk'){
+   $('teacherPaperCount').value=String(n);
+   try{generateTeacherBulkPapers(false);}catch(e){$('genStatus').classList.remove('hidden');$('genStatus').classList.add('error');$('genStatus').textContent=e.message;}
+  }else{
+   $('paperSetCount').value=String(n);
+   buildPaperSectionChoices();
+   $('paperEditor').classList.remove('hidden');
+   const selected=selectedPaperSections();
+   if(!selected.size){
+    $('paperEditor').classList.add('hidden');
+    $('genStatus').classList.remove('hidden','error');
+    $('genStatus').textContent=uiLanguage==='en'?'Select at least one section to shuffle before generating more sets.':'கூடுதல் தொகுப்புகளை உருவாக்குவதற்கு முன் வரிசைமாற்ற குறைந்தது ஒரு பகுதியையாவது தேர்ந்தெடுக்கவும்.';
+    return;
+   }
+   renderAllPaperSets();
+   $('paperEditor').classList.add('hidden');
+   $('openPaperSets').classList.remove('hidden');
+  }
+ }
+ document.addEventListener('DOMContentLoaded',()=>{
+  $('generateTeacherPapers')?.addEventListener('click',e=>{e.preventDefault();e.stopImmediatePropagation();openDialog('bulk');},true);
+  $('openPaperSets')?.addEventListener('click',e=>{e.preventDefault();e.stopImmediatePropagation();openDialog('more');},true);
+  $('tqpgSetDialogGo').addEventListener('click',run);
+  $('tqpgSetDialogClose').addEventListener('click',closeDialog);
+  $('tqpgSetDialogCancel').addEventListener('click',closeDialog);
+  $('tqpgSetDialog').addEventListener('click',e=>{if(e.target===$('tqpgSetDialog'))closeDialog();});
+  document.querySelectorAll('input[name="tqpgSetChoice"]').forEach(r=>r.addEventListener('change',()=>{
+   $('tqpgSetCustomCount').disabled=r.value!=='custom';
+  }));
+  $('tqpgSetCustomCount').disabled=document.querySelector('input[name="tqpgSetChoice"]:checked')?.value!=='custom';
+ });
+})();
+</script>
 
 </body></html>
 
