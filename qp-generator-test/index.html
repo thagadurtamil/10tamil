@@ -2837,264 +2837,6 @@ body.dark #setupCard {
 .allocation-inline-total{padding:10px;text-align:right;font-weight:600;border-top:1px solid rgba(148,163,184,.35)}
 @media(max-width:420px){.allocation-filter-row{grid-template-columns:minmax(0,1fr) 48px!important;gap:6px}.allocation-inline-input{width:48px!important;min-width:48px!important;max-width:48px!important}}
 </style>
-
-<!-- VERSION 2026.12.20.230: Compact home setup layout so all primary options fit within the visible viewport on mobile and desktop. -->
-<style id="v20261220230-home-viewport-fit">
-/* Compact setup screen: preserve every control while reducing vertical footprint. */
-#setupCard{padding:clamp(10px,1.4vw,18px)!important;margin:8px auto!important}
-#setupCard>h2{margin:0 0 9px!important;font-size:clamp(17px,1.5vw,21px)!important}
-#setupCard .settings-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:10px 12px!important}
-#setupCard .settings-field{gap:4px!important}
-#setupCard .settings-field>label{min-height:20px!important;font-size:clamp(11px,.9vw,13px)!important;line-height:1.2!important;gap:6px!important}
-#setupCard .settings-icon{width:17px!important;height:17px!important;flex-basis:17px!important}
-#setupCard .settings-field>input,#setupCard .settings-field>select{min-height:38px!important;height:38px!important;padding:6px 9px!important;font-size:clamp(12px,.95vw,14px)!important}
-#setupCard #publicExamFilterPanel{margin:8px 0!important;padding:8px 10px!important}
-#setupCard #publicExamSelectFilters{margin-top:7px!important;gap:7px!important}
-#setupCard #publicExamFilterStatus,#setupCard #publicStatus,#setupCard #standardHint{font-size:11px!important;line-height:1.25!important;margin:6px 0!important}
-#setupCard #generate{display:block!important;width:min(100%,300px)!important;min-height:42px!important;margin:8px auto 2px!important;padding:8px 14px!important;font-size:14px!important}
-#setupCard .custom-mode-fields{margin-top:7px!important}
-@media(max-width:680px){
-  main{margin:5px auto!important;padding:0 8px!important}
-  #setupCard{padding:9px!important;margin:5px 0!important;border-radius:10px!important}
-  #setupCard>h2{font-size:17px!important;margin-bottom:7px!important}
-  #setupCard .settings-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px 9px!important}
-  #setupCard .settings-field{gap:3px!important}
-  #setupCard .settings-field>label{font-size:11px!important;min-height:18px!important;gap:4px!important}
-  #setupCard .settings-icon{width:15px!important;height:15px!important;flex-basis:15px!important}
-  #setupCard .settings-field>input,#setupCard .settings-field>select{height:36px!important;min-height:36px!important;padding:5px 7px!important;font-size:12px!important}
-  #setupCard #publicExamFilterPanel{padding:7px 8px!important;margin:7px 0!important}
-  #setupCard #publicExamFilterBar strong{font-size:11px!important}
-  #setupCard #publicExamSelectFilters{grid-template-columns:repeat(2,minmax(0,1fr))!important}
-  #setupCard #publicExamSelectFilters label{font-size:10px!important}
-  #setupCard #publicExamSelectFilters select{min-height:33px!important;height:33px!important;font-size:11px!important}
-  #setupCard #publicExamFilterStatus,#setupCard #publicStatus,#setupCard #standardHint{font-size:10px!important;margin:4px 0!important}
-  #setupCard #generate{width:100%!important;min-height:40px!important;margin:7px 0 0!important;font-size:13px!important}
-}
-@media(max-width:380px){
-  #setupCard .settings-grid{gap:7px 7px!important}
-  #setupCard .settings-field>label{font-size:10px!important}
-  #setupCard .settings-field>input,#setupCard .settings-field>select{font-size:11px!important;padding-left:5px!important;padding-right:5px!important}
-}
-@media(max-height:760px) and (max-width:680px){
-  #setupCard{padding:7px!important}
-  #setupCard .settings-grid{gap:6px 8px!important}
-  #setupCard .settings-field>input,#setupCard .settings-field>select{height:32px!important;min-height:32px!important}
-  #setupCard #publicExamFilterPanel{padding:5px 7px!important;margin:5px 0!important}
-  #setupCard #generate{min-height:36px!important;margin-top:5px!important}
-}
-</style>
-
-<!-- VERSION 2026.12.20.231: Redesigned the home setup panel to use a left title/illustration area and right-side settings. Each setting now places its label on the left and its input on the right. Mobile uses a compact two-column arrangement to reduce scrolling. All existing control IDs, event handlers, generation, filters, Firebase, and print logic are preserved. -->
-<style id="v20261220231-left-title-right-options">
-/* Desktop: visual title panel on the left, complete settings form on the right. */
-#setupCard{
-  display:grid!important;
-  grid-template-columns:minmax(180px,28%) minmax(0,1fr)!important;
-  column-gap:clamp(16px,2.2vw,30px)!important;
-  align-items:start!important;
-  width:100%!important;
-  max-width:1240px!important;
-  padding:clamp(14px,1.8vw,22px)!important;
-  background:linear-gradient(135deg,#102943 0%,#173b60 100%)!important;
-  border:1px solid rgba(141,185,232,.55)!important;
-  color:#f4f8ff!important;
-}
-#setupCard>h2{
-  grid-column:1!important;
-  grid-row:1!important;
-  align-self:stretch!important;
-  display:flex!important;
-  flex-direction:column!important;
-  justify-content:center!important;
-  align-items:center!important;
-  min-height:100%!important;
-  margin:0!important;
-  padding:22px 12px!important;
-  text-align:center!important;
-  color:#f5f9ff!important;
-  font-size:clamp(21px,2vw,30px)!important;
-  line-height:1.25!important;
-  border-right:1px solid rgba(151,194,235,.48)!important;
-  position:relative!important;
-}
-#setupCard>h2:before{
-  content:"♧  ⚛  ♧";
-  display:block;
-  color:#9ccdf6;
-  font-size:clamp(25px,3vw,42px);
-  letter-spacing:7px;
-  margin-bottom:24px;
-  text-shadow:0 2px 12px rgba(80,170,255,.22);
-}
-#setupCard>h2:after{
-  content:"QUESTION PAPER";
-  display:block;
-  color:#f3cf56;
-  font:700 11px/1.4 Arial,sans-serif;
-  letter-spacing:2px;
-  margin-top:14px;
-}
-#setupCard>.settings-grid,
-#setupCard>#publicExamFilterPanel,
-#setupCard>#publicStatus,
-#setupCard>#customModeFields,
-#setupCard>#standardHint,
-#setupCard>#generate,
-#setupCard>.muted,
-#setupCard>.status{
-  grid-column:2!important;
-  min-width:0!important;
-}
-#setupCard>.settings-grid{
-  grid-row:1!important;
-  display:grid!important;
-  grid-template-columns:minmax(0,1fr)!important;
-  gap:5px 0!important;
-  margin:0!important;
-  padding:0!important;
-  background:transparent!important;
-  border:0!important;
-}
-#setupCard .settings-field{
-  display:grid!important;
-  grid-template-columns:minmax(145px,38%) minmax(0,1fr)!important;
-  align-items:center!important;
-  gap:10px!important;
-  min-width:0!important;
-  padding:3px 0!important;
-  border-bottom:1px solid rgba(174,205,233,.18)!important;
-}
-#setupCard .settings-field>label{
-  min-height:34px!important;
-  margin:0!important;
-  color:#f3f7ff!important;
-  font-size:clamp(12px,.95vw,14px)!important;
-  line-height:1.25!important;
-}
-#setupCard .settings-field>input,
-#setupCard .settings-field>select{
-  width:100%!important;
-  min-width:0!important;
-  height:36px!important;
-  min-height:36px!important;
-  padding:5px 10px!important;
-  border:1px solid #6688ad!important;
-  border-radius:8px!important;
-  background:#0b1b30!important;
-  color:#f7fbff!important;
-  font-size:13px!important;
-}
-#setupCard .settings-field>input::placeholder{color:#aabbd0!important}
-#setupCard #publicExamFilterPanel{
-  margin:9px 0 5px!important;
-  padding:9px 12px!important;
-  border:1px solid rgba(137,185,229,.55)!important;
-  border-radius:10px!important;
-  background:rgba(12,34,58,.72)!important;
-  color:#f4f8ff!important;
-}
-#setupCard #publicExamFilterBar strong{color:#f4f8ff!important;font-size:13px!important}
-#setupCard #publicExamSelectFilters{grid-template-columns:repeat(2,minmax(0,1fr))!important}
-#setupCard #publicExamSelectFilters label{color:#e7f1fc!important}
-#setupCard #publicExamSelectFilters select{background:#0b1b30!important;color:#fff!important;border-color:#6688ad!important}
-#setupCard #publicExamFilterStatus,
-#setupCard #publicStatus,
-#setupCard #standardHint{color:#d3e2f2!important;font-size:11px!important;line-height:1.3!important;margin:5px 0!important}
-#setupCard #generate{
-  width:100%!important;
-  max-width:100%!important;
-  min-height:44px!important;
-  margin:7px 0 0!important;
-  border:1px solid #9bcaff!important;
-  border-radius:10px!important;
-  background:linear-gradient(90deg,#0875d1,#0756a1)!important;
-  color:#fff!important;
-  font-weight:800!important;
-  font-size:15px!important;
-  box-shadow:0 5px 14px rgba(0,0,0,.18)!important;
-}
-/* Tablet and mobile: compact two-column form, with label left and control right. */
-@media(max-width:760px){
-  #setupCard{
-    grid-template-columns:minmax(0,1fr)!important;
-    row-gap:7px!important;
-    padding:10px!important;
-    margin:5px 0!important;
-  }
-  #setupCard>h2{
-    grid-column:1!important;
-    grid-row:auto!important;
-    min-height:0!important;
-    padding:4px 0 8px!important;
-    border-right:0!important;
-    border-bottom:1px solid rgba(151,194,235,.38)!important;
-    font-size:18px!important;
-  }
-  #setupCard>h2:before{font-size:23px;margin-bottom:2px;letter-spacing:5px}
-  #setupCard>h2:after{font-size:9px;margin-top:3px}
-  #setupCard>.settings-grid,
-  #setupCard>#publicExamFilterPanel,
-  #setupCard>#publicStatus,
-  #setupCard>#customModeFields,
-  #setupCard>#standardHint,
-  #setupCard>#generate,
-  #setupCard>.muted,
-  #setupCard>.status{grid-column:1!important;grid-row:auto!important}
-  #setupCard>.settings-grid{
-    grid-template-columns:repeat(2,minmax(0,1fr))!important;
-    gap:5px 9px!important;
-  }
-  #setupCard .settings-field{
-    grid-template-columns:minmax(0,42%) minmax(0,1fr)!important;
-    gap:5px!important;
-    padding:2px 0!important;
-    border-bottom:1px solid rgba(174,205,233,.16)!important;
-  }
-  #setupCard .settings-field>label{
-    min-height:34px!important;
-    font-size:10px!important;
-    line-height:1.15!important;
-    gap:3px!important;
-    overflow-wrap:anywhere!important;
-  }
-  #setupCard .settings-icon{width:14px!important;height:14px!important;flex-basis:14px!important}
-  #setupCard .settings-field>input,
-  #setupCard .settings-field>select{
-    height:33px!important;
-    min-height:33px!important;
-    padding:4px 5px!important;
-    font-size:11px!important;
-  }
-  #setupCard #publicExamFilterPanel{padding:7px 8px!important;margin:4px 0!important}
-  #setupCard #publicExamFilterBar strong{font-size:10px!important}
-  #setupCard #publicExamSelectFilters{gap:5px!important}
-  #setupCard #publicExamSelectFilters label{font-size:9px!important}
-  #setupCard #publicExamSelectFilters select{height:30px!important;min-height:30px!important;font-size:10px!important;padding:3px 5px!important}
-  #setupCard #publicExamFilterStatus,
-  #setupCard #publicStatus,
-  #setupCard #standardHint{font-size:9px!important;line-height:1.2!important;margin:3px 0!important}
-  #setupCard #generate{min-height:38px!important;margin:4px 0 0!important;font-size:12px!important}
-}
-@media(max-width:390px){
-  #setupCard>.settings-grid{gap:4px 6px!important}
-  #setupCard .settings-field{grid-template-columns:minmax(0,40%) minmax(0,1fr)!important;gap:3px!important}
-  #setupCard .settings-field>label{font-size:9px!important}
-  #setupCard .settings-field>input,
-  #setupCard .settings-field>select{font-size:10px!important;padding-left:4px!important;padding-right:3px!important}
-}
-@media(max-height:760px) and (max-width:760px){
-  #setupCard{padding:7px!important;row-gap:4px!important}
-  #setupCard>h2{padding:2px 0 5px!important;font-size:16px!important}
-  #setupCard>h2:before{font-size:18px}
-  #setupCard>.settings-grid{gap:3px 7px!important}
-  #setupCard .settings-field>label{min-height:29px!important}
-  #setupCard .settings-field>input,
-  #setupCard .settings-field>select{height:29px!important;min-height:29px!important}
-  #setupCard #publicExamFilterPanel{padding:5px 7px!important;margin:3px 0!important}
-  #setupCard #generate{min-height:34px!important;margin-top:3px!important}
-}
-</style>
-
 </head><!-- CHANGELOG 2026.12.06.18
 BUG FIX — MOBILE MENU TAP:
 The menu is moved temporarily to the document body when opened on mobile,
@@ -6378,9 +6120,9 @@ UI UPDATE:
 }
 
 </style>
-<span \g<1>2026.12.20.230\g<2>2026.12.20.230</span></span>
+<span \g<1>2026.12.20.232\g<2>2026.12.20.232</span></span>
 
-<span id="appVersionBadge" aria-label="Version 2026.12.20.231"><span>Version</span><span class="version-number">2026.12.20.231</span></span>
+<span id="appVersionBadge" aria-label="Version 2026.12.20.232"><span>Version</span><span class="version-number">2026.12.20.232</span></span>
 
 <style id="v20261220-216-custom-pattern-layout">
 /* v2026.12.20.216: equal selection columns, centered numeric fields,
@@ -7002,7 +6744,7 @@ body.dark #previewEditControls #previewEditToolbar .preview-action-caption {
   }
 }
 </style>
-<!-- VERSION 2026.12.20.230: Center-aligned the enlarged Print button within the paper action area; retained desktop one-third width and mobile full-width sizing. -->
+<!-- VERSION 2026.12.20.232: Center-aligned the enlarged Print button within the paper action area; retained desktop one-third width and mobile full-width sizing. -->
 
 <style id="v20261220-remove-preview-blue-outline-229">
 /* Remove the blue dotted editing/selection frame around the question-paper preview. */
@@ -7013,8 +6755,21 @@ body.dark #previewEditControls #previewEditToolbar .preview-action-caption {
   outline-offset: 0 !important;
 }
 </style>
-<!-- VERSION 2026.12.20.230: Removed the blue dotted outline around the question-paper preview without changing paper content or editing behaviour. -->
+<!-- VERSION 2026.12.20.232: Removed the blue dotted outline around the question-paper preview without changing paper content or editing behaviour. -->
 
+
+<style id="v20261220232-mobile-only-form-spacing">
+/* Version 2026.12.20.232: targeted mobile-only spacing refinement.
+   Keep the approved .229 layout, field order, sizing, and desktop styling unchanged. */
+@media (max-width:650px) {
+  #setupCard .settings-grid {
+    row-gap:8px !important;
+  }
+  #setupCard .settings-field {
+    gap:4px !important;
+  }
+}
+</style>
 </body></html>
 
 <!-- 2026.12.06.14 | BUG FIX CONFIRMED: Dark-mode Class/Subject selector container now follows dark theme. -->
