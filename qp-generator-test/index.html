@@ -6120,7 +6120,7 @@ UI UPDATE:
 }
 
 </style>
-<span id="appVersionBadge" aria-label="Version 2026.12.20.225"><span>Version</span><span class="version-number">2026.12.20.225</span></span>
+<span id="appVersionBadge" aria-label="Version 2026.12.20.226"><span>Version</span><span class="version-number">2026.12.20.226</span></span>
 
 <style id="v20261220-216-custom-pattern-layout">
 /* v2026.12.20.216: equal selection columns, centered numeric fields,
@@ -6808,6 +6808,46 @@ body.dark #previewEditControls #previewEditToolbar .preview-action-caption {
     margin-top:7px !important;
     font-size:clamp(9px,2.5vw,11px) !important;
   }
+}
+</style>
+
+
+<style id="v20261220-preview-dark-print-226">
+/* Preview action panel follows the active page theme. */
+body.dark #previewCard #previewEditControls {
+  background:#1f2937 !important;
+  border-color:#475569 !important;
+  color:#e5e7eb !important;
+  box-shadow:0 3px 12px rgba(0,0,0,.18) !important;
+}
+body.dark #previewCard #previewEditControls #previewEditToolbar .preview-action-caption {
+  color:#e5e7eb !important;
+}
+/* Remove the blue dotted editing outline around the paper preview. */
+#previewCard #paper.preview-content-edit {
+  outline:none !important;
+  outline-offset:0 !important;
+}
+/* Print action spans the same width as the A4 preview page. */
+#previewCard #paperActions {
+  display:block !important;
+  width:100% !important;
+  max-width:850px !important;
+  box-sizing:border-box !important;
+  margin:12px auto !important;
+}
+#previewCard #paperActions .paper-action-buttons {
+  display:block !important;
+  width:100% !important;
+  margin:0 !important;
+}
+#previewCard #paperActions #print {
+  display:block !important;
+  width:100% !important;
+  max-width:none !important;
+  min-height:54px !important;
+  box-sizing:border-box !important;
+  margin:0 !important;
 }
 </style>
 
