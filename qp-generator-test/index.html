@@ -6120,7 +6120,7 @@ UI UPDATE:
 }
 
 </style>
-<span id="appVersionBadge" aria-label="Version 2026.12.20.222"><span>Version</span><span class="version-number">2026.12.20.222</span></span>
+<span id="appVersionBadge" aria-label="Version 2026.12.20.223"><span>Version</span><span class="version-number">2026.12.20.223</span></span>
 
 <style id="v20261220-216-custom-pattern-layout">
 /* v2026.12.20.216: equal selection columns, centered numeric fields,
@@ -6550,6 +6550,56 @@ body.dark #previewEditControls #previewEditToolbar .preview-action-caption {
  else build();
 })();
 </script>
+
+
+<style id="v20261220-preview-toolbar-layout-223">
+/* Match the toolbar width to the A4 paper preview on desktop. */
+#previewEditControls {
+  width:min(210mm,100%) !important;
+  max-width:100% !important;
+  box-sizing:border-box !important;
+  margin-left:auto !important;
+  margin-right:auto !important;
+}
+#previewEditControls #previewEditToolbar {
+  width:100% !important;
+  box-sizing:border-box !important;
+}
+#previewEditControls #previewEditToolbar .preview-action {
+  display:flex !important;
+  flex-direction:column !important;
+  align-items:stretch !important;
+}
+#previewEditControls #previewEditToolbar .preview-action > button {
+  order:0 !important;
+}
+#previewEditControls #previewEditToolbar .preview-action > .preview-action-caption {
+  order:1 !important;
+  display:block !important;
+  position:static !important;
+  margin:0 !important;
+}
+@media(max-width:600px) {
+  #previewEditControls {
+    width:100% !important;
+    max-width:100% !important;
+  }
+  #previewEditControls #previewEditToolbar .preview-action {
+    flex-direction:column !important;
+  }
+  #previewEditControls #previewEditToolbar .preview-action > button {
+    min-height:76px !important;
+    height:76px !important;
+    order:0 !important;
+  }
+  #previewEditControls #previewEditToolbar .preview-action > .preview-action-caption {
+    order:1 !important;
+    min-height:2.6em;
+    margin-top:5px !important;
+    text-align:center !important;
+  }
+}
+</style>
 
 </body></html>
 
