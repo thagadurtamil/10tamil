@@ -6812,42 +6812,33 @@ body.dark #previewEditControls #previewEditToolbar .preview-action-caption {
 </style>
 
 
-<style id="v20261220-preview-dark-print-226">
-/* Preview action panel follows the active page theme. */
-body.dark #previewCard #previewEditControls {
-  background:#1f2937 !important;
-  border-color:#475569 !important;
-  color:#e5e7eb !important;
-  box-shadow:0 3px 12px rgba(0,0,0,.18) !important;
+<style id="v20261220-dark-preview-cleanup-226">
+/* Dark-mode toolbar panel: blend with the surrounding dark preview card. */
+html[data-theme="dark"] #previewCard #previewEditControls,
+body.dark-mode #previewCard #previewEditControls,
+.dark-mode #previewCard #previewEditControls,
+[data-theme="dark"] #previewCard #previewEditControls {
+  background:#202b3b !important;
+  border-color:#46566b !important;
+  color:#eef4fc !important;
 }
-body.dark #previewCard #previewEditControls #previewEditToolbar .preview-action-caption {
-  color:#e5e7eb !important;
+html[data-theme="dark"] #previewCard #previewEditControls .preview-action-caption,
+body.dark-mode #previewCard #previewEditControls .preview-action-caption,
+.dark-mode #previewCard #previewEditControls .preview-action-caption,
+[data-theme="dark"] #previewCard #previewEditControls .preview-action-caption {
+  color:#e3ebf6 !important;
 }
-/* Remove the blue dotted editing outline around the paper preview. */
-#previewCard #paper.preview-content-edit {
+/* Remove the blue dotted outline shown around the question-paper preview. */
+#previewCard #paper,
+#previewCard #paper.paper-preview,
+#previewCard .paper-preview,
+#previewCard .question-paper,
+#previewCard .paper-container {
   outline:none !important;
   outline-offset:0 !important;
-}
-/* Print action spans the same width as the A4 preview page. */
-#previewCard #paperActions {
-  display:block !important;
-  width:100% !important;
-  max-width:850px !important;
-  box-sizing:border-box !important;
-  margin:12px auto !important;
-}
-#previewCard #paperActions .paper-action-buttons {
-  display:block !important;
-  width:100% !important;
-  margin:0 !important;
-}
-#previewCard #paperActions #print {
-  display:block !important;
-  width:100% !important;
-  max-width:none !important;
-  min-height:54px !important;
-  box-sizing:border-box !important;
-  margin:0 !important;
+  border-style:solid !important;
+  border-color:transparent !important;
+  box-shadow:none !important;
 }
 </style>
 
