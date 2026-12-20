@@ -3976,16 +3976,8 @@ function q41FormCategoryFromRecord(r){
 function q41AppendixHtml(slots){
  const slot=(slots||[]).find(x=>Number(x.n)===41);
  if(!slot)return '';
- // Preserve the original Firebase record as the source of truth. Some paper
- // rendering paths retain the selected record ID but may not carry every
- // auxiliary field into the slot snapshot.
- const item=slot?.items?.[0];
- const record=item?.record || item?.visual?.record || item;
- const recordId=String(record?.id ?? slot?.used?.[0] ?? '');
- const bankRecord=recordId ? records.find(r=>String(r?.id ?? '')===recordId) : null;
- const category=q41FormCategoryFromRecord(record) ||
-                q41FormCategoryFromRecord(bankRecord) ||
-                q41FormCategoryFromRecord(item);
+ const record=slot?.items?.[0]?.record;
+ const category=q41FormCategoryFromRecord(record);
  if(!category){
   const message=uiLanguage==='en'
    ? 'Q41 is selected, but its Form Category is missing. Check q41FormCategory in the Question Bank.'
@@ -6809,13 +6801,4 @@ Q41 FORM ATTACHMENT FIX based on current Version 2026.12.20.232.
 - Moved the paper footer note before the appended form so it cannot create a trailing blank page.
 - Removed duplicated Q41 print page-break overrides; each form starts on a new page and only intermediate form pages force a page break.
 - Missing category now produces an explicit warning instead of silently omitting the form.
--->
-
-\n<!-- VERSION 2026.12.20.234:
-Q41 CATEGORY RECOVERY FIX based on Version 2026.12.20.233.
-- Resolve q41FormCategory first from the selected Q41 record, then from the
-  original loaded Question Bank record matched by the selected record ID.
-- Also tolerate the selected slot item carrying the record fields directly.
-- Preserve the embedded four-form PDFs, existing Q41 selection, print flow,
-  A4 layout, and all unrelated generator behaviour.
 -->
