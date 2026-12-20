@@ -6137,7 +6137,7 @@ UI UPDATE:
 </style>
 
 
-<span id="appVersionBadge" aria-label="Version 2026.12.20.236"><span>Version</span><span class="version-number">2026.12.20.236</span></span>
+<span id="appVersionBadge" aria-label="Version 2026.12.20.237"><span>Version</span><span class="version-number">2026.12.20.236</span></span>
 
 <style id="v20261220-216-custom-pattern-layout">
 /* v2026.12.20.216: equal selection columns, centered numeric fields,
@@ -6792,6 +6792,104 @@ body.dark #previewEditControls #previewEditToolbar .preview-action-caption {
   }
 }
 </style>
+
+
+<!-- VERSION 2026.12.20.237: Custom filter launcher popups; Public Exam moved into filter options. -->
+<style id="v20261220-237-filter-popup-ui">
+#customQuestionFilters .tqpg-filter-launchers{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;width:100%;margin:8px 0 4px}
+#customQuestionFilters .tqpg-filter-launcher{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:54px;padding:12px 14px;border:1px solid #6684a6;border-radius:12px;background:linear-gradient(135deg,rgba(30,64,100,.72),rgba(15,35,60,.9));color:inherit;font:inherit;font-weight:750;text-align:left;cursor:pointer;box-sizing:border-box}
+#customQuestionFilters .tqpg-filter-launcher:after{content:'＋';font-size:20px;color:#60c8ff}
+#customQuestionFilters .tqpg-filter-launcher:focus-visible{outline:2px solid #38bdf8;outline-offset:2px}
+.tqpg-filter-modal{position:fixed;inset:0;z-index:10050;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(0,0,0,.72);box-sizing:border-box}
+.tqpg-filter-modal[hidden]{display:none!important}
+.tqpg-filter-modal-dialog{display:flex;flex-direction:column;width:min(620px,100%);max-height:min(84vh,820px);overflow:hidden;border:1px solid #6684a6;border-radius:16px;background:#1e293b;color:#f8fafc;box-shadow:0 20px 60px rgba(0,0,0,.5)}
+.tqpg-filter-modal-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 16px;background:#17649e;color:white;font-weight:800}
+.tqpg-filter-modal-close{width:38px;height:38px;flex:0 0 38px;border:1px solid rgba(255,255,255,.5);border-radius:9px;background:rgba(0,0,0,.16);color:white;font-size:23px;line-height:1;cursor:pointer}
+.tqpg-filter-modal-body{overflow:auto;padding:14px;overscroll-behavior:contain}
+.tqpg-filter-modal-body>.field{width:100%;margin:0!important;padding:0!important;border:0!important;background:transparent!important}
+.tqpg-filter-modal-body .filter-panel-heading{margin-top:0}
+.lesson-allocation-total-card[hidden]{display:none!important}
+.lesson-allocation-total-card{display:flex;align-items:center;gap:12px;width:100%;box-sizing:border-box;margin:10px 0 14px;padding:12px;border:1px solid #0ea5e9;border-radius:14px;background:linear-gradient(110deg,rgba(3,105,161,.12),rgba(30,64,175,.10));color:var(--text-color,#f8fafc)}.lesson-allocation-total-icon{display:flex;align-items:center;justify-content:center;flex:0 0 42px;height:42px;border:1px solid rgba(14,165,233,.65);border-radius:11px;font-size:24px;color:#38bdf8;background:rgba(15,23,42,.35)}.lesson-allocation-total-copy{display:flex;flex:1;min-width:0;flex-direction:column;gap:4px}.lesson-allocation-total-copy strong{font-size:14px;line-height:1.3}.lesson-allocation-total-copy small{font-size:12px;opacity:.78}.lesson-allocation-total-value{flex:0 0 auto;padding:10px 12px;border:1px solid #0284c7;border-radius:11px;background:rgba(30,64,175,.28);color:#fde047;font-size:18px;font-weight:800;white-space:nowrap;text-align:center}
+@media(max-width:420px){.lesson-allocation-total-card{gap:8px;padding:10px}.lesson-allocation-total-icon{flex-basis:36px;height:38px;font-size:21px}.lesson-allocation-total-copy strong{font-size:12px}.lesson-allocation-total-copy small{font-size:10px}.lesson-allocation-total-value{font-size:16px;padding:9px 8px}}
+@media(max-width:520px){#customQuestionFilters .tqpg-filter-launchers{grid-template-columns:1fr 1fr;gap:8px}#customQuestionFilters .tqpg-filter-launcher{min-height:50px;padding:10px;font-size:13px}.tqpg-filter-modal{padding:10px}.tqpg-filter-modal-dialog{max-height:88vh}}
+@media(min-width:900px){#customQuestionFilters .tqpg-filter-launchers{grid-template-columns:repeat(4,minmax(0,1fr))}}
+</style>
+<script id="v20261220-237-filter-popup-behaviour">
+(function(){
+ function initTqpgFilterPopups(){
+  const filters=document.getElementById('customQuestionFilters');
+  const fields=document.getElementById('customModeFields');
+  if(!filters||!fields||filters.dataset.popupFilters237==='1')return;
+  filters.dataset.popupFilters237='1';
+
+  // Keep the fixed full-paper allocation total above the filter choices.
+  const totalCard=filters.querySelector('.lesson-allocation-total-card');
+  if(totalCard){
+   const actionRow=document.getElementById('customPatternActionRow');
+   const note=document.getElementById('customPatternConfirmedNote');
+   const anchor=note||actionRow||filters;
+   if(anchor!==filters)anchor.insertAdjacentElement('afterend',totalCard);
+   else fields.insertBefore(totalCard,filters);
+   totalCard.hidden=true;
+   document.getElementById('confirmCustomPattern')?.addEventListener('click',()=>{totalCard.hidden=false;});
+   const resetTotal=()=>{totalCard.hidden=true;};
+   ['customGenerate1','customGenerate2','customGenerate3','customGenerate5','customGenerate8','customMark2','customMark3','customMark5','customMark8','pattern'].forEach(id=>document.getElementById(id)?.addEventListener('input',resetTotal));
+   document.getElementById('pattern')?.addEventListener('change',resetTotal);
+  }
+
+  // The Public Exam controls are part of custom filters, not the home page.
+  const publicPanel=document.getElementById('publicExamFilterPanel');
+  if(publicPanel){
+   const publicField=document.createElement('div');
+   publicField.className='field';
+   publicField.id='tqpgPublicExamFilterField237';
+   publicField.appendChild(publicPanel);
+   filters.appendChild(publicField);
+  }
+
+  const launcherGrid=document.createElement('div');
+  launcherGrid.className='tqpg-filter-launchers';
+  launcherGrid.id='tqpgFilterLaunchers237';
+  const specs=[
+   {id:'filterLessonList',label:'பாடம் / Lesson',fallback:'Lesson'},
+   {id:'filterPortionList',label:'பகுதி / Portion',fallback:'Portion'},
+   {id:'filterHeadingList',label:'வினா தலைப்பு / Heading',fallback:'Heading'},
+   {id:'publicExamFilterPanel',label:'பொதுத்தேர்வு / Public Exam',fallback:'Public Exam'}
+  ];
+  specs.forEach((spec,index)=>{
+   const target=spec.id==='publicExamFilterPanel'?document.getElementById('tqpgPublicExamFilterField237'):document.getElementById(spec.id)?.closest('.field');
+   if(!target)return;
+   const title=spec.id==='publicExamFilterPanel'?spec.label:(target.querySelector('.filter-panel-heading')?.textContent?.trim()||target.querySelector('label')?.textContent?.trim()||spec.label);
+   const trigger=document.createElement('button');
+   trigger.type='button';trigger.className='tqpg-filter-launcher';trigger.textContent=title||spec.fallback;
+   trigger.setAttribute('aria-haspopup','dialog');
+   const modal=document.createElement('div');modal.className='tqpg-filter-modal';modal.hidden=true;
+   modal.setAttribute('role','presentation');
+   const dialog=document.createElement('section');dialog.className='tqpg-filter-modal-dialog';dialog.setAttribute('role','dialog');dialog.setAttribute('aria-modal','true');dialog.setAttribute('aria-label',title||spec.fallback);
+   const head=document.createElement('div');head.className='tqpg-filter-modal-head';
+   const heading=document.createElement('span');heading.textContent=title||spec.fallback;
+   const close=document.createElement('button');close.type='button';close.className='tqpg-filter-modal-close';close.textContent='×';close.setAttribute('aria-label','Close filter');
+   head.append(heading,close);
+   const body=document.createElement('div');body.className='tqpg-filter-modal-body';
+   body.appendChild(target);
+   dialog.append(head,body);modal.appendChild(dialog);filters.appendChild(modal);
+   launcherGrid.appendChild(trigger);
+   const closeModal=()=>{modal.hidden=true;trigger.focus();};
+   trigger.addEventListener('click',()=>{modal.hidden=false;close.focus();});
+   close.addEventListener('click',closeModal);
+   modal.addEventListener('click',e=>{if(e.target===modal)closeModal();});
+   dialog.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();closeModal();}});
+  });
+  // Put the launcher row first; modal contents remain hidden until requested.
+  filters.insertBefore(launcherGrid,filters.firstChild);
+  // No filter controls should remain expanded inline after pattern confirmation.
+  filters.querySelectorAll('.multi-filter-list').forEach(list=>{list.style.maxHeight='min(48vh,420px)';list.style.overflowY='auto';});
+ }
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',initTqpgFilterPopups,{once:true});
+ else initTqpgFilterPopups();
+})();
+</script>
+
 </body></html>
 
 <!-- 2026.12.06.14 | BUG FIX CONFIRMED: Dark-mode Class/Subject selector container now follows dark theme. -->
