@@ -799,7 +799,44 @@ async function edit(id){
  // Bring the edit form into view so the user does not have to scroll back manually.
  requestAnimationFrame(()=>{const card=$("formTitle").closest("section");card.scrollIntoView({behavior:"smooth",block:"start"});$("content").focus({preventScroll:true});});
 }
-async function remove(id){if(!confirm(`Delete ${id}? This cannot be undone.`))return;try{await deleteDoc(doc(col(),id));await load();msg("Record deleted.","ok");}catch(e){msg(e.message,"error");}}
+async function remove(id){
+ const target=all.find(r=>String(r.id)===String(id));
+ if(!target){msg(`Question ${id} was not found in the loaded Question Bank. Refresh and try again.`,"error");return;}
+ const isParent=String(target.recordType||"").toLowerCase()==="parent"||["poem","passage"].includes(String(target.recordType||"").toLowerCase())|| (Array.isArray(target.childIds)&&target.childIds.length>0)||all.some(r=>String(r.recordType||"").toLowerCase()==="child"&&String(r.parentId||"").trim()===String(id));
+ let linkedChildren=[];
+ if(isParent){
+   // Read Firebase again immediately before deletion so recently added or stale linked
+   // children are included, even if they are not present in the current screen cache.
+   const fresh=await getDocs(col());
+   const childIds=new Set(Array.isArray(target.childIds)?target.childIds.map(String):[]);
+   linkedChildren=fresh.docs.filter(d=>{
+     if(d.id===String(id))return false;
+     const data=d.data()||{};
+     return String(data.recordType||"").toLowerCase()==="child" &&
+       (String(data.parentId||"").trim()===String(id)||childIds.has(d.id));
+   });
+ }
+ const description=isParent
+   ? `Delete parent ${id} and its ${linkedChildren.length} linked child record(s) permanently from Firebase?
+
+This cannot be undone.`
+   : `Delete question ${id} permanently from Firebase?
+
+This cannot be undone.`;
+ if(!confirm(description))return;
+ try{
+   // Firestore batches support at most 500 writes. Delete children first in safe
+   // chunks, then delete the parent only after all child deletions succeed.
+   for(let i=0;i<linkedChildren.length;i+=450){
+     const batch=writeBatch(db);
+     linkedChildren.slice(i,i+450).forEach(d=>batch.delete(d.ref));
+     await batch.commit();
+   }
+   await deleteDoc(doc(col(),id));
+   await load();
+   msg(isParent?`Parent ${id} and ${linkedChildren.length} linked child record(s) deleted from Firebase.`:`Question ${id} deleted from Firebase.`,"ok");
+ }catch(e){msg(`Deletion was not completed: ${e.message||String(e)}. Refresh the Question Bank and check the parent/child records before trying again.`,"error");}
+}
 async function save(){try{const isEditing=$("save").dataset.mode==="edit"||!!editing;let h=$("heading").value,k=$("kind").value,content=$("content").value.trim();if(!content)throw Error("Enter the question, main instruction, poem, passage or image description.");if(k==="child"&&!$("parentId").value)throw Error("Select a parent record.");if(h==="A"&&k==="single"){let opts=parseChoiceLines($("options").value);if(opts.length!==4)throw Error("Enter exactly four choices for this MCQ, one per line.");}if(h==="R"&&!$("q41FormCategory").value)throw Error("Select the attached form category (Form 1, 2, 3 or 4) for this Q41 question before saving.");let id=editing||(isEditing?$("qid").value:(k==="child"?await nextChildId($("parentId").value):await reserveId(h)));if(isEditing&&!id)throw Error("The record ID for this edit is missing. Cancel edit and open the record again.");let existingRecord=isEditing?all.find(x=>x.id===id)||{}:{};let examEntry=selectedQuestionExam();let examHistory=mergeQuestionExamHistory(existingRecord,examEntry);let data={heading:h,recordType:k,lessonNo:$("lessonNo").value||null,portion:h==="G"?"Language Exercise":($("portion").value||null),marks:$("marks").value?Number($("marks").value):null,subheading:SUBHEADING_HEADINGS.includes(h)?($("subheading").value.trim()||null):null,content,options:parseChoiceLines($("options").value),source:$("source").value.trim(),notes:$("notes").value.trim(),publicExam:examEntry.year&&examEntry.examName?`${examEntry.year} – ${examEntry.examName}`:($("publicExam").value||existingRecord.publicExam||null),publicExamAsked:examHistory.length>0||!!$("publicExam").value,publicExamYear:examEntry.year||existingRecord.publicExamYear||null,publicExamType:examEntry.examName||existingRecord.publicExamType||null,publicExamQuestionNo:examEntry.questionNo||existingRecord.publicExamQuestionNo||null,publicExamHistory:examHistory,category:$("category").value||null,q41FormCategory:h==="R"?($("q41FormCategory").value||null):null,imageData:currentImageData||null,updatedAt:serverTimestamp()};const enteredAnswer=$("answer").value.trim();if(enteredAnswer)data.answer=enteredAnswer;else if(!isEditing)data.answer="";if(k==="child")data.parentId=$("parentId").value;
 let pendingChildValues=[];if(["parent","poem","passage"].includes(k)){let rows=[...$("children").children];let vals=rows.map(row=>{let content=row.querySelector(".child-content")?.value.trim()||"";let optionText=row.querySelector(".child-options")?.value||"";let options=optionText.split(/[\r\n]+/).map(x=>x.trim()).filter(Boolean).map(x=>h==="B"?x.replace(/^[அஆஇஈ]\s*[)\.]\s*/,""):x);let answer=row.querySelector(".child-answer")?.value.trim()||"";return {content,options,answer,imageData:row.dataset.imageData||""};}).filter(x=>x.content);if(vals.length<1)throw Error("Add at least one linked sub-question.");if(h==="B"&&k==="poem"){for(let i=0;i<vals.length;i++){if(vals[i].options.length!==4)throw Error(`MCQ ${i+1}: enter exactly four choices, one per line.`);}}pendingChildValues=vals;}
 if(isEditing){
