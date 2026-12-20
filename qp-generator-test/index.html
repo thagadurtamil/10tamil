@@ -6120,7 +6120,7 @@ UI UPDATE:
 }
 
 </style>
-<span id="appVersionBadge" aria-label="Version 2026.12.20.221"><span>Version</span><span class="version-number">2026.12.20.221</span></span>
+<span id="appVersionBadge" aria-label="Version 2026.12.20.222"><span>Version</span><span class="version-number">2026.12.20.222</span></span>
 
 <style id="v20261220-216-custom-pattern-layout">
 /* v2026.12.20.216: equal selection columns, centered numeric fields,
@@ -6419,6 +6419,137 @@ body.dark #customQuestionFilters .multi-filter-option:has(input[type="checkbox"]
   box-shadow:inset 0 0 0 3px #111827 !important;
 }
 </style>
+
+
+<style id="v20261220-preview-toolbar-222">
+/* Three equal preview actions, matching the supplied blue reference. */
+#previewEditControls #previewEditToolbar {
+  display:grid !important;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:14px;
+  width:100%;
+  margin:8px 0 14px;
+  align-items:stretch;
+}
+#previewEditControls #previewEditToolbar .preview-action {
+  display:flex;
+  flex-direction:column;
+  min-width:0;
+  align-items:stretch;
+  text-align:center;
+  gap:8px;
+}
+#previewEditControls #previewEditToolbar button {
+  display:flex !important;
+  align-items:center;
+  justify-content:center;
+  gap:10px;
+  width:100% !important;
+  min-width:0;
+  min-height:66px;
+  padding:12px 10px;
+  border:0;
+  border-radius:13px;
+  background:#075ca8 !important;
+  color:#fff !important;
+  font-weight:750;
+  font-size:clamp(11px,1.35vw,17px);
+  line-height:1.2;
+  box-shadow:0 2px 5px rgba(0,0,0,.16);
+  opacity:1 !important;
+  cursor:pointer;
+}
+#previewEditControls #previewEditToolbar button:disabled {
+  opacity:1 !important;
+  filter:none !important;
+  cursor:pointer;
+}
+#previewEditControls #previewEditToolbar button svg {
+  flex:0 0 28px;
+  width:28px;
+  height:28px;
+  stroke:currentColor;
+}
+#previewEditControls #previewEditToolbar .preview-action-caption {
+  color:var(--text,#18324e);
+  font-weight:700;
+  font-size:clamp(10px,1.15vw,14px);
+  line-height:1.3;
+}
+body.dark #previewEditControls #previewEditToolbar .preview-action-caption {
+  color:#e6edf7;
+}
+#previewEditControls .preview-edit-switch,
+#previewEditControls #editQuestionPaperState,
+#previewEditControls #previewEditHint,
+#previewEditControls #teacherPaperCount,
+#previewEditControls #teacherBulkPanel label,
+#previewEditControls #teacherBulkPanel .muted,
+#previewEditControls #paperSetsOptIn {
+  display:none !important;
+}
+#previewEditControls #teacherBulkPanel {
+  display:none !important;
+}
+@media(max-width:600px) {
+  #previewEditControls #previewEditToolbar {gap:7px;margin:8px 0 12px;}
+  #previewEditControls #previewEditToolbar button {
+    min-height:62px;padding:8px 4px;gap:5px;flex-direction:column;
+    font-size:11px;border-radius:10px;
+  }
+  #previewEditControls #previewEditToolbar button svg {width:23px;height:23px;flex-basis:23px;}
+  #previewEditControls #previewEditToolbar .preview-action-caption {font-size:10px;}
+}
+</style>
+<script id="v20261220-preview-toolbar-222">
+(function(){
+ function build(){
+  const controls=document.getElementById('previewEditControls');
+  const editToggle=document.getElementById('editQuestionPaperToggle');
+  const editLabel=controls?.querySelector('.preview-edit-switch');
+  const bulk=document.getElementById('teacherBulkPanel');
+  const bulkButton=document.getElementById('generateTeacherPapers');
+  const moreButton=document.getElementById('openPaperSets');
+  const moreWrap=document.getElementById('paperSetsOptIn');
+  const regenButton=document.getElementById('regenerate');
+  if(!controls||!bulkButton||!moreButton||!regenButton||controls.dataset.toolbar222==='1')return;
+  controls.dataset.toolbar222='1';
+
+  const toolbar=document.createElement('div');
+  toolbar.id='previewEditToolbar';
+  const actions=[
+   {button:bulkButton,title:'Generate All in One PDF',caption:'Different Questions – Different Sets',
+    icon:'<svg viewBox="0 0 32 32" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3h11l7 7v19H8z"/><path d="M19 3v8h7"/><path d="M11 20h12M11 24h9"/><text x="10" y="17" font-size="7" fill="currentColor" stroke="none" font-weight="700">PDF</text></svg>'},
+   {button:moreButton,title:'Generate More Sets',caption:'A, B, C, D – Same Questions',
+    icon:'<svg viewBox="0 0 32 32" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="10" y="8" width="17" height="20" rx="2"/><path d="M6 23H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v1"/></svg>'},
+   {button:regenButton,title:'Regenerate',caption:'New Questions',
+    icon:'<svg viewBox="0 0 32 32" fill="none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M26 11V4l-4 4a12 12 0 0 0-19 5"/><path d="M6 21v7l4-4a12 12 0 0 0 19-5"/></svg>'}
+  ];
+  actions.forEach(item=>{
+   const card=document.createElement('div');card.className='preview-action';
+   item.button.textContent=item.title;
+   item.button.prepend(document.createRange().createContextualFragment(item.icon));
+   const caption=document.createElement('div');caption.className='preview-action-caption';caption.textContent=item.caption;
+   card.append(item.button,caption);toolbar.append(card);
+  });
+  // Move the existing buttons (not clones) so their original handlers remain intact.
+  controls.insertBefore(toolbar,editLabel||controls.firstChild);
+  if(editLabel)editLabel.style.display='none';
+  if(bulk)bulk.style.display='none';
+  if(moreWrap)moreWrap.style.display='none';
+
+  // Keep the existing edit/lock controller active without displaying its switch.
+  // This enables the three preview actions while preserving their original handlers.
+  if(editToggle && !editToggle.checked){
+   editToggle.checked=true;
+   editToggle.dispatchEvent(new Event('change',{bubbles:true}));
+  }
+  const hint=document.getElementById('previewEditHint');if(hint)hint.style.display='none';
+ }
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',build,{once:true});
+ else build();
+})();
+</script>
 
 </body></html>
 
