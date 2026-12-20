@@ -6120,7 +6120,97 @@ UI UPDATE:
 }
 
 </style>
-<span id="appVersionBadge" aria-label="Version 2026.12.13.213"><span>Version</span><span class="version-number">2026.12.13.213</span></span>
+<span id="appVersionBadge" aria-label="Version 2026.12.20.216"><span>Version</span><span class="version-number">2026.12.20.216</span></span>
+
+<style id="v20261220-216-custom-pattern-layout">
+/* v2026.12.20.216: equal selection columns, centered numeric fields,
+   and a single aligned summary/confirmation row. */
+.custom-selection-table {
+  table-layout:fixed !important;
+  width:100% !important;
+}
+.custom-selection-table col.marks-column,
+.custom-selection-table col.total-column,
+.custom-selection-table col.answer-column {
+  width:33.3333% !important;
+}
+.custom-selection-table td > input,
+.custom-selection-table .mark-value {
+  text-align:center !important;
+}
+#customPatternActionRow {
+  display:grid !important;
+  grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1.65fr) !important;
+  gap:8px !important;
+  align-items:stretch !important;
+  width:100% !important;
+  margin:10px 0 12px !important;
+}
+#customPatternActionRow #customTotalWrap {
+  display:contents !important;
+}
+#customPatternActionRow .stat {
+  min-width:0 !important;
+  min-height:48px !important;
+  box-sizing:border-box !important;
+  display:flex !important;
+  align-items:center !important;
+  justify-content:center !important;
+  flex-wrap:wrap !important;
+  gap:4px !important;
+  margin:0 !important;
+  padding:7px 5px !important;
+  text-align:center !important;
+  white-space:normal !important;
+  font-size:clamp(10px,1.15vw,14px) !important;
+  line-height:1.2 !important;
+}
+#customPatternActionRow #confirmCustomPattern {
+  width:100% !important;
+  min-width:0 !important;
+  min-height:48px !important;
+  box-sizing:border-box !important;
+  margin:0 !important;
+  padding:7px 8px !important;
+  white-space:normal !important;
+  line-height:1.2 !important;
+  font-size:clamp(10px,1.15vw,14px) !important;
+}
+@media(max-width:600px) {
+  #customPatternActionRow {
+    grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1.65fr) !important;
+    gap:5px !important;
+  }
+  #customPatternActionRow .stat,
+  #customPatternActionRow #confirmCustomPattern {
+    min-height:46px !important;
+    padding:6px 3px !important;
+    font-size:clamp(8px,2.55vw,11px) !important;
+  }
+}
+</style>
+<script id="v20261220-216-custom-pattern-action-row">
+(function(){
+  function arrangeCustomPatternActionRow(){
+    const summary=document.getElementById('customTotalWrap');
+    const confirm=document.getElementById('confirmCustomPattern');
+    const filters=document.getElementById('customQuestionFilters');
+    if(!summary || !confirm) return;
+    let row=document.getElementById('customPatternActionRow');
+    if(!row){
+      row=document.createElement('div');
+      row.id='customPatternActionRow';
+      summary.parentNode.insertBefore(row,summary);
+    }
+    if(summary.parentNode!==row) row.appendChild(summary);
+    if(confirm.parentNode!==row) row.appendChild(confirm);
+    if(filters && filters.previousElementSibling!==row) row.insertAdjacentElement('afterend',filters);
+  }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',arrangeCustomPatternActionRow,{once:true});
+  else arrangeCustomPatternActionRow();
+})();
+</script>
+
 </body></html>
 
 <!-- 2026.12.06.14 | BUG FIX CONFIRMED: Dark-mode Class/Subject selector container now follows dark theme. -->
