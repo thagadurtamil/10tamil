@@ -3845,7 +3845,7 @@ function refreshCustomQuestionFilters(){
  updateFilterCounts();
 }
 function customCandidates(mark){
- const chosenHeadings=selectedHeadingFilter(),chosenLessons=selectedLessonFilter(),chosenPortions=selectedPortionFilter(),chosenCategories=selectedCategoryFilter();
+ const chosenHeadings=selectedHeadingFilter(),chosenLessons=selectedLessonFilter(),chosenPortions=selectedPortionFilter(),chosenCategories=[];
  return filteredRecords(records).filter(r=>{
   if(markValue(r)!==Number(mark) || r.parentId || type(r)==='child') return false;
   const h=String(heading(r)||'').trim().toUpperCase();
@@ -4588,7 +4588,7 @@ function renderCustomAllocations(){
  const host=$('customAllocationSections');if(!host)return;
  // Preserve entered values when a filter is changed and the rows are rebuilt.
  const saved={};host.querySelectorAll('input[data-allocation-key]').forEach(x=>{saved[`${x.dataset.allocationKey}::${x.dataset.allocationValue}`]=x.value;});
- const dims=[['lesson','பாடம் / Lesson'],['portion','பகுதி / Portion'],['heading','வினா தலைப்பு / Heading'],['category','வினா வகை / Category']];
+ const dims=[['lesson','பாடம் / Lesson'],['portion','பகுதி / Portion'],['heading','வினா தலைப்பு / Heading']];
  host.innerHTML=dims.map(([key,label])=>{const values=allocationValuesForDimension(key);return `<section style="margin:12px 0;padding:12px;border:1px solid #8db9e8;border-radius:10px;background:rgba(255,255,255,.035)"><h4 style="margin:0 0 10px">${label}</h4>${values.length?values.map(v=>{const token=`${key}::${v}`;return `<label style="display:grid;grid-template-columns:minmax(0,1fr) minmax(100px,120px);gap:12px;align-items:center;margin:8px 0;padding:7px 0;border-bottom:1px solid rgba(148,163,184,.25)"><span style="font-weight:600;overflow-wrap:anywhere">${escapeHtml(String(v))}</span><input type="number" min="0" max="99" step="1" inputmode="numeric" data-allocation-key="${key}" data-allocation-value="${escapeHtml(String(v))}" value="${escapeHtml(saved[token]||'')}" placeholder="Marks" aria-label="${escapeHtml(label+' '+v)} allocation marks" style="width:100%;min-width:0;box-sizing:border-box;padding:10px 8px;border:1px solid #8db9e8;border-radius:8px;background:#fff;color:#172033;font-size:16px"></label>`;}).join(''):'<p class="muted">இந்தப் பிரிவில் வினா வங்கி மதிப்புகள் இல்லை.</p>'}<p style="text-align:right;margin:10px 0 0">மொத்தம் / Total: <b data-allocation-total="${key}">0</b></p></section>`}).join('');
  host.querySelectorAll('input[data-allocation-key]').forEach(x=>x.addEventListener('input',updateCustomAllocationTotals));updateCustomAllocationTotals();
 }
@@ -6208,6 +6208,156 @@ UI UPDATE:
   }
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',arrangeCustomPatternActionRow,{once:true});
   else arrangeCustomPatternActionRow();
+})();
+</script>
+
+
+<style id="v20261220-filter-panels">
+/* Version 2026.12.20.217: three equal, always-visible filter panels after confirmation. */
+#customQuestionFilters {
+  grid-template-columns:repeat(3,minmax(0,1fr)) !important;
+  align-items:stretch;
+}
+#customQuestionFilters #filterMasterBar { display:none !important; }
+#customQuestionFilters > .field {
+  display:flex !important;
+  flex-direction:column;
+  min-width:0;
+  margin:0;
+  padding:10px;
+  border:1px solid #cbd5e1;
+  border-radius:12px;
+  background:var(--card-bg,#fff);
+}
+#customQuestionFilters .multi-filter-dropdown { display:none !important; }
+#customQuestionFilters .filter-panel-heading {
+  display:flex; align-items:center; justify-content:space-between;
+  gap:8px; min-height:42px; margin:-10px -10px 9px;
+  padding:9px 12px; border-radius:10px 10px 0 0;
+  background:#17609c; color:#fff; font-size:16px; font-weight:750;
+}
+#customQuestionFilters .filter-panel-selectall {
+  display:flex; align-items:center; gap:6px; white-space:nowrap;
+  font-size:13px; font-weight:600; color:#fff; margin:0;
+}
+#customQuestionFilters .filter-panel-search {
+  width:100%; min-width:0; height:40px; box-sizing:border-box;
+  margin:0 0 8px; padding:7px 11px; border:1px solid #cbd5e1;
+  border-radius:9px; background:var(--input-bg,#fff); color:var(--text,#111827);
+}
+#customQuestionFilters .filter-dropdown-options {
+  display:block !important; max-height:none !important; overflow:visible !important;
+  padding:0 4px !important; margin:0 !important; border:0 !important;
+  background:transparent !important;
+}
+#customQuestionFilters .multi-filter-option {
+  min-height:39px !important; padding:6px 4px !important;
+  border-bottom:1px solid #dbe2ea !important;
+}
+#customQuestionFilters .filter-panel-pagination {
+  display:flex; align-items:center; justify-content:space-between;
+  gap:6px; margin-top:auto; padding:8px 2px 0;
+  color:var(--text,#1f2937); font-size:12px;
+}
+#customQuestionFilters .filter-panel-pagination button {
+  width:30px; min-width:30px; height:29px; padding:0;
+  border:1px solid #cbd5e1; border-radius:50%;
+  background:#eff6ff; color:#1e3a5f; font-size:17px;
+}
+#customQuestionFilters .filter-panel-pagination button:disabled {
+  opacity:.35; cursor:not-allowed;
+}
+#customQuestionFilters .allocation-inline-input,
+#customQuestionFilters .allocation-inline-total { display:none !important; }
+body.dark #customQuestionFilters > .field { background:#1f2937; border-color:#4b5563; }
+body.dark #customQuestionFilters .filter-panel-search { background:#111827; color:#f1f5f9; border-color:#526176; }
+body.dark #customQuestionFilters .filter-panel-pagination { color:#e5e7eb; }
+body.dark #customQuestionFilters .filter-panel-pagination button { background:#26364b; color:#f1f5f9; border-color:#526176; }
+@media(max-width:760px) {
+  #customQuestionFilters { grid-template-columns:1fr !important; }
+  #customQuestionFilters > .field { min-height:0; }
+}
+</style>
+<script id="v20261220-filter-panels">
+(function(){
+ function init(){
+  const panel=document.getElementById('customQuestionFilters');
+  if(!panel || panel.dataset.threePanelReady==='1') return;
+  panel.dataset.threePanelReady='1';
+  const master=document.getElementById('filterMasterToggle');
+  if(master){master.checked=true;master.disabled=true;}
+  panel.classList.add('filters-enabled');
+  const masterBar=document.getElementById('filterMasterBar');
+  if(masterBar) masterBar.remove();
+
+  const configs=[
+   {id:'filterLessonList',title:'Lesson',search:'Search Lesson...',all:'Select All'},
+   {id:'filterPortionList',title:'Category / Portion',search:'Search Category / Portion...',all:'Select All'},
+   {id:'filterHeadingList',title:'Heading',search:'Search Heading...',all:'Select All'}
+  ];
+  configs.forEach((cfg,index)=>{
+   const list=document.getElementById(cfg.id);
+   const field=list?.closest('.field');
+   if(!list || !field) return;
+   const oldToggle=field.querySelector('.multi-filter-dropdown');
+   if(oldToggle) oldToggle.remove();
+   const label=field.querySelector('label');
+   if(label) label.remove();
+   const heading=document.createElement('div');
+   heading.className='filter-panel-heading';
+   const title=document.createElement('span');
+   title.textContent=cfg.title;
+   const selectLabel=document.createElement('label');
+   selectLabel.className='filter-panel-selectall';
+   const select=document.createElement('input');
+   select.type='checkbox'; select.setAttribute('aria-label',cfg.all+' '+cfg.title);
+   selectLabel.append(select,document.createTextNode(cfg.all));
+   heading.append(title,selectLabel);
+   const search=document.createElement('input');
+   search.type='search'; search.className='filter-panel-search';
+   search.placeholder=cfg.search; search.setAttribute('aria-label',cfg.search);
+   const pager=document.createElement('div');
+   pager.className='filter-panel-pagination';
+   const count=document.createElement('span');
+   const prev=document.createElement('button'); prev.type='button'; prev.textContent='‹'; prev.setAttribute('aria-label','Previous page');
+   const next=document.createElement('button'); next.type='button'; next.textContent='›'; next.setAttribute('aria-label','Next page');
+   const buttons=document.createElement('span'); buttons.style.display='flex'; buttons.style.gap='6px'; buttons.append(prev,next);
+   pager.append(count,buttons);
+   field.insertBefore(heading,list);
+   field.insertBefore(search,list);
+   field.appendChild(pager);
+   let page=0; const pageSize=5;
+   function rows(){return [...list.querySelectorAll('.multi-filter-option')];}
+   function update(){
+    const q=search.value.trim().toLocaleLowerCase();
+    const matched=rows().filter(row=>row.textContent.toLocaleLowerCase().includes(q));
+    const pages=Math.max(1,Math.ceil(matched.length/pageSize));
+    page=Math.min(page,pages-1);
+    rows().forEach(row=>row.style.display='none');
+    matched.forEach((row,i)=>{row.style.display=(i>=page*pageSize&&i<(page+1)*pageSize)?'flex':'none';});
+    count.textContent=matched.length ? `Showing ${page*pageSize+1}–${Math.min((page+1)*pageSize,matched.length)} of ${matched.length}` : 'No matches';
+    prev.disabled=page===0; next.disabled=page>=pages-1;
+    const checks=rows().map(r=>r.querySelector('input[type="checkbox"]')).filter(Boolean);
+    select.checked=checks.length>0&&checks.every(c=>c.checked);
+    select.indeterminate=checks.some(c=>c.checked)&&!select.checked;
+   }
+   search.addEventListener('input',()=>{page=0;update();});
+   prev.addEventListener('click',()=>{page=Math.max(0,page-1);update();});
+   next.addEventListener('click',()=>{page++;update();});
+   select.addEventListener('change',()=>{
+    rows().forEach(row=>{const c=row.querySelector('input[type="checkbox"]');if(c){c.checked=select.checked;c.dispatchEvent(new Event('change',{bubbles:true}));}});
+    update();
+   });
+   list.addEventListener('change',update);
+   new MutationObserver(()=>{page=0;update();}).observe(list,{childList:true});
+   update();
+  });
+  // Category is intentionally consolidated into the Category / Portion filter.
+  const categoryField=document.getElementById('filterCategoryList')?.closest('.field');
+  if(categoryField) categoryField.remove();
+ }
+ if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',init,{once:true});
+ else init();
 })();
 </script>
 
