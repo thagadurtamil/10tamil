@@ -6120,7 +6120,7 @@ UI UPDATE:
 }
 
 </style>
-<span id="appVersionBadge" aria-label="Version 2026.12.20.218"><span>Version</span><span class="version-number">2026.12.20.216</span></span>
+<span id="appVersionBadge" aria-label="Version 2026.12.20.219"><span>Version</span><span class="version-number">2026.12.20.216</span></span>
 
 <style id="v20261220-216-custom-pattern-layout">
 /* v2026.12.20.216: equal selection columns, centered numeric fields,
@@ -6216,7 +6216,7 @@ UI UPDATE:
 
 
 <style id="v20261220-filter-panels-fix">
-/* 2026.12.20.218 - filters remain hidden until confirmation; five-row paged lists. */
+/* 2026.12.20.219 - filters remain hidden until confirmation; five-row paged lists. */
 #customQuestionFilters[hidden] { display:none !important; }
 #customQuestionFilters {
   grid-template-columns:repeat(3,minmax(0,1fr)) !important;
@@ -6341,6 +6341,31 @@ body.dark #customQuestionFilters .filter-panel-pagination button {background:#26
   if(confirm)confirm.addEventListener('click',()=>{panel.hidden=false;panel.classList.add('filters-enabled');},true);
  }
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',setup,{once:true});else setup();
+})();
+</script>
+
+
+<style id="v20261220-filter-polish-219">
+/* 2026.12.20.219: remove Select All controls; soften separators in dark mode. */
+#customQuestionFilters .filter-panel-selectall {
+  display:none !important;
+}
+body.dark #customQuestionFilters .multi-filter-option {
+  border-bottom-color:#3b4657 !important;
+}
+body.dark #customQuestionFilters .multi-filter-option:last-child {
+  border-bottom-color:transparent !important;
+}
+</style>
+<script id="v20261220-filter-polish-219">
+(function(){
+ function removeSelectAll(){
+  document.querySelectorAll('#customQuestionFilters .filter-panel-selectall').forEach(el=>el.remove());
+ }
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',removeSelectAll,{once:true});
+ else removeSelectAll();
+ const panel=document.getElementById('customQuestionFilters');
+ if(panel)new MutationObserver(removeSelectAll).observe(panel,{childList:true,subtree:true});
 })();
 </script>
 
