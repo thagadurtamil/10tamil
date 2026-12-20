@@ -3880,6 +3880,8 @@ function updateCustomSummary(){
  const calculatedStat=$('customCalculatedStat');
  if(calculatedStat) calculatedStat.classList.toggle('hidden',!!filterToggle?.checked);
  $('customQuestionCount').textContent=customQuestionTotal();
+ const fixedPatternTotal=document.getElementById('lessonAllocationMarksTotal');
+ if(fixedPatternTotal)fixedPatternTotal.textContent=`${customTotalMarks()} Marks`;
  $('customTotalWrap').classList.toggle('hidden',$('pattern').value==='100');
  $('customDurationWrap').classList.toggle('hidden',$('duration').value!=='custom');
  $('standardHint').classList.toggle('hidden',$('pattern').value!=='100');
@@ -6135,7 +6137,7 @@ UI UPDATE:
 </style>
 
 
-<span id="appVersionBadge" aria-label="Version 2026.12.20.233"><span>Version</span><span class="version-number">2026.12.20.233</span></span>
+<span id="appVersionBadge" aria-label="Version 2026.12.20.236"><span>Version</span><span class="version-number">2026.12.20.236</span></span>
 
 <style id="v20261220-216-custom-pattern-layout">
 /* v2026.12.20.216: equal selection columns, centered numeric fields,
@@ -6324,7 +6326,14 @@ body.dark #customQuestionFilters .filter-panel-pagination button {background:#26
    const prev=document.createElement('button');prev.type='button';prev.textContent='‹';prev.setAttribute('aria-label','Previous page');
    const next=document.createElement('button');next.type='button';next.textContent='›';next.setAttribute('aria-label','Next page');
    controls.append(prev,next);pager.append(count,controls);
-   field.insertBefore(head,list);field.insertBefore(search,list);field.appendChild(pager);
+   field.insertBefore(head,list);
+   if(cfg.id==='filterLessonList'){
+    const totalCard=document.createElement('div');
+    totalCard.className='lesson-allocation-total-card';
+    totalCard.innerHTML='<span class="lesson-allocation-total-icon" aria-hidden="true">▤</span><span class="lesson-allocation-total-copy"><strong>Total Marks (Including Choices)</strong><small>Full question-paper allocation</small></span><span class="lesson-allocation-total-value" id="lessonAllocationMarksTotal">0 Marks</span>';
+    field.insertBefore(totalCard,list);
+   }
+   field.insertBefore(search,list);field.appendChild(pager);
    function options(){return [...list.querySelectorAll('.multi-filter-option')];}
    function refresh(){
     const q=search.value.trim().toLocaleLowerCase();
@@ -6802,3 +6811,34 @@ Q41 FORM ATTACHMENT FIX based on current Version 2026.12.20.232.
 - Removed duplicated Q41 print page-break overrides; each form starts on a new page and only intermediate form pages force a page break.
 - Missing category now produces an explicit warning instead of silently omitting the form.
 -->
+
+ 
+<style id="v20261220-lesson-allocation-total-235">
+#customQuestionFilters .lesson-allocation-total-card{
+ display:flex;align-items:center;gap:12px;
+ width:100%;box-sizing:border-box;margin:12px 0 16px;padding:12px;
+ border:1px solid #0ea5e9;border-radius:14px;
+ background:linear-gradient(110deg,rgba(3,105,161,.12),rgba(30,64,175,.10));
+ color:var(--text-color,#f8fafc);
+}
+#customQuestionFilters .lesson-allocation-total-icon{
+ display:flex;align-items:center;justify-content:center;flex:0 0 42px;height:42px;
+ border:1px solid rgba(14,165,233,.65);border-radius:11px;font-size:24px;
+ color:#38bdf8;background:rgba(15,23,42,.35);
+}
+#customQuestionFilters .lesson-allocation-total-copy{display:flex;flex:1;min-width:0;flex-direction:column;gap:4px}
+#customQuestionFilters .lesson-allocation-total-copy strong{font-size:14px;line-height:1.3}
+#customQuestionFilters .lesson-allocation-total-copy small{font-size:12px;opacity:.78}
+#customQuestionFilters .lesson-allocation-total-value{
+ flex:0 0 auto;padding:10px 12px;border:1px solid #0284c7;border-radius:11px;
+ background:rgba(30,64,175,.28);color:#fde047;font-size:18px;font-weight:800;
+ white-space:nowrap;text-align:center;
+}
+@media(max-width:420px){
+ #customQuestionFilters .lesson-allocation-total-card{gap:8px;padding:10px}
+ #customQuestionFilters .lesson-allocation-total-icon{flex-basis:36px;height:38px;font-size:21px}
+ #customQuestionFilters .lesson-allocation-total-copy strong{font-size:12px}
+ #customQuestionFilters .lesson-allocation-total-copy small{font-size:10px}
+ #customQuestionFilters .lesson-allocation-total-value{font-size:16px;padding:9px 8px}
+}
+</style>
