@@ -6120,7 +6120,7 @@ UI UPDATE:
 }
 
 </style>
-<span id="appVersionBadge" aria-label="Version 2026.12.20.216"><span>Version</span><span class="version-number">2026.12.20.216</span></span>
+<span id="appVersionBadge" aria-label="Version 2026.12.20.218"><span>Version</span><span class="version-number">2026.12.20.216</span></span>
 
 <style id="v20261220-216-custom-pattern-layout">
 /* v2026.12.20.216: equal selection columns, centered numeric fields,
@@ -6212,24 +6212,23 @@ UI UPDATE:
 </script>
 
 
-<style id="v20261220-filter-panels">
-/* Version 2026.12.20.217: three equal, always-visible filter panels after confirmation. */
+
+
+
+<style id="v20261220-filter-panels-fix">
+/* 2026.12.20.218 - filters remain hidden until confirmation; five-row paged lists. */
+#customQuestionFilters[hidden] { display:none !important; }
 #customQuestionFilters {
   grid-template-columns:repeat(3,minmax(0,1fr)) !important;
   align-items:stretch;
 }
-#customQuestionFilters #filterMasterBar { display:none !important; }
-#customQuestionFilters > .field {
-  display:flex !important;
-  flex-direction:column;
-  min-width:0;
-  margin:0;
-  padding:10px;
-  border:1px solid #cbd5e1;
-  border-radius:12px;
-  background:var(--card-bg,#fff);
-}
+#customQuestionFilters #filterMasterBar,
 #customQuestionFilters .multi-filter-dropdown { display:none !important; }
+#customQuestionFilters > .field {
+  display:flex !important; flex-direction:column; min-width:0;
+  margin:0; padding:10px; border:1px solid #cbd5e1;
+  border-radius:12px; background:var(--card-bg,#fff);
+}
 #customQuestionFilters .filter-panel-heading {
   display:flex; align-items:center; justify-content:space-between;
   gap:8px; min-height:42px; margin:-10px -10px 9px;
@@ -6239,6 +6238,9 @@ UI UPDATE:
 #customQuestionFilters .filter-panel-selectall {
   display:flex; align-items:center; gap:6px; white-space:nowrap;
   font-size:13px; font-weight:600; color:#fff; margin:0;
+}
+#customQuestionFilters .filter-panel-selectall input {
+  width:17px!important;height:17px!important;accent-color:#fff;
 }
 #customQuestionFilters .filter-panel-search {
   width:100%; min-width:0; height:40px; box-sizing:border-box;
@@ -6251,8 +6253,14 @@ UI UPDATE:
   background:transparent !important;
 }
 #customQuestionFilters .multi-filter-option {
-  min-height:39px !important; padding:6px 4px !important;
-  border-bottom:1px solid #dbe2ea !important;
+  display:flex!important; min-height:39px!important; padding:6px 4px!important;
+  border-bottom:1px solid #dbe2ea!important; background:transparent!important;
+}
+#customQuestionFilters .multi-filter-option[hidden] {display:none!important;}
+#customQuestionFilters .multi-filter-option label {display:flex;align-items:center;gap:8px;width:100%;min-width:0;}
+#customQuestionFilters .multi-filter-option label input[type=checkbox] {
+  display:inline-block!important;visibility:visible!important;opacity:1!important;
+  position:static!important;flex:0 0 17px!important;width:17px!important;height:17px!important;
 }
 #customQuestionFilters .filter-panel-pagination {
   display:flex; align-items:center; justify-content:space-between;
@@ -6264,100 +6272,75 @@ UI UPDATE:
   border:1px solid #cbd5e1; border-radius:50%;
   background:#eff6ff; color:#1e3a5f; font-size:17px;
 }
-#customQuestionFilters .filter-panel-pagination button:disabled {
-  opacity:.35; cursor:not-allowed;
-}
-#customQuestionFilters .allocation-inline-input,
-#customQuestionFilters .allocation-inline-total { display:none !important; }
-body.dark #customQuestionFilters > .field { background:#1f2937; border-color:#4b5563; }
-body.dark #customQuestionFilters .filter-panel-search { background:#111827; color:#f1f5f9; border-color:#526176; }
-body.dark #customQuestionFilters .filter-panel-pagination { color:#e5e7eb; }
-body.dark #customQuestionFilters .filter-panel-pagination button { background:#26364b; color:#f1f5f9; border-color:#526176; }
-@media(max-width:760px) {
-  #customQuestionFilters { grid-template-columns:1fr !important; }
-  #customQuestionFilters > .field { min-height:0; }
-}
+#customQuestionFilters .filter-panel-pagination button:disabled {opacity:.35;cursor:not-allowed;}
+body.dark #customQuestionFilters > .field {background:#1f2937;border-color:#4b5563;}
+body.dark #customQuestionFilters .filter-panel-search {background:#111827;color:#f1f5f9;border-color:#526176;}
+body.dark #customQuestionFilters .filter-panel-pagination {color:#e5e7eb;}
+body.dark #customQuestionFilters .filter-panel-pagination button {background:#26364b;color:#f1f5f9;border-color:#526176;}
+@media(max-width:760px){#customQuestionFilters{grid-template-columns:1fr!important;}}
 </style>
-<script id="v20261220-filter-panels">
+<script id="v20261220-filter-panels-fix">
 (function(){
- function init(){
+ const configs=[
+  {id:'filterLessonList',title:'Lesson',search:'Search Lesson...'},
+  {id:'filterPortionList',title:'Category / Portion',search:'Search Category / Portion...'},
+  {id:'filterHeadingList',title:'Heading',search:'Search Heading...'}
+ ];
+ function setup(){
   const panel=document.getElementById('customQuestionFilters');
-  if(!panel || panel.dataset.threePanelReady==='1') return;
-  panel.dataset.threePanelReady='1';
-  const master=document.getElementById('filterMasterToggle');
-  if(master){master.checked=true;master.disabled=true;}
-  panel.classList.add('filters-enabled');
-  const masterBar=document.getElementById('filterMasterBar');
-  if(masterBar) masterBar.remove();
-
-  const configs=[
-   {id:'filterLessonList',title:'Lesson',search:'Search Lesson...',all:'Select All'},
-   {id:'filterPortionList',title:'Category / Portion',search:'Search Category / Portion...',all:'Select All'},
-   {id:'filterHeadingList',title:'Heading',search:'Search Heading...',all:'Select All'}
-  ];
-  configs.forEach((cfg,index)=>{
-   const list=document.getElementById(cfg.id);
-   const field=list?.closest('.field');
-   if(!list || !field) return;
-   const oldToggle=field.querySelector('.multi-filter-dropdown');
-   if(oldToggle) oldToggle.remove();
-   const label=field.querySelector('label');
-   if(label) label.remove();
-   const heading=document.createElement('div');
-   heading.className='filter-panel-heading';
-   const title=document.createElement('span');
-   title.textContent=cfg.title;
-   const selectLabel=document.createElement('label');
-   selectLabel.className='filter-panel-selectall';
-   const select=document.createElement('input');
-   select.type='checkbox'; select.setAttribute('aria-label',cfg.all+' '+cfg.title);
-   selectLabel.append(select,document.createTextNode(cfg.all));
-   heading.append(title,selectLabel);
-   const search=document.createElement('input');
-   search.type='search'; search.className='filter-panel-search';
-   search.placeholder=cfg.search; search.setAttribute('aria-label',cfg.search);
-   const pager=document.createElement('div');
-   pager.className='filter-panel-pagination';
+  if(!panel || panel.dataset.filterFix218==='1') return;
+  panel.dataset.filterFix218='1';
+  const masterBar=document.getElementById('filterMasterBar'); if(masterBar)masterBar.remove();
+  const category=document.getElementById('filterCategoryList')?.closest('.field'); if(category)category.remove();
+  configs.forEach(cfg=>{
+   const list=document.getElementById(cfg.id),field=list?.closest('.field');
+   if(!list||!field)return;
+   field.querySelector('label')?.remove();
+   field.querySelector('.multi-filter-dropdown')?.remove();
+   const head=document.createElement('div');head.className='filter-panel-heading';
+   const title=document.createElement('span');title.textContent=cfg.title;
+   const allLabel=document.createElement('label');allLabel.className='filter-panel-selectall';
+   const all=document.createElement('input');all.type='checkbox';all.setAttribute('aria-label','Select all '+cfg.title);
+   allLabel.append(all,document.createTextNode('Select All'));head.append(title,allLabel);
+   const search=document.createElement('input');search.type='search';search.className='filter-panel-search';search.placeholder=cfg.search;
+   const pager=document.createElement('div');pager.className='filter-panel-pagination';
    const count=document.createElement('span');
-   const prev=document.createElement('button'); prev.type='button'; prev.textContent='‹'; prev.setAttribute('aria-label','Previous page');
-   const next=document.createElement('button'); next.type='button'; next.textContent='›'; next.setAttribute('aria-label','Next page');
-   const buttons=document.createElement('span'); buttons.style.display='flex'; buttons.style.gap='6px'; buttons.append(prev,next);
-   pager.append(count,buttons);
-   field.insertBefore(heading,list);
-   field.insertBefore(search,list);
-   field.appendChild(pager);
-   let page=0; const pageSize=5;
-   function rows(){return [...list.querySelectorAll('.multi-filter-option')];}
-   function update(){
+   const controls=document.createElement('span');controls.style.display='flex';controls.style.gap='6px';
+   const prev=document.createElement('button');prev.type='button';prev.textContent='‹';prev.setAttribute('aria-label','Previous page');
+   const next=document.createElement('button');next.type='button';next.textContent='›';next.setAttribute('aria-label','Next page');
+   controls.append(prev,next);pager.append(count,controls);
+   field.insertBefore(head,list);field.insertBefore(search,list);field.appendChild(pager);
+   let page=0;const pageSize=5;
+   function options(){return [...list.querySelectorAll('.multi-filter-option')];}
+   function checkboxes(){return [...list.querySelectorAll('.multi-filter-option input[type=checkbox]')];}
+   function refresh(){
     const q=search.value.trim().toLocaleLowerCase();
-    const matched=rows().filter(row=>row.textContent.toLocaleLowerCase().includes(q));
-    const pages=Math.max(1,Math.ceil(matched.length/pageSize));
-    page=Math.min(page,pages-1);
-    rows().forEach(row=>row.style.display='none');
-    matched.forEach((row,i)=>{row.style.display=(i>=page*pageSize&&i<(page+1)*pageSize)?'flex':'none';});
-    count.textContent=matched.length ? `Showing ${page*pageSize+1}–${Math.min((page+1)*pageSize,matched.length)} of ${matched.length}` : 'No matches';
-    prev.disabled=page===0; next.disabled=page>=pages-1;
-    const checks=rows().map(r=>r.querySelector('input[type="checkbox"]')).filter(Boolean);
-    select.checked=checks.length>0&&checks.every(c=>c.checked);
-    select.indeterminate=checks.some(c=>c.checked)&&!select.checked;
+    const matched=options().filter(row=>row.textContent.toLocaleLowerCase().includes(q));
+    const pages=Math.max(1,Math.ceil(matched.length/pageSize));page=Math.min(page,pages-1);
+    options().forEach(row=>row.hidden=true);
+    matched.forEach((row,i)=>row.hidden=!(i>=page*pageSize&&i<(page+1)*pageSize));
+    count.textContent=matched.length?`Showing ${page*pageSize+1}–${Math.min((page+1)*pageSize,matched.length)} of ${matched.length}`:'No matches';
+    prev.disabled=page===0;next.disabled=page>=pages-1;
+    const cb=checkboxes();all.checked=cb.length>0&&cb.every(x=>x.checked);all.indeterminate=cb.some(x=>x.checked)&&!all.checked;
    }
-   search.addEventListener('input',()=>{page=0;update();});
-   prev.addEventListener('click',()=>{page=Math.max(0,page-1);update();});
-   next.addEventListener('click',()=>{page++;update();});
-   select.addEventListener('change',()=>{
-    rows().forEach(row=>{const c=row.querySelector('input[type="checkbox"]');if(c){c.checked=select.checked;c.dispatchEvent(new Event('change',{bubbles:true}));}});
-    update();
+   all.addEventListener('change',()=>{
+    // Unchecking Select All clears the explicit filter; an empty selection means all records.
+    checkboxes().forEach(input=>{input.checked=all.checked;input.dispatchEvent(new Event('change',{bubbles:true}));});
+    refresh();
    });
-   list.addEventListener('change',update);
-   new MutationObserver(()=>{page=0;update();}).observe(list,{childList:true});
-   update();
+   search.addEventListener('input',()=>{page=0;refresh();});
+   prev.addEventListener('click',()=>{page=Math.max(0,page-1);refresh();});
+   next.addEventListener('click',()=>{page++;refresh();});
+   list.addEventListener('change',refresh);
+   new MutationObserver(()=>{page=0;refresh();}).observe(list,{childList:true,subtree:true});
+   refresh();
   });
-  // Category is intentionally consolidated into the Category / Portion filter.
-  const categoryField=document.getElementById('filterCategoryList')?.closest('.field');
-  if(categoryField) categoryField.remove();
+  // The confirm-pattern handler sets hidden=false; only then are panels shown.
+  panel.hidden=true;
+  const confirm=document.getElementById('confirmCustomPattern');
+  if(confirm)confirm.addEventListener('click',()=>{panel.hidden=false;panel.classList.add('filters-enabled');},true);
  }
- if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',init,{once:true});
- else init();
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',setup,{once:true});else setup();
 })();
 </script>
 
