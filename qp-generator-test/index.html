@@ -6120,7 +6120,7 @@ UI UPDATE:
 }
 
 </style>
-<span id="appVersionBadge" aria-label="Version 2026.12.20.220"><span>Version</span><span class="version-number">2026.12.20.220</span></span>
+<span id="appVersionBadge" aria-label="Version 2026.12.20.221"><span>Version</span><span class="version-number">2026.12.20.221</span></span>
 
 <style id="v20261220-216-custom-pattern-layout">
 /* v2026.12.20.216: equal selection columns, centered numeric fields,
@@ -6384,6 +6384,40 @@ body.dark #customQuestionFilters .multi-filter-option {
   border-bottom-color:#3b4657 !important;
 }
 #appVersionBadge .version-number {font-size:inherit;}
+</style>
+
+
+<style id="v20261220-filter-radio-indicator-221">
+/* Use the existing circular selection indicator only; keep checkbox semantics/click via its label. */
+#customQuestionFilters .multi-filter-option label input[type="checkbox"] {
+  position:absolute !important;
+  opacity:0 !important;
+  width:1px !important;
+  height:1px !important;
+  min-width:1px !important;
+  margin:0 !important;
+  padding:0 !important;
+  pointer-events:none !important;
+  accent-color:transparent !important;
+}
+#customQuestionFilters .multi-filter-option::before {
+  content:"" !important;
+  width:17px !important;
+  height:17px !important;
+  flex:0 0 17px !important;
+  border-radius:50% !important;
+  border:2px solid #7890aa !important;
+  background:transparent !important;
+  display:inline-block !important;
+}
+#customQuestionFilters .multi-filter-option:has(input[type="checkbox"]:checked)::before {
+  background:#168de0 !important;
+  border-color:#168de0 !important;
+  box-shadow:inset 0 0 0 3px #fff !important;
+}
+body.dark #customQuestionFilters .multi-filter-option:has(input[type="checkbox"]:checked)::before {
+  box-shadow:inset 0 0 0 3px #111827 !important;
+}
 </style>
 
 </body></html>
