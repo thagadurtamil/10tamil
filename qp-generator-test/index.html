@@ -3978,8 +3978,15 @@ function q41FormCategoryFromRecord(r){
 function q41AppendixHtml(slots){
  const slot=(slots||[]).find(x=>Number(x.n)===41);
  if(!slot)return '';
- const record=slot?.items?.[0]?.record;
- const category=q41FormCategoryFromRecord(record);
+ // Resolve the selected Q41 record from the slot snapshot first, then recover
+ // its full Question Bank record by ID if the snapshot omitted auxiliary fields.
+ const item=slot?.items?.[0];
+ const record=item?.record || item?.visual?.record || item;
+ const recordId=String(record?.id ?? item?.id ?? slot?.used?.[0] ?? '');
+ const bankRecord=recordId ? records.find(r=>String(r?.id ?? '')===recordId) : null;
+ const category=q41FormCategoryFromRecord(record) ||
+                q41FormCategoryFromRecord(bankRecord) ||
+                q41FormCategoryFromRecord(item);
  if(!category){
   const message=uiLanguage==='en'
    ? 'Q41 is selected, but its Form Category is missing. Check q41FormCategory in the Question Bank.'
@@ -6137,7 +6144,7 @@ UI UPDATE:
 </style>
 
 
-<span id="appVersionBadge" aria-label="Version 2026.12.20.235"><span>Version</span><span class="version-number">2026.12.20.235</span></span>
+<span id="appVersionBadge" aria-label="Version 2026.12.20.238"><span>Version</span><span class="version-number">2026.12.20.238</span></span>
 
 <style id="v20261220-216-custom-pattern-layout">
 /* v2026.12.20.216: equal selection columns, centered numeric fields,
@@ -6326,7 +6333,14 @@ body.dark #customQuestionFilters .filter-panel-pagination button {background:#26
    const prev=document.createElement('button');prev.type='button';prev.textContent='‹';prev.setAttribute('aria-label','Previous page');
    const next=document.createElement('button');next.type='button';next.textContent='›';next.setAttribute('aria-label','Next page');
    controls.append(prev,next);pager.append(count,controls);
-   field.insertBefore(head,list);field.insertBefore(search,list);field.appendChild(pager);
+   field.insertBefore(head,list);
+   if(cfg.id==='filterLessonList'){
+    const totalCard=document.createElement('div');
+    totalCard.className='lesson-allocation-total-card';
+    totalCard.innerHTML='<span class="lesson-allocation-total-icon" aria-hidden="true">▤</span><span class="lesson-allocation-total-copy"><strong>Total Marks (Including Choices)</strong><small>Full question-paper allocation</small></span><span class="lesson-allocation-total-value" id="lessonAllocationMarksTotal">0 Marks</span>';
+    field.insertBefore(totalCard,list);
+   }
+   field.insertBefore(search,list);field.appendChild(pager);
    function options(){return [...list.querySelectorAll('.multi-filter-option')];}
    function refresh(){
     const q=search.value.trim().toLocaleLowerCase();
@@ -6785,8 +6799,10 @@ body.dark #previewEditControls #previewEditToolbar .preview-action-caption {
   }
 }
 </style>
-<style id="v20261220-235-filter-popup-ui">
-/* V235: compact four-filter launcher row and modal filter panels. */
+
+
+<!-- VERSION 2026.12.20.237: Fixed full-paper marks total above four custom filter launchers; Lesson, Portion, Heading and Public Exam open in popups. -->
+<style id="v20261220-237-filter-popup-ui">
 #customQuestionFilters .tqpg-filter-launchers{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;width:100%;margin:8px 0 4px}
 #customQuestionFilters .tqpg-filter-launcher{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:54px;padding:12px 14px;border:1px solid #6684a6;border-radius:12px;background:linear-gradient(135deg,rgba(30,64,100,.72),rgba(15,35,60,.9));color:inherit;font:inherit;font-weight:750;text-align:left;cursor:pointer;box-sizing:border-box}
 #customQuestionFilters .tqpg-filter-launcher:after{content:'＋';font-size:20px;color:#60c8ff}
@@ -6800,96 +6816,78 @@ body.dark #previewEditControls #previewEditToolbar .preview-action-caption {
 .tqpg-filter-modal-body>.field{width:100%;margin:0!important;padding:0!important;border:0!important;background:transparent!important}
 .tqpg-filter-modal-body .filter-panel-heading{margin-top:0}
 .lesson-allocation-total-card[hidden]{display:none!important}
-.lesson-allocation-total-card{display:flex;align-items:center;gap:12px;width:100%;box-sizing:border-box;margin:10px 0 14px;padding:12px;border:1px solid #0ea5e9;border-radius:14px;background:linear-gradient(110deg,rgba(3,105,161,.12),rgba(30,64,175,.10));color:var(--text-color,#f8fafc)}
-.lesson-allocation-total-icon{display:flex;align-items:center;justify-content:center;flex:0 0 42px;height:42px;border:1px solid rgba(14,165,233,.65);border-radius:11px;font-size:24px;color:#38bdf8;background:rgba(15,23,42,.35)}
-.lesson-allocation-total-copy{display:flex;flex:1;min-width:0;flex-direction:column;gap:4px}
-.lesson-allocation-total-copy strong{font-size:14px;line-height:1.3}
-.lesson-allocation-total-copy small{font-size:12px;opacity:.78}
-.lesson-allocation-total-value{flex:0 0 auto;padding:10px 12px;border:1px solid #0284c7;border-radius:11px;background:rgba(30,64,175,.28);color:#fde047;font-size:18px;font-weight:800;white-space:nowrap;text-align:center}
+.lesson-allocation-total-card{display:flex;align-items:center;gap:12px;width:100%;box-sizing:border-box;margin:10px 0 14px;padding:12px;border:1px solid #0ea5e9;border-radius:14px;background:linear-gradient(110deg,rgba(3,105,161,.12),rgba(30,64,175,.10));color:var(--text-color,#f8fafc)}.lesson-allocation-total-icon{display:flex;align-items:center;justify-content:center;flex:0 0 42px;height:42px;border:1px solid rgba(14,165,233,.65);border-radius:11px;font-size:24px;color:#38bdf8;background:rgba(15,23,42,.35)}.lesson-allocation-total-copy{display:flex;flex:1;min-width:0;flex-direction:column;gap:4px}.lesson-allocation-total-copy strong{font-size:14px;line-height:1.3}.lesson-allocation-total-copy small{font-size:12px;opacity:.78}.lesson-allocation-total-value{flex:0 0 auto;padding:10px 12px;border:1px solid #0284c7;border-radius:11px;background:rgba(30,64,175,.28);color:#fde047;font-size:18px;font-weight:800;white-space:nowrap;text-align:center}
 @media(max-width:420px){.lesson-allocation-total-card{gap:8px;padding:10px}.lesson-allocation-total-icon{flex-basis:36px;height:38px;font-size:21px}.lesson-allocation-total-copy strong{font-size:12px}.lesson-allocation-total-copy small{font-size:10px}.lesson-allocation-total-value{font-size:16px;padding:9px 8px}}
 @media(max-width:520px){#customQuestionFilters .tqpg-filter-launchers{grid-template-columns:1fr 1fr;gap:8px}#customQuestionFilters .tqpg-filter-launcher{min-height:50px;padding:10px;font-size:13px}.tqpg-filter-modal{padding:10px}.tqpg-filter-modal-dialog{max-height:88vh}}
 @media(min-width:900px){#customQuestionFilters .tqpg-filter-launchers{grid-template-columns:repeat(4,minmax(0,1fr))}}
 </style>
-<script id="v20261220-235-filter-popup-behaviour">
+<script id="v20261220-237-filter-popup-behaviour">
 (function(){
  function initTqpgFilterPopups(){
   const filters=document.getElementById('customQuestionFilters');
   const fields=document.getElementById('customModeFields');
-  if(!filters||!fields||filters.dataset.popupFilters235==='1')return;
-  filters.dataset.popupFilters235='1';
+  if(!filters||!fields||filters.dataset.popupFilters237==='1')return;
+  filters.dataset.popupFilters237='1';
 
-  // Fixed full-paper total includes every generated question, including choices.
-  // It is informational and is deliberately independent of filter selections.
-  const totalCard=document.createElement('div');
-  totalCard.className='lesson-allocation-total-card';
-  totalCard.hidden=true;
-  totalCard.innerHTML='<span class="lesson-allocation-total-icon" aria-hidden="true">▤</span><span class="lesson-allocation-total-copy"><strong>Total Marks (Including Choices)</strong><small>Full question-paper allocation</small></span><span class="lesson-allocation-total-value" id="lessonAllocationMarksTotal">0 Marks</span>';
-  function refreshAllocationTotal(){
-   const total=[1,2,3,5,8].reduce((sum,key)=>{
-    const markInput=document.getElementById('customMark'+key);
-    const generateInput=document.getElementById('customGenerate'+key);
-    const mark=key===1?1:Math.max(1,Math.floor(Number(markInput?.value)||key));
-    const count=Math.max(0,Math.floor(Number(generateInput?.value)||0));
-    return sum+mark*count;
-   },0);
-   const value=document.getElementById('lessonAllocationMarksTotal');
-   if(value)value.textContent=total+' Marks';
+  // Keep the fixed full-paper allocation total inside the filter container,
+  // above the four filter launchers. It is informational and does not react
+  // to individual lesson/portion/heading/Public Exam selections.
+  const totalCard=filters.querySelector('.lesson-allocation-total-card');
+  if(totalCard){
+   totalCard.hidden=true;
+   document.getElementById('confirmCustomPattern')?.addEventListener('click',()=>{totalCard.hidden=false;});
+   const resetTotal=()=>{totalCard.hidden=true;};
+   ['customGenerate1','customGenerate2','customGenerate3','customGenerate5','customGenerate8','customMark2','customMark3','customMark5','customMark8','pattern'].forEach(id=>document.getElementById(id)?.addEventListener('input',resetTotal));
+   document.getElementById('pattern')?.addEventListener('change',resetTotal);
   }
-  filters.insertBefore(totalCard,filters.firstChild);
-  ['customGenerate1','customGenerate2','customGenerate3','customGenerate5','customGenerate8','customMark2','customMark3','customMark5','customMark8'].forEach(id=>{
-   const el=document.getElementById(id);if(el){el.addEventListener('input',refreshAllocationTotal);el.addEventListener('change',refreshAllocationTotal);}
-  });
-  refreshAllocationTotal();
-  const confirm=document.getElementById('confirmCustomPattern');
-  if(confirm)confirm.addEventListener('click',()=>{refreshAllocationTotal();totalCard.hidden=false;},true);
-  ['customGenerate1','customGenerate2','customGenerate3','customGenerate5','customGenerate8','customMark2','customMark3','customMark5','customMark8','pattern'].forEach(id=>{
-   const el=document.getElementById(id);if(el)el.addEventListener('input',()=>{totalCard.hidden=true;});
-  });
-  const pattern=document.getElementById('pattern');if(pattern)pattern.addEventListener('change',()=>{totalCard.hidden=true;});
 
-  // Move Public Exam from the homepage into the fourth filter's modal.
+  // The Public Exam controls are part of custom filters, not the home page.
   const publicPanel=document.getElementById('publicExamFilterPanel');
-  let publicField=null;
   if(publicPanel){
-   publicField=document.createElement('div');
+   const publicField=document.createElement('div');
    publicField.className='field';
-   publicField.id='tqpgPublicExamFilterField235';
+   publicField.id='tqpgPublicExamFilterField237';
    publicField.appendChild(publicPanel);
    filters.appendChild(publicField);
   }
 
   const launcherGrid=document.createElement('div');
   launcherGrid.className='tqpg-filter-launchers';
-  launcherGrid.id='tqpgFilterLaunchers235';
+  launcherGrid.id='tqpgFilterLaunchers237';
   const specs=[
-   {id:'filterLessonList',label:'பாடம் / Lesson'},
-   {id:'filterPortionList',label:'பகுதி / Portion'},
-   {id:'filterHeadingList',label:'வினா தலைப்பு / Heading'},
-   {id:'publicExamFilterPanel',label:'பொதுத்தேர்வு / Public Exam'}
+   {id:'filterLessonList',label:'பாடம் / Lesson',fallback:'Lesson'},
+   {id:'filterPortionList',label:'பகுதி / Portion',fallback:'Portion'},
+   {id:'filterHeadingList',label:'வினா தலைப்பு / Heading',fallback:'Heading'},
+   {id:'publicExamFilterPanel',label:'பொதுத்தேர்வு / Public Exam',fallback:'Public Exam'}
   ];
-  specs.forEach(spec=>{
-   const target=spec.id==='publicExamFilterPanel'?publicField:document.getElementById(spec.id)?.closest('.field');
+  specs.forEach((spec,index)=>{
+   const target=spec.id==='publicExamFilterPanel'?document.getElementById('tqpgPublicExamFilterField237'):document.getElementById(spec.id)?.closest('.field');
    if(!target)return;
+   const title=spec.id==='publicExamFilterPanel'?spec.label:(target.querySelector('.filter-panel-heading')?.textContent?.trim()||target.querySelector('label')?.textContent?.trim()||spec.label);
    const trigger=document.createElement('button');
-   trigger.type='button';trigger.className='tqpg-filter-launcher';trigger.textContent=spec.label;
+   trigger.type='button';trigger.className='tqpg-filter-launcher';trigger.textContent=title||spec.fallback;
    trigger.setAttribute('aria-haspopup','dialog');
    const modal=document.createElement('div');modal.className='tqpg-filter-modal';modal.hidden=true;
-   const dialog=document.createElement('section');dialog.className='tqpg-filter-modal-dialog';
-   dialog.setAttribute('role','dialog');dialog.setAttribute('aria-modal','true');dialog.setAttribute('aria-label',spec.label);
+   modal.setAttribute('role','presentation');
+   const dialog=document.createElement('section');dialog.className='tqpg-filter-modal-dialog';dialog.setAttribute('role','dialog');dialog.setAttribute('aria-modal','true');dialog.setAttribute('aria-label',title||spec.fallback);
    const head=document.createElement('div');head.className='tqpg-filter-modal-head';
-   const heading=document.createElement('span');heading.textContent=spec.label;
+   const heading=document.createElement('span');heading.textContent=title||spec.fallback;
    const close=document.createElement('button');close.type='button';close.className='tqpg-filter-modal-close';close.textContent='×';close.setAttribute('aria-label','Close filter');
    head.append(heading,close);
-   const body=document.createElement('div');body.className='tqpg-filter-modal-body';body.appendChild(target);
-   dialog.append(head,body);modal.appendChild(dialog);filters.appendChild(modal);launcherGrid.appendChild(trigger);
+   const body=document.createElement('div');body.className='tqpg-filter-modal-body';
+   body.appendChild(target);
+   dialog.append(head,body);modal.appendChild(dialog);filters.appendChild(modal);
+   launcherGrid.appendChild(trigger);
    const closeModal=()=>{modal.hidden=true;trigger.focus();};
    trigger.addEventListener('click',()=>{modal.hidden=false;close.focus();});
    close.addEventListener('click',closeModal);
-   modal.addEventListener('click',event=>{if(event.target===modal)closeModal();});
-   dialog.addEventListener('keydown',event=>{if(event.key==='Escape'){event.preventDefault();closeModal();}});
+   modal.addEventListener('click',e=>{if(e.target===modal)closeModal();});
+   dialog.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();closeModal();}});
   });
+  // Put the launcher row first; modal contents remain hidden until requested.
   filters.insertBefore(launcherGrid,filters.firstChild);
-  filters.insertBefore(totalCard,launcherGrid);
+  if(totalCard)filters.insertBefore(totalCard,launcherGrid);
+  // No filter controls should remain expanded inline after pattern confirmation.
   filters.querySelectorAll('.multi-filter-list').forEach(list=>{list.style.maxHeight='min(48vh,420px)';list.style.overflowY='auto';});
  }
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',initTqpgFilterPopups,{once:true});
@@ -6916,3 +6914,34 @@ Q41 FORM ATTACHMENT FIX based on current Version 2026.12.20.232.
 - Removed duplicated Q41 print page-break overrides; each form starts on a new page and only intermediate form pages force a page break.
 - Missing category now produces an explicit warning instead of silently omitting the form.
 -->
+
+ 
+<style id="v20261220-lesson-allocation-total-235">
+#customQuestionFilters .lesson-allocation-total-card{
+ display:flex;align-items:center;gap:12px;
+ width:100%;box-sizing:border-box;margin:12px 0 16px;padding:12px;
+ border:1px solid #0ea5e9;border-radius:14px;
+ background:linear-gradient(110deg,rgba(3,105,161,.12),rgba(30,64,175,.10));
+ color:var(--text-color,#f8fafc);
+}
+#customQuestionFilters .lesson-allocation-total-icon{
+ display:flex;align-items:center;justify-content:center;flex:0 0 42px;height:42px;
+ border:1px solid rgba(14,165,233,.65);border-radius:11px;font-size:24px;
+ color:#38bdf8;background:rgba(15,23,42,.35);
+}
+#customQuestionFilters .lesson-allocation-total-copy{display:flex;flex:1;min-width:0;flex-direction:column;gap:4px}
+#customQuestionFilters .lesson-allocation-total-copy strong{font-size:14px;line-height:1.3}
+#customQuestionFilters .lesson-allocation-total-copy small{font-size:12px;opacity:.78}
+#customQuestionFilters .lesson-allocation-total-value{
+ flex:0 0 auto;padding:10px 12px;border:1px solid #0284c7;border-radius:11px;
+ background:rgba(30,64,175,.28);color:#fde047;font-size:18px;font-weight:800;
+ white-space:nowrap;text-align:center;
+}
+@media(max-width:420px){
+ #customQuestionFilters .lesson-allocation-total-card{gap:8px;padding:10px}
+ #customQuestionFilters .lesson-allocation-total-icon{flex-basis:36px;height:38px;font-size:21px}
+ #customQuestionFilters .lesson-allocation-total-copy strong{font-size:12px}
+ #customQuestionFilters .lesson-allocation-total-copy small{font-size:10px}
+ #customQuestionFilters .lesson-allocation-total-value{font-size:16px;padding:9px 8px}
+}
+</style>
