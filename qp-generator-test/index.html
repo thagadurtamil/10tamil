@@ -6120,7 +6120,9 @@ UI UPDATE:
 }
 
 </style>
-<span id="appVersionBadge" aria-label="Version 2026.12.20.224"><span>Version</span><span class="version-number">2026.12.20.224</span></span>
+<span \g<1>2026.12.20.227\g<2>2026.12.20.227</span></span>
+
+<span id="appVersionBadge" aria-label="Version 2026.12.20.227"><span>Version</span><span class="version-number">2026.12.20.227</span></span>
 
 <style id="v20261220-216-custom-pattern-layout">
 /* v2026.12.20.216: equal selection columns, centered numeric fields,
@@ -6707,6 +6709,41 @@ body.dark #previewEditControls #previewEditToolbar .preview-action-caption {
 })();
 </script>
 
+
+<style id="v20261220-print-button-227">
+/* Enlarge the standalone Print button: one-third width on desktop, full width on phones. */
+#paperActions .paper-action-buttons {
+  display:flex !important;
+  justify-content:flex-start !important;
+  width:100% !important;
+}
+#paperActions #print {
+  display:inline-flex !important;
+  align-items:center !important;
+  justify-content:center !important;
+  box-sizing:border-box !important;
+  flex:0 0 33.3333% !important;
+  width:33.3333% !important;
+  min-height:54px !important;
+  padding:14px 20px !important;
+  font-size:18px !important;
+  font-weight:750 !important;
+  line-height:1.25 !important;
+  border-radius:10px !important;
+}
+@media (max-width:650px) {
+  #paperActions { width:100% !important; box-sizing:border-box !important; }
+  #paperActions .paper-action-buttons { width:100% !important; }
+  #paperActions #print {
+    flex:1 1 100% !important;
+    width:100% !important;
+    max-width:100% !important;
+    min-height:52px !important;
+    padding:13px 16px !important;
+    font-size:17px !important;
+  }
+}
+</style>
 </body></html>
 
 <!-- 2026.12.06.14 | BUG FIX CONFIRMED: Dark-mode Class/Subject selector container now follows dark theme. -->
