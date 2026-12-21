@@ -92,13 +92,13 @@ body.dark #themeToggle{background:#29384d;color:#f8fafc;border:1px solid #52647c
 </div>
 </section>
 <section class="card"><div class="topline"><div><b id="userLabel"></b><div class="hint">Private question bank · records are stored under your existing account</div></div><button id="logout" class="secondary">Sign Out</button></div></section>
-<section class="card" id="headingManager">
- <div class="topline"><div><h2>Heading Manager</h2><p class="hint">Create and manage question headings. Changes are saved to your teacher account in Firestore.</p></div><button type="button" class="primary" id="addHeading">+ Add New Heading</button></div>
- <div class="tablewrap"><table style="min-width:520px"><thead><tr><th>Code</th><th>Heading name</th><th>Questions</th><th>Actions</th></tr></thead><tbody id="headingRows"></tbody></table></div>
- <p class="hint">A heading with saved questions cannot be deleted. Rename it instead to preserve its questions and mappings.</p>
-</section>
 <section class="card" id="entryConsole"><div class="topline"><h2 id="formTitle">Add bank entry</h2><button type="button" class="secondary" id="entryBack">← Back to entry options</button></div><p class="hint" id="formHint">Choose a heading. Only the fields required for that question type will be shown.</p><div class="grid">
-<div class="field"><label>Heading</label><select id="heading"></select></div>
+<div class="field"><label>Heading</label><select id="heading"></select>
+<div class="actions">
+<button type="button" class="secondary" id="addHeading">+ Add New Heading</button>
+<button type="button" class="secondary" id="editHeading">Edit Heading</button>
+<button type="button" class="danger" id="deleteHeading">Delete Heading</button>
+</div></div>
 <div class="field"><label>Entry structure</label><select id="kind"><option value="single">Individual question</option><option value="parent">Parent question with linked children</option><option value="child">Child question (link to existing parent)</option><option value="poem">Poem + linked MCQs (Heading B)</option><option value="passage">Passage + linked questions (Heading I)</option><option value="image">Image prompt (Heading Q)</option></select><span class="hint">Choose Parent to enter the main question and add all child questions in the section below. You can also add more children later by editing the same parent. Choose Child only when you want to save a child as a separate entry and link it to an existing parent.</span></div>
 <div class="field full"><label>Record ID</label><input id="qid" readonly></div>
 <div class="field"><label>Lesson No.</label><select id="lessonNo"><option value="">Select lesson</option></select><div class="actions"><button type="button" class="secondary" id="addLesson">+ Add New Lesson</button><button type="button" class="secondary" id="editLesson">Edit Lesson</button><button type="button" class="danger" id="deleteLesson">Delete Lesson</button></div></div>
@@ -265,11 +265,11 @@ async function manageClassification(field,action){
  }
 }
 async function saveHeadings(){await setDoc(doc(classifications(),"headings"),{values:heads,updatedAt:serverTimestamp()},{merge:true});}
-async function loadHeadings(){const snap=await getDoc(doc(classifications(),"headings"));if(snap.exists()&&Array.isArray(snap.data().values)){const saved=snap.data().values.filter(x=>Array.isArray(x)&&x.length>=2&&String(x[0]).trim()&&String(x[1]).trim()).map(x=>[String(x[0]).trim().toUpperCase(),String(x[1]).trim()]);const byCode=new Map(saved.map(x=>[x[0],x]));heads=[...defaultHeads.map(x=>byCode.get(x[0])||[...x]),...saved.filter(x=>!defaultHeads.some(d=>d[0]===x[0]))];}renderHeadingManager();}
+async function loadHeadings(){const ref=doc(classifications(),"headings");const snap=await getDoc(ref);if(snap.exists()&&Array.isArray(snap.data().values)){heads=snap.data().values.filter(x=>Array.isArray(x)&&x.length>=2&&String(x[0]).trim()&&String(x[1]).trim()).map(x=>[String(x[0]).trim().toUpperCase(),String(x[1]).trim()]);}else{heads=defaultHeads.map(x=>[...x]);await saveHeadings();}}
 function renderHeadingManager(){const body=$("headingRows");if(!body)return;body.innerHTML=heads.map(([code,name])=>{const count=all.filter(r=>String(r.heading||"").toUpperCase()===code).length;return `<tr><td><b>${safe(code)}</b></td><td>${safe(name)}</td><td>${count}</td><td><button type="button" class="secondary" data-head-edit="${safe(code)}">Rename</button> <button type="button" class="danger" data-head-delete="${safe(code)}">Delete</button></td></tr>`;}).join("");body.querySelectorAll("[data-head-edit]").forEach(b=>b.onclick=()=>editHeading(b.dataset.headEdit));body.querySelectorAll("[data-head-delete]").forEach(b=>b.onclick=()=>deleteHeading(b.dataset.headDelete));}
 async function addHeading(){const code=(prompt("Enter a unique heading code (for example W, X, Y or Z):")||"").trim().toUpperCase();if(!code)return;if(!/^[A-Z][A-Z0-9_-]{0,7}$/.test(code)){msg("Use a short code starting with a letter (A-Z, 0-9, _ or -).","error");return;}if(heads.some(x=>x[0]===code)){msg("This heading code already exists.","error");return;}const name=(prompt("Enter the heading name (Tamil or English):")||"").trim();if(!name)return;heads.push([code,name]);try{await saveHeadings();fillHeadingOptions();renderHeadingManager();$("heading").value=code;setHeadingDefault();msg(`Heading ${code} added and saved.`,"ok");}catch(e){heads=heads.filter(x=>x[0]!==code);msg("Could not save heading: "+e.message,"error");}}
-async function editHeading(code){const item=heads.find(x=>x[0]===code);if(!item)return;const name=(prompt(`Rename heading ${code}:`,item[1])||"").trim();if(!name||name===item[1])return;const old=item[1];item[1]=name;try{await saveHeadings();fillHeadingOptions();renderHeadingManager();msg(`Heading ${code} renamed. Existing question records are preserved.`,"ok");}catch(e){item[1]=old;msg("Could not rename heading: "+e.message,"error");}}
-async function deleteHeading(code){const item=heads.find(x=>x[0]===code);if(!item)return;const count=all.filter(r=>String(r.heading||"").toUpperCase()===code).length;if(count){msg(`Cannot delete ${code}: ${count} question record(s) still use this heading. Move or delete those records first.`,"error");return;}if(defaultHeads.some(x=>x[0]===code)){msg("Built-in headings cannot be deleted. You can rename them.","error");return;}if(!confirm(`Delete heading ${code} – ${item[1]}?`))return;const old=heads;heads=heads.filter(x=>x[0]!==code);try{await saveHeadings();fillHeadingOptions();renderHeadingManager();msg(`Heading ${code} deleted.`,"ok");}catch(e){heads=old;msg("Could not delete heading: "+e.message,"error");}}
+async function editHeading(code){const item=heads.find(x=>x[0]===code);if(!item)return;const name=(prompt(`Rename heading ${code}:`,item[1])||"").trim();if(!name||name===item[1])return;const old=item[1];item[1]=name;try{await saveHeadings();fillHeadingOptions();msg(`Heading ${code} renamed. Existing question records are preserved.`,"ok");}catch(e){item[1]=old;msg("Could not rename heading: "+e.message,"error");}}
+async function deleteHeading(code){const item=heads.find(x=>x[0]===code);if(!item)return;const count=all.filter(r=>String(r.heading||"").toUpperCase()===code).length;if(count){msg(`Cannot delete ${code}: ${count} question record(s) still use this heading. Move or delete those records first.`,"error");return;}if(!confirm(`Delete heading ${code} – ${item[1]}?`))return;const old=heads;heads=heads.filter(x=>x[0]!==code);try{await saveHeadings();fillHeadingOptions();msg(`Heading ${code} deleted.`,"ok");}catch(e){heads=old;msg("Could not delete heading: "+e.message,"error");}}
 function fillHeadingOptions(){const sel=$("heading"),current=sel.value;sel.innerHTML="";heads.forEach(([c,n])=>sel.add(new Option(`${c} – ${n}`,c)));if(heads.some(x=>x[0]===current))sel.value=current;}
 function fill(){fillHeadingOptions();refreshClassificationOptions(false);renderHeadingManager();}
 
@@ -283,6 +283,8 @@ function showEntryMode(mode){
  else{$("creationConsole").scrollIntoView({behavior:"smooth",block:"start"});}
 }
 $("addHeading").onclick=addHeading;
+$("editHeading").onclick=()=>editHeading($("heading").value);
+$("deleteHeading").onclick=()=>deleteHeading($("heading").value);
 $("chooseNewEntry").onclick=()=>showEntryMode("new");
 $("chooseParentChild").onclick=()=>showEntryMode("parentChild");
 $("entryBack").onclick=()=>showEntryMode(null);
