@@ -1,11 +1,11 @@
 <!--
-Question Bank Manager version QBM-2026.12.12.03
+Question Bank Manager version QBM-2026.12.21.240
 Combines parent and child question import/export into one worksheet.
 Fixes Heading G classification as Language Exercise, prevents duplicate records when editing, and adds a visible version badge.
 Preserves existing Firebase records and question IDs. Editing a parent now retains each existing linked child ID.
 -->
 <!--
-QBM VERSION 2026.12.12.03
+QBM VERSION 2026.12.21.240
 CHANGE: Parent-child records now store child question content only in the individual
 child documents. Parent records store childIds references, not embedded child copies.
 Existing child IDs are retained when editing. Legacy embedded children remain readable
@@ -54,7 +54,7 @@ body.dark #themeToggle{background:#29384d;color:#f8fafc;border:1px solid #52647c
 @media(max-width:480px){header .headrow{align-items:flex-start}#themeToggle{padding:8px 10px}}
 .exam-entry-inline{display:grid;grid-template-columns:1fr 1.25fr .7fr;gap:12px;align-items:start}.exam-entry-inline>.field{min-width:0}.exam-entry-inline .actions{display:flex;flex-wrap:wrap;gap:6px}.exam-entry-inline .actions button{padding:8px 10px;font-size:12px}@media(max-width:760px){.exam-entry-inline{grid-template-columns:1fr}}
 </style></head><body>
-<header><div class="headrow" style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap"><div><h1>பத்தாம் வகுப்பு தமிழ் – Question Bank Manager</h1><div>Stage 1 · Structured A–V bank · Firebase cloud storage</div></div><div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><span id="qbmVersion" style="display:inline-block;padding:6px 10px;border-radius:18px;background:#dbeafe;color:#17365d;border:1px solid #93c5fd;font-size:12px;font-weight:800;letter-spacing:.2px">QBM 2026.12.12.03</span><button type="button" id="themeToggle" class="secondary" aria-label="Switch to dark mode">🌙 Dark mode</button></div></div></header>
+<header><div class="headrow" style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap"><div><h1>பத்தாம் வகுப்பு தமிழ் – Question Bank Manager</h1><div>Stage 1 · Structured A–V bank · Firebase cloud storage</div></div><div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><span id="qbmVersion" style="display:inline-block;padding:6px 10px;border-radius:18px;background:#dbeafe;color:#17365d;border:1px solid #93c5fd;font-size:12px;font-weight:800;letter-spacing:.2px">QBM 2026.12.21.240</span><button type="button" id="themeToggle" class="secondary" aria-label="Switch to dark mode">🌙 Dark mode</button></div></div></header>
 <div id="toast" class="toast" role="alert" aria-live="assertive"></div><main><div id="status" class="status">Loading…</div>
 <section id="authPanel" class="card auth"><h2>Teacher Login</h2><p class="hint">Use the same Firebase account that you already created. Existing saved questions remain in the same Firestore collection.</p>
 <div class="field"><label>Email</label><input id="email" type="email" autocomplete="username"></div><div class="field"><label>Password</label><input id="password" type="password" autocomplete="current-password"></div>
@@ -147,7 +147,7 @@ body.dark #themeToggle{background:#29384d;color:#f8fafc;border:1px solid #52647c
 <div class="actions"><button type="button" class="primary" id="consoleGenerate">Generate questions</button><button type="button" class="secondary" id="consoleClear">Clear console</button></div>
 <div id="consoleRemainder" class="subbox hidden"></div>
 <div id="consolePreview" class="hidden">
- <div class="topline"><b>Generated question preview</b><span class="tag" id="consoleCount">0 questions</span></div>
+ <div class="hint" style="border-left:4px solid #059669;padding:10px 12px;margin:12px 0">Version 240 · Teacher-only Question Bank Manager. Saved, edited and deleted questions synchronize automatically to the public generator. Answers and teacher notes remain private.</div>\n<div class="topline"><b>Generated question preview</b><span class="tag" id="consoleCount">0 questions</span></div>
  <p class="hint">Review or edit each complete question, then save them directly to your existing Firebase Question Bank under the selected heading. No JSON export or re-import is needed. Reused child items are marked in the preview.</p>
  <div id="consolePreviewRows"></div>
  <div class="actions"><button type="button" class="primary" id="consoleImport">Save directly to Question Bank</button></div>
