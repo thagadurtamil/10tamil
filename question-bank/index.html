@@ -1,11 +1,11 @@
 <!--
-Question Bank Manager version QBM-2026.12.21.240
+Question Bank Manager version QBM-2026.12.12.03
 Combines parent and child question import/export into one worksheet.
 Fixes Heading G classification as Language Exercise, prevents duplicate records when editing, and adds a visible version badge.
 Preserves existing Firebase records and question IDs. Editing a parent now retains each existing linked child ID.
 -->
 <!--
-QBM VERSION 2026.12.21.240
+QBM VERSION 2026.12.12.03
 CHANGE: Parent-child records now store child question content only in the individual
 child documents. Parent records store childIds references, not embedded child copies.
 Existing child IDs are retained when editing. Legacy embedded children remain readable
@@ -54,7 +54,7 @@ body.dark #themeToggle{background:#29384d;color:#f8fafc;border:1px solid #52647c
 @media(max-width:480px){header .headrow{align-items:flex-start}#themeToggle{padding:8px 10px}}
 .exam-entry-inline{display:grid;grid-template-columns:1fr 1.25fr .7fr;gap:12px;align-items:start}.exam-entry-inline>.field{min-width:0}.exam-entry-inline .actions{display:flex;flex-wrap:wrap;gap:6px}.exam-entry-inline .actions button{padding:8px 10px;font-size:12px}@media(max-width:760px){.exam-entry-inline{grid-template-columns:1fr}}
 </style></head><body>
-<header><div class="headrow" style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap"><div><h1>பத்தாம் வகுப்பு தமிழ் – Question Bank Manager</h1><div>Stage 1 · Structured A–V bank · Firebase cloud storage</div></div><div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><span id="qbmVersion" style="display:inline-block;padding:6px 10px;border-radius:18px;background:#dbeafe;color:#17365d;border:1px solid #93c5fd;font-size:12px;font-weight:800;letter-spacing:.2px">QBM 2026.12.21.240</span><button type="button" id="themeToggle" class="secondary" aria-label="Switch to dark mode">🌙 Dark mode</button></div></div></header>
+<header><div class="headrow" style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap"><div><h1>பத்தாம் வகுப்பு தமிழ் – Question Bank Manager</h1><div>Stage 1 · Structured A–V bank · Firebase cloud storage</div></div><div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><span id="qbmVersion" style="display:inline-block;padding:6px 10px;border-radius:18px;background:#dbeafe;color:#17365d;border:1px solid #93c5fd;font-size:12px;font-weight:800;letter-spacing:.2px">QBM 2026.12.12.03</span><button type="button" id="themeToggle" class="secondary" aria-label="Switch to dark mode">🌙 Dark mode</button></div></div></header>
 <div id="toast" class="toast" role="alert" aria-live="assertive"></div><main><div id="status" class="status">Loading…</div>
 <section id="authPanel" class="card auth"><h2>Teacher Login</h2><p class="hint">Use the same Firebase account that you already created. Existing saved questions remain in the same Firestore collection.</p>
 <div class="field"><label>Email</label><input id="email" type="email" autocomplete="username"></div><div class="field"><label>Password</label><input id="password" type="password" autocomplete="current-password"></div>
@@ -92,6 +92,11 @@ body.dark #themeToggle{background:#29384d;color:#f8fafc;border:1px solid #52647c
 </div>
 </section>
 <section class="card"><div class="topline"><div><b id="userLabel"></b><div class="hint">Private question bank · records are stored under your existing account</div></div><button id="logout" class="secondary">Sign Out</button></div></section>
+<section class="card" id="headingManager">
+ <div class="topline"><div><h2>Heading Manager</h2><p class="hint">Create and manage question headings. Changes are saved to your teacher account in Firestore.</p></div><button type="button" class="primary" id="addHeading">+ Add New Heading</button></div>
+ <div class="tablewrap"><table style="min-width:520px"><thead><tr><th>Code</th><th>Heading name</th><th>Questions</th><th>Actions</th></tr></thead><tbody id="headingRows"></tbody></table></div>
+ <p class="hint">A heading with saved questions cannot be deleted. Rename it instead to preserve its questions and mappings.</p>
+</section>
 <section class="card" id="entryConsole"><div class="topline"><h2 id="formTitle">Add bank entry</h2><button type="button" class="secondary" id="entryBack">← Back to entry options</button></div><p class="hint" id="formHint">Choose a heading. Only the fields required for that question type will be shown.</p><div class="grid">
 <div class="field"><label>Heading</label><select id="heading"></select></div>
 <div class="field"><label>Entry structure</label><select id="kind"><option value="single">Individual question</option><option value="parent">Parent question with linked children</option><option value="child">Child question (link to existing parent)</option><option value="poem">Poem + linked MCQs (Heading B)</option><option value="passage">Passage + linked questions (Heading I)</option><option value="image">Image prompt (Heading Q)</option></select><span class="hint">Choose Parent to enter the main question and add all child questions in the section below. You can also add more children later by editing the same parent. Choose Child only when you want to save a child as a separate entry and link it to an existing parent.</span></div>
@@ -147,7 +152,7 @@ body.dark #themeToggle{background:#29384d;color:#f8fafc;border:1px solid #52647c
 <div class="actions"><button type="button" class="primary" id="consoleGenerate">Generate questions</button><button type="button" class="secondary" id="consoleClear">Clear console</button></div>
 <div id="consoleRemainder" class="subbox hidden"></div>
 <div id="consolePreview" class="hidden">
- <div class="hint" style="border-left:4px solid #059669;padding:10px 12px;margin:12px 0">Version 240 · Teacher-only Question Bank Manager. Saved, edited and deleted questions synchronize automatically to the public generator. Answers and teacher notes remain private.</div>\n<div class="topline"><b>Generated question preview</b><span class="tag" id="consoleCount">0 questions</span></div>
+ <div class="topline"><b>Generated question preview</b><span class="tag" id="consoleCount">0 questions</span></div>
  <p class="hint">Review or edit each complete question, then save them directly to your existing Firebase Question Bank under the selected heading. No JSON export or re-import is needed. Reused child items are marked in the preview.</p>
  <div id="consolePreviewRows"></div>
  <div class="actions"><button type="button" class="primary" id="consoleImport">Save directly to Question Bank</button></div>
@@ -161,7 +166,7 @@ body.dark #themeToggle{background:#29384d;color:#f8fafc;border:1px solid #52647c
 <script type="module">
 import{initializeApp}from"https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
 import{getAuth,createUserWithEmailAndPassword,signInWithEmailAndPassword,sendPasswordResetEmail,onAuthStateChanged,signOut}from"https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
-import{getFirestore,collection,doc,getDocs,setDoc,updateDoc,deleteDoc,deleteField,runTransaction,serverTimestamp,writeBatch}from"https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
+import{getFirestore,collection,doc,getDoc,getDocs,setDoc,updateDoc,deleteDoc,deleteField,runTransaction,serverTimestamp,writeBatch}from"https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
 import{firebaseConfig}from"./firebase-config.js";
 const $=x=>document.getElementById(x);
 // Theme preference: follow the device on first visit, then remember the teacher's choice.
@@ -173,7 +178,8 @@ const $=x=>document.getElementById(x);
  const paint=()=>{const isDark=document.body.classList.contains("dark");btn.textContent=isDark?"☀️ Light mode":"🌙 Dark mode";btn.setAttribute("aria-label",isDark?"Switch to light mode":"Switch to dark mode");};
  paint();btn.addEventListener("click",()=>{const next=!document.body.classList.contains("dark");document.body.classList.toggle("dark",next);localStorage.setItem("qbManagerTheme",next?"dark":"light");paint();});
 })();
-const heads=[["A","சரியான விடையைத் தேர்ந்தெடுத்து எழுதுக"],["B","பின்வரும் பாடலைப் படித்து வினாக்களுக்கு விடை தருக."],["C","விடைக்கேற்ற வினாத் தொடர் அமைக்க."],["D","குறுவினாக்கள் - செய்யுள், உரைநடை"],["E","திருக்குறள்"],["F","குறுவினாக்கள் - இலக்கணம்"],["G","மொழியை ஆள்வோம், மொழியோடு விளையாடு"],["H","கலைச்சொல் அறிவோம்"],["I","உரைப்பத்தியைப் படித்து வினாக்களுக்கு விடையளிக்க."],["J","சிறுவினாக்கள் - உரைநடை"],["K","சிறுவினாக்கள் - செய்யுள்"],["L","மனப்பாடப் பாடல்"],["M","சிறுவினாக்கள் - இலக்கணம்"],["N","அலகிடுதல்"],["O","நெடுவினா – செய்யுள்"],["P","கடிதம்"],["Q","காட்சியைக் கண்டு கவினுற எழுதுக."],["R","படிவம்"],["S","மொழிபெயர்க்க / நிற்க அதற்குத் தக"],["T","நெடுவினாக்கள் - உரைநடை"],["U","நெடுவினா - விரிவானம்"],["V","நெடுவினா - பொதுக்கட்டுரை"]];
+const defaultHeads=[["A","சரியான விடையைத் தேர்ந்தெடுத்து எழுதுக"],["B","பின்வரும் பாடலைப் படித்து வினாக்களுக்கு விடை தருக."],["C","விடைக்கேற்ற வினாத் தொடர் அமைக்க."],["D","குறுவினாக்கள் - செய்யுள், உரைநடை"],["E","திருக்குறள்"],["F","குறுவினாக்கள் - இலக்கணம்"],["G","மொழியை ஆள்வோம், மொழியோடு விளையாடு"],["H","கலைச்சொல் அறிவோம்"],["I","உரைப்பத்தியைப் படித்து வினாக்களுக்கு விடையளிக்க."],["J","சிறுவினாக்கள் - உரைநடை"],["K","சிறுவினாக்கள் - செய்யுள்"],["L","மனப்பாடப் பாடல்"],["M","சிறுவினாக்கள் - இலக்கணம்"],["N","அலகிடுதல்"],["O","நெடுவினா – செய்யுள்"],["P","கடிதம்"],["Q","காட்சியைக் கண்டு கவினுற எழுதுக."],["R","படிவம்"],["S","மொழிபெயர்க்க / நிற்க அதற்குத் தக"],["T","நெடுவினாக்கள் - உரைநடை"],["U","நெடுவினா - விரிவானம்"],["V","நெடுவினா - பொதுக்கட்டுரை"]];
+let heads=defaultHeads.map(x=>[...x]);
 const SUBHEADING_HEADINGS=["C","G","H"]; // Sub-heading workflow is intentionally limited to these three question headings.
 let db,auth,user,all=[],editing=null,childDraft=[],savedLessons=[],savedPortions=[],savedPublicExams=[];
 const col=()=>collection(db,"users",user.uid,"questions");
@@ -258,7 +264,14 @@ async function manageClassification(field,action){
   }catch(e){msg(`Could not delete ${label}: ${e.message}`,"error");}
  }
 }
-function fill(){heads.forEach(([c,n])=>{ $("heading").add(new Option(`${c} – ${n}`,c));});refreshClassificationOptions(false);}
+async function saveHeadings(){await setDoc(doc(classifications(),"headings"),{values:heads,updatedAt:serverTimestamp()},{merge:true});}
+async function loadHeadings(){const snap=await getDoc(doc(classifications(),"headings"));if(snap.exists()&&Array.isArray(snap.data().values)){const saved=snap.data().values.filter(x=>Array.isArray(x)&&x.length>=2&&String(x[0]).trim()&&String(x[1]).trim()).map(x=>[String(x[0]).trim().toUpperCase(),String(x[1]).trim()]);const byCode=new Map(saved.map(x=>[x[0],x]));heads=[...defaultHeads.map(x=>byCode.get(x[0])||[...x]),...saved.filter(x=>!defaultHeads.some(d=>d[0]===x[0]))];}renderHeadingManager();}
+function renderHeadingManager(){const body=$("headingRows");if(!body)return;body.innerHTML=heads.map(([code,name])=>{const count=all.filter(r=>String(r.heading||"").toUpperCase()===code).length;return `<tr><td><b>${safe(code)}</b></td><td>${safe(name)}</td><td>${count}</td><td><button type="button" class="secondary" data-head-edit="${safe(code)}">Rename</button> <button type="button" class="danger" data-head-delete="${safe(code)}">Delete</button></td></tr>`;}).join("");body.querySelectorAll("[data-head-edit]").forEach(b=>b.onclick=()=>editHeading(b.dataset.headEdit));body.querySelectorAll("[data-head-delete]").forEach(b=>b.onclick=()=>deleteHeading(b.dataset.headDelete));}
+async function addHeading(){const code=(prompt("Enter a unique heading code (for example W, X, Y or Z):")||"").trim().toUpperCase();if(!code)return;if(!/^[A-Z][A-Z0-9_-]{0,7}$/.test(code)){msg("Use a short code starting with a letter (A-Z, 0-9, _ or -).","error");return;}if(heads.some(x=>x[0]===code)){msg("This heading code already exists.","error");return;}const name=(prompt("Enter the heading name (Tamil or English):")||"").trim();if(!name)return;heads.push([code,name]);try{await saveHeadings();fillHeadingOptions();renderHeadingManager();$("heading").value=code;setHeadingDefault();msg(`Heading ${code} added and saved.`,"ok");}catch(e){heads=heads.filter(x=>x[0]!==code);msg("Could not save heading: "+e.message,"error");}}
+async function editHeading(code){const item=heads.find(x=>x[0]===code);if(!item)return;const name=(prompt(`Rename heading ${code}:`,item[1])||"").trim();if(!name||name===item[1])return;const old=item[1];item[1]=name;try{await saveHeadings();fillHeadingOptions();renderHeadingManager();msg(`Heading ${code} renamed. Existing question records are preserved.`,"ok");}catch(e){item[1]=old;msg("Could not rename heading: "+e.message,"error");}}
+async function deleteHeading(code){const item=heads.find(x=>x[0]===code);if(!item)return;const count=all.filter(r=>String(r.heading||"").toUpperCase()===code).length;if(count){msg(`Cannot delete ${code}: ${count} question record(s) still use this heading. Move or delete those records first.`,"error");return;}if(defaultHeads.some(x=>x[0]===code)){msg("Built-in headings cannot be deleted. You can rename them.","error");return;}if(!confirm(`Delete heading ${code} – ${item[1]}?`))return;const old=heads;heads=heads.filter(x=>x[0]!==code);try{await saveHeadings();fillHeadingOptions();renderHeadingManager();msg(`Heading ${code} deleted.`,"ok");}catch(e){heads=old;msg("Could not delete heading: "+e.message,"error");}}
+function fillHeadingOptions(){const sel=$("heading"),current=sel.value;sel.innerHTML="";heads.forEach(([c,n])=>sel.add(new Option(`${c} – ${n}`,c)));if(heads.some(x=>x[0]===current))sel.value=current;}
+function fill(){fillHeadingOptions();refreshClassificationOptions(false);renderHeadingManager();}
 
 // Entry mode chooser: show only the selected question-entry console.
 function showEntryMode(mode){
@@ -269,6 +282,7 @@ function showEntryMode(mode){
  else if(mode==="new"){$("entryConsole").scrollIntoView({behavior:"smooth",block:"start"});}
  else{$("creationConsole").scrollIntoView({behavior:"smooth",block:"start"});}
 }
+$("addHeading").onclick=addHeading;
 $("chooseNewEntry").onclick=()=>showEntryMode("new");
 $("chooseParentChild").onclick=()=>showEntryMode("parentChild");
 $("entryBack").onclick=()=>showEntryMode(null);
@@ -1087,5 +1101,5 @@ $("fixQ24Heading").onclick=async()=>{
 };
 $("importBtn").onclick=()=>$("importFile").click();$("importFile").onchange=async e=>{let file=e.target.files[0];if(!file)return;try{let data=JSON.parse(await file.text());if(!Array.isArray(data))throw Error("Backup must be a JSON array.");if(!confirm(`Import ${data.length} records? Existing IDs will be updated.`))return;for(let r of data){if(!r.id||!r.heading)continue;let {id,...v}=r;await setDoc(doc(col(),id),{...v,importedAt:serverTimestamp()},{merge:true});}await load();msg("Import completed.","ok");}catch(err){msg(err.message,"error");}e.target.value="";};
 fill();
-try{const app=initializeApp(firebaseConfig);auth=getAuth(app);db=getFirestore(app);onAuthStateChanged(auth,async u=>{user=u;$("authPanel").classList.toggle("hidden",!!u);$("app").classList.toggle("hidden",!u);if(u){$("userLabel").textContent=u.email||"Signed in";try{await load();await loadMapLists();await renderSavedExamMappings();clear();msg("Connected. Your existing Firebase question records have been loaded.","ok");}catch(e){msg(e.message,"error");}}else msg("Please sign in to access your question bank.");});}catch(e){msg("Firebase setup error: "+e.message,"error");}
+try{const app=initializeApp(firebaseConfig);auth=getAuth(app);db=getFirestore(app);onAuthStateChanged(auth,async u=>{user=u;$("authPanel").classList.toggle("hidden",!!u);$("app").classList.toggle("hidden",!u);if(u){$("userLabel").textContent=u.email||"Signed in";try{await load();await loadHeadings();fill();await loadMapLists();await renderSavedExamMappings();clear();msg("Connected. Your existing Firebase question records have been loaded.","ok");}catch(e){msg(e.message,"error");}}else msg("Please sign in to access your question bank.");});}catch(e){msg("Firebase setup error: "+e.message,"error");}
 </script></body></html>
