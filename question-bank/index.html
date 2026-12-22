@@ -93,12 +93,7 @@ body.dark #themeToggle{background:#29384d;color:#f8fafc;border:1px solid #52647c
 </section>
 <section class="card"><div class="topline"><div><b id="userLabel"></b><div class="hint">Private question bank · records are stored under your existing account</div></div><button id="logout" class="secondary">Sign Out</button></div></section>
 <section class="card" id="entryConsole"><div class="topline"><h2 id="formTitle">Add bank entry</h2><button type="button" class="secondary" id="entryBack">← Back to entry options</button></div><p class="hint" id="formHint">Choose a heading. Only the fields required for that question type will be shown.</p><div class="grid">
-<div class="field"><label>Heading</label><select id="heading"></select>
-<div class="actions">
-<button type="button" class="secondary" id="addHeading">+ Add New Heading</button>
-<button type="button" class="secondary" id="editHeading">Edit Heading</button>
-<button type="button" class="danger" id="deleteHeading">Delete Heading</button>
-</div></div>
+<div class="field"><label>Heading</label><select id="heading"></select></div>
 <div class="field"><label>Entry structure</label><select id="kind"><option value="single">Individual question</option><option value="parent">Parent question with linked children</option><option value="child">Child question (link to existing parent)</option><option value="poem">Poem + linked MCQs (Heading B)</option><option value="passage">Passage + linked questions (Heading I)</option><option value="image">Image prompt (Heading Q)</option></select><span class="hint">Choose Parent to enter the main question and add all child questions in the section below. You can also add more children later by editing the same parent. Choose Child only when you want to save a child as a separate entry and link it to an existing parent.</span></div>
 <div class="field full"><label>Record ID</label><input id="qid" readonly></div>
 <div class="field"><label>Lesson No.</label><select id="lessonNo"><option value="">Select lesson</option></select><div class="actions"><button type="button" class="secondary" id="addLesson">+ Add New Lesson</button><button type="button" class="secondary" id="editLesson">Edit Lesson</button><button type="button" class="danger" id="deleteLesson">Delete Lesson</button></div></div>
@@ -166,7 +161,7 @@ body.dark #themeToggle{background:#29384d;color:#f8fafc;border:1px solid #52647c
 <script type="module">
 import{initializeApp}from"https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
 import{getAuth,createUserWithEmailAndPassword,signInWithEmailAndPassword,sendPasswordResetEmail,onAuthStateChanged,signOut}from"https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
-import{getFirestore,collection,doc,getDoc,getDocs,setDoc,updateDoc,deleteDoc,deleteField,runTransaction,serverTimestamp,writeBatch}from"https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
+import{getFirestore,collection,doc,getDocs,setDoc,updateDoc,deleteDoc,deleteField,runTransaction,serverTimestamp,writeBatch}from"https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
 import{firebaseConfig}from"./firebase-config.js";
 const $=x=>document.getElementById(x);
 // Theme preference: follow the device on first visit, then remember the teacher's choice.
@@ -178,8 +173,7 @@ const $=x=>document.getElementById(x);
  const paint=()=>{const isDark=document.body.classList.contains("dark");btn.textContent=isDark?"☀️ Light mode":"🌙 Dark mode";btn.setAttribute("aria-label",isDark?"Switch to light mode":"Switch to dark mode");};
  paint();btn.addEventListener("click",()=>{const next=!document.body.classList.contains("dark");document.body.classList.toggle("dark",next);localStorage.setItem("qbManagerTheme",next?"dark":"light");paint();});
 })();
-const defaultHeads=[["A","சரியான விடையைத் தேர்ந்தெடுத்து எழுதுக"],["B","பின்வரும் பாடலைப் படித்து வினாக்களுக்கு விடை தருக."],["C","விடைக்கேற்ற வினாத் தொடர் அமைக்க."],["D","குறுவினாக்கள் - செய்யுள், உரைநடை"],["E","திருக்குறள்"],["F","குறுவினாக்கள் - இலக்கணம்"],["G","மொழியை ஆள்வோம், மொழியோடு விளையாடு"],["H","கலைச்சொல் அறிவோம்"],["I","உரைப்பத்தியைப் படித்து வினாக்களுக்கு விடையளிக்க."],["J","சிறுவினாக்கள் - உரைநடை"],["K","சிறுவினாக்கள் - செய்யுள்"],["L","மனப்பாடப் பாடல்"],["M","சிறுவினாக்கள் - இலக்கணம்"],["N","அலகிடுதல்"],["O","நெடுவினா – செய்யுள்"],["P","கடிதம்"],["Q","காட்சியைக் கண்டு கவினுற எழுதுக."],["R","படிவம்"],["S","மொழிபெயர்க்க / நிற்க அதற்குத் தக"],["T","நெடுவினாக்கள் - உரைநடை"],["U","நெடுவினா - விரிவானம்"],["V","நெடுவினா - பொதுக்கட்டுரை"]];
-let heads=defaultHeads.map(x=>[...x]);
+const heads=[["A","சரியான விடையைத் தேர்ந்தெடுத்து எழுதுக"],["B","பின்வரும் பாடலைப் படித்து வினாக்களுக்கு விடை தருக."],["C","விடைக்கேற்ற வினாத் தொடர் அமைக்க."],["D","குறுவினாக்கள் - செய்யுள், உரைநடை"],["E","திருக்குறள்"],["F","குறுவினாக்கள் - இலக்கணம்"],["G","மொழியை ஆள்வோம், மொழியோடு விளையாடு"],["H","கலைச்சொல் அறிவோம்"],["I","உரைப்பத்தியைப் படித்து வினாக்களுக்கு விடையளிக்க."],["J","சிறுவினாக்கள் - உரைநடை"],["K","சிறுவினாக்கள் - செய்யுள்"],["L","மனப்பாடப் பாடல்"],["M","சிறுவினாக்கள் - இலக்கணம்"],["N","அலகிடுதல்"],["O","நெடுவினா – செய்யுள்"],["P","கடிதம்"],["Q","காட்சியைக் கண்டு கவினுற எழுதுக."],["R","படிவம்"],["S","மொழிபெயர்க்க / நிற்க அதற்குத் தக"],["T","நெடுவினாக்கள் - உரைநடை"],["U","நெடுவினா - விரிவானம்"],["V","நெடுவினா - பொதுக்கட்டுரை"]];
 const SUBHEADING_HEADINGS=["C","G","H"]; // Sub-heading workflow is intentionally limited to these three question headings.
 let db,auth,user,all=[],editing=null,childDraft=[],savedLessons=[],savedPortions=[],savedPublicExams=[];
 const col=()=>collection(db,"users",user.uid,"questions");
@@ -199,7 +193,7 @@ const defaultPortions=["Prose","Poem","Supplementary","Grammar","Language Exerci
 function lessonValues(){return [...new Set([...savedLessons,...all.map(r=>String(r.lessonNo||"").trim()).filter(Boolean)])].sort((a,b)=>a.localeCompare(b,undefined,{numeric:true}));}
 function portionValues(){return [...new Set([...savedPortions,...all.map(r=>String(r.portion||"").trim()).filter(Boolean)])].sort((a,b)=>{let ai=defaultPortions.indexOf(a),bi=defaultPortions.indexOf(b);if(ai>=0||bi>=0)return (ai<0?99:ai)-(bi<0?99:bi);return a.localeCompare(b);});}
 function publicExamValues(){return [...new Set([...savedPublicExams,...all.map(r=>String(r.publicExam||"").trim()).filter(Boolean),...all.filter(r=>r.publicExamAsked).map(r=>[r.publicExamType,r.publicExamYear].filter(Boolean).join(" "))])].filter(Boolean).sort((a,b)=>a.localeCompare(b,undefined,{numeric:true}));}
-async function saveClassificationLists(){await Promise.all([setDoc(doc(classifications(),"lessons"),{values:savedLessons,updatedAt:serverTimestamp()},{merge:true}),setDoc(doc(classifications(),"portions"),{values:savedPortions,updatedAt:serverTimestamp()},{merge:true}),setDoc(doc(classifications(),"publicExams"),{values:savedPublicExams,updatedAt:serverTimestamp()},{merge:true})]);}
+async function saveClassificationLists(){await Promise.all([setDoc(doc(classifications(),"lessons"),{values:savedLessons,updatedAt:serverTimestamp()},{merge:true}),setDoc(doc(classifications(),"portions"),{values:savedPortions,updatedAt:serverTimestamp()},{merge:true}),setDoc(doc(classifications(),"publicExams"),{values:savedPublicExams,updatedAt:serverTimestamp()},{merge:true})]);try{if(user&&db)await syncPublicQuestionBank();}catch(e){console.warn("Classification saved privately; public mirror sync is pending permission:",e.message);}}
 async function loadClassificationLists(){const snap=await getDocs(classifications());for(const d of snap.docs){if(d.id==="lessons")savedLessons=Array.isArray(d.data().values)?d.data().values:[];if(d.id==="portions")savedPortions=Array.isArray(d.data().values)?d.data().values:[];if(d.id==="publicExams")savedPublicExams=Array.isArray(d.data().values)?d.data().values:[];}savedLessons=[...new Set([...savedLessons,...all.map(r=>String(r.lessonNo||"").trim()).filter(Boolean)])];savedPortions=[...new Set([...(savedPortions.length?savedPortions:defaultPortions),...all.map(r=>String(r.portion||"").trim()).filter(Boolean)])];savedPublicExams=[...new Set([...savedPublicExams,...all.map(r=>String(r.publicExam||"").trim()).filter(Boolean),...all.filter(r=>r.publicExamAsked).map(r=>[r.publicExamType,r.publicExamYear].filter(Boolean).join(" ")).filter(Boolean)])];await saveClassificationLists();}
 function refreshClassificationOptions(keep=true){let lesson=$("lessonNo").value,portion=$("portion").value,publicExam=$("publicExam")?.value||"";$("lessonNo").innerHTML='<option value="">Select lesson</option>'+lessonValues().map(v=>`<option value="${safe(v)}">${safe(v)}</option>`).join("");$("portion").innerHTML='<option value="">Select portion / category</option>'+portionValues().map(v=>`<option value="${safe(v)}">${safe(v)}</option>`).join("");$("publicExam").innerHTML='<option value="">Not selected</option>'+publicExamValues().map(v=>`<option value="${safe(v)}">${safe(v)}</option>`).join("");if(keep){$("lessonNo").value=lesson;$("portion").value=portion;$("publicExam").value=publicExam;}}
 async function addClassificationValue(field){
@@ -264,14 +258,7 @@ async function manageClassification(field,action){
   }catch(e){msg(`Could not delete ${label}: ${e.message}`,"error");}
  }
 }
-async function saveHeadings(){await setDoc(doc(classifications(),"headings"),{values:heads.map(([code,name])=>({code,name})),updatedAt:serverTimestamp()},{merge:true});}
-async function loadHeadings(){const ref=doc(classifications(),"headings");const snap=await getDoc(ref);if(snap.exists()&&Array.isArray(snap.data().values)){heads=snap.data().values.map(x=>Array.isArray(x)?{code:x[0],name:x[1]}:x).filter(x=>x&&String(x.code||"").trim()&&String(x.name||"").trim()).map(x=>[String(x.code).trim().toUpperCase(),String(x.name).trim()]);}else{heads=defaultHeads.map(x=>[...x]);await saveHeadings();}}
-function renderHeadingManager(){const body=$("headingRows");if(!body)return;body.innerHTML=heads.map(([code,name])=>{const count=all.filter(r=>String(r.heading||"").toUpperCase()===code).length;return `<tr><td><b>${safe(code)}</b></td><td>${safe(name)}</td><td>${count}</td><td><button type="button" class="secondary" data-head-edit="${safe(code)}">Rename</button> <button type="button" class="danger" data-head-delete="${safe(code)}">Delete</button></td></tr>`;}).join("");body.querySelectorAll("[data-head-edit]").forEach(b=>b.onclick=()=>editHeading(b.dataset.headEdit));body.querySelectorAll("[data-head-delete]").forEach(b=>b.onclick=()=>deleteHeading(b.dataset.headDelete));}
-async function addHeading(){const code=(prompt("Enter a unique heading code (for example W, X, Y or Z):")||"").trim().toUpperCase();if(!code)return;if(!/^[A-Z][A-Z0-9_-]{0,7}$/.test(code)){msg("Use a short code starting with a letter (A-Z, 0-9, _ or -).","error");return;}if(heads.some(x=>x[0]===code)){msg("This heading code already exists.","error");return;}const name=(prompt("Enter the heading name (Tamil or English):")||"").trim();if(!name)return;heads.push([code,name]);try{await saveHeadings();fillHeadingOptions();renderHeadingManager();$("heading").value=code;setHeadingDefault();msg(`Heading ${code} added and saved.`,"ok");}catch(e){heads=heads.filter(x=>x[0]!==code);msg("Could not save heading: "+e.message,"error");}}
-async function editHeading(code){const item=heads.find(x=>x[0]===code);if(!item)return;const name=(prompt(`Rename heading ${code}:`,item[1])||"").trim();if(!name||name===item[1])return;const old=item[1];item[1]=name;try{await saveHeadings();fillHeadingOptions();msg(`Heading ${code} renamed. Existing question records are preserved.`,"ok");}catch(e){item[1]=old;msg("Could not rename heading: "+e.message,"error");}}
-async function deleteHeading(code){const item=heads.find(x=>x[0]===code);if(!item)return;const count=all.filter(r=>String(r.heading||"").toUpperCase()===code).length;if(count){msg(`Cannot delete ${code}: ${count} question record(s) still use this heading. Move or delete those records first.`,"error");return;}if(!confirm(`Delete heading ${code} – ${item[1]}?`))return;const old=heads;heads=heads.filter(x=>x[0]!==code);try{await saveHeadings();fillHeadingOptions();msg(`Heading ${code} deleted.`,"ok");}catch(e){heads=old;msg("Could not delete heading: "+e.message,"error");}}
-function fillHeadingOptions(){const sel=$("heading"),current=sel.value;sel.innerHTML="";heads.forEach(([c,n])=>sel.add(new Option(`${c} – ${n}`,c)));if(heads.some(x=>x[0]===current))sel.value=current;}
-function fill(){fillHeadingOptions();refreshClassificationOptions(false);renderHeadingManager();}
+function fill(){heads.forEach(([c,n])=>{ $("heading").add(new Option(`${c} – ${n}`,c));});refreshClassificationOptions(false);}
 
 // Entry mode chooser: show only the selected question-entry console.
 function showEntryMode(mode){
@@ -282,9 +269,6 @@ function showEntryMode(mode){
  else if(mode==="new"){$("entryConsole").scrollIntoView({behavior:"smooth",block:"start"});}
  else{$("creationConsole").scrollIntoView({behavior:"smooth",block:"start"});}
 }
-$("addHeading").onclick=addHeading;
-$("editHeading").onclick=()=>editHeading($("heading").value);
-$("deleteHeading").onclick=()=>deleteHeading($("heading").value);
 $("chooseNewEntry").onclick=()=>showEntryMode("new");
 $("chooseParentChild").onclick=()=>showEntryMode("parentChild");
 $("entryBack").onclick=()=>showEntryMode(null);
@@ -487,7 +471,30 @@ async function loadParents(){let h=$("heading").value;let parents=all.filter(x=>
 function addChildRow(value="", options=[], answer="", imageData="", childId=""){let d=document.createElement("div");d.className="subbox";let isPoem=$("heading").value==="B"&&$("kind").value==="poem";let opts=Array.isArray(options)?(isPoem?formatChoiceLines(options):options.join("\n")):(options||"");d.innerHTML=isPoem?`<div class="field"><label>Sub-question (Tamil)</label><textarea class="child-content" placeholder="Enter the MCQ question">${safe(value)}</textarea></div><div class="field" style="margin-top:8px"><label>Four choices – one choice per line (அ), ஆ), இ), ஈ))</label><textarea class="child-options" placeholder="அ) Choice 1\nஆ) Choice 2\nஇ) Choice 3\nஈ) Choice 4">${safe(opts)}</textarea></div><div class="field" style="margin-top:8px"><label>Correct answer (optional)</label><input class="child-answer" placeholder="Optional – e.g. அ)" value="${safe(answer)}"></div><div class="field" style="margin-top:8px"><label>Optional image for this sub-question</label><input class="child-image" type="file" accept="image/jpeg,image/png,image/webp"><img class="child-image-preview hidden" alt="Sub-question image" style="max-width:160px;max-height:120px;object-fit:contain"><button type="button" class="child-image-remove secondary hidden">Remove image</button></div><div class="actions"><button type="button" class="dangerlink">Remove this sub-question</button></div>`:`<div class="field"><label>Sub-question (Tamil)</label><textarea class="child-content" placeholder="Sub-question (Tamil)">${safe(value)}</textarea></div><div class="field" style="margin-top:8px"><label>Optional image for this sub-question</label><input class="child-image" type="file" accept="image/jpeg,image/png,image/webp"><img class="child-image-preview hidden" alt="Sub-question image" style="max-width:160px;max-height:120px;object-fit:contain"><button type="button" class="child-image-remove secondary hidden">Remove image</button></div><div class="actions"><button type="button" class="dangerlink">Remove</button></div>`;let fi=d.querySelector(".child-image"),pv=d.querySelector(".child-image-preview"),rm=d.querySelector(".child-image-remove");d.dataset.imageData=imageData||"";d.dataset.recordId=childId||"";if(imageData){pv.src=imageData;pv.classList.remove("hidden");rm.classList.remove("hidden");}fi.onchange=async()=>{try{d.dataset.imageData=await compressImage(fi.files[0]);pv.src=d.dataset.imageData;pv.classList.remove("hidden");rm.classList.remove("hidden");}catch(e){msg(e.message,"error");fi.value="";}};rm.onclick=()=>{d.dataset.imageData="";fi.value="";pv.removeAttribute("src");pv.classList.add("hidden");rm.classList.add("hidden");};d.querySelector(".actions button").onclick=()=>d.remove();$("children").append(d);}
 function clear(){editing=null;childDraft=[];$("q41FormCategory").value="";$("save").dataset.mode="add";$("formTitle").textContent="Add bank entry";$("save").textContent="Save entry";$("cancel").classList.add("hidden");["marks","content","subheading","options","answer","source","notes","questionImage"].forEach(x=>$(x).value="");$("publicExam").value="";$("questionExamYear").value="";$("questionExamName").value="";$("questionExamNo").value="";$("lessonNo").value="";$("portion").value="";setMainImage("");$("children").innerHTML="";$("kind").value=defaultKind($("heading").value);$("category").value="";updateKind();refreshId();}
 async function refreshId(){if(!user||editing)return;let code=$("heading").value,k=$("kind").value;$("qid").value=k==="child"?"(allocated on save)":await nextId(code);}
-async function load(){let s=await getDocs(col());all=s.docs.map(d=>({id:d.id,...d.data()}));await loadClassificationLists();await syncPublicExamOptions();refreshClassificationOptions();consoleFillSelectors();consoleFillLegacyParents();render();loadParents();}
+function publicQuestionProjection(r){
+ const allowed=['content','question','text','heading','recordType','parentId','childIds','lessonNo','portion','subheading','marks','options','choices','category','imageData','imageUrl','imageURL','mediaUrl','downloadURL','image','url','src','tableHtml','tableHTML','htmlTable','tableData','table','rows','tableRows','publicExam','publicExamAsked','publicExamYear','publicExamType','publicExamName','publicExamQuestionNo','publicExamHistory','q41FormCategory','formCategory','q41FormType','attachedFormCategory'];
+ const out={};for(const k of allowed)if(r[k]!==undefined)out[k]=r[k];return out;
+}
+async function syncPublicQuestionBank(){
+ // The private collection remains the source of truth. Only question-display and
+ // generation fields are mirrored; answer, notes, source and teacher-only fields stay private.
+ const publicCol=collection(db,'publicQuestions');
+ const current=await getDocs(publicCol);
+ const desired=new Map(all.map(r=>[String(r.id),publicQuestionProjection(r)]));
+ const existing=new Map(current.docs.filter(d=>d.id!=='_metadata_lessons').map(d=>[d.id,d.data()]));
+ const stale=current.docs.filter(d=>d.id!=='_metadata_lessons'&&!desired.has(d.id));
+ const writes=[...desired.entries()].filter(([id,data])=>{const old=existing.get(id);return !old||JSON.stringify(publicQuestionProjection(old))!==JSON.stringify(data);});
+ for(let i=0;i<Math.max(writes.length,stale.length);i+=200){
+  const batch=writeBatch(db);
+  writes.slice(i,i+200).forEach(([id,data])=>batch.set(doc(publicCol,id),data));
+  stale.slice(i,i+200).forEach(d=>batch.delete(d.ref));
+  if(writes.slice(i,i+200).length||stale.slice(i,i+200).length)await batch.commit();
+ }
+ const lessonMeta=doc(publicCol,'_metadata_lessons'),lessonValuesNow=lessonValues();
+ const oldMeta=current.docs.find(d=>d.id==='_metadata_lessons')?.data();
+ if(!oldMeta||JSON.stringify(oldMeta.values||[])!==JSON.stringify(lessonValuesNow))await setDoc(lessonMeta,{values:lessonValuesNow,updatedAt:serverTimestamp()},{merge:true});
+}
+async function load(){let s=await getDocs(col());all=s.docs.map(d=>({id:d.id,...d.data()}));await loadClassificationLists();await syncPublicExamOptions();refreshClassificationOptions();consoleFillSelectors();consoleFillLegacyParents();render();loadParents();try{await syncPublicQuestionBank();}catch(e){console.warn('Automatic public question-bank sync was not permitted or did not complete:',e);msg('Question Bank loaded. Automatic public sync is pending Firestore permission for publicQuestions: '+(e.message||''),'error');}}
 
 // Public Examination Mapping: immutable history is stored separately from question records.
 const mapYearValues = () => [...new Set((window.__mapYears||[]).map(String))].sort((a,b)=>a.localeCompare(b,undefined,{numeric:true}));
@@ -878,7 +885,7 @@ if(k==="parent"||k==="poem"||k==="passage"){
    do{candidate=id+suffixFor(nextSuffix++);}while(occupiedChildIds.has(candidate));
    occupiedChildIds.add(candidate);childIds.push(candidate);
  }
- for(let i=0;i<pendingChildValues.length;i++){let cid=childIds[i];let childData={heading:h,recordType:"child",parentId:id,content:pendingChildValues[i].content,options:pendingChildValues[i].options||[],answer:pendingChildValues[i].answer||"",imageData:pendingChildValues[i].imageData||null,marks:(h==="B"&&k==="poem")?1:null,updatedAt:serverTimestamp()};
+ for(let i=0;i<pendingChildValues.length;i++){let cid=childIds[i];let childData={heading:h,recordType:"child",parentId:id,lessonNo:data.lessonNo,portion:data.portion,subheading:data.subheading,content:pendingChildValues[i].content,options:pendingChildValues[i].options||[],answer:pendingChildValues[i].answer||"",source:data.source,notes:data.notes,category:data.category,publicExam:data.publicExam,publicExamAsked:data.publicExamAsked,publicExamYear:data.publicExamYear,publicExamType:data.publicExamType,publicExamQuestionNo:data.publicExamQuestionNo,publicExamHistory:data.publicExamHistory,q41FormCategory:data.q41FormCategory,imageData:pendingChildValues[i].imageData||null,marks:(h==="B"&&k==="poem")?1:data.marks,updatedAt:serverTimestamp()};
    if(isEditing&&all.some(x=>x.id===cid))await updateDoc(doc(col(),cid),childData);else await setDoc(doc(col(),cid),{...childData,createdAt:serverTimestamp()},{merge:true});
  }
  // Parent stores references only. Child content/options/images live exclusively
@@ -974,13 +981,13 @@ $("importExcelFile").onchange=async e=>{
   const clean=x=>String(x??"").trim();
   const val=(row,...keys)=>{for(const k of keys){if(row[k]!==undefined&&clean(row[k])!=="")return row[k];}return "";};
   const parseOptions=x=>clean(x).split(/\r?\n/).map(v=>v.trim()).filter(Boolean).map(v=>v.replace(/^[அஆஇஈ]\s*[)\. ]\s*/,""));
-  const base=(row,id,heading,type,contentOverride)=>({id,heading,recordType:type,lessonNo:clean(val(row,"Lesson","Lesson No."))||null,portion:clean(val(row,"Portion","Portion / Category","Category"))||null,subheading:clean(val(row,"Sub heading","Subheading"))||null,marks:clean(val(row,"Marks"))===""?null:Number(val(row,"Marks")),content:clean(contentOverride!==undefined?contentOverride:val(row,"Question Content","Parent Question / Common Instruction","Child Question Content","Child Question")),options:parseOptions(val(row,"Options (one per line)","Options")),answer:clean(val(row,"Correct Answer","Answer")),source:clean(val(row,"Source")),notes:clean(val(row,"Notes")),updatedAt:serverTimestamp()});
+  const base=(row,id,heading,type,contentOverride)=>({id,heading,recordType:type,lessonNo:clean(val(row,"Lesson","Lesson No."))||null,portion:clean(val(row,"Portion","Portion / Category","Category"))||null,subheading:clean(val(row,"Sub heading","Subheading"))||null,marks:clean(val(row,"Marks"))===""?null:Number(val(row,"Marks")),content:clean(contentOverride!==undefined?contentOverride:val(row,"Question Content","Parent Question / Common Instruction","Child Question Content","Child Question")),options:parseOptions(val(row,"Options (one per line)","Options")),answer:clean(val(row,"Correct Answer","Answer")),source:clean(val(row,"Source")),notes:clean(val(row,"Notes")),category:clean(val(row,"Category"))||null,publicExam:clean(val(row,"Public Exam"))||null,publicExamYear:clean(val(row,"Exam Year"))||null,publicExamType:clean(val(row,"Exam Name"))||null,publicExamQuestionNo:clean(val(row,"Exam Question No."))||null,publicExamAsked:!!clean(val(row,"Public Exam","Exam Year","Exam Name")),imageUrl:clean(val(row,"Image URL"))||null,q41FormCategory:clean(val(row,"Q41 Form Category","Form Category"))||null,updatedAt:serverTimestamp()});
   const reserveImportId=async h=>await reserveId(h);
   const addRecord=(r,sheet,rowNo)=>{if(seen.has(r.id)){errors.push(`${sheet} row ${rowNo}: duplicate Question ID ${r.id}.`);return;}seen.add(r.id);planned.push(r);};
   for(const [idx,row] of getRows("Individual Questions").entries()){
    if(!clean(val(row,"Heading"))||!clean(val(row,"Question Content"))){if(Object.values(row).some(v=>clean(v)))errors.push(`Individual Questions row ${idx+2}: Heading and Question Content are required.`);continue;}
    const h=clean(val(row,"Heading")).toUpperCase(),id=clean(val(row,"Question ID"))||await reserveImportId(h);
-   const r=base(row,id,h,clean(val(row,"Record Type"))||"single");r.category=clean(val(row,"Category"))||null;r.publicExam=clean(val(row,"Public Exam"))||null;r.publicExamYear=clean(val(row,"Exam Year"))||null;r.publicExamType=clean(val(row,"Exam Name"))||null;r.publicExamQuestionNo=clean(val(row,"Exam Question No."))||null;r.publicExamAsked=!!r.publicExam;r.imageUrl=clean(val(row,"Image URL"))||null;addRecord(r,"Individual Questions",idx+2);
+   const r=base(row,id,h,clean(val(row,"Record Type"))||"single");addRecord(r,"Individual Questions",idx+2);
   }
   const combinedRows=getRows("Parent + Child Questions");
   if(combinedRows.length){
@@ -992,7 +999,7 @@ $("importExcelFile").onchange=async e=>{
      const content=clean(val(row,"Question Content","Parent Question / Common Instruction"));
      if(!heading||!content){if(Object.values(row).some(v=>clean(v)))errors.push(`Parent + Child Questions row ${rowNo}: parent needs Heading and Question Content.`);activeParent=null;continue;}
      const h=(kind==="passage"?"I":kind==="poem"?"B":heading.toUpperCase()),givenId=clean(val(row,"Question ID","Parent ID")),id=givenId||await reserveImportId(h);
-     const parentRow={...row,"Sub heading":clean(val(row,"Sub heading"))||heading};const r=base(parentRow,id,h,kind,content);r.imageUrl=clean(val(row,"Image URL"))||null;
+     const parentRow={...row,"Sub heading":clean(val(row,"Sub heading"))||heading};const r=base(parentRow,id,h,kind,content);
      addRecord(r,"Parent + Child Questions",rowNo);parentsInFile.set(id,r);activeParent=id;childCounters.set(id,0);
     }else if(kind==="child"){
      const content=clean(val(row,"Question Content","Child Question Content","Child Question"));
@@ -1003,8 +1010,8 @@ $("importExcelFile").onchange=async e=>{
      const h=clean(val(row,"Heading"))||parent.heading;
      let id=clean(val(row,"Question ID","Child ID"));
      if(!id){const n=(childCounters.get(parentId)||0)+1;childCounters.set(parentId,n);id=`${parentId}-C${String(n).padStart(3,"0")}`;}
-     const merged={...row,Lesson:clean(val(row,"Lesson"))||parent.lessonNo,Portion:clean(val(row,"Portion","Portion / Category"))||parent.portion,"Sub heading":clean(val(row,"Sub heading"))||parent.subheading,Marks:val(row,"Marks")||"",Source:clean(val(row,"Source"))||parent.source,Notes:clean(val(row,"Notes"))||parent.notes};
-     const r=base(merged,id,h.toUpperCase(),"child",content);r.parentId=parentId;r.imageUrl=clean(val(row,"Image URL"))||null;addRecord(r,"Parent + Child Questions",rowNo);
+     const merged={...row,Lesson:clean(val(row,"Lesson"))||parent.lessonNo,Portion:clean(val(row,"Portion","Portion / Category"))||parent.portion,"Sub heading":clean(val(row,"Sub heading"))||parent.subheading,Marks:val(row,"Marks")||parent.marks||"",Source:clean(val(row,"Source"))||parent.source,Notes:clean(val(row,"Notes"))||parent.notes,Category:clean(val(row,"Category"))||parent.category,"Public Exam":clean(val(row,"Public Exam"))||parent.publicExam,"Exam Year":clean(val(row,"Exam Year"))||parent.publicExamYear,"Exam Name":clean(val(row,"Exam Name"))||parent.publicExamType,"Exam Question No.":clean(val(row,"Exam Question No."))||parent.publicExamQuestionNo,"Q41 Form Category":clean(val(row,"Q41 Form Category","Form Category"))||parent.q41FormCategory};
+     const r=base(merged,id,h.toUpperCase(),"child",content);r.parentId=parentId;addRecord(r,"Parent + Child Questions",rowNo);
     }else if(Object.values(row).some(v=>clean(v)))errors.push(`Parent + Child Questions row ${rowNo}: Record Type must be parent, poem, passage or child.`);
    }
   }else{
@@ -1103,5 +1110,5 @@ $("fixQ24Heading").onclick=async()=>{
 };
 $("importBtn").onclick=()=>$("importFile").click();$("importFile").onchange=async e=>{let file=e.target.files[0];if(!file)return;try{let data=JSON.parse(await file.text());if(!Array.isArray(data))throw Error("Backup must be a JSON array.");if(!confirm(`Import ${data.length} records? Existing IDs will be updated.`))return;for(let r of data){if(!r.id||!r.heading)continue;let {id,...v}=r;await setDoc(doc(col(),id),{...v,importedAt:serverTimestamp()},{merge:true});}await load();msg("Import completed.","ok");}catch(err){msg(err.message,"error");}e.target.value="";};
 fill();
-try{const app=initializeApp(firebaseConfig);auth=getAuth(app);db=getFirestore(app);onAuthStateChanged(auth,async u=>{user=u;$("authPanel").classList.toggle("hidden",!!u);$("app").classList.toggle("hidden",!u);if(u){$("userLabel").textContent=u.email||"Signed in";try{await load();await loadHeadings();fill();await loadMapLists();await renderSavedExamMappings();clear();msg("Connected. Your existing Firebase question records have been loaded.","ok");}catch(e){msg(e.message,"error");}}else msg("Please sign in to access your question bank.");});}catch(e){msg("Firebase setup error: "+e.message,"error");}
+try{const app=initializeApp(firebaseConfig);auth=getAuth(app);db=getFirestore(app);onAuthStateChanged(auth,async u=>{user=u;$("authPanel").classList.toggle("hidden",!!u);$("app").classList.toggle("hidden",!u);if(u){$("userLabel").textContent=u.email||"Signed in";try{await load();await loadMapLists();await renderSavedExamMappings();clear();msg("Connected. Your existing Firebase question records have been loaded.","ok");}catch(e){msg(e.message,"error");}}else msg("Please sign in to access your question bank.");});}catch(e){msg("Firebase setup error: "+e.message,"error");}
 </script></body></html>
