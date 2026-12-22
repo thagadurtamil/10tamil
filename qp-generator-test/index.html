@@ -1,5 +1,5 @@
 <!--
-VERSION 2026.12.22.243
+VERSION 2026.12.22.244
 BASE: User-uploaded Version 2026.12.21.240 (index(20261222-172529).html).
 FIX: Public question publishing now includes the QBM `subheading` field in the
 publicQuestions projection. This preserves Group A / Group B and other subheading
@@ -3468,9 +3468,19 @@ function mediaUrl(r){
   return '';
 }
 function s42Pool(index){
-  // Q42 is a two-category internal choice: S-A = மொழிபெயர்க்க; S-B = நிற்க அதற்குத் தக.
+  // Q42 is split by the QBM Sub heading field:
+  // Group A = S-A (மொழிபெயர்க்க); Group B = S-B (நிற்க அதற்குத் தக).
+  // Keep legacy ID-prefix support for older banks, but do not require special IDs.
+  const group=index===0?'A':'B';
   const prefix=index===0?'S-A-':'S-B-';
-  return singles('S').filter(r=>String(r.id||'').toUpperCase().startsWith(prefix));
+  return singles('S').filter(r=>{
+    const sub=String(r.subheading??r.subHeading??r.sub_heading??'').trim().toUpperCase();
+    const normalized=sub.replace(/[^A-Z0-9]/g,'');
+    const matchesGroup = group==='A'
+      ? ['A','GROUPA','SA','S-A'].includes(normalized)
+      : ['B','GROUPB','SB','S-B'].includes(normalized);
+    return matchesGroup || String(r.id||'').toUpperCase().startsWith(prefix);
+  });
 }
 function childAlternativesForParent(parent, current, slot, index){
   if(!parent)return [];
@@ -6282,7 +6292,7 @@ selected Q41 record by its Question Bank heading (R), then use the same existing
 q41FormCategory resolution and embedded PDF rendering. No question selection,
 Firebase, paper layout, or other generator logic changed.
 -->
-<span id="appVersionBadge" aria-label="Version 2026.12.22.243"><span>Version</span><span class="version-number">2026.12.22.243</span></span>
+<span id="appVersionBadge" aria-label="Version 2026.12.22.244"><span>Version</span><span class="version-number">2026.12.22.244</span></span>
 
 <style id="v20261220-216-custom-pattern-layout">
 /* v2026.12.20.216: equal selection columns, centered numeric fields,
