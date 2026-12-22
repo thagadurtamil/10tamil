@@ -1,5 +1,5 @@
 <!--
-VERSION 2026.12.22.241
+VERSION 2026.12.22.242
 BASE: User-uploaded Version 2026.12.21.240 (index(20261222-172529).html).
 FIX: Public question publishing now includes the QBM `subheading` field in the
 publicQuestions projection. This preserves Group A / Group B and other subheading
@@ -4179,7 +4179,7 @@ async function loadSavedLessonOptions(uid){
 async function loadBank(uid){try{const snap=await getDocs(collection(db,'users',uid,'questions'));records=snap.docs.map(d=>({id:d.id,...d.data()}));await loadSavedLessonOptions(uid);showBank();status('ஆசிரியர் வினா வங்கி ஏற்றப்பட்டது. '+records.length+' பதிவுகள்.');}catch(e){status('ஆசிரியர் வினா வங்கியை வாசிக்க முடியவில்லை: '+e.message,true)}}
 async function loadPublicBank(){try{const snap=await getDocs(collection(db,'publicQuestions'));const docs=snap.docs;const lessonMeta=docs.find(d=>d.id==='_metadata_lessons');savedLessonOptions=lessonMeta&&Array.isArray(lessonMeta.data().values)?lessonMeta.data().values.map(v=>String(v??'').trim()).filter(Boolean):[];records=docs.filter(d=>d.id!=='_metadata_lessons').map(d=>({id:d.id,...d.data()}));showBank();status(records.length?'':'பொது வினா வங்கி இன்னும் வெளியிடப்படவில்லை. ஆசிரியர் உள்நுழைந்து வெளியிட வேண்டும்.',!records.length);}catch(e){status('பொது வினா வங்கியை வாசிக்க முடியவில்லை. Firebase விதிகளில் publicQuestions வாசிப்பு அனுமதி உள்ளதா எனச் சரிபார்க்கவும். '+e.message,true)}}
 function publicProjection(r){const out={};for(const k of ['content','question','text','heading','marks','lessonNo','portion','options','choices','recordType','parentId','children','imageData','imageUrl','imageURL','mediaUrl','downloadURL','image','url','src','tableHtml','tableHTML','htmlTable','tableData','table','rows','tableRows','publicExamAsked','publicExamYear','publicExamType','publicExamName','publicExamHistory','subheading','q41FormCategory','formCategory','q41FormType','attachedFormCategory'])if(r[k]!==undefined)out[k]=r[k];return out;}
-async function publishPublicBank(){if(!currentUser||currentUser.uid!==TEACHER_UID){status('இந்த ஆசிரியர் கணக்கிற்கு வெளியிட அனுமதி இல்லை.',true);return;}try{$('publish').disabled=true;status('பொது வினா வங்கியைப் பாதுகாப்பாக வெளியிடுகிறது…');for(let i=0;i<records.length;i+=400){const batch=writeBatch(db);for(const r of records.slice(i,i+400))batch.set(doc(db,'publicQuestions',r.id),publicProjection(r));await batch.commit();}status('வெற்றிகரமாக வெளியிடப்பட்டது. '+records.length+' பதிவுகள். answer, notes, importedAt போன்ற புலங்கள் வெளியிடப்படவில்லை.');}catch(e){status('வெளியிட முடியவில்லை: '+e.message,true)}finally{$('publish').disabled=false;}}
+async function publishPublicBank(){if(!currentUser||!TEACHER_UID||currentUser.uid!==TEACHER_UID){status('இந்த ஆசிரியர் கணக்கிற்கு வெளியிட அனுமதி இல்லை. firebase-config.js இல் அங்கீகரிக்கப்பட்ட teacherUID அமைக்கப்பட்டுள்ளதா எனச் சரிபார்க்கவும்.',true);return;}try{$('publish').disabled=true;status('பொது வினா வங்கியைப் பாதுகாப்பாக வெளியிடுகிறது…');for(let i=0;i<records.length;i+=400){const batch=writeBatch(db);for(const r of records.slice(i,i+400))batch.set(doc(db,'publicQuestions',r.id),publicProjection(r));await batch.commit();}status('வெற்றிகரமாக வெளியிடப்பட்டது. '+records.length+' பதிவுகள். answer, notes, importedAt போன்ற புலங்கள் வெளியிடப்படவில்லை.');}catch(e){status('வெளியிட முடியவில்லை: '+e.message,true)}finally{$('publish').disabled=false;}}
 
 // Public Exam ON/OFF filter: shared by standard/custom generation and manual selection.
 function onPublicExamFilterChange(){
@@ -4564,14 +4564,71 @@ $('languageToggle').onclick=()=>setInterfaceLanguage(uiLanguage==='ta'?'en':'ta'
 setInterfaceLanguage((()=>{try{return localStorage.getItem('qpGeneratorLanguage')||'ta'}catch(e){return 'ta'}})());
 
 try{if(!firebaseConfig||!firebaseConfig.apiKey||String(firebaseConfig.apiKey).includes('PASTE_'))throw new Error('firebase-config.js அமைப்பைச் சரிபார்க்கவும்.');const app=initializeApp(firebaseConfig);auth=getAuth(app);db=getFirestore(app);
-onAuthStateChanged(auth, async () => {
-  currentUser=null;
-  $('teacherToggle').classList.add('hidden');
-  $('loginCard').classList.add('hidden');
-  $('bankCard').classList.add('hidden');
-  $('setupCard').classList.add('hidden');
-  $('previewCard').classList.add('hidden');
-  await loadPublicBank();
+const TEACHER_UID = String(firebaseConfig.teacherUID || '').trim();
+
+function showTeacherLogin(){
+  $('toolsMenu').classList.add('hidden');
+  $('toolsMenuToggle').setAttribute('aria-expanded','false');
+  $('loginCard').classList.remove('hidden');
+  $('loginFields').classList.toggle('hidden',!!currentUser);
+  $('logout').classList.toggle('hidden',!currentUser);
+  if(currentUser){
+    const authorised = !!TEACHER_UID && currentUser.uid===TEACHER_UID;
+    status(authorised
+      ? 'ஆசிரியர் கணக்கில் உள்நுழைந்துள்ளீர்கள். வினா வங்கியைத் திறக்கலாம்.'
+      : 'உள்நுழைந்துள்ளீர்கள். இந்தக் கணக்கு ஆசிரியர் வெளியீட்டிற்கு அங்கீகரிக்கப்பட்டதா என்பதைச் சரிபார்க்கவும்.',!authorised);
+  }else{
+    status('ஆசிரியர் மின்னஞ்சல் மற்றும் கடவுச்சொல்லைப் பயன்படுத்தி உள்நுழைக.');
+    $('email').focus();
+  }
+}
+
+$('teacherToggle').classList.remove('hidden');
+$('teacherToggle').addEventListener('click',showTeacherLogin);
+$('login').addEventListener('click',async()=>{
+  const email=$('email').value.trim();
+  const password=$('password').value;
+  if(!email||!password){status('மின்னஞ்சல் மற்றும் கடவுச்சொல்லை உள்ளிடவும்.',true);return;}
+  $('login').disabled=true;
+  try{
+    await signInWithEmailAndPassword(auth,email,password);
+    $('loginFields').classList.add('hidden');
+    $('logout').classList.remove('hidden');
+  }catch(e){status('உள்நுழைவு தோல்வி: '+e.message,true);}
+  finally{$('login').disabled=false;}
+});
+$('password').addEventListener('keydown',e=>{if(e.key==='Enter')$('login').click();});
+$('logout').addEventListener('click',async()=>{
+  try{await signOut(auth);}catch(e){status('வெளியேற முடியவில்லை: '+e.message,true);}
+});
+
+onAuthStateChanged(auth, async user => {
+  currentUser=user||null;
+  $('teacherToggle').classList.remove('hidden');
+  if(currentUser){
+    $('loginCard').classList.remove('hidden');
+    $('loginFields').classList.add('hidden');
+    $('logout').classList.remove('hidden');
+    const authorised=!!TEACHER_UID && currentUser.uid===TEACHER_UID;
+    if(authorised){
+      await loadBank(currentUser.uid);
+      $('bankCard').classList.remove('hidden');
+    }else{
+      $('bankCard').classList.add('hidden');
+      status(TEACHER_UID
+        ? 'இந்தக் கணக்கு ஆசிரியர் நிர்வாகத்திற்கான அங்கீகரிக்கப்பட்ட கணக்கு அல்ல.'
+        : 'Firebase அமைப்பில் teacherUID குறிப்பிடப்படவில்லை. உள்நுழைவு கிடைக்கிறது; வெளியிடுவதற்கு முன் அங்கீகரிக்கப்பட்ட ஆசிரியர் UID அமைக்க வேண்டும்.',true);
+      await loadPublicBank();
+    }
+  }else{
+    $('loginCard').classList.add('hidden');
+    $('loginFields').classList.remove('hidden');
+    $('logout').classList.add('hidden');
+    $('bankCard').classList.add('hidden');
+    $('setupCard').classList.add('hidden');
+    $('previewCard').classList.add('hidden');
+    await loadPublicBank();
+  }
 });
 }catch(e){status('Firebase அமைப்புப் பிழை: '+e.message,true)}
 $('bankToggle').onclick=()=>{$('bankCard').classList.toggle('hidden')};$('refresh').onclick=()=>loadPublicBank();
@@ -6224,7 +6281,7 @@ selected Q41 record by its Question Bank heading (R), then use the same existing
 q41FormCategory resolution and embedded PDF rendering. No question selection,
 Firebase, paper layout, or other generator logic changed.
 -->
-<span id="appVersionBadge" aria-label="Version 2026.12.21.240"><span>Version</span><span class="version-number">2026.12.21.240</span></span>
+<span id="appVersionBadge" aria-label="Version 2026.12.22.242"><span>Version</span><span class="version-number">2026.12.22.242</span></span>
 
 <style id="v20261220-216-custom-pattern-layout">
 /* v2026.12.20.216: equal selection columns, centered numeric fields,
