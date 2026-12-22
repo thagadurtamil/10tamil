@@ -5,7 +5,7 @@ Fixes Heading G classification as Language Exercise, prevents duplicate records 
 Preserves existing Firebase records and question IDs. Editing a parent now retains each existing linked child ID.
 -->
 <!--
-QBM VERSION 2026.12.23.10
+QBM VERSION 2026.12.23.11
 CHANGE: Parent-child records now store child question content only in the individual
 child documents. Parent records store childIds references, not embedded child copies.
 Existing child IDs are retained when editing. Legacy embedded children remain readable
@@ -54,7 +54,7 @@ body.dark #themeToggle{background:#29384d;color:#f8fafc;border:1px solid #52647c
 @media(max-width:480px){header .headrow{align-items:flex-start}#themeToggle{padding:8px 10px}}
 .exam-entry-inline{display:grid;grid-template-columns:1fr 1.25fr .7fr;gap:12px;align-items:start}.exam-entry-inline>.field{min-width:0}.exam-entry-inline .actions{display:flex;flex-wrap:wrap;gap:6px}.exam-entry-inline .actions button{padding:8px 10px;font-size:12px}@media(max-width:760px){.exam-entry-inline{grid-template-columns:1fr}}
 </style></head><body>
-<header><div class="headrow" style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap"><div><h1>பத்தாம் வகுப்பு தமிழ் – Question Bank Manager</h1><div>Stage 1 · Structured A–V bank · Firebase cloud storage</div></div><div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><span id="qbmVersion" style="display:inline-block;padding:6px 10px;border-radius:18px;background:#dbeafe;color:#17365d;border:1px solid #93c5fd;font-size:12px;font-weight:800;letter-spacing:.2px">QBM 2026.12.23.10</span><button type="button" id="themeToggle" class="secondary" aria-label="Switch to dark mode">🌙 Dark mode</button></div></div></header>
+<header><div class="headrow" style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap"><div><h1>பத்தாம் வகுப்பு தமிழ் – Question Bank Manager</h1><div>Stage 1 · Structured A–V bank · Firebase cloud storage</div></div><div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><span id="qbmVersion" style="display:inline-block;padding:6px 10px;border-radius:18px;background:#dbeafe;color:#17365d;border:1px solid #93c5fd;font-size:12px;font-weight:800;letter-spacing:.2px">QBM 2026.12.23.11</span><button type="button" id="themeToggle" class="secondary" aria-label="Switch to dark mode">🌙 Dark mode</button></div></div></header>
 <div id="toast" class="toast" role="alert" aria-live="assertive"></div><main><div id="status" class="status">Loading…</div>
 <section id="authPanel" class="card auth"><h2>Teacher Login</h2><p class="hint">Use the same Firebase account that you already created. Existing saved questions remain in the same Firestore collection.</p>
 <div class="field"><label>Email</label><input id="email" type="email" autocomplete="username"></div><div class="field"><label>Password</label><input id="password" type="password" autocomplete="current-password"></div>
@@ -174,7 +174,8 @@ const $=x=>document.getElementById(x);
  paint();btn.addEventListener("click",()=>{const next=!document.body.classList.contains("dark");document.body.classList.toggle("dark",next);localStorage.setItem("qbManagerTheme",next?"dark":"light");paint();});
 })();
 const heads=[["A","சரியான விடையைத் தேர்ந்தெடுத்து எழுதுக"],["B","பின்வரும் பாடலைப் படித்து வினாக்களுக்கு விடை தருக."],["C","விடைக்கேற்ற வினாத் தொடர் அமைக்க."],["D","குறுவினாக்கள் - செய்யுள், உரைநடை"],["E","திருக்குறள்"],["F","குறுவினாக்கள் - இலக்கணம்"],["G","மொழியை ஆள்வோம், மொழியோடு விளையாடு"],["H","கலைச்சொல் அறிவோம்"],["I","உரைப்பத்தியைப் படித்து வினாக்களுக்கு விடையளிக்க."],["J","சிறுவினாக்கள் - உரைநடை"],["K","சிறுவினாக்கள் - செய்யுள்"],["L","மனப்பாடப் பாடல்"],["M","சிறுவினாக்கள் - இலக்கணம்"],["N","அலகிடுதல்"],["O","நெடுவினா – செய்யுள்"],["P","கடிதம்"],["Q","காட்சியைக் கண்டு கவினுற எழுதுக."],["R","படிவம்"],["S","மொழிபெயர்க்க / நிற்க அதற்குத் தக"],["T","நெடுவினாக்கள் - உரைநடை"],["U","நெடுவினா - விரிவானம்"],["V","நெடுவினா - பொதுக்கட்டுரை"]];
-const SUBHEADING_HEADINGS=["C","G","H","S"]; // Sub-heading is supported for C, G, H and S.\nconst PARENT_CHILD_HEADINGS=["B","C","G","H","I"]; // Parent-child reconstruction supports B, C, G, H and I.
+const SUBHEADING_HEADINGS=["C","G","H","S"]; // Sub-heading is supported for C, G, H and S.
+const PARENT_CHILD_HEADINGS=["B","C","G","H","I"]; // Parent-child reconstruction supports B, C, G, H and I.
 let db,auth,user,all=[],editing=null,childDraft=[],savedLessons=[],savedPortions=[],savedPublicExams=[];
 const col=()=>collection(db,"users",user.uid,"questions");
 const counters=()=>collection(db,"users",user.uid,"counters");
