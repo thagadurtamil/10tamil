@@ -1,12 +1,12 @@
 <!--
-VERSION 2026.12.21.240
-BASE: User-uploaded Version 2026.12.21.240 (index (4).html).
-FIX: Floating question editor toolbar now anchors to the exact selected question row,
-not the containing .paperq block. This keeps Q12-Q15 poem child controls anchored
-beside their own selected question. Toolbar position is recalculated on captured
-scroll, resize, and mobile visual viewport changes. Existing toolbar actions unchanged.
-PRESERVED: All other generator, question bank, Q41 attachment, question selection,
-parent-child, lock, swap, choose, preview, layout, font and print behavior.
+VERSION 2026.12.22.241
+BASE: User-uploaded Version 2026.12.21.240 (index(20261222-172529).html).
+FIX: Public question publishing now includes the QBM `subheading` field in the
+publicQuestions projection. This preserves Group A / Group B and other subheading
+values when questions are published from the teacher question bank.
+PRESERVED: All existing question generation, parent-child, image, Q41 attachment,
+selection, lock, swap, choose, preview, layout, font, Firebase and print behavior.
+No Firestore records were changed by this source-code update.
 -->
 <!--
 VERSION 2026.12.11.170
@@ -4178,7 +4178,7 @@ async function loadSavedLessonOptions(uid){
 }
 async function loadBank(uid){try{const snap=await getDocs(collection(db,'users',uid,'questions'));records=snap.docs.map(d=>({id:d.id,...d.data()}));await loadSavedLessonOptions(uid);showBank();status('ஆசிரியர் வினா வங்கி ஏற்றப்பட்டது. '+records.length+' பதிவுகள்.');}catch(e){status('ஆசிரியர் வினா வங்கியை வாசிக்க முடியவில்லை: '+e.message,true)}}
 async function loadPublicBank(){try{const snap=await getDocs(collection(db,'publicQuestions'));const docs=snap.docs;const lessonMeta=docs.find(d=>d.id==='_metadata_lessons');savedLessonOptions=lessonMeta&&Array.isArray(lessonMeta.data().values)?lessonMeta.data().values.map(v=>String(v??'').trim()).filter(Boolean):[];records=docs.filter(d=>d.id!=='_metadata_lessons').map(d=>({id:d.id,...d.data()}));showBank();status(records.length?'':'பொது வினா வங்கி இன்னும் வெளியிடப்படவில்லை. ஆசிரியர் உள்நுழைந்து வெளியிட வேண்டும்.',!records.length);}catch(e){status('பொது வினா வங்கியை வாசிக்க முடியவில்லை. Firebase விதிகளில் publicQuestions வாசிப்பு அனுமதி உள்ளதா எனச் சரிபார்க்கவும். '+e.message,true)}}
-function publicProjection(r){const out={};for(const k of ['content','question','text','heading','marks','lessonNo','portion','options','choices','recordType','parentId','children','imageData','imageUrl','imageURL','mediaUrl','downloadURL','image','url','src','tableHtml','tableHTML','htmlTable','tableData','table','rows','tableRows','publicExamAsked','publicExamYear','publicExamType','publicExamName','publicExamHistory','q41FormCategory','formCategory','q41FormType','attachedFormCategory'])if(r[k]!==undefined)out[k]=r[k];return out;}
+function publicProjection(r){const out={};for(const k of ['content','question','text','heading','marks','lessonNo','portion','options','choices','recordType','parentId','children','imageData','imageUrl','imageURL','mediaUrl','downloadURL','image','url','src','tableHtml','tableHTML','htmlTable','tableData','table','rows','tableRows','publicExamAsked','publicExamYear','publicExamType','publicExamName','publicExamHistory','subheading','q41FormCategory','formCategory','q41FormType','attachedFormCategory'])if(r[k]!==undefined)out[k]=r[k];return out;}
 async function publishPublicBank(){if(!currentUser||currentUser.uid!==TEACHER_UID){status('இந்த ஆசிரியர் கணக்கிற்கு வெளியிட அனுமதி இல்லை.',true);return;}try{$('publish').disabled=true;status('பொது வினா வங்கியைப் பாதுகாப்பாக வெளியிடுகிறது…');for(let i=0;i<records.length;i+=400){const batch=writeBatch(db);for(const r of records.slice(i,i+400))batch.set(doc(db,'publicQuestions',r.id),publicProjection(r));await batch.commit();}status('வெற்றிகரமாக வெளியிடப்பட்டது. '+records.length+' பதிவுகள். answer, notes, importedAt போன்ற புலங்கள் வெளியிடப்படவில்லை.');}catch(e){status('வெளியிட முடியவில்லை: '+e.message,true)}finally{$('publish').disabled=false;}}
 
 // Public Exam ON/OFF filter: shared by standard/custom generation and manual selection.
