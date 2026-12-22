@@ -1,11 +1,11 @@
 <!--
-Question Bank Manager version QBM-2026.12.23.04
+Question Bank Manager version QBM-2026.12.23.05
 Combines parent and child question import/export into one worksheet.
 Fixes Heading G classification as Language Exercise, prevents duplicate records when editing, and adds a visible version badge.
 Preserves existing Firebase records and question IDs. Editing a parent now retains each existing linked child ID.
 -->
 <!--
-QBM VERSION 2026.12.23.04
+QBM VERSION 2026.12.23.05
 CHANGE: Parent-child records now store child question content only in the individual
 child documents. Parent records store childIds references, not embedded child copies.
 Existing child IDs are retained when editing. Legacy embedded children remain readable
@@ -54,7 +54,7 @@ body.dark #themeToggle{background:#29384d;color:#f8fafc;border:1px solid #52647c
 @media(max-width:480px){header .headrow{align-items:flex-start}#themeToggle{padding:8px 10px}}
 .exam-entry-inline{display:grid;grid-template-columns:1fr 1.25fr .7fr;gap:12px;align-items:start}.exam-entry-inline>.field{min-width:0}.exam-entry-inline .actions{display:flex;flex-wrap:wrap;gap:6px}.exam-entry-inline .actions button{padding:8px 10px;font-size:12px}@media(max-width:760px){.exam-entry-inline{grid-template-columns:1fr}}
 </style></head><body>
-<header><div class="headrow" style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap"><div><h1>பத்தாம் வகுப்பு தமிழ் – Question Bank Manager</h1><div>Stage 1 · Structured A–V bank · Firebase cloud storage</div></div><div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><span id="qbmVersion" style="display:inline-block;padding:6px 10px;border-radius:18px;background:#dbeafe;color:#17365d;border:1px solid #93c5fd;font-size:12px;font-weight:800;letter-spacing:.2px">QBM 2026.12.23.04</span><button type="button" id="themeToggle" class="secondary" aria-label="Switch to dark mode">🌙 Dark mode</button></div></div></header>
+<header><div class="headrow" style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap"><div><h1>பத்தாம் வகுப்பு தமிழ் – Question Bank Manager</h1><div>Stage 1 · Structured A–V bank · Firebase cloud storage</div></div><div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><span id="qbmVersion" style="display:inline-block;padding:6px 10px;border-radius:18px;background:#dbeafe;color:#17365d;border:1px solid #93c5fd;font-size:12px;font-weight:800;letter-spacing:.2px">QBM 2026.12.23.05</span><button type="button" id="themeToggle" class="secondary" aria-label="Switch to dark mode">🌙 Dark mode</button></div></div></header>
 <div id="toast" class="toast" role="alert" aria-live="assertive"></div><main><div id="status" class="status">Loading…</div>
 <section id="authPanel" class="card auth"><h2>Teacher Login</h2><p class="hint">Use the same Firebase account that you already created. Existing saved questions remain in the same Firestore collection.</p>
 <div class="field"><label>Email</label><input id="email" type="email" autocomplete="username"></div><div class="field"><label>Password</label><input id="password" type="password" autocomplete="current-password"></div>
@@ -185,9 +185,10 @@ const headingName=c=>{let h=heads.find(x=>x[0]===c);return h?`${h[0]} – ${h[1]
 let toastTimer;function msg(t,type=""){ $("status").textContent=t;$("status").className="status "+type;const toast=$("toast");toast.textContent=t;toast.className="toast show "+(type==="ok"?"ok":type==="error"?"error":"info");clearTimeout(toastTimer);toastTimer=setTimeout(()=>toast.classList.remove("show"),4500); }
 function isLegacy(r){return !r.recordType}
 function baseId(code){return code+"-"}
-async function nextId(code){let docs=await getDocs(col()),counterDocs=await getDocs(counters());let max=0;for(let d of docs.docs){let m=d.id.match(new RegExp("^"+code+"-(?:P)?(\\d{3})"));if(m)max=Math.max(max,+m[1]);}let c=counterDocs.docs.find(x=>x.id===code);max=Math.max(max,c?.data()?.last||0);let prefix=(code==="B"||code==="I")?`${code}-P`:`${code}-`;return `${prefix}${String(max+1).padStart(3,"0")}`;}
-async function nextChildId(parent){let docs=await getDocs(col());let max=0;for(let d of docs.docs){if(d.id.startsWith(parent)){let tail=d.id.slice(parent.length);if(/^[A-Z]$/.test(tail))max=Math.max(max,tail.charCodeAt(0)-64);}}return parent+String.fromCharCode(65+max);}
-async function reserveId(code){return runTransaction(db,async tx=>{let ref=doc(db,"users",user.uid,"counters",code),s=await tx.get(ref);let max=s.exists()?Number(s.data().last||0):0;let n=max+1;tx.set(ref,{last:n,updatedAt:serverTimestamp()});let prefix=(code==="B"||code==="I")?`${code}-P`:`${code}-`;return `${prefix}${String(n).padStart(3,"0")}`;});}
+function childSuffix(n){let out="";while(n>0){n--;out=String.fromCharCode(65+(n%26))+out;n=Math.floor(n/26);}return out;}
+async function nextId(code){let docs=await getDocs(col()),counterDocs=await getDocs(counters());let max=0;for(let d of docs.docs){let m=d.id.match(new RegExp("^"+code+"-(?:P)?(\\d{3})(?:[A-Z]+)?$"));if(m)max=Math.max(max,+m[1]);}let c=counterDocs.docs.find(x=>x.id===code);max=Math.max(max,Number(c?.data()?.last||0));return `${code}-${String(max+1).padStart(3,"0")}`;}
+async function nextChildId(parent){let docs=await getDocs(col());let max=0;for(let d of docs.docs){if(d.id.startsWith(parent)){let tail=d.id.slice(parent.length);if(/^[A-Z]+$/.test(tail)){let n=0;for(const ch of tail)n=n*26+ch.charCodeAt(0)-64;max=Math.max(max,n);}}}return parent+childSuffix(max+1);}
+async function reserveId(code){return runTransaction(db,async tx=>{let ref=doc(db,"users",user.uid,"counters",code),s=await tx.get(ref);let max=s.exists()?Number(s.data().last||0):0;const re=new RegExp("^"+code+"-(?:P)?(\\d{3})(?:[A-Z]+)?$");for(const r of all){const m=String(r.id||"").match(re);if(m)max=Math.max(max,Number(m[1]));}let n=max+1;tx.set(ref,{last:n,updatedAt:serverTimestamp()});return `${code}-${String(n).padStart(3,"0")}`;});}
 let currentImageData="";async function compressImage(file){if(!file)return "";if(!file.type.startsWith("image/"))throw Error("Choose an image file.");if(file.size>12*1024*1024)throw Error("Choose an image smaller than 12 MB.");let url=URL.createObjectURL(file);try{let im=new Image();im.src=url;await im.decode();let scale=Math.min(1,900/Math.max(im.width,im.height));let c=document.createElement("canvas");c.width=Math.max(1,Math.round(im.width*scale));c.height=Math.max(1,Math.round(im.height*scale));c.getContext("2d").drawImage(im,0,0,c.width,c.height);let d=c.toDataURL("image/jpeg",0.68);if(d.length>700000)d=c.toDataURL("image/jpeg",0.5);if(d.length>850000)throw Error("Image is too large after compression. Please choose a smaller image.");return d;}finally{URL.revokeObjectURL(url);}}function setMainImage(d){currentImageData=d||"";$("imagePreviewWrap").classList.toggle("hidden",!currentImageData);if(currentImageData)$("imagePreview").src=currentImageData;else $("imagePreview").removeAttribute("src");}
 const defaultPortions=["Prose","Poem","Supplementary","Grammar","Language Exercise","General"];
 function lessonValues(){return [...new Set([...savedLessons,...all.map(r=>String(r.lessonNo||"").trim()).filter(Boolean)])].sort((a,b)=>a.localeCompare(b,undefined,{numeric:true}));}
@@ -882,7 +883,7 @@ if(k==="parent"||k==="poem"||k==="passage"){
    const existingChildId=childRows[i]?.dataset.recordId||"";
    if(existingChildId){childIds.push(existingChildId);continue;}
    let candidate="";
-   do{candidate=id+suffixFor(nextSuffix++);}while(occupiedChildIds.has(candidate));
+   do{candidate=id+childSuffix(nextSuffix++);}while(occupiedChildIds.has(candidate));
    occupiedChildIds.add(candidate);childIds.push(candidate);
  }
  for(let i=0;i<pendingChildValues.length;i++){let cid=childIds[i];let childData={heading:h,recordType:"child",parentId:id,lessonNo:data.lessonNo,portion:data.portion,subheading:data.subheading,content:pendingChildValues[i].content,options:pendingChildValues[i].options||[],answer:pendingChildValues[i].answer||"",source:data.source,notes:data.notes,category:data.category,publicExam:data.publicExam,publicExamAsked:data.publicExamAsked,publicExamYear:data.publicExamYear,publicExamType:data.publicExamType,publicExamQuestionNo:data.publicExamQuestionNo,publicExamHistory:data.publicExamHistory,q41FormCategory:data.q41FormCategory,imageData:pendingChildValues[i].imageData||null,marks:(h==="B"&&k==="poem")?1:data.marks,updatedAt:serverTimestamp()};
