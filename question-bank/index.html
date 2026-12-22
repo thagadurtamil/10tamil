@@ -5,7 +5,7 @@ Fixes Heading G classification as Language Exercise, prevents duplicate records 
 Preserves existing Firebase records and question IDs. Editing a parent now retains each existing linked child ID.
 -->
 <!--
-QBM VERSION 2026.12.23.05
+QBM VERSION 2026.12.23.06
 CHANGE: Parent-child records now store child question content only in the individual
 child documents. Parent records store childIds references, not embedded child copies.
 Existing child IDs are retained when editing. Legacy embedded children remain readable
@@ -54,7 +54,7 @@ body.dark #themeToggle{background:#29384d;color:#f8fafc;border:1px solid #52647c
 @media(max-width:480px){header .headrow{align-items:flex-start}#themeToggle{padding:8px 10px}}
 .exam-entry-inline{display:grid;grid-template-columns:1fr 1.25fr .7fr;gap:12px;align-items:start}.exam-entry-inline>.field{min-width:0}.exam-entry-inline .actions{display:flex;flex-wrap:wrap;gap:6px}.exam-entry-inline .actions button{padding:8px 10px;font-size:12px}@media(max-width:760px){.exam-entry-inline{grid-template-columns:1fr}}
 </style></head><body>
-<header><div class="headrow" style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap"><div><h1>பத்தாம் வகுப்பு தமிழ் – Question Bank Manager</h1><div>Stage 1 · Structured A–V bank · Firebase cloud storage</div></div><div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><span id="qbmVersion" style="display:inline-block;padding:6px 10px;border-radius:18px;background:#dbeafe;color:#17365d;border:1px solid #93c5fd;font-size:12px;font-weight:800;letter-spacing:.2px">QBM 2026.12.23.05</span><button type="button" id="themeToggle" class="secondary" aria-label="Switch to dark mode">🌙 Dark mode</button></div></div></header>
+<header><div class="headrow" style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap"><div><h1>பத்தாம் வகுப்பு தமிழ் – Question Bank Manager</h1><div>Stage 1 · Structured A–V bank · Firebase cloud storage</div></div><div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><span id="qbmVersion" style="display:inline-block;padding:6px 10px;border-radius:18px;background:#dbeafe;color:#17365d;border:1px solid #93c5fd;font-size:12px;font-weight:800;letter-spacing:.2px">QBM 2026.12.23.06</span><button type="button" id="themeToggle" class="secondary" aria-label="Switch to dark mode">🌙 Dark mode</button></div></div></header>
 <div id="toast" class="toast" role="alert" aria-live="assertive"></div><main><div id="status" class="status">Loading…</div>
 <section id="authPanel" class="card auth"><h2>Teacher Login</h2><p class="hint">Use the same Firebase account that you already created. Existing saved questions remain in the same Firestore collection.</p>
 <div class="field"><label>Email</label><input id="email" type="email" autocomplete="username"></div><div class="field"><label>Password</label><input id="password" type="password" autocomplete="current-password"></div>
@@ -984,7 +984,18 @@ $("importExcelFile").onchange=async e=>{
   const parseOptions=x=>clean(x).split(/\r?\n/).map(v=>v.trim()).filter(Boolean).map(v=>v.replace(/^[அஆஇஈ]\s*[)\. ]\s*/,""));
   const base=(row,id,heading,type,contentOverride)=>({id,heading,recordType:type,lessonNo:clean(val(row,"Lesson","Lesson No."))||null,portion:clean(val(row,"Portion","Portion / Category","Category"))||null,subheading:clean(val(row,"Sub heading","Subheading"))||null,marks:clean(val(row,"Marks"))===""?null:Number(val(row,"Marks")),content:clean(contentOverride!==undefined?contentOverride:val(row,"Question Content","Parent Question / Common Instruction","Child Question Content","Child Question")),options:parseOptions(val(row,"Options (one per line)","Options")),answer:clean(val(row,"Correct Answer","Answer")),source:clean(val(row,"Source")),notes:clean(val(row,"Notes")),category:clean(val(row,"Category"))||null,publicExam:clean(val(row,"Public Exam"))||null,publicExamYear:clean(val(row,"Exam Year"))||null,publicExamType:clean(val(row,"Exam Name"))||null,publicExamQuestionNo:clean(val(row,"Exam Question No."))||null,publicExamAsked:!!clean(val(row,"Public Exam","Exam Year","Exam Name")),imageUrl:clean(val(row,"Image URL"))||null,q41FormCategory:clean(val(row,"Q41 Form Category","Form Category"))||null,updatedAt:serverTimestamp()});
   const reserveImportId=async h=>await reserveId(h);
-  const addRecord=(r,sheet,rowNo)=>{if(seen.has(r.id)){errors.push(`${sheet} row ${rowNo}: duplicate Question ID ${r.id}.`);return;}seen.add(r.id);planned.push(r);};
+  // Allocate new child IDs in the agreed parent-suffix format (parentA, parentB...).
+  // Existing IDs supplied by the workbook are retained unchanged.
+  const childIdUsed=new Set([...all.map(r=>String(r.id)),...planned.map(r=>String(r.id))]);
+  const childIdCounters=new Map();
+  const allocateImportChildId=parentId=>{
+   let n=childIdCounters.get(parentId)||0;
+   const suffix=num=>{let out="";while(num>0){num--;out=String.fromCharCode(65+(num%26))+out;num=Math.floor(num/26);}return out;};
+   let candidate;
+   do{n++;candidate=String(parentId)+suffix(n);}while(childIdUsed.has(candidate));
+   childIdCounters.set(parentId,n);childIdUsed.add(candidate);return candidate;
+  };
+  const addRecord=(r,sheet,rowNo)=>{if(seen.has(r.id)){errors.push(`${sheet} row ${rowNo}: duplicate Question ID ${r.id}.`);return;}seen.add(r.id);childIdUsed.add(String(r.id));planned.push(r);};
   for(const [idx,row] of getRows("Individual Questions").entries()){
    if(!clean(val(row,"Heading"))||!clean(val(row,"Question Content"))){if(Object.values(row).some(v=>clean(v)))errors.push(`Individual Questions row ${idx+2}: Heading and Question Content are required.`);continue;}
    const h=clean(val(row,"Heading")).toUpperCase(),id=clean(val(row,"Question ID"))||await reserveImportId(h);
@@ -992,7 +1003,7 @@ $("importExcelFile").onchange=async e=>{
   }
   const combinedRows=getRows("Parent + Child Questions");
   if(combinedRows.length){
-   let activeParent=null,childCounters=new Map();
+   let activeParent=null;
    for(const [idx,row] of combinedRows.entries()){
     const rowNo=idx+2,kind=clean(val(row,"Record Type")).toLowerCase();
     if(["parent","poem","passage"].includes(kind)){
@@ -1001,7 +1012,7 @@ $("importExcelFile").onchange=async e=>{
      if(!heading||!content){if(Object.values(row).some(v=>clean(v)))errors.push(`Parent + Child Questions row ${rowNo}: parent needs Heading and Question Content.`);activeParent=null;continue;}
      const h=(kind==="passage"?"I":kind==="poem"?"B":heading.toUpperCase()),givenId=clean(val(row,"Question ID","Parent ID")),id=givenId||await reserveImportId(h);
      const parentRow={...row,"Sub heading":clean(val(row,"Sub heading"))||heading};const r=base(parentRow,id,h,kind,content);
-     addRecord(r,"Parent + Child Questions",rowNo);parentsInFile.set(id,r);activeParent=id;childCounters.set(id,0);
+     addRecord(r,"Parent + Child Questions",rowNo);parentsInFile.set(id,r);activeParent=id;
     }else if(kind==="child"){
      const content=clean(val(row,"Question Content","Child Question Content","Child Question"));
      const parentId=clean(val(row,"Parent ID"))||activeParent;
@@ -1010,7 +1021,7 @@ $("importExcelFile").onchange=async e=>{
      if(!parent){errors.push(`Parent + Child Questions row ${rowNo}: parent ${parentId} does not exist in this workbook or current bank.`);continue;}
      const h=clean(val(row,"Heading"))||parent.heading;
      let id=clean(val(row,"Question ID","Child ID"));
-     if(!id){const n=(childCounters.get(parentId)||0)+1;childCounters.set(parentId,n);id=`${parentId}-C${String(n).padStart(3,"0")}`;}
+     if(!id)id=allocateImportChildId(parentId);
      const merged={...row,Lesson:clean(val(row,"Lesson"))||parent.lessonNo,Portion:clean(val(row,"Portion","Portion / Category"))||parent.portion,"Sub heading":clean(val(row,"Sub heading"))||parent.subheading,Marks:val(row,"Marks")||parent.marks||"",Source:clean(val(row,"Source"))||parent.source,Notes:clean(val(row,"Notes"))||parent.notes,Category:clean(val(row,"Category"))||parent.category,"Public Exam":clean(val(row,"Public Exam"))||parent.publicExam,"Exam Year":clean(val(row,"Exam Year"))||parent.publicExamYear,"Exam Name":clean(val(row,"Exam Name"))||parent.publicExamType,"Exam Question No.":clean(val(row,"Exam Question No."))||parent.publicExamQuestionNo,"Q41 Form Category":clean(val(row,"Q41 Form Category","Form Category"))||parent.q41FormCategory};
      const r=base(merged,id,h.toUpperCase(),"child",content);r.parentId=parentId;addRecord(r,"Parent + Child Questions",rowNo);
     }else if(Object.values(row).some(v=>clean(v)))errors.push(`Parent + Child Questions row ${rowNo}: Record Type must be parent, poem, passage or child.`);
@@ -1022,7 +1033,7 @@ $("importExcelFile").onchange=async e=>{
    }
    for(const [idx,row] of getRows("Child Questions").entries()){
     if(!clean(row["Parent ID"])||!clean(row.Heading)||!clean(row["Child Question Content"])){if(Object.values(row).some(v=>clean(v)))errors.push(`Child Questions row ${idx+2}: Parent ID, Heading and Child Question Content are required.`);continue;}
-    const h=clean(row.Heading).toUpperCase(),parentId=clean(row["Parent ID"]),id=clean(row["Child ID"])||`${parentId}-C001`,r=base(row,id,h,"child");r.parentId=parentId;addRecord(r,"Child Questions",idx+2);
+    const h=clean(row.Heading).toUpperCase(),parentId=clean(row["Parent ID"]),id=clean(row["Child ID"])||allocateImportChildId(parentId),r=base(row,id,h,"child");r.parentId=parentId;addRecord(r,"Child Questions",idx+2);
    }
   }
   const parentIds=new Set([...all.filter(r=>["parent","poem","passage"].includes(String(r.recordType||"").toLowerCase())).map(r=>r.id),...planned.filter(r=>["parent","poem","passage"].includes(r.recordType)).map(r=>r.id)]);
@@ -1030,7 +1041,7 @@ $("importExcelFile").onchange=async e=>{
   if(errors.length)throw Error("Import validation failed. No records were written.\n"+errors.slice(0,15).join("\n")+(errors.length>15?`\n…and ${errors.length-15} more errors.`:""));
   if(!planned.length)throw Error("No importable rows found. Fill the relevant worksheet rows and try again.");
   const updates=planned.filter(r=>all.some(x=>x.id===r.id)).length,creates=planned.length-updates;
-  const preview=`Excel import preview:\n${planned.length} records\n${creates} new records\n${updates} existing IDs to update\n\nParent IDs supplied in Excel will be preserved. Blank parent IDs are generated once; following child rows are linked to that parent and receive IDs such as <parent>-C001. Continue?`;
+  const preview=`Excel import preview:\n${planned.length} records\n${creates} new records\n${updates} existing IDs to update\n\nParent IDs supplied in Excel will be preserved. Blank parent IDs are generated once; following child rows are linked to that parent and receive IDs such as <parent>A, <parent>B. Existing supplied IDs are preserved. Continue?`;
   if(!confirm(preview))return;
   for(const r of planned){const {id,...data}=r;const exists=all.some(x=>x.id===id);if(exists)await updateDoc(doc(col(),id),data);else await setDoc(doc(col(),id),{...data,createdAt:serverTimestamp()});}
   await load();msg(`Excel import completed: ${creates} new, ${updates} updated. Parent/child links and supplied IDs were preserved.`,"ok");
