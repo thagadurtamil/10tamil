@@ -1,11 +1,11 @@
 <!--
-Question Bank Manager version QBM-2026.12.12.03
+Question Bank Manager version QBM-2026.12.23.04
 Combines parent and child question import/export into one worksheet.
 Fixes Heading G classification as Language Exercise, prevents duplicate records when editing, and adds a visible version badge.
 Preserves existing Firebase records and question IDs. Editing a parent now retains each existing linked child ID.
 -->
 <!--
-QBM VERSION 2026.12.12.03
+QBM VERSION 2026.12.23.04
 CHANGE: Parent-child records now store child question content only in the individual
 child documents. Parent records store childIds references, not embedded child copies.
 Existing child IDs are retained when editing. Legacy embedded children remain readable
@@ -54,7 +54,7 @@ body.dark #themeToggle{background:#29384d;color:#f8fafc;border:1px solid #52647c
 @media(max-width:480px){header .headrow{align-items:flex-start}#themeToggle{padding:8px 10px}}
 .exam-entry-inline{display:grid;grid-template-columns:1fr 1.25fr .7fr;gap:12px;align-items:start}.exam-entry-inline>.field{min-width:0}.exam-entry-inline .actions{display:flex;flex-wrap:wrap;gap:6px}.exam-entry-inline .actions button{padding:8px 10px;font-size:12px}@media(max-width:760px){.exam-entry-inline{grid-template-columns:1fr}}
 </style></head><body>
-<header><div class="headrow" style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap"><div><h1>பத்தாம் வகுப்பு தமிழ் – Question Bank Manager</h1><div>Stage 1 · Structured A–V bank · Firebase cloud storage</div></div><div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><span id="qbmVersion" style="display:inline-block;padding:6px 10px;border-radius:18px;background:#dbeafe;color:#17365d;border:1px solid #93c5fd;font-size:12px;font-weight:800;letter-spacing:.2px">QBM 2026.12.12.03</span><button type="button" id="themeToggle" class="secondary" aria-label="Switch to dark mode">🌙 Dark mode</button></div></div></header>
+<header><div class="headrow" style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap"><div><h1>பத்தாம் வகுப்பு தமிழ் – Question Bank Manager</h1><div>Stage 1 · Structured A–V bank · Firebase cloud storage</div></div><div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><span id="qbmVersion" style="display:inline-block;padding:6px 10px;border-radius:18px;background:#dbeafe;color:#17365d;border:1px solid #93c5fd;font-size:12px;font-weight:800;letter-spacing:.2px">QBM 2026.12.23.04</span><button type="button" id="themeToggle" class="secondary" aria-label="Switch to dark mode">🌙 Dark mode</button></div></div></header>
 <div id="toast" class="toast" role="alert" aria-live="assertive"></div><main><div id="status" class="status">Loading…</div>
 <section id="authPanel" class="card auth"><h2>Teacher Login</h2><p class="hint">Use the same Firebase account that you already created. Existing saved questions remain in the same Firestore collection.</p>
 <div class="field"><label>Email</label><input id="email" type="email" autocomplete="username"></div><div class="field"><label>Password</label><input id="password" type="password" autocomplete="current-password"></div>
@@ -193,7 +193,7 @@ const defaultPortions=["Prose","Poem","Supplementary","Grammar","Language Exerci
 function lessonValues(){return [...new Set([...savedLessons,...all.map(r=>String(r.lessonNo||"").trim()).filter(Boolean)])].sort((a,b)=>a.localeCompare(b,undefined,{numeric:true}));}
 function portionValues(){return [...new Set([...savedPortions,...all.map(r=>String(r.portion||"").trim()).filter(Boolean)])].sort((a,b)=>{let ai=defaultPortions.indexOf(a),bi=defaultPortions.indexOf(b);if(ai>=0||bi>=0)return (ai<0?99:ai)-(bi<0?99:bi);return a.localeCompare(b);});}
 function publicExamValues(){return [...new Set([...savedPublicExams,...all.map(r=>String(r.publicExam||"").trim()).filter(Boolean),...all.filter(r=>r.publicExamAsked).map(r=>[r.publicExamType,r.publicExamYear].filter(Boolean).join(" "))])].filter(Boolean).sort((a,b)=>a.localeCompare(b,undefined,{numeric:true}));}
-async function saveClassificationLists(){await Promise.all([setDoc(doc(classifications(),"lessons"),{values:savedLessons,updatedAt:serverTimestamp()},{merge:true}),setDoc(doc(classifications(),"portions"),{values:savedPortions,updatedAt:serverTimestamp()},{merge:true}),setDoc(doc(classifications(),"publicExams"),{values:savedPublicExams,updatedAt:serverTimestamp()},{merge:true})]);try{if(user&&db)await syncPublicQuestionBank();}catch(e){console.warn("Classification saved privately; public mirror sync is pending permission:",e.message);}}
+async function saveClassificationLists(){await Promise.all([setDoc(doc(classifications(),"lessons"),{values:savedLessons,updatedAt:serverTimestamp()},{merge:true}),setDoc(doc(classifications(),"portions"),{values:savedPortions,updatedAt:serverTimestamp()},{merge:true}),setDoc(doc(classifications(),"publicExams"),{values:savedPublicExams,updatedAt:serverTimestamp()},{merge:true})]);/* PUBLIC SYNC PAUSED for controlled rebuild. Classification changes remain private. */}
 async function loadClassificationLists(){const snap=await getDocs(classifications());for(const d of snap.docs){if(d.id==="lessons")savedLessons=Array.isArray(d.data().values)?d.data().values:[];if(d.id==="portions")savedPortions=Array.isArray(d.data().values)?d.data().values:[];if(d.id==="publicExams")savedPublicExams=Array.isArray(d.data().values)?d.data().values:[];}savedLessons=[...new Set([...savedLessons,...all.map(r=>String(r.lessonNo||"").trim()).filter(Boolean)])];savedPortions=[...new Set([...(savedPortions.length?savedPortions:defaultPortions),...all.map(r=>String(r.portion||"").trim()).filter(Boolean)])];savedPublicExams=[...new Set([...savedPublicExams,...all.map(r=>String(r.publicExam||"").trim()).filter(Boolean),...all.filter(r=>r.publicExamAsked).map(r=>[r.publicExamType,r.publicExamYear].filter(Boolean).join(" ")).filter(Boolean)])];await saveClassificationLists();}
 function refreshClassificationOptions(keep=true){let lesson=$("lessonNo").value,portion=$("portion").value,publicExam=$("publicExam")?.value||"";$("lessonNo").innerHTML='<option value="">Select lesson</option>'+lessonValues().map(v=>`<option value="${safe(v)}">${safe(v)}</option>`).join("");$("portion").innerHTML='<option value="">Select portion / category</option>'+portionValues().map(v=>`<option value="${safe(v)}">${safe(v)}</option>`).join("");$("publicExam").innerHTML='<option value="">Not selected</option>'+publicExamValues().map(v=>`<option value="${safe(v)}">${safe(v)}</option>`).join("");if(keep){$("lessonNo").value=lesson;$("portion").value=portion;$("publicExam").value=publicExam;}}
 async function addClassificationValue(field){
@@ -494,7 +494,7 @@ async function syncPublicQuestionBank(){
  const oldMeta=current.docs.find(d=>d.id==='_metadata_lessons')?.data();
  if(!oldMeta||JSON.stringify(oldMeta.values||[])!==JSON.stringify(lessonValuesNow))await setDoc(lessonMeta,{values:lessonValuesNow,updatedAt:serverTimestamp()},{merge:true});
 }
-async function load(){let s=await getDocs(col());all=s.docs.map(d=>({id:d.id,...d.data()}));await loadClassificationLists();await syncPublicExamOptions();refreshClassificationOptions();consoleFillSelectors();consoleFillLegacyParents();render();loadParents();try{await syncPublicQuestionBank();}catch(e){console.warn('Automatic public question-bank sync was not permitted or did not complete:',e);msg('Question Bank loaded. Automatic public sync is pending Firestore permission for publicQuestions: '+(e.message||''),'error');}}
+async function load(){let s=await getDocs(col());all=s.docs.map(d=>({id:d.id,...d.data()}));await loadClassificationLists();await syncPublicExamOptions();refreshClassificationOptions();consoleFillSelectors();consoleFillLegacyParents();render();loadParents();/* PUBLIC SYNC PAUSED for controlled rebuild. Do not write to publicQuestions on load. */}
 
 // Public Examination Mapping: immutable history is stored separately from question records.
 const mapYearValues = () => [...new Set((window.__mapYears||[]).map(String))].sort((a,b)=>a.localeCompare(b,undefined,{numeric:true}));
