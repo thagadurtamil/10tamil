@@ -1,5 +1,5 @@
 <!--
-VERSION 2026.12.22.242
+VERSION 2026.12.22.243
 BASE: User-uploaded Version 2026.12.21.240 (index(20261222-172529).html).
 FIX: Public question publishing now includes the QBM `subheading` field in the
 publicQuestions projection. This preserves Group A / Group B and other subheading
@@ -3222,6 +3222,7 @@ const topNotice=document.createElement('div');topNotice.className='top-notice';t
 const isAndroidWebViewApp=/Android/i.test(navigator.userAgent||'') && (/\bwv\b/i.test(navigator.userAgent||'') || /Version\/4\.0/i.test(navigator.userAgent||''));
 document.body.classList.toggle('android-webview-app',isAndroidWebViewApp);
 const $=id=>document.getElementById(id);let auth,db,records=[],paperSlots=[],currentUser=null,customSlots=[],customDurationMinutes=180,savedLessonOptions=[];
+const TEACHER_UID = 'jUORQgLBMrhUYTO3tF04LCb2xYI2';
 const names={A:'சரியான விடையைத் தேர்ந்தெடுத்து எழுதுக',B:'பாடல் அடிப்படையிலான வினாக்கள்',C:'விடைகளுக்கேற்ற வினாக்கள் அமைக்க',D:'குறுவினாக்கள் – செய்யுள், உரைநடை',E:'திருக்குறள்',F:'குறுவினாக்கள் – இலக்கணம்',G:'மொழியை ஆள்வோம், மொழியோடு விளையாடு',H:'கலைச்சொல் அறிவோம்',I:'உரைப்பத்தியைப் படித்து வினாக்களுக்கு விடையளிக்க',J:'சிறுவினாக்கள் – உரைநடை',K:'சிறுவினாக்கள் – செய்யுள்',L:'மனப்பாடப் பாடல்',M:'சிறுவினாக்கள் – இலக்கணம்',N:'அலகிடுதல்',O:'நெடுவினா – செய்யுள்',P:'கடிதம்',Q:'காட்சியைக் கண்டு கவினுற எழுதுக',R:'படிவம்',S:'மொழிபெயர்க்க / நிற்க அதற்குத் தக',T:'நெடுவினாக்கள் – உரைநடை',U:'நெடுவினா – விரிவானம்',V:'நெடுவினா – பொதுக்கட்டுரை'};
 function status(s,e=false){$('status').textContent=s;$('status').className='status'+(e?' error':'');const ps=$('publicStatus');if(ps){ps.textContent=s;ps.className='muted'+(e?' error':'')}}
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
@@ -4564,7 +4565,7 @@ $('languageToggle').onclick=()=>setInterfaceLanguage(uiLanguage==='ta'?'en':'ta'
 setInterfaceLanguage((()=>{try{return localStorage.getItem('qpGeneratorLanguage')||'ta'}catch(e){return 'ta'}})());
 
 try{if(!firebaseConfig||!firebaseConfig.apiKey||String(firebaseConfig.apiKey).includes('PASTE_'))throw new Error('firebase-config.js அமைப்பைச் சரிபார்க்கவும்.');const app=initializeApp(firebaseConfig);auth=getAuth(app);db=getFirestore(app);
-const TEACHER_UID = String(firebaseConfig.teacherUID || '').trim();
+
 
 function showTeacherLogin(){
   $('toolsMenu').classList.add('hidden');
@@ -6281,7 +6282,7 @@ selected Q41 record by its Question Bank heading (R), then use the same existing
 q41FormCategory resolution and embedded PDF rendering. No question selection,
 Firebase, paper layout, or other generator logic changed.
 -->
-<span id="appVersionBadge" aria-label="Version 2026.12.22.242"><span>Version</span><span class="version-number">2026.12.22.242</span></span>
+<span id="appVersionBadge" aria-label="Version 2026.12.22.243"><span>Version</span><span class="version-number">2026.12.22.243</span></span>
 
 <style id="v20261220-216-custom-pattern-layout">
 /* v2026.12.20.216: equal selection columns, centered numeric fields,
