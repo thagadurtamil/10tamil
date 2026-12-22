@@ -5,7 +5,7 @@ Fixes Heading G classification as Language Exercise, prevents duplicate records 
 Preserves existing Firebase records and question IDs. Editing a parent now retains each existing linked child ID.
 -->
 <!--
-QBM VERSION 2026.12.23.06
+QBM VERSION 2026.12.23.10
 CHANGE: Parent-child records now store child question content only in the individual
 child documents. Parent records store childIds references, not embedded child copies.
 Existing child IDs are retained when editing. Legacy embedded children remain readable
@@ -54,7 +54,7 @@ body.dark #themeToggle{background:#29384d;color:#f8fafc;border:1px solid #52647c
 @media(max-width:480px){header .headrow{align-items:flex-start}#themeToggle{padding:8px 10px}}
 .exam-entry-inline{display:grid;grid-template-columns:1fr 1.25fr .7fr;gap:12px;align-items:start}.exam-entry-inline>.field{min-width:0}.exam-entry-inline .actions{display:flex;flex-wrap:wrap;gap:6px}.exam-entry-inline .actions button{padding:8px 10px;font-size:12px}@media(max-width:760px){.exam-entry-inline{grid-template-columns:1fr}}
 </style></head><body>
-<header><div class="headrow" style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap"><div><h1>பத்தாம் வகுப்பு தமிழ் – Question Bank Manager</h1><div>Stage 1 · Structured A–V bank · Firebase cloud storage</div></div><div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><span id="qbmVersion" style="display:inline-block;padding:6px 10px;border-radius:18px;background:#dbeafe;color:#17365d;border:1px solid #93c5fd;font-size:12px;font-weight:800;letter-spacing:.2px">QBM 2026.12.23.06</span><button type="button" id="themeToggle" class="secondary" aria-label="Switch to dark mode">🌙 Dark mode</button></div></div></header>
+<header><div class="headrow" style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap"><div><h1>பத்தாம் வகுப்பு தமிழ் – Question Bank Manager</h1><div>Stage 1 · Structured A–V bank · Firebase cloud storage</div></div><div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><span id="qbmVersion" style="display:inline-block;padding:6px 10px;border-radius:18px;background:#dbeafe;color:#17365d;border:1px solid #93c5fd;font-size:12px;font-weight:800;letter-spacing:.2px">QBM 2026.12.23.10</span><button type="button" id="themeToggle" class="secondary" aria-label="Switch to dark mode">🌙 Dark mode</button></div></div></header>
 <div id="toast" class="toast" role="alert" aria-live="assertive"></div><main><div id="status" class="status">Loading…</div>
 <section id="authPanel" class="card auth"><h2>Teacher Login</h2><p class="hint">Use the same Firebase account that you already created. Existing saved questions remain in the same Firestore collection.</p>
 <div class="field"><label>Email</label><input id="email" type="email" autocomplete="username"></div><div class="field"><label>Password</label><input id="password" type="password" autocomplete="current-password"></div>
@@ -108,7 +108,7 @@ body.dark #themeToggle{background:#29384d;color:#f8fafc;border:1px solid #52647c
 <div class="field full hidden" id="categoryWrap"><label>Question category</label><select id="category"><option value="">Select category</option><option>மொழிபெயர்க்க</option><option>நிற்க அதற்குத் தக</option></select></div>
 <div class="field full" id="contentWrap"><label id="contentLabel">Question / content (Tamil)</label><textarea id="content" placeholder="Paste Tamil content here"></textarea></div>
 <div class="field hidden" id="q41FormWrap"><label>Q41 – Attached form category <span style="color:#dc2626">*Required</span></label><select id="q41FormCategory" required><option value="">No form</option><option value="1">Form 1</option><option value="2">Form 2</option><option value="3">Form 3</option><option value="4">Form 4</option></select><span class="hint">Mandatory for every Heading R (Q41) question. Select Form 1, 2, 3 or 4 before saving.</span></div>
-<div class="field full" id="subheadingWrap"><label>Sub heading / Group title (optional)</label><input id="subheading" placeholder="Enter parent question or common instruction for sorting related questions"><span class="hint">Use the same sub heading for questions that belong together. It is stored separately from the question text.</span></div>
+<div class="field full" id="subheadingWrap"><label>Sub heading / Group title (optional)</label><input id="subheading" placeholder="For Heading S: Group A or Group B; for other headings: enter the group title"><span class="hint">For Heading S, enter exactly Group A or Group B. For Heading G and other supported headings, use the appropriate common sub heading. It is stored separately from the question text.</span></div>
 <div class="field full" id="imageWrap"><label>Optional image for this entry</label><input id="questionImage" type="file" accept="image/jpeg,image/png,image/webp"><p class="hint">Optional · JPG, PNG or WebP. Images are resized and compressed before saving.</p><div id="imagePreviewWrap" class="hidden"><img id="imagePreview" alt="Question image preview" style="max-width:220px;max-height:160px;object-fit:contain;border:1px solid #d9e1ea;border-radius:8px"><button type="button" id="removeImage" class="secondary">Remove image</button></div></div>
 <div class="field full hidden" id="optionsWrap"><label>Four choices – one choice per line</label><textarea id="options" placeholder="அ) Choice 1&#10;ஆ) Choice 2&#10;இ) Choice 3&#10;ஈ) Choice 4"></textarea></div>
 <div class="field full hidden" id="answerWrap"><label>Correct answer</label><input id="answer" placeholder="Enter the correct option, e.g. அ)"></div>
@@ -174,7 +174,7 @@ const $=x=>document.getElementById(x);
  paint();btn.addEventListener("click",()=>{const next=!document.body.classList.contains("dark");document.body.classList.toggle("dark",next);localStorage.setItem("qbManagerTheme",next?"dark":"light");paint();});
 })();
 const heads=[["A","சரியான விடையைத் தேர்ந்தெடுத்து எழுதுக"],["B","பின்வரும் பாடலைப் படித்து வினாக்களுக்கு விடை தருக."],["C","விடைக்கேற்ற வினாத் தொடர் அமைக்க."],["D","குறுவினாக்கள் - செய்யுள், உரைநடை"],["E","திருக்குறள்"],["F","குறுவினாக்கள் - இலக்கணம்"],["G","மொழியை ஆள்வோம், மொழியோடு விளையாடு"],["H","கலைச்சொல் அறிவோம்"],["I","உரைப்பத்தியைப் படித்து வினாக்களுக்கு விடையளிக்க."],["J","சிறுவினாக்கள் - உரைநடை"],["K","சிறுவினாக்கள் - செய்யுள்"],["L","மனப்பாடப் பாடல்"],["M","சிறுவினாக்கள் - இலக்கணம்"],["N","அலகிடுதல்"],["O","நெடுவினா – செய்யுள்"],["P","கடிதம்"],["Q","காட்சியைக் கண்டு கவினுற எழுதுக."],["R","படிவம்"],["S","மொழிபெயர்க்க / நிற்க அதற்குத் தக"],["T","நெடுவினாக்கள் - உரைநடை"],["U","நெடுவினா - விரிவானம்"],["V","நெடுவினா - பொதுக்கட்டுரை"]];
-const SUBHEADING_HEADINGS=["C","G","H"]; // Sub-heading workflow is intentionally limited to these three question headings.
+const SUBHEADING_HEADINGS=["C","G","H","S"]; // Sub-heading is supported for C, G, H and S.\nconst PARENT_CHILD_HEADINGS=["B","C","G","H","I"]; // Parent-child reconstruction supports B, C, G, H and I.
 let db,auth,user,all=[],editing=null,childDraft=[],savedLessons=[],savedPortions=[],savedPublicExams=[];
 const col=()=>collection(db,"users",user.uid,"questions");
 const counters=()=>collection(db,"users",user.uid,"counters");
@@ -283,7 +283,7 @@ let consoleGenerated=[];
 let consoleReplacementSource=null;
 function consoleFillSelectors(){
  const hs=$("consoleHeading");
- hs.innerHTML=heads.filter(([c])=>SUBHEADING_HEADINGS.includes(c)).map(([c,n])=>`<option value="${safe(c)}">${safe(c)} – ${safe(n)}</option>`).join("");
+ hs.innerHTML=heads.filter(([c])=>PARENT_CHILD_HEADINGS.includes(c)).map(([c,n])=>`<option value="${safe(c)}">${safe(c)} – ${safe(n)}</option>`).join("");
  const fillSelect=(el,values,placeholder)=>{const old=el.value;el.innerHTML=`<option value="">${placeholder}</option>`+values.map(v=>`<option value="${safe(v)}">${safe(v)}</option>`).join("");if(values.includes(old))el.value=old;};
  fillSelect($("consoleLesson"),lessonValues(),"No lesson selected");
  fillSelect($("consolePortion"),portionValues(),"No portion selected");
@@ -292,8 +292,9 @@ function legacyParentCandidates(){
  const linkedParentIds=new Set(all.filter(r=>String(r.recordType||"").toLowerCase()==="child"&&r.parentId).map(r=>String(r.parentId)));
  return all.filter(r=>{
   const kind=String(r.recordType||"").toLowerCase();
-  if(!SUBHEADING_HEADINGS.includes(r.heading))return false;
-  if(["poem","passage","image","child"].includes(kind))return false;
+  if(!PARENT_CHILD_HEADINGS.includes(r.heading))return false;
+  if(["passage","image","child"].includes(kind))return false;
+  if(kind==="poem"&&r.heading!=="B")return false;
   return kind==="parent"||(Array.isArray(r.children)&&r.children.length>0)||linkedParentIds.has(String(r.id));
  }).sort((a,b)=>String(a.heading||"").localeCompare(String(b.heading||""))||String(a.id).localeCompare(String(b.id),undefined,{numeric:true}));
 }
@@ -306,7 +307,7 @@ function consoleChildren(){return $("consoleChildren").value.split(/\r?\n/).map(
 async function consoleFetchLegacyParent(){
  const id=$("legacyParentSelect").value;if(!id)throw Error("Select an existing parent question first.");
  const parent=all.find(r=>r.id===id);if(!parent)throw Error("The selected parent record is no longer available. Refresh the list.");
- if(!SUBHEADING_HEADINGS.includes(parent.heading))throw Error("Parent–child reconstruction is available only for headings C, G and H.");
+ if(!PARENT_CHILD_HEADINGS.includes(parent.heading))throw Error("Parent–child reconstruction is available only for headings B, C, G, H and I.");
  const linked=all.filter(r=>String(r.recordType||"").toLowerCase()==="child"&&(String(r.parentId||"").trim()===id||(Array.isArray(parent.childIds)&&parent.childIds.includes(r.id)))).sort((a,b)=>a.id.localeCompare(b.id,undefined,{numeric:true}));
  const embedded=Array.isArray(parent.children)?parent.children:[];
  const childRecords=linked.length?linked:embedded;
@@ -398,7 +399,7 @@ $("consoleClear").onclick=()=>{consoleResetReplacement();$("consoleParent").valu
 $("consoleImport").onclick=async()=>{
  try{
   if(!consoleGenerated.length)throw Error("Generate questions before saving.");
-  const heading=$("consoleHeading").value;if(!SUBHEADING_HEADINGS.includes(heading))throw Error("Select heading C, G or H. This console is limited to those headings.");
+  const heading=$("consoleHeading").value;if(!PARENT_CHILD_HEADINGS.includes(heading))throw Error("Select heading B, C, G, H or I. This console is limited to those headings.");
   const contents=[...$("consolePreviewRows").querySelectorAll(".console-generated-text")].map(x=>x.value.trim());
   if(contents.some(x=>!x))throw Error("Every generated question must contain text.");
   const replacing=!!consoleReplacementSource,oldIds=replacing?consoleReplacementSource.oldIds:[];
@@ -940,7 +941,7 @@ $("downloadExcelTemplate").onclick=async()=>{
    return ws;
   };
   addTemplateSheet("Individual Questions",["Question ID (leave blank for new)","Heading (A–V)","Lesson","Portion / Category","Sub heading","Marks","Question Content (Tamil)","Options (one per line)","Correct Answer","Category","Public Exam","Exam Year","Exam Question No.","Source","Notes","Image URL"],[24,18,16,22,28,10,60,45,20,20,28,14,18,24,35,45],{B:headings,C:lessonValues,D:portionValues,F:marksValues});
-  addTemplateSheet("Parent + Child Questions",["Record Type (Parent / Child)","Parent ID (parent row: same as Question ID; child row: required)","Question ID (leave blank for new)","Heading (C/G/H or other)","Lesson","Portion / Category","Sub heading","Marks","Question Content (Tamil)","Options (one per line)","Correct Answer","Source","Notes","Image URL"],[20,34,24,22,16,22,28,10,60,45,20,24,35,45],{A:["parent","poem","passage","child"],D:headings,E:lessonValues,F:portionValues,H:marksValues});
+  addTemplateSheet("Parent + Child Questions",["Record Type (Parent / Child)","Parent ID (parent row: same as Question ID; child row: required)","Question ID (leave blank for new)","Heading (B/C/G/H/I or other)","Lesson","Portion / Category","Sub heading","Marks","Question Content (Tamil)","Options (one per line)","Correct Answer","Source","Notes","Image URL"],[20,34,24,22,16,22,28,10,60,45,20,24,35,45],{A:["parent","poem","passage","child"],D:headings,E:lessonValues,F:portionValues,H:marksValues});
   addTemplateSheet("Poem + Linked MCQs",["Poem Parent ID (leave blank for new)","Heading (B)","Lesson","Portion (Poem)","Poem Title / Sub heading","Poem Text (Tamil)","Source","Notes","MCQ 1 Question","MCQ 1 Option A","MCQ 1 Option B","MCQ 1 Option C","MCQ 1 Option D","MCQ 1 Answer","MCQ 2 Question","MCQ 2 Option A","MCQ 2 Option B","MCQ 2 Option C","MCQ 2 Option D","MCQ 2 Answer"],[26,16,16,18,28,60,24,35,45,25,25,25,25,18,45,25,25,25,25,18],{B:["B"],C:lessonValues,D:["Poem",...portionValues]});
   addTemplateSheet("Passage + Linked Questions",["Passage Parent ID (leave blank for new)","Heading (I)","Lesson","Portion","Sub heading","Passage Text (Tamil)","Source","Notes","Child 1 Question","Child 1 Marks","Child 2 Question","Child 2 Marks","Child 3 Question","Child 3 Marks","Child 4 Question","Child 4 Marks"],[28,16,16,20,28,60,24,35,48,14,48,14,48,14,48,14],{B:["I"],C:lessonValues,D:portionValues,J:marksValues,L:marksValues,N:marksValues,P:marksValues});
   addTemplateSheet("Image Prompts",["Question ID (leave blank for new)","Heading (Q)","Lesson","Portion","Sub heading","Marks","Image URL or Image Description","Common Instruction / Question (Tamil)","Source","Notes"],[24,16,16,20,28,10,50,60,24,35],{B:["Q"],C:lessonValues,D:portionValues,F:marksValues});
