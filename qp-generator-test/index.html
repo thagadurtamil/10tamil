@@ -1,5 +1,5 @@
 <!--
-VERSION 2026.12.23.247
+VERSION 2026.12.23.248
 BASE: User-uploaded Version 2026.12.21.240 (index(20261222-172529).html).
 FIX: Public question publishing now includes the QBM `subheading` field in the
 publicQuestions projection. This preserves Group A / Group B and other subheading
@@ -1470,7 +1470,34 @@ body.dark #setupCard .app-selection-grid select option {
 </style>
 
 
+<style id="v2026120627-preview-edit-css">
+.preview-edit-controls{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:12px 14px;margin:10px 0;border:1px solid var(--border,#cbd5e1);border-radius:12px;background:var(--card-bg,#f8fafc)}
+.preview-edit-switch{display:inline-flex;align-items:center;gap:10px;cursor:pointer;position:relative;padding:8px 12px;border-radius:999px;background:#b91c1c;color:#fff;border:1px solid #ef4444;transition:background .18s,border-color .18s;}
+.preview-edit-title{font-weight:750}
+.preview-edit-state{display:inline-flex;align-items:center;gap:5px;font-size:13px;font-weight:800;padding:0;background:transparent;color:inherit;white-space:nowrap;}
+.preview-edit-switch input{position:absolute;opacity:0;width:1px;height:1px}
+.preview-switch-track{width:42px;height:24px;flex:0 0 42px;border-radius:20px;background:rgba(255,255,255,.30);padding:3px;transition:.18s;display:inline-flex;align-items:center;box-sizing:border-box;}
+.preview-switch-track span{width:18px;height:18px;border-radius:50%;background:#fff;transition:.18s;box-shadow:0 1px 3px #0003}
+.preview-edit-switch.is-on{background:#15803d;border-color:#22c55e;}
+.preview-edit-switch input:checked+.preview-switch-track{background:rgba(255,255,255,.34)}
+.preview-edit-switch input:checked+.preview-switch-track span{transform:translateX(18px)}
+.preview-edit-switch:not(.is-on){background:#b91c1c;border-color:#ef4444;}
+.preview-edit-switch input:focus-visible+.preview-switch-track{outline:3px solid #93c5fd;outline-offset:3px}
+.preview-edit-state .edit-state-icon{display:inline-block;width:17px;height:17px;vertical-align:middle;}
+.preview-edit-hint{font-size:12px;color:var(--muted,#64748b);flex-basis:100%}
+.preview-floating-tools{position:sticky;bottom:12px;z-index:30;display:flex;justify-content:flex-end;margin:8px 0;pointer-events:none}
+.preview-floating-tools button{pointer-events:auto;border:0;border-radius:24px;background:#174a7e;color:white;padding:11px 17px;font-weight:700;box-shadow:0 4px 14px #0003}
+#paper.preview-content-edit{outline:2px dashed #3b82f6;outline-offset:4px}
+#paper.preview-content-edit [contenteditable="true"]{outline:1px dashed #93c5fd;outline-offset:2px;cursor:text}
+#paper [contenteditable="false"]{cursor:default}
+@media(max-width:650px){.preview-edit-controls{align-items:flex-start}.preview-edit-hint{line-height:1.4}.preview-edit-title{font-size:14px}}
 
+@media(max-width:650px){
+  .preview-edit-switch{gap:8px;padding:8px 10px;max-width:100%;}
+  .preview-edit-state{font-size:12px;}
+  .preview-edit-state .edit-state-icon{width:16px;height:16px;}
+}
+</style>
 
 <!-- CHANGELOG 2026.12.06.40
 BASE:
@@ -2061,6 +2088,15 @@ body.dark .preview-edit-controls .preview-edit-state {
   -webkit-text-fill-color:#f8fafc !important;
   border:1px solid #64748b !important;
 }
+body.dark .preview-edit-controls .preview-switch-track {
+  background:#64748b !important;
+}
+body.dark .preview-edit-controls input:checked + .preview-switch-track {
+  background:#16834a !important;
+}
+body.dark .preview-edit-controls .preview-switch-track span {
+  background:#f8fafc !important;
+}
 body.dark .preview-edit-controls .regenerate-near-toggle {
   color:#ffffff !important;
 }
@@ -2198,10 +2234,97 @@ html.dark .tool-menu-icon,
 
 
 
+<style id="v2026120889-integrated-edit-toggle">
+#previewEditControls .preview-edit-switch{
+  display:inline-flex!important;align-items:center!important;gap:14px!important;
+  position:relative!important;padding:8px 10px!important;border-radius:14px!important;
+  background:transparent!important;border:0!important;color:var(--text,#f8fafc)!important;
+  cursor:pointer!important;max-width:100%;transition:none!important;
+}
+#previewEditControls .preview-edit-title{font-weight:750;line-height:1.35}
+#previewEditControls .preview-edit-switch input{
+  position:absolute!important;opacity:0!important;width:1px!important;height:1px!important;
+  pointer-events:none!important;
+}
+#previewEditControls .preview-switch-track{
+  position:relative!important;display:block!important;width:112px!important;height:44px!important;
+  flex:0 0 112px!important;padding:0!important;border-radius:999px!important;
+  box-sizing:border-box!important;transition:background .18s ease!important;
+  background:#b91c1c!important;border:1px solid #ef4444!important;overflow:hidden!important;
+}
+#previewEditControls .preview-switch-status{
+  position:absolute!important;top:50%!important;left:42px!important;right:8px!important;
+  transform:translateY(-50%)!important;display:flex!important;align-items:center!important;
+  justify-content:center!important;flex:none!important;width:auto!important;height:auto!important;
+  min-width:0!important;margin:0!important;padding:0!important;border:0!important;
+  border-radius:0!important;background:transparent!important;box-shadow:none!important;
+  color:#fff!important;font:800 15px/1 Arial,sans-serif!important;
+  letter-spacing:.2px!important;user-select:none!important;white-space:nowrap!important;
+}
+#previewEditControls .preview-switch-thumb{
+  position:absolute!important;top:4px!important;left:4px!important;
+  display:flex!important;align-items:center!important;justify-content:center!important;
+  width:34px!important;height:34px!important;flex:0 0 34px!important;
+  border-radius:50%!important;background:#fff!important;color:#334155!important;
+  box-shadow:0 1px 4px rgba(0,0,0,.28)!important;z-index:2!important;
+  transition:left .18s ease!important;
+}
+#previewEditControls .preview-switch-thumb .edit-state-icon{
+  display:block!important;width:19px!important;height:19px!important;
+  color:#334155!important;stroke:currentColor!important;
+}
+#previewEditControls .preview-edit-switch.is-on .preview-switch-track{
+  background:#15803d!important;border-color:#22c55e!important;
+}
+#previewEditControls .preview-edit-switch.is-off .preview-switch-track{
+  background:#b91c1c!important;border-color:#ef4444!important;
+}
+#previewEditControls .preview-edit-switch.is-on .preview-switch-thumb{left:auto!important;right:4px!important}
+#previewEditControls .preview-edit-switch.is-on .preview-switch-status{left:8px!important;right:42px!important}
+#previewEditControls .preview-edit-switch.is-off .preview-switch-thumb{left:4px!important}
+#previewEditControls .preview-edit-switch.is-off .preview-switch-status{left:42px!important;right:8px!important}
+#previewEditControls .preview-edit-switch input:focus-visible + .preview-switch-track{
+  outline:3px solid #93c5fd!important;outline-offset:3px!important;
+}
+#previewEditControls .preview-edit-state{
+  position:absolute!important;width:1px!important;height:1px!important;padding:0!important;
+  margin:-1px!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;
+  white-space:nowrap!important;border:0!important;
+}
+@media(max-width:650px){
+  #previewEditControls .preview-edit-switch{width:100%!important;justify-content:space-between!important;gap:8px!important;padding:8px 10px!important}
+  #previewEditControls .preview-edit-title{font-size:14px!important;max-width:calc(100% - 126px)}
+  #previewEditControls .preview-switch-track{width:104px!important;flex-basis:104px!important;height:42px!important}
+  #previewEditControls .preview-switch-thumb{width:32px!important;height:32px!important;flex-basis:32px!important;top:4px!important}
+  #previewEditControls .preview-edit-switch.is-on .preview-switch-thumb{left:auto!important;right:4px!important}
+}
+</style>
 
 
-
-
+<style id="preview-toggle-thumb-track-anchor-v91">
+#previewEditControls .preview-edit-switch .preview-switch-track {
+  position: relative !important;
+  overflow: hidden !important;
+  box-sizing: border-box !important;
+}
+#previewEditControls .preview-edit-switch .preview-switch-thumb {
+  position: absolute !important;
+  top: 50% !important;
+  left: 4px !important;
+  right: auto !important;
+  transform: translateY(-50%) !important;
+  transition: left .18s ease, right .18s ease, transform .18s ease !important;
+}
+#previewEditControls .preview-edit-switch.is-on .preview-switch-thumb {
+  left: auto !important;
+  right: 4px !important;
+  transform: translateY(-50%) !important;
+}
+#previewEditControls .preview-edit-switch.is-off .preview-switch-thumb {
+  left: 4px !important;
+  right: auto !important;
+}
+</style>
 
 
 <style id="v20261208892-multi-set-toolbar-layout">
@@ -2235,6 +2358,9 @@ html.dark .tool-menu-icon,
     justify-content:center;
     align-items:center;
     gap:10px;
+  }
+  #previewEditControls .preview-edit-switch{
+    flex:0 1 auto;
   }
   #previewEditControls #paperSetsOptIn{
     flex:1 1 100%;
@@ -5492,28 +5618,44 @@ CLEANUP:
 - Preserved the language-sensitive placeholder mapping and all application features.
 -->
 
-<script id="v20261223-preview-edit-controller-247">
+<script id="v20261223-preview-edit-controller-248">
 (function(){
  const $=id=>document.getElementById(id);
  const paper=$('paper');
  if(!paper)return;
+ let editOn=true;
  const controlSelector='button,select,input,textarea,a,.swap-control,.inside-swap,.question-picker,.exam-number-box';
- function enablePaperTools(){
-   // Text is edited through the floating toolbar's editor, not browser contenteditable.
-   paper.setAttribute('contenteditable','false');
-   paper.classList.add('preview-content-edit','manual-selection-enabled');
+ function setEditable(on){
+   editOn=!!on;
+   paper.classList.toggle('preview-content-edit',editOn);
+   paper.setAttribute('contenteditable',editOn?'true':'false');
    paper.querySelectorAll(controlSelector).forEach(el=>el.setAttribute('contenteditable','false'));
-   const open=$('openPaperSets'),create=$('createPaperSets'),regen=$('regenerate'),editor=$('paperEditor');
-   if(open){open.disabled=false;open.setAttribute('aria-disabled','false');}
-   if(create)create.disabled=false;
-   if(regen)regen.disabled=false;
-   if(editor)editor.classList.remove('preview-shuffle-locked');
-   document.querySelectorAll('.shuffle-section').forEach(el=>{el.disabled=false;});
-   paper.querySelectorAll('.swap-control button,.inside-swap').forEach(el=>{el.disabled=false;});
+   $('previewEditHint').textContent=editOn
+    ?'Editing is temporary in this preview. Changes are not saved to the Firebase question bank.'
+    :'Paper is locked. Turn ON to edit, replace or shuffle questions.';
+   const fqToolbar=document.getElementById('floatingQuestionToolbar');if(fqToolbar&&!editOn)fqToolbar.style.display='none';
+   const fqMore=document.getElementById('fqMorePanel');if(fqMore&&!editOn)fqMore.style.display='none';
+   $('openPaperSets').disabled=!editOn;
+   $('openPaperSets').setAttribute('aria-disabled',String(!editOn));
+   // When editing is switched OFF, close and hide the More Sets options panel.
+   // Turning editing ON does not reopen it; the user must tap the More Sets button.
+   if(!editOn) $('paperEditor').classList.add('hidden');
+   $('createPaperSets').disabled=!editOn;
+   $('regenerate').disabled=!editOn;
+   $('paperEditor').classList.toggle('preview-shuffle-locked',!editOn);
+   $('manualMaster').classList.toggle('hidden',true);
+   paper.classList.toggle('manual-selection-enabled',editOn);
+   document.querySelectorAll('.shuffle-section').forEach(el=>{el.disabled=!editOn;});
+   paper.querySelectorAll('.swap-control button,.inside-swap').forEach(el=>{el.disabled=!editOn;});
  }
- const observer=new MutationObserver(enablePaperTools);
+ paper.addEventListener('click',e=>{if(!editOn && e.target.closest('.paperq')){e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();}},true);
+ $('openPaperSets').addEventListener('click',e=>{if(!editOn){e.preventDefault();e.stopImmediatePropagation();}});
+ $('createPaperSets').addEventListener('click',e=>{if(!editOn){e.preventDefault();e.stopImmediatePropagation();}});
+ $('regenerate').addEventListener('click',e=>{if(!editOn){e.preventDefault();e.stopImmediatePropagation();}});
+ // A newly rendered paper inherits the current lock/edit state.
+ const observer=new MutationObserver(()=>{if(editOn)paper.querySelectorAll(controlSelector).forEach(el=>el.setAttribute('contenteditable','false'));});
  observer.observe(paper,{childList:true,subtree:true});
- enablePaperTools();
+ setEditable(true);
 })();
 </script>
 
@@ -6070,7 +6212,7 @@ selected Q41 record by its Question Bank heading (R), then use the same existing
 q41FormCategory resolution and embedded PDF rendering. No question selection,
 Firebase, paper layout, or other generator logic changed.
 -->
-<span id="appVersionBadge" aria-label="Version 2026.12.23.247"><span>Version</span><span class="version-number">2026.12.23.247</span></span>
+<span id="appVersionBadge" aria-label="Version 2026.12.23.248"><span>Version</span><span class="version-number">2026.12.23.248</span></span>
 
 <style id="v20261220-216-custom-pattern-layout">
 /* v2026.12.20.216: equal selection columns, centered numeric fields,
@@ -6490,6 +6632,8 @@ body.dark #previewEditControls #previewEditToolbar .preview-action-caption {
   if(bulk)bulk.style.display='none';
   if(moreWrap)moreWrap.style.display='none';
 
+  // Keep the existing edit/lock controller active without displaying its switch.
+  // This enables the three preview actions while preserving their original handlers.
   const hint=document.getElementById('previewEditHint');if(hint)hint.style.display='none';
  }
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',build,{once:true});
