@@ -1,5 +1,5 @@
 <!--
-VERSION 2026.12.23.245
+VERSION 2026.12.23.246
 BASE: User-uploaded Version 2026.12.21.240 (index(20261222-172529).html).
 FIX: Public question publishing now includes the QBM `subheading` field in the
 publicQuestions projection. This preserves Group A / Group B and other subheading
@@ -5572,30 +5572,7 @@ CLEANUP:
 - Preserved the language-sensitive placeholder mapping and all application features.
 -->
 
-<script id="v20261223-preview-edit-controller-245">
-(function(){
- const $=id=>document.getElementById(id);
- const paper=$('paper');
- if(!paper)return;
- const controlSelector='button,select,input,textarea,a,.swap-control,.inside-swap,.question-picker,.exam-number-box';
- function enablePreviewEditing(){
-   paper.classList.add('preview-content-edit');
-   paper.setAttribute('contenteditable','true');
-   paper.querySelectorAll(controlSelector).forEach(el=>el.setAttribute('contenteditable','false'));
-   const open=$('openPaperSets'),create=$('createPaperSets'),regen=$('regenerate'),editor=$('paperEditor');
-   if(open){open.disabled=false;open.setAttribute('aria-disabled','false');}
-   if(create)create.disabled=false;
-   if(regen)regen.disabled=false;
-   if(editor)editor.classList.remove('preview-shuffle-locked');
-   paper.classList.add('manual-selection-enabled');
-   document.querySelectorAll('.shuffle-section').forEach(el=>{el.disabled=false;});
-   paper.querySelectorAll('.swap-control button,.inside-swap').forEach(el=>{el.disabled=false;});
- }
- const observer=new MutationObserver(enablePreviewEditing);
- observer.observe(paper,{childList:true,subtree:true});
- enablePreviewEditing();
-})();
-</script>
+
 
 
 <script id="v20261207045-button-tooltips">
@@ -6150,7 +6127,7 @@ selected Q41 record by its Question Bank heading (R), then use the same existing
 q41FormCategory resolution and embedded PDF rendering. No question selection,
 Firebase, paper layout, or other generator logic changed.
 -->
-<span id="appVersionBadge" aria-label="Version 2026.12.23.245"><span>Version</span><span class="version-number">2026.12.23.245</span></span>
+<span id="appVersionBadge" aria-label="Version 2026.12.23.246"><span>Version</span><span class="version-number">2026.12.23.246</span></span>
 
 <style id="v20261220-216-custom-pattern-layout">
 /* v2026.12.20.216: equal selection columns, centered numeric fields,
@@ -6891,6 +6868,22 @@ body.dark #previewEditControls #previewEditToolbar .preview-action-caption {
 })();
 </script>
 
+<script id="v20261223-preview-cleanup-246">
+(function(){
+ function removeStrayLiteralNewlineText(){
+  const walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);
+  const remove=[];
+  while(walker.nextNode()){
+   const node=walker.currentNode;
+   if(node.nodeValue && /^\\\\n+$/.test(node.nodeValue.trim())) remove.push(node);
+  }
+  remove.forEach(node=>node.parentNode&&node.parentNode.removeChild(node));
+ }
+ if(document.readyState==='loading'){
+  document.addEventListener('DOMContentLoaded',removeStrayLiteralNewlineText,{once:true});
+ }else removeStrayLiteralNewlineText();
+})();
+</script>
 </body></html>
 
 <!-- 2026.12.06.14 | BUG FIX CONFIRMED: Dark-mode Class/Subject selector container now follows dark theme. -->
