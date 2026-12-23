@@ -1,5 +1,5 @@
 <!--
-VERSION 2026.12.22.244
+VERSION 2026.12.23.245
 BASE: User-uploaded Version 2026.12.21.240 (index(20261222-172529).html).
 FIX: Public question publishing now includes the QBM `subheading` field in the
 publicQuestions projection. This preserves Group A / Group B and other subheading
@@ -2249,81 +2249,10 @@ html.dark .tool-menu-icon,
     text-align: center !important;
   }
 }
-#editQuestionPaperState .edit-state-icon {
-  display: inline-block;
-  width: 15px;
-  height: 15px;
-  vertical-align: -3px;
-  margin-left: 3px;
-}
 </style>
 
 
-<style id="v2026120889-integrated-edit-toggle">
-#previewEditControls .preview-edit-switch{
-  display:inline-flex!important;align-items:center!important;gap:14px!important;
-  position:relative!important;padding:8px 10px!important;border-radius:14px!important;
-  background:transparent!important;border:0!important;color:var(--text,#f8fafc)!important;
-  cursor:pointer!important;max-width:100%;transition:none!important;
-}
-#previewEditControls .preview-edit-title{font-weight:750;line-height:1.35}
-#previewEditControls .preview-edit-switch input{
-  position:absolute!important;opacity:0!important;width:1px!important;height:1px!important;
-  pointer-events:none!important;
-}
-#previewEditControls .preview-switch-track{
-  position:relative!important;display:block!important;width:112px!important;height:44px!important;
-  flex:0 0 112px!important;padding:0!important;border-radius:999px!important;
-  box-sizing:border-box!important;transition:background .18s ease!important;
-  background:#b91c1c!important;border:1px solid #ef4444!important;overflow:hidden!important;
-}
-#previewEditControls .preview-switch-status{
-  position:absolute!important;top:50%!important;left:42px!important;right:8px!important;
-  transform:translateY(-50%)!important;display:flex!important;align-items:center!important;
-  justify-content:center!important;flex:none!important;width:auto!important;height:auto!important;
-  min-width:0!important;margin:0!important;padding:0!important;border:0!important;
-  border-radius:0!important;background:transparent!important;box-shadow:none!important;
-  color:#fff!important;font:800 15px/1 Arial,sans-serif!important;
-  letter-spacing:.2px!important;user-select:none!important;white-space:nowrap!important;
-}
-#previewEditControls .preview-switch-thumb{
-  position:absolute!important;top:4px!important;left:4px!important;
-  display:flex!important;align-items:center!important;justify-content:center!important;
-  width:34px!important;height:34px!important;flex:0 0 34px!important;
-  border-radius:50%!important;background:#fff!important;color:#334155!important;
-  box-shadow:0 1px 4px rgba(0,0,0,.28)!important;z-index:2!important;
-  transition:left .18s ease!important;
-}
-#previewEditControls .preview-switch-thumb .edit-state-icon{
-  display:block!important;width:19px!important;height:19px!important;
-  color:#334155!important;stroke:currentColor!important;
-}
-#previewEditControls .preview-edit-switch.is-on .preview-switch-track{
-  background:#15803d!important;border-color:#22c55e!important;
-}
-#previewEditControls .preview-edit-switch.is-off .preview-switch-track{
-  background:#b91c1c!important;border-color:#ef4444!important;
-}
-#previewEditControls .preview-edit-switch.is-on .preview-switch-thumb{left:auto!important;right:4px!important}
-#previewEditControls .preview-edit-switch.is-on .preview-switch-status{left:8px!important;right:42px!important}
-#previewEditControls .preview-edit-switch.is-off .preview-switch-thumb{left:4px!important}
-#previewEditControls .preview-edit-switch.is-off .preview-switch-status{left:42px!important;right:8px!important}
-#previewEditControls .preview-edit-switch input:focus-visible + .preview-switch-track{
-  outline:3px solid #93c5fd!important;outline-offset:3px!important;
-}
-#previewEditControls .preview-edit-state{
-  position:absolute!important;width:1px!important;height:1px!important;padding:0!important;
-  margin:-1px!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;
-  white-space:nowrap!important;border:0!important;
-}
-@media(max-width:650px){
-  #previewEditControls .preview-edit-switch{width:100%!important;justify-content:space-between!important;gap:8px!important;padding:8px 10px!important}
-  #previewEditControls .preview-edit-title{font-size:14px!important;max-width:calc(100% - 126px)}
-  #previewEditControls .preview-switch-track{width:104px!important;flex-basis:104px!important;height:42px!important}
-  #previewEditControls .preview-switch-thumb{width:32px!important;height:32px!important;flex-basis:32px!important;top:4px!important}
-  #previewEditControls .preview-edit-switch.is-on .preview-switch-thumb{left:auto!important;right:4px!important}
-}
-</style>
+
 
 
 <style id="preview-toggle-thumb-track-anchor-v91">
@@ -2955,17 +2884,6 @@ MOBILE NAVIGATION:
 <button id="generate">வினாத்தாளை உருவாக்குக</button><div class="status hidden" id="genStatus"></div></section>
 <section class="card hidden" id="previewCard"><h2 class="noprint">வினாத்தாள் முன்னோட்டம்</h2>
 <div class="preview-edit-controls noprint" id="previewEditControls">
- <label class="preview-edit-switch is-off" for="editQuestionPaperToggle">
-  <span class="preview-edit-title">Edit Question Paper</span>
-  <input type="checkbox" id="editQuestionPaperToggle" role="switch" aria-label="Edit Question Paper" aria-checked="false">
-  <span class="preview-switch-track" aria-hidden="true">
-   <span class="preview-switch-status">OFF</span>
-   <span class="preview-switch-thumb">
-    <svg class="edit-state-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
-   </span>
-  </span>
-  <span class="preview-edit-state" id="editQuestionPaperState" aria-live="polite">OFF; Locked</span>
- </label>
  <div class="set-optin noprint" id="paperSetsOptIn">
  <button type="button" id="openPaperSets">கூடுதல் வினாத்தாள் தொகுப்புகளை உருவாக்குக / Click to Generate More Sets</button>
 </div>
@@ -5491,10 +5409,8 @@ function getParentChildGroup(){
  editPanel.querySelector('[data-fq-save]').onclick=()=>{if(!selectedBody)return;const childFields=document.getElementById('fqParentChildFields');if(childFields.dataset.parentChild==='true'){const group=getParentChildGroup();if(group){const fields=[...childFields.querySelectorAll('textarea')];if(fields[0])writeBodyText(group.parentBody,fields[0].value);group.childBodies.forEach((body,index)=>{const field=fields[index+1];if(field)writeBodyText(body,(field.dataset.prefix||'')+field.value);});}}else{const value=document.getElementById('fqEditText').value;const choices=[...selectedBlock.querySelectorAll('.mcq-option')];const fields=[...document.querySelectorAll('#fqChoiceFields textarea')];writeBodyText(selectedBody,value);fields.forEach((field,index)=>{if(choices[index])choices[index].textContent=field.value;});}editPanel.style.display='none';fitPaperColumnLayouts();};
  paper.addEventListener('click',e=>{
   const previewCard=document.getElementById('previewCard');
-  const editToggle=document.getElementById('editQuestionPaperToggle');
   const previewIsVisible=!!previewCard&&!previewCard.classList.contains('hidden');
-  const editModeIsOn=!!editToggle&&editToggle.checked;
-  if(!previewIsVisible||!editModeIsOn){closeMore();closeToolbar();return;}
+  if(!previewIsVisible){closeMore();closeToolbar();return;}
   // A click directly on an inline child lock/swap control must also select
   // that exact row for the floating toolbar. Previously this early-return left
   // the previously selected parent poem active, so toolbar Swap/Choose acted on
@@ -5548,13 +5464,9 @@ function getParentChildGroup(){
  observer.observe(paper,{childList:true,subtree:true});
  const previewCard=document.getElementById('previewCard');
  const visibilityObserver=new MutationObserver(()=>{
-  const toggle=document.getElementById('editQuestionPaperToggle');
-  if(previewCard.classList.contains('hidden')||!toggle||!toggle.checked){closeMore();closeToolbar();}
+  if(previewCard.classList.contains('hidden')){closeMore();closeToolbar();}
  });
  visibilityObserver.observe(previewCard,{attributes:true,attributeFilter:['class']});
- document.getElementById('editQuestionPaperToggle')?.addEventListener('change',e=>{
-  if(!e.target.checked){closeMore();closeToolbar();}
- });
  // Initial state: no question-editing toolbar is shown on the homepage.
  closeMore();closeToolbar();
 })();
@@ -5660,48 +5572,28 @@ CLEANUP:
 - Preserved the language-sensitive placeholder mapping and all application features.
 -->
 
-<script id="v2026120627-preview-edit-controller">
+<script id="v20261223-preview-edit-controller-245">
 (function(){
  const $=id=>document.getElementById(id);
- const toggle=$('editQuestionPaperToggle'), paper=$('paper');
- if(!toggle||!paper)return;
- let editOn=false;
+ const paper=$('paper');
+ if(!paper)return;
  const controlSelector='button,select,input,textarea,a,.swap-control,.inside-swap,.question-picker,.exam-number-box';
- function setEditable(on){
-   editOn=!!on;
-   toggle.checked=editOn;
-   toggle.setAttribute('aria-checked',String(editOn));
-   paper.classList.toggle('preview-content-edit',editOn);
-   paper.setAttribute('contenteditable',editOn?'true':'false');
+ function enablePreviewEditing(){
+   paper.classList.add('preview-content-edit');
+   paper.setAttribute('contenteditable','true');
    paper.querySelectorAll(controlSelector).forEach(el=>el.setAttribute('contenteditable','false'));
-   $('editQuestionPaperState').textContent=editOn?'ON · Editing enabled':'OFF · Locked';
-   $('previewEditHint').textContent=editOn
-    ?'Editing is temporary in this preview. Changes are not saved to the Firebase question bank.'
-    :'Paper is locked. Turn ON to edit, replace or shuffle questions.';
-   const fqToolbar=document.getElementById('floatingQuestionToolbar');if(fqToolbar&&!editOn)fqToolbar.style.display='none';
-   const fqMore=document.getElementById('fqMorePanel');if(fqMore&&!editOn)fqMore.style.display='none';
-   $('openPaperSets').disabled=!editOn;
-   $('openPaperSets').setAttribute('aria-disabled',String(!editOn));
-   // When editing is switched OFF, close and hide the More Sets options panel.
-   // Turning editing ON does not reopen it; the user must tap the More Sets button.
-   if(!editOn) $('paperEditor').classList.add('hidden');
-   $('createPaperSets').disabled=!editOn;
-   $('regenerate').disabled=!editOn;
-   $('paperEditor').classList.toggle('preview-shuffle-locked',!editOn);
-   $('manualMaster').classList.toggle('hidden',true);
-   paper.classList.toggle('manual-selection-enabled',editOn);
-   document.querySelectorAll('.shuffle-section').forEach(el=>{el.disabled=!editOn;});
-   paper.querySelectorAll('.swap-control button,.inside-swap').forEach(el=>{el.disabled=!editOn;});
+   const open=$('openPaperSets'),create=$('createPaperSets'),regen=$('regenerate'),editor=$('paperEditor');
+   if(open){open.disabled=false;open.setAttribute('aria-disabled','false');}
+   if(create)create.disabled=false;
+   if(regen)regen.disabled=false;
+   if(editor)editor.classList.remove('preview-shuffle-locked');
+   paper.classList.add('manual-selection-enabled');
+   document.querySelectorAll('.shuffle-section').forEach(el=>{el.disabled=false;});
+   paper.querySelectorAll('.swap-control button,.inside-swap').forEach(el=>{el.disabled=false;});
  }
- toggle.addEventListener('change',()=>setEditable(toggle.checked));
- paper.addEventListener('click',e=>{if(!editOn && e.target.closest('.paperq')){e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();}},true);
- $('openPaperSets').addEventListener('click',e=>{if(!editOn){e.preventDefault();e.stopImmediatePropagation();}});
- $('createPaperSets').addEventListener('click',e=>{if(!editOn){e.preventDefault();e.stopImmediatePropagation();}});
- $('regenerate').addEventListener('click',e=>{if(!editOn){e.preventDefault();e.stopImmediatePropagation();}});
- // A newly rendered paper inherits the current lock/edit state.
- const observer=new MutationObserver(()=>{if(editOn)paper.querySelectorAll(controlSelector).forEach(el=>el.setAttribute('contenteditable','false'));});
+ const observer=new MutationObserver(enablePreviewEditing);
  observer.observe(paper,{childList:true,subtree:true});
- setEditable(false);
+ enablePreviewEditing();
 })();
 </script>
 
@@ -6161,41 +6053,7 @@ body.dark #filterMasterBar {
 </script>
 
 
-<script id="v86-preview-edit-control-language">
-function updatePreviewEditControlLanguage(){
-  const lang = document.documentElement.lang === 'en' ? 'en' : 'ta';
-  const title = document.querySelector('#previewEditControls .preview-edit-title');
-  const switchLabel = document.querySelector('#previewEditControls .preview-edit-switch');
-  const toggle = document.getElementById('editQuestionPaperToggle');
-  const state = document.getElementById('editQuestionPaperState');
-  const regenerate = document.getElementById('regenerate');
 
-  if(title) title.textContent = lang === 'ta' ? 'வினாத்தாளைச் சீரமைக்க' : 'Edit Question Paper';
-  if(toggle && state){
-    const unlocked = !!toggle.checked;
-    if(switchLabel){
-      switchLabel.classList.toggle('is-on', unlocked);
-      switchLabel.classList.toggle('is-off', !unlocked);
-    }
-    const status = switchLabel?.querySelector('.preview-switch-status');
-    const thumb = switchLabel?.querySelector('.preview-switch-thumb');
-    if(status) status.textContent = unlocked ? 'ON' : 'OFF';
-    if(thumb) thumb.innerHTML = unlocked
-      ? '<svg class="edit-state-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 9.5-2"/></svg>'
-      : '<svg class="edit-state-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>';
-    state.textContent = lang === 'ta'
-      ? (unlocked ? 'இயக்கப்பட்டது; திறக்கப்பட்டுள்ளது' : 'நிறுத்தப்பட்டது; பூட்டப்பட்டுள்ளது')
-      : (unlocked ? 'ON; Unlocked' : 'OFF; Locked');
-    state.setAttribute('aria-label', state.textContent);
-    if(toggle) toggle.setAttribute('aria-label', lang === 'ta' ? 'வினாத்தாளைச் சீரமைக்க' : 'Edit Question Paper');
-  }
-  if(regenerate) regenerate.textContent = lang === 'ta' ? 'மீண்டும் உருவாக்கு' : 'Regenerate';
-}
-document.addEventListener('DOMContentLoaded', updatePreviewEditControlLanguage);
-document.addEventListener('change', function(event){
-  if(event.target && event.target.id === 'editQuestionPaperToggle') updatePreviewEditControlLanguage();
-});
-</script>
 
 
 <!-- VERSION 2026.12.08.87
@@ -6292,7 +6150,7 @@ selected Q41 record by its Question Bank heading (R), then use the same existing
 q41FormCategory resolution and embedded PDF rendering. No question selection,
 Firebase, paper layout, or other generator logic changed.
 -->
-<span id="appVersionBadge" aria-label="Version 2026.12.22.244"><span>Version</span><span class="version-number">2026.12.22.244</span></span>
+<span id="appVersionBadge" aria-label="Version 2026.12.23.245"><span>Version</span><span class="version-number">2026.12.23.245</span></span>
 
 <style id="v20261220-216-custom-pattern-layout">
 /* v2026.12.20.216: equal selection columns, centered numeric fields,
@@ -6658,8 +6516,7 @@ body.dark #customQuestionFilters .multi-filter-option:has(input[type="checkbox"]
 body.dark #previewEditControls #previewEditToolbar .preview-action-caption {
   color:#e6edf7;
 }
-#previewEditControls .preview-edit-switch,
-#previewEditControls #editQuestionPaperState,
+
 #previewEditControls #previewEditHint,
 #previewEditControls #teacherPaperCount,
 #previewEditControls #teacherBulkPanel label,
@@ -6684,8 +6541,6 @@ body.dark #previewEditControls #previewEditToolbar .preview-action-caption {
 (function(){
  function build(){
   const controls=document.getElementById('previewEditControls');
-  const editToggle=document.getElementById('editQuestionPaperToggle');
-  const editLabel=controls?.querySelector('.preview-edit-switch');
   const bulk=document.getElementById('teacherBulkPanel');
   const bulkButton=document.getElementById('generateTeacherPapers');
   const moreButton=document.getElementById('openPaperSets');
@@ -6712,17 +6567,10 @@ body.dark #previewEditControls #previewEditToolbar .preview-action-caption {
    card.append(item.button,caption);toolbar.append(card);
   });
   // Move the existing buttons (not clones) so their original handlers remain intact.
-  controls.insertBefore(toolbar,editLabel||controls.firstChild);
-  if(editLabel)editLabel.style.display='none';
+  controls.insertBefore(toolbar,controls.firstChild);
   if(bulk)bulk.style.display='none';
   if(moreWrap)moreWrap.style.display='none';
 
-  // Keep the existing edit/lock controller active without displaying its switch.
-  // This enables the three preview actions while preserving their original handlers.
-  if(editToggle && !editToggle.checked){
-   editToggle.checked=true;
-   editToggle.dispatchEvent(new Event('change',{bubbles:true}));
-  }
   const hint=document.getElementById('previewEditHint');if(hint)hint.style.display='none';
  }
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',build,{once:true});
