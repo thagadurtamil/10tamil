@@ -1,5 +1,5 @@
 <!--
-VERSION 2026.12.23.246
+VERSION 2026.12.23.247
 BASE: User-uploaded Version 2026.12.21.240 (index(20261222-172529).html).
 FIX: Public question publishing now includes the QBM `subheading` field in the
 publicQuestions projection. This preserves Group A / Group B and other subheading
@@ -1137,14 +1137,7 @@ body.dark #setupCard .app-selection-grid select option { color:#f9fafb; backgrou
 #filterHeadingList .multi-filter-option{align-items:flex-start}
 #filterHeadingList .multi-filter-option span{line-height:1.45}
 
-<style id="preview-toggle-on-thumb-anchor-fix">
-@media (max-width: 650px) {
-  #previewEditControls .preview-edit-switch.is-on .preview-switch-thumb {
-    left: auto !important;
-    right: 4px !important;
-  }
-}
-</style>
+
 </style><style>
 
 /* Adaptive Q24-Q28 layout: two columns only when every child fits on one line. */
@@ -1477,34 +1470,7 @@ body.dark #setupCard .app-selection-grid select option {
 </style>
 
 
-<style id="v2026120627-preview-edit-css">
-.preview-edit-controls{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:12px 14px;margin:10px 0;border:1px solid var(--border,#cbd5e1);border-radius:12px;background:var(--card-bg,#f8fafc)}
-.preview-edit-switch{display:inline-flex;align-items:center;gap:10px;cursor:pointer;position:relative;padding:8px 12px;border-radius:999px;background:#b91c1c;color:#fff;border:1px solid #ef4444;transition:background .18s,border-color .18s;}
-.preview-edit-title{font-weight:750}
-.preview-edit-state{display:inline-flex;align-items:center;gap:5px;font-size:13px;font-weight:800;padding:0;background:transparent;color:inherit;white-space:nowrap;}
-.preview-edit-switch input{position:absolute;opacity:0;width:1px;height:1px}
-.preview-switch-track{width:42px;height:24px;flex:0 0 42px;border-radius:20px;background:rgba(255,255,255,.30);padding:3px;transition:.18s;display:inline-flex;align-items:center;box-sizing:border-box;}
-.preview-switch-track span{width:18px;height:18px;border-radius:50%;background:#fff;transition:.18s;box-shadow:0 1px 3px #0003}
-.preview-edit-switch.is-on{background:#15803d;border-color:#22c55e;}
-.preview-edit-switch input:checked+.preview-switch-track{background:rgba(255,255,255,.34)}
-.preview-edit-switch input:checked+.preview-switch-track span{transform:translateX(18px)}
-.preview-edit-switch:not(.is-on){background:#b91c1c;border-color:#ef4444;}
-.preview-edit-switch input:focus-visible+.preview-switch-track{outline:3px solid #93c5fd;outline-offset:3px}
-.preview-edit-state .edit-state-icon{display:inline-block;width:17px;height:17px;vertical-align:middle;}
-.preview-edit-hint{font-size:12px;color:var(--muted,#64748b);flex-basis:100%}
-.preview-floating-tools{position:sticky;bottom:12px;z-index:30;display:flex;justify-content:flex-end;margin:8px 0;pointer-events:none}
-.preview-floating-tools button{pointer-events:auto;border:0;border-radius:24px;background:#174a7e;color:white;padding:11px 17px;font-weight:700;box-shadow:0 4px 14px #0003}
-#paper.preview-content-edit{outline:2px dashed #3b82f6;outline-offset:4px}
-#paper.preview-content-edit [contenteditable="true"]{outline:1px dashed #93c5fd;outline-offset:2px;cursor:text}
-#paper [contenteditable="false"]{cursor:default}
-@media(max-width:650px){.preview-edit-controls{align-items:flex-start}.preview-edit-hint{line-height:1.4}.preview-edit-title{font-size:14px}}
 
-@media(max-width:650px){
-  .preview-edit-switch{gap:8px;padding:8px 10px;max-width:100%;}
-  .preview-edit-state{font-size:12px;}
-  .preview-edit-state .edit-state-icon{width:16px;height:16px;}
-}
-</style>
 
 <!-- CHANGELOG 2026.12.06.40
 BASE:
@@ -2095,15 +2061,6 @@ body.dark .preview-edit-controls .preview-edit-state {
   -webkit-text-fill-color:#f8fafc !important;
   border:1px solid #64748b !important;
 }
-body.dark .preview-edit-controls .preview-switch-track {
-  background:#64748b !important;
-}
-body.dark .preview-edit-controls input:checked + .preview-switch-track {
-  background:#16834a !important;
-}
-body.dark .preview-edit-controls .preview-switch-track span {
-  background:#f8fafc !important;
-}
 body.dark .preview-edit-controls .regenerate-near-toggle {
   color:#ffffff !important;
 }
@@ -2238,47 +2195,13 @@ html.dark .tool-menu-icon,
 </style>
 
 
-<style id="v86-preview-edit-control-layout">
-/* Keep the regenerate action centred on mobile without changing desktop layout. */
-@media (max-width: 650px) {
-  #previewEditControls .regenerate-near-toggle {
-    display: flex !important;
-    margin-left: auto !important;
-    margin-right: auto !important;
-    justify-content: center !important;
-    text-align: center !important;
-  }
-}
-</style>
 
 
 
 
 
-<style id="preview-toggle-thumb-track-anchor-v91">
-#previewEditControls .preview-edit-switch .preview-switch-track {
-  position: relative !important;
-  overflow: hidden !important;
-  box-sizing: border-box !important;
-}
-#previewEditControls .preview-edit-switch .preview-switch-thumb {
-  position: absolute !important;
-  top: 50% !important;
-  left: 4px !important;
-  right: auto !important;
-  transform: translateY(-50%) !important;
-  transition: left .18s ease, right .18s ease, transform .18s ease !important;
-}
-#previewEditControls .preview-edit-switch.is-on .preview-switch-thumb {
-  left: auto !important;
-  right: 4px !important;
-  transform: translateY(-50%) !important;
-}
-#previewEditControls .preview-edit-switch.is-off .preview-switch-thumb {
-  left: 4px !important;
-  right: auto !important;
-}
-</style>
+
+
 
 
 <style id="v20261208892-multi-set-toolbar-layout">
@@ -2312,9 +2235,6 @@ html.dark .tool-menu-icon,
     justify-content:center;
     align-items:center;
     gap:10px;
-  }
-  #previewEditControls .preview-edit-switch{
-    flex:0 1 auto;
   }
   #previewEditControls #paperSetsOptIn{
     flex:1 1 100%;
@@ -5572,7 +5492,30 @@ CLEANUP:
 - Preserved the language-sensitive placeholder mapping and all application features.
 -->
 
-
+<script id="v20261223-preview-edit-controller-247">
+(function(){
+ const $=id=>document.getElementById(id);
+ const paper=$('paper');
+ if(!paper)return;
+ const controlSelector='button,select,input,textarea,a,.swap-control,.inside-swap,.question-picker,.exam-number-box';
+ function enablePaperTools(){
+   // Text is edited through the floating toolbar's editor, not browser contenteditable.
+   paper.setAttribute('contenteditable','false');
+   paper.classList.add('preview-content-edit','manual-selection-enabled');
+   paper.querySelectorAll(controlSelector).forEach(el=>el.setAttribute('contenteditable','false'));
+   const open=$('openPaperSets'),create=$('createPaperSets'),regen=$('regenerate'),editor=$('paperEditor');
+   if(open){open.disabled=false;open.setAttribute('aria-disabled','false');}
+   if(create)create.disabled=false;
+   if(regen)regen.disabled=false;
+   if(editor)editor.classList.remove('preview-shuffle-locked');
+   document.querySelectorAll('.shuffle-section').forEach(el=>{el.disabled=false;});
+   paper.querySelectorAll('.swap-control button,.inside-swap').forEach(el=>{el.disabled=false;});
+ }
+ const observer=new MutationObserver(enablePaperTools);
+ observer.observe(paper,{childList:true,subtree:true});
+ enablePaperTools();
+})();
+</script>
 
 
 <script id="v20261207045-button-tooltips">
@@ -6127,7 +6070,7 @@ selected Q41 record by its Question Bank heading (R), then use the same existing
 q41FormCategory resolution and embedded PDF rendering. No question selection,
 Firebase, paper layout, or other generator logic changed.
 -->
-<span id="appVersionBadge" aria-label="Version 2026.12.23.246"><span>Version</span><span class="version-number">2026.12.23.246</span></span>
+<span id="appVersionBadge" aria-label="Version 2026.12.23.247"><span>Version</span><span class="version-number">2026.12.23.247</span></span>
 
 <style id="v20261220-216-custom-pattern-layout">
 /* v2026.12.20.216: equal selection columns, centered numeric fields,
@@ -6493,7 +6436,6 @@ body.dark #customQuestionFilters .multi-filter-option:has(input[type="checkbox"]
 body.dark #previewEditControls #previewEditToolbar .preview-action-caption {
   color:#e6edf7;
 }
-
 #previewEditControls #previewEditHint,
 #previewEditControls #teacherPaperCount,
 #previewEditControls #teacherBulkPanel label,
@@ -6868,22 +6810,6 @@ body.dark #previewEditControls #previewEditToolbar .preview-action-caption {
 })();
 </script>
 
-<script id="v20261223-preview-cleanup-246">
-(function(){
- function removeStrayLiteralNewlineText(){
-  const walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);
-  const remove=[];
-  while(walker.nextNode()){
-   const node=walker.currentNode;
-   if(node.nodeValue && /^\\\\n+$/.test(node.nodeValue.trim())) remove.push(node);
-  }
-  remove.forEach(node=>node.parentNode&&node.parentNode.removeChild(node));
- }
- if(document.readyState==='loading'){
-  document.addEventListener('DOMContentLoaded',removeStrayLiteralNewlineText,{once:true});
- }else removeStrayLiteralNewlineText();
-})();
-</script>
 </body></html>
 
 <!-- 2026.12.06.14 | BUG FIX CONFIRMED: Dark-mode Class/Subject selector container now follows dark theme. -->
@@ -6894,7 +6820,7 @@ body.dark #previewEditControls #previewEditToolbar .preview-action-caption {
 
 <!-- CHANGELOG 2026.12.07.46: Kept button hover tooltips and removed on-page explanatory helper text around paper editing, fixed-position selection, and set generation controls. -->
 
-\n<!-- VERSION 2026.12.20.233:
+<!-- VERSION 2026.12.20.233:
 Q41 FORM ATTACHMENT FIX based on current Version 2026.12.20.232.
 - Embedded all four cleaned Q41 form PDFs directly in the HTML; no separate /forms directory or relative PDF URLs are required.
 - The selected Q41 slot reads q41FormCategory from its actual Firebase record and chooses the matching embedded Form 1–4.
