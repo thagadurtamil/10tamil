@@ -1,5 +1,5 @@
 <!--
-VERSION 2026.12.24.277
+VERSION 2026.12.24.278
 BASE: Approved Version 2026.12.24.253.
 FIX: When Question Paper Mode is set to Custom, Total Questions and Questions to Answer
 fields are cleared for manual entry. Existing 50-mark defaults and 25-mark zero values remain.
@@ -373,7 +373,7 @@ Visible headline version badge: 2026.12.08.96.
   PRESERVED: Home + Hamburger menu, question bank, paper generation, language/theme,
              print/PDF controls, Firebase configuration, and existing functionality.
 -->
-<meta name="generator-version" content="2026.12.24.277">
+<meta name="generator-version" content="2026.12.24.278">
 <!-- CHANGELOG 2026.12.06.17
 BUG FIX — MOBILE HAMBURGER MENU INTERACTION: The dropdown now escapes the horizontally
   scrolling navigation container, is positioned within the visible viewport, and
@@ -4683,7 +4683,7 @@ function clearGeneratedPaper(){
  $('genStatus').classList.add('hidden');
  $('genStatus').classList.remove('error');
 }
-/* VERSION 2026.12.24.277: Custom mode question-count inputs start blank. */
+/* VERSION 2026.12.24.278: Custom mode question-count inputs start blank. */
 $('pattern').addEventListener('change',()=>{
  clearGeneratedPaper();
  const mode=$('pattern').value;
@@ -6353,7 +6353,7 @@ selected Q41 record by its Question Bank heading (R), then use the same existing
 q41FormCategory resolution and embedded PDF rendering. No question selection,
 Firebase, paper layout, or other generator logic changed.
 -->
-<span id="appVersionBadge" aria-label="Version 2026.12.24.277"><span>Version</span><span class="version-number">2026.12.24.277</span></span>
+<span id="appVersionBadge" aria-label="Version 2026.12.24.278"><span>Version</span><span class="version-number">2026.12.24.278</span></span>
 
 <style id="v20261220-216-custom-pattern-layout">
 /* v2026.12.20.216: equal selection columns, centered numeric fields,
@@ -7367,4 +7367,15 @@ Q41 FORM ATTACHMENT FIX based on current Version 2026.12.20.232.
   grid-template-columns:repeat(2,minmax(0,1fr)) !important;
 }
 #paper .paperq .mcq-option { min-width:0; box-sizing:border-box; }
+/* TEMP DEBUG: visibly outline the complete MCQ choices container and each choice cell. */
+#paper .paperq .mcq-options {
+  outline: 2px solid #e11d48 !important;
+  outline-offset: 2px !important;
+  background: rgba(225,29,72,.035) !important;
+}
+#paper .paperq .mcq-option {
+  outline: 1px dashed #2563eb !important;
+  outline-offset: -1px !important;
+  background: rgba(37,99,235,.035) !important;
+}
 </style>
