@@ -1,5 +1,5 @@
 <!--
-VERSION 2026.12.24.259
+VERSION 2026.12.24.260
 BASE: Approved Version 2026.12.24.258.
 FIX: Custom Manual Choose uses the user's approved heading-to-marks mapping:
 A-B=1 mark, C-H=2 marks, I-N=3 marks, O-S=5 marks, T-V=8 marks.
@@ -215,6 +215,7 @@ Visible headline version badge: 2026.12.08.96.
 <!-- VERSION 2026.12.24.257: Universal heading picker labels now show heading code plus full heading name in every mode; subheading labels remain visible. Based on Version 2026.12.24.255. -->
 <!-- VERSION 2026.12.24.258: Custom Manual Choose ignores the active Heading filter at the first level, showing all eligible headings in the current marks band; Lesson and Portion filters remain active. Generation candidate logic unchanged. Based on Version 2026.12.24.257. -->
 <!-- VERSION 2026.12.24.259: Custom Manual Choose always renders the complete ordered marks-band heading list; headings with no eligible replacement questions remain visible and disabled. Based on Version 2026.12.24.258. -->
+<!-- VERSION 2026.12.24.260: In customised Manual Choose, duplicate-blocked records remain visible at level two and are individually disabled; this prevents duplicate checks from disabling an entire heading. Based on Version 2026.12.24.259. -->
 <!-- VERSION 2026.12.10.150: Q24–Q27 grammar parent/child Swap and Choose now use the same parent-preserving targeting as Q12–Q15 and Q29. Parent swaps target the parent; child swaps replace only the selected child. Based on Version 2026.12.10.149. -->
 <!-- VERSION 2026.12.10.151: Q24–Q27 Swap/Choose now expose all headings and child questions in the combined G section; selecting a child from another subheading switches the complete parent-child group. Based on 2026.12.10.150. -->
 <!-- VERSION 2026.12.10.152: Q24–Q27 parent Swap/Choose shows all headings; child Swap/Choose is restricted to children of the currently selected parent heading. Based on 2026.12.10.151. -->
@@ -379,7 +380,7 @@ Visible headline version badge: 2026.12.08.96.
   PRESERVED: Home + Hamburger menu, question bank, paper generation, language/theme,
              print/PDF controls, Firebase configuration, and existing functionality.
 -->
-<meta name="generator-version" content="2026.12.24.259">
+<meta name="generator-version" content="2026.12.24.260">
 <!-- CHANGELOG 2026.12.06.17
 BUG FIX — MOBILE HAMBURGER MENU INTERACTION: The dropdown now escapes the horizontally
   scrolling navigation container, is positioned within the visible viewport, and
@@ -5233,6 +5234,10 @@ window.addEventListener('afterprint',()=>{restorePaperPreviewMode();document.tit
   slot.__manualTargetIndex=index;
   let candidates;
   const blockedParentIds=new Set();
+  // Custom Manual Choose keeps duplicate-blocked records in the chooser so
+  // their heading remains selectable and its question list stays visible.
+  // Individual duplicate questions are disabled at level two instead.
+  const blockedCandidateIds=new Set();
   // Standard 100-mark Q24-Q27 parent Choose must show the complete, stable
   // eligible Heading G list every time. Keep parents already used in another
   // Q24-Q27 position visible but disabled, rather than removing them from the
@@ -5257,7 +5262,11 @@ window.addEventListener('afterprint',()=>{restorePaperPreviewMode();document.tit
       const parent=r.parentId?records.find(x=>String(x.id)===String(r.parentId)):null;
       const conflict=!same && manualSelectionConflicts(r,slot,source);
       if(showCompleteGrammarParentList && conflict)blockedParentIds.add(String(r.id));
-      return isPublicExamEligible(r,parent) && (same || showCompleteGrammarParentList || !conflict);
+      if(isCustom && slot.custom && conflict)blockedCandidateIds.add(String(r.id));
+      // In customised modes, do not remove a whole heading's records merely
+      // because they are already used elsewhere in the paper. Keep them visible
+      // for the second-level list and disable only the conflicting questions.
+      return isPublicExamEligible(r,parent) && (isCustom && slot.custom || same || showCompleteGrammarParentList || !conflict);
     });
   }finally{
     delete slot.__manualTargetIndex;
@@ -5363,7 +5372,7 @@ window.addEventListener('afterprint',()=>{restorePaperPreviewMode();document.tit
       card.querySelectorAll('[data-subgroup]:not(:disabled)').forEach(b=>b.onclick=()=>{chosenSubheading=b.dataset.subgroup;renderList();requestAnimationFrame(focusChooserScroll);});
       return;
     }
-    const rows=list.map(r=>{const id=String(r.id);const active=id===String(current?.id||'');const selectedOther=eitherOrSelectedIds.has(id)&&!active;const usedGrammarParent=blockedParentIds.has(id);const disabled=active||selectedOther||usedGrammarParent;const status=active?(uiLanguage==='en'?'Current':'தற்போதையது'):selectedOther?(uiLanguage==='en'?'Already selected':'ஏற்கனவே தேர்வு செய்யப்பட்டது'):usedGrammarParent?(uiLanguage==='en'?'Already used in another Q24-Q27 position':'மற்றொரு Q24-Q27 வினாவில் ஏற்கனவே பயன்படுத்தப்பட்டது'):'';return `<button type="button" data-question-id="${esc(r.id)}" ${disabled?'disabled':''} aria-disabled="${disabled?'true':'false'}" style="display:block;width:100%;text-align:left;padding:11px 12px;border:1px solid var(--border,#555);border-radius:9px;background:${disabled?'rgba(128,128,128,.12)':'var(--card,#292e38)'};color:inherit;cursor:${disabled?'not-allowed':'pointer'};opacity:${disabled?'.42':'1'};margin-bottom:7px"><b>${esc(r.id)}</b> – ${esc((text(r)||r.notes||'').replace(/\s+/g,' ').slice(0,180))}${status?` <small>(${status})</small>`:''}</button>`;}).join('');
+    const rows=list.map(r=>{const id=String(r.id);const active=id===String(current?.id||'');const selectedOther=eitherOrSelectedIds.has(id)&&!active;const usedGrammarParent=blockedParentIds.has(id);const usedElsewhere=blockedCandidateIds.has(id);const disabled=active||selectedOther||usedGrammarParent||usedElsewhere;const status=active?(uiLanguage==='en'?'Current':'தற்போதையது'):selectedOther?(uiLanguage==='en'?'Already selected':'ஏற்கனவே தேர்வு செய்யப்பட்டது'):usedGrammarParent?(uiLanguage==='en'?'Already used in another Q24-Q27 position':'மற்றொரு Q24-Q27 வினாவில் ஏற்கனவே பயன்படுத்தப்பட்டது'):usedElsewhere?(uiLanguage==='en'?'Already used elsewhere in this paper':'இந்த வினாத்தாளில் ஏற்கனவே பயன்படுத்தப்பட்டது'):'';return `<button type="button" data-question-id="${esc(r.id)}" ${disabled?'disabled':''} aria-disabled="${disabled?'true':'false'}" style="display:block;width:100%;text-align:left;padding:11px 12px;border:1px solid var(--border,#555);border-radius:9px;background:${disabled?'rgba(128,128,128,.12)':'var(--card,#292e38)'};color:inherit;cursor:${disabled?'not-allowed':'pointer'};opacity:${disabled?'.42':'1'};margin-bottom:7px"><b>${esc(r.id)}</b> – ${esc((text(r)||r.notes||'').replace(/\s+/g,' ').slice(0,180))}${status?` <small>(${status})</small>`:''}</button>`;}).join('');
     card.innerHTML=`<div style="padding:15px 16px;border-bottom:1px solid var(--border,#555);display:flex;justify-content:space-between;align-items:center;gap:10px"><div style="display:flex;align-items:center;gap:10px">${showBack?'<button type="button" data-back style="padding:6px 10px">←</button>':''}<b>${esc(title)}</b></div><button type="button" data-close style="padding:6px 10px">✕</button></div><div class="fq-chooser-scroll" tabindex="0" style="padding:12px;overflow:auto;overscroll-behavior:contain;touch-action:pan-y;min-height:0;outline:none">${rows||`<p>${uiLanguage==='en'?'No available alternatives.':'மாற்று வினாக்கள் இல்லை.'}</p>`}</div>`;
     card.querySelector('[data-close]').onclick=close;
     card.querySelector('[data-back]')?.addEventListener('click',()=>{chosenSubheading=null;renderList();});
@@ -6374,7 +6383,7 @@ selected Q41 record by its Question Bank heading (R), then use the same existing
 q41FormCategory resolution and embedded PDF rendering. No question selection,
 Firebase, paper layout, or other generator logic changed.
 -->
-<span id="appVersionBadge" aria-label="Version 2026.12.24.259"><span>Version</span><span class="version-number">2026.12.24.259</span></span>
+<span id="appVersionBadge" aria-label="Version 2026.12.24.260"><span>Version</span><span class="version-number">2026.12.24.260</span></span>
 
 <style id="v20261220-216-custom-pattern-layout">
 /* v2026.12.20.216: equal selection columns, centered numeric fields,
