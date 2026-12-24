@@ -1,9 +1,9 @@
 <!--
-VERSION 2026.12.23.249
-BASE: User-uploaded Version 2026.12.21.240 (index(20261222-172529).html).
-FIX: Public question publishing now includes the QBM `subheading` field in the
-publicQuestions projection. This preserves Group A / Group B and other subheading
-values when questions are published from the teacher question bank.
+VERSION 2026.12.24.250
+BASE: Approved Version 2026.12.23.249.
+FIX: In the Custom Pattern page, the “Confirm pattern and show filters” button
+remains visible after confirmation. Filters still open and remain available;
+pattern invalidation continues to hide the filters until reconfirmed.
 PRESERVED: All existing question generation, parent-child, image, Q41 attachment,
 selection, lock, swap, choose, preview, layout, font, Firebase and print behavior.
 No Firestore records were changed by this source-code update.
@@ -374,7 +374,7 @@ Visible headline version badge: 2026.12.08.96.
   PRESERVED: Home + Hamburger menu, question bank, paper generation, language/theme,
              print/PDF controls, Firebase configuration, and existing functionality.
 -->
-<meta name="generator-version" content="2026.12.12.182">
+<meta name="generator-version" content="2026.12.24.250">
 <!-- CHANGELOG 2026.12.06.17
 BUG FIX — MOBILE HAMBURGER MENU INTERACTION: The dropdown now escapes the horizontally
   scrolling navigation container, is positioned within the visible viewport, and
@@ -4700,7 +4700,7 @@ $('pattern').addEventListener('change',()=>{
  const invalidate=()=>{filters.hidden=true;note.hidden=true;confirm.hidden=false;allocation.hidden=true;};
  confirm.addEventListener('click',()=>{
   if(!customQuestionTotal()){alert(uiLanguage==='en'?'Enter the number of questions in the pattern table first.':'முதலில் வினா தேர்வு அட்டவணையில் வினாக்களின் எண்ணிக்கையை உள்ளிடவும்.');return;}
-  updateCustomSummary();filters.hidden=false;note.hidden=false;confirm.hidden=true;allocation.hidden=true;
+  updateCustomSummary();filters.hidden=false;note.hidden=false;allocation.hidden=true;
   filters.scrollIntoView({behavior:'smooth',block:'nearest'});
  });
  ['customGenerate1','customGenerate2','customGenerate3','customGenerate5','customGenerate8','customMark2','customMark3','customMark5','customMark8'].forEach(id=>document.getElementById(id)?.addEventListener('input',invalidate));
@@ -6292,7 +6292,7 @@ selected Q41 record by its Question Bank heading (R), then use the same existing
 q41FormCategory resolution and embedded PDF rendering. No question selection,
 Firebase, paper layout, or other generator logic changed.
 -->
-<span id="appVersionBadge" aria-label="Version 2026.12.23.249"><span>Version</span><span class="version-number">2026.12.23.249</span></span>
+<span id="appVersionBadge" aria-label="Version 2026.12.24.250"><span>Version</span><span class="version-number">2026.12.24.250</span></span>
 
 <style id="v20261220-216-custom-pattern-layout">
 /* v2026.12.20.216: equal selection columns, centered numeric fields,
