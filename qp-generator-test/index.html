@@ -1,5 +1,5 @@
 <!--
-VERSION 2026.12.24.275
+VERSION 2026.12.24.276
 BASE: Approved Version 2026.12.24.253.
 FIX: When Question Paper Mode is set to Custom, Total Questions and Questions to Answer
 fields are cleared for manual entry. Existing 50-mark defaults and 25-mark zero values remain.
@@ -373,7 +373,7 @@ Visible headline version badge: 2026.12.08.96.
   PRESERVED: Home + Hamburger menu, question bank, paper generation, language/theme,
              print/PDF controls, Firebase configuration, and existing functionality.
 -->
-<meta name="generator-version" content="2026.12.24.275">
+<meta name="generator-version" content="2026.12.24.276">
 <!-- CHANGELOG 2026.12.06.17
 BUG FIX — MOBILE HAMBURGER MENU INTERACTION: The dropdown now escapes the horizontally
   scrolling navigation container, is positioned within the visible viewport, and
@@ -4148,8 +4148,11 @@ function fitMcqOptionLayouts(){
       const fontSize=parseFloat(style.fontSize)||16;
       const lineHeight=style.lineHeight==='normal'?fontSize*1.4:(parseFloat(style.lineHeight)||fontSize*1.4);
       const renderedLines=Math.max(1,Math.round(option.getBoundingClientRect().height/lineHeight));
-      // More than two wrapped lines in a half-width column is not a clear fit.
-      return renderedLines>2 || option.scrollWidth>option.clientWidth+2;
+      // Two wrapped lines are acceptable in a half-width column.
+      // Do not use scrollWidth here: it reports the unwrapped text's intrinsic
+      // width even when the browser has wrapped it correctly inside the cell.
+      // Switch to one column only when a choice needs more than two lines.
+      return renderedLines>2;
     });
     if(needsSingleColumn)group.classList.add('mcq-single-column');
   });
@@ -4656,7 +4659,7 @@ function clearGeneratedPaper(){
  $('genStatus').classList.add('hidden');
  $('genStatus').classList.remove('error');
 }
-/* VERSION 2026.12.24.275: Custom mode question-count inputs start blank. */
+/* VERSION 2026.12.24.276: Custom mode question-count inputs start blank. */
 $('pattern').addEventListener('change',()=>{
  clearGeneratedPaper();
  const mode=$('pattern').value;
@@ -6326,7 +6329,7 @@ selected Q41 record by its Question Bank heading (R), then use the same existing
 q41FormCategory resolution and embedded PDF rendering. No question selection,
 Firebase, paper layout, or other generator logic changed.
 -->
-<span id="appVersionBadge" aria-label="Version 2026.12.24.275"><span>Version</span><span class="version-number">2026.12.24.275</span></span>
+<span id="appVersionBadge" aria-label="Version 2026.12.24.276"><span>Version</span><span class="version-number">2026.12.24.276</span></span>
 
 <style id="v20261220-216-custom-pattern-layout">
 /* v2026.12.20.216: equal selection columns, centered numeric fields,
