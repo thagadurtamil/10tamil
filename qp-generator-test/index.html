@@ -2847,42 +2847,61 @@ body.dark #setupCard {
 @media(max-width:420px){.allocation-filter-row{grid-template-columns:minmax(0,1fr) 48px!important;gap:6px}.allocation-inline-input{width:48px!important;min-width:48px!important;max-width:48px!important}}
 </style>
 
-<style id="tqpg-preview-fixed-layout-282">
-/* Version 282: Keep the complete Question Paper Preview at a fixed desktop-style
-   layout on phones. Only its viewport scrolls horizontally; paper internals do not reflow. */
+<style id="tqpg-preview-mobile-width-283">
+/* Version 283: Optimise only the on-screen mobile preview width.
+   Desktop keeps its existing 850px paper. Mobile uses the available viewport width;
+   print/PDF rules remain independent and unchanged. */
 #previewFixedViewport.preview-fixed-viewport {
   display:block; width:100%; max-width:100%; min-width:0;
-  overflow-x:auto; overflow-y:visible; -webkit-overflow-scrolling:touch;
-  overscroll-behavior-x:contain;
+  overflow-x:hidden; overflow-y:visible;
 }
-#previewFixedViewport #previewCard { box-sizing:border-box; }
+#previewFixedViewport #previewCard { box-sizing:border-box; width:100%; min-width:0; max-width:100%; }
 @media (max-width:650px) {
+  #previewFixedViewport.preview-fixed-viewport {
+    width:100% !important; max-width:100% !important; min-width:0 !important;
+    padding-left:0 !important; padding-right:0 !important;
+    overflow-x:hidden !important;
+  }
   #previewFixedViewport #previewCard {
-    width:900px !important; min-width:900px !important; max-width:900px !important;
-    margin-left:0 !important; margin-right:0 !important;
+    display:block !important; width:100% !important; min-width:0 !important;
+    max-width:100% !important; margin:0 !important; padding:10px 6px !important;
+    box-sizing:border-box !important;
   }
   #previewFixedViewport #paper.paper {
-    width:850px !important; min-width:850px !important; max-width:850px !important;
-    box-sizing:border-box !important; padding:20px !important; margin:12px auto !important;
+    display:block !important; width:100% !important; min-width:0 !important;
+    max-width:100% !important; box-sizing:border-box !important;
+    padding:12px !important; margin:8px auto !important;
+  }
+  #previewFixedViewport #paper .paperq,
+  #previewFixedViewport #paper .paperq .question-line {
+    width:100% !important; max-width:100% !important; min-width:0 !important;
   }
   #previewFixedViewport #paper .paperq .question-line {
-    grid-template-columns:9mm minmax(0,1fr) !important; column-gap:0 !important;
+    grid-template-columns:8mm minmax(0,1fr) !important; column-gap:1.5mm !important;
   }
-  #previewFixedViewport #paper .paperq .qbody {
-    overflow-wrap:break-word !important; word-break:normal !important;
+  #previewFixedViewport #paper .paperq .qbody,
+  #previewFixedViewport #paper .paperq .mcq-option,
+  #previewFixedViewport #paper .paperq .subquestions-grid > div,
+  #previewFixedViewport #paper .paperq .grammar-subquestions-grid > div {
+    min-width:0 !important; max-width:100% !important;
+    overflow-wrap:anywhere !important; word-break:normal !important;
   }
-  #previewFixedViewport #paper .paper-set-topline { column-gap:8px !important; }
-  #previewFixedViewport #paper .paper-set-name { font-size:12pt !important; }
+  #previewFixedViewport #paper .paperq .mcq-options {
+    max-width:calc(100% - 9.5mm) !important;
+  }
+  #previewFixedViewport #paper .paper-set-topline { column-gap:5px !important; }
+  #previewFixedViewport #paper .paper-set-name { font-size:11pt !important; }
   #previewFixedViewport #paper .paper-set-school,
-  #previewFixedViewport #paper .paper-set-class { font-size:13.5pt !important; }
-  #previewFixedViewport #paper .exam-number-wrap { gap:4px !important; }
-  #previewFixedViewport #paper .exam-number-title { font-size:10pt !important; }
+  #previewFixedViewport #paper .paper-set-class { font-size:12pt !important; }
+  #previewFixedViewport #paper .exam-number-wrap { gap:2px !important; }
+  #previewFixedViewport #paper .exam-number-title { font-size:9pt !important; }
   #previewFixedViewport #paper .exam-number-boxes {
-    grid-template-columns:repeat(7,8mm) !important; grid-template-rows:8mm !important;
+    grid-template-columns:repeat(7,minmax(0,1fr)) !important;
+    grid-template-rows:auto !important;
   }
 }
 </style>
-<!-- VERSION 2026.12.24.282: Based on 275. Question-generation/homepage layout remains responsive. The entire Question Paper Preview section keeps a fixed desktop-style 900px layout on mobile with horizontal scrolling; paper content does not reflow. No generation, question formatting, or PDF/print logic changed. -->
+<!-- VERSION 2026.12.24.283: Based on 282. Mobile-only preview width now fits the available screen and content wraps within the sheet. Desktop preview, homepage/generation controls, question-generation logic, and print/PDF rules are preserved. -->
 </head><!-- CHANGELOG 2026.12.06.18
 BUG FIX — MOBILE MENU TAP:
 The menu is moved temporarily to the document body when opened on mobile,
