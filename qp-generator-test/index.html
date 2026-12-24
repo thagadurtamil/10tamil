@@ -1,5 +1,5 @@
 <!--
-VERSION 2026.12.24.271
+VERSION 2026.12.24.272
 BASE: Approved Version 2026.12.24.253.
 FIX: When Question Paper Mode is set to Custom, Total Questions and Questions to Answer
 fields are cleared for manual entry. Existing 50-mark defaults and 25-mark zero values remain.
@@ -373,7 +373,7 @@ Visible headline version badge: 2026.12.08.96.
   PRESERVED: Home + Hamburger menu, question bank, paper generation, language/theme,
              print/PDF controls, Firebase configuration, and existing functionality.
 -->
-<meta name="generator-version" content="2026.12.24.271">
+<meta name="generator-version" content="2026.12.24.272">
 <!-- CHANGELOG 2026.12.06.17
 BUG FIX — MOBILE HAMBURGER MENU INTERACTION: The dropdown now escapes the horizontally
   scrolling navigation container, is positioned within the visible viewport, and
@@ -3500,30 +3500,7 @@ function isLanguagePlaySlot(slot){
   // custom slot numbers are renumbered from 1 and cannot identify Q24–Q27.
   return !!slot && slot.h==='G' && (slot.custom ? slot.mode==='parent' : slot.n>=24 && slot.n<=27);
 }
-const CUSTOM_MARK_HEADING_CODES={
-  1:['A','B'],
-  2:['C','D','E','F','G','H'],
-  3:['I','J','K','L','M','N'],
-  5:['O','P','Q','R','S'],
-  8:['T','U','V']
-};
-function customHeadingCodesForMark(mark){
-  return CUSTOM_MARK_HEADING_CODES[Number(mark)]||[];
-}
-function isChildManualTarget(slot,index){
-  return (slot.mode==='parent'||slot.mode==='shared') &&
-    index>=0 && !!slot.items[0]?.children?.length;
-}
 function candidateRecords(slot,index=0){
-  // Custom Manual Choose uses the fixed marks-to-heading map, not the
-  // standard question-number heading restrictions. Child targets remain
-  // restricted to siblings from their exact current parent.
-  if(slot.custom && !isChildManualTarget(slot,index)){
-    const allowed=new Set(customHeadingCodesForMark(slot.mark));
-    return customCandidates(slot.mark).filter(r=>
-      allowed.has(String(heading(r)||'').trim().toUpperCase())
-    );
-  }
   // Q24–Q27 and Custom-mode heading G: offer the complete, stable set of
   // eligible parent headings in the combined Language Play section.
   if(isLanguagePlaySlot(slot)){
@@ -4674,7 +4651,7 @@ function clearGeneratedPaper(){
  $('genStatus').classList.add('hidden');
  $('genStatus').classList.remove('error');
 }
-/* VERSION 2026.12.24.271: Custom mode question-count inputs start blank. */
+/* VERSION 2026.12.24.272: Custom mode question-count inputs start blank. */
 $('pattern').addEventListener('change',()=>{
  clearGeneratedPaper();
  const mode=$('pattern').value;
@@ -5227,16 +5204,13 @@ window.addEventListener('afterprint',()=>{restorePaperPreviewMode();document.tit
   // Q24-Q27 position visible but disabled, rather than removing them from the
   // list (which made the available headings appear to change on each tap).
   const showCompleteGrammarParentList=!isCustom && isLanguagePlaySlot(slot) && index===-1;
+  const customChildTarget=!!(isCustom && (slot.mode==='parent'||slot.mode==='shared') && index>=0 && slot.items?.[0]?.children?.length);
+  const customHeadingPicker=!!(isCustom && !customChildTarget && slot.mode!=='visual');
   try{
-    // Custom whole-question Manual Choose must show the complete marks-based
-    // candidate pool. sameHeadingCandidates() narrows this to the currently
-    // selected heading, which caused every other mapped heading to show 0.
-    // Child targets still use sameHeadingCandidates(), preserving exact-parent
-    // sibling replacement; standard papers retain their existing behaviour.
-    const manualPool=(isCustom && !isChildManualTarget(slot,index))
-      ? candidateRecords(slot,index)
+    const baseCandidates=customHeadingPicker
+      ? customCandidates(slot.mark)
       : sameHeadingCandidates(slot,index);
-    candidates=manualPool.filter(r=>{
+    candidates=baseCandidates.filter(r=>{
       const same=String(r.id)===String(current?.id||'');
       const parent=r.parentId?records.find(x=>String(x.id)===String(r.parentId)):null;
       const conflict=!same && manualSelectionConflicts(r,slot,source);
@@ -5291,7 +5265,6 @@ window.addEventListener('afterprint',()=>{restorePaperPreviewMode();document.tit
   visual?.addEventListener('scroll',positionChooser);
   window.addEventListener('resize',positionChooser);
   let chosenSubheading=null;
-  const customHeadingPicker=!!(slot.custom && !isChildManualTarget(slot,index));
   const close=()=>{
     visual?.removeEventListener('resize',positionChooser);
     visual?.removeEventListener('scroll',positionChooser);
@@ -5304,20 +5277,17 @@ window.addEventListener('afterprint',()=>{restorePaperPreviewMode();document.tit
   function renderList(){
     const hasSubheadings=customHeadingPicker || candidates.some(r=>String(r.subheading||'').trim());
     const groups=new Map();
-    if(customHeadingPicker)customHeadingCodesForMark(slot.mark).forEach(code=>groups.set(code,[]));
-    candidates.forEach(r=>{
-      const key=customHeadingPicker
-        ? String(heading(r)||'').trim().toUpperCase()
-        : (String(r.subheading||'').trim()|| (uiLanguage==='en'?'No sub heading':'துணைத்தலைப்பு இல்லை'));
-      if(!groups.has(key))groups.set(key,[]);
-      groups.get(key).push(r);
-    });
+    if(customHeadingPicker){
+      candidates.forEach(r=>{const key=String(heading(r)||'').trim().toUpperCase();if(!key)return;if(!groups.has(key))groups.set(key,[]);groups.get(key).push(r);});
+    }else{
+      candidates.forEach(r=>{const key=String(r.subheading||'').trim()|| (uiLanguage==='en'?'No sub heading':'துணைத்தலைப்பு இல்லை');if(!groups.has(key))groups.set(key,[]);groups.get(key).push(r);});
+    }
     let list=candidates;
     let title=headingName;
     let showBack=false;
-    if(hasSubheadings && chosenSubheading!==null){list=groups.get(chosenSubheading)||[];title=chosenSubheading;showBack=true;}
+    if(hasSubheadings && chosenSubheading!==null){list=groups.get(chosenSubheading)||[];title=customHeadingPicker?`${chosenSubheading} – ${QUESTION_HEADING_NAMES[chosenSubheading]||''}`:chosenSubheading;showBack=true;}
     else if(hasSubheadings){
-      const rows=[...groups.entries()].sort((a,b)=>a[0].localeCompare(b[0],'ta',{numeric:true})).map(([name,items])=>{const displayName=customHeadingPicker?`${name} – ${QUESTION_HEADING_NAMES[name]||''}`:name;return `<button type="button" data-subgroup="${esc(name)}" style="display:flex;justify-content:space-between;align-items:center;text-align:left;padding:12px;border:1px solid var(--border,#555);border-radius:9px;background:var(--card,#292e38);color:inherit;cursor:pointer;gap:12px"><span>${esc(displayName)}</span><small>${items.length} ${uiLanguage==='en'?'questions':'வினாக்கள்'}　›</small></button>`;}).join('');
+      const rows=[...groups.entries()].sort((a,b)=>a[0].localeCompare(b[0],'ta',{numeric:true})).map(([name,items])=>{const label=customHeadingPicker?`${name} – ${QUESTION_HEADING_NAMES[name]||'தலைப்பு பெயர் கிடைக்கவில்லை'}`:name;return `<button type="button" data-subgroup="${esc(name)}" style="display:flex;justify-content:space-between;align-items:center;text-align:left;padding:12px;border:1px solid var(--border,#555);border-radius:9px;background:var(--card,#292e38);color:inherit;cursor:pointer;gap:12px"><span>${esc(label)}</span><small>${items.length} ${uiLanguage==='en'?'questions':'வினாக்கள்'}　›</small></button>`;}).join('');
       card.innerHTML=`<div style="padding:15px 16px;border-bottom:1px solid var(--border,#555);display:flex;justify-content:space-between;align-items:center;gap:10px"><b>${headingName}</b><button type="button" data-close style="padding:6px 10px">✕</button></div><div class="fq-chooser-scroll" tabindex="0" style="padding:12px;display:grid;gap:8px;overflow:auto;overscroll-behavior:contain;touch-action:pan-y;min-height:0;outline:none">${rows||`<p>${uiLanguage==='en'?'No alternatives available.':'மாற்று வினாக்கள் இல்லை.'}</p>`}</div>`;
       card.querySelector('[data-close]').onclick=close;
       card.querySelectorAll('[data-subgroup]').forEach(b=>b.onclick=()=>{chosenSubheading=b.dataset.subgroup;renderList();requestAnimationFrame(focusChooserScroll);});
@@ -6334,7 +6304,7 @@ selected Q41 record by its Question Bank heading (R), then use the same existing
 q41FormCategory resolution and embedded PDF rendering. No question selection,
 Firebase, paper layout, or other generator logic changed.
 -->
-<span id="appVersionBadge" aria-label="Version 2026.12.24.271"><span>Version</span><span class="version-number">2026.12.24.271</span></span>
+<span id="appVersionBadge" aria-label="Version 2026.12.24.272"><span>Version</span><span class="version-number">2026.12.24.272</span></span>
 
 <style id="v20261220-216-custom-pattern-layout">
 /* v2026.12.20.216: equal selection columns, centered numeric fields,
