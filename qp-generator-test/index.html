@@ -1,5 +1,5 @@
 <!--
-VERSION 2026.12.24.276
+VERSION 2026.12.24.277
 BASE: Approved Version 2026.12.24.253.
 FIX: When Question Paper Mode is set to Custom, Total Questions and Questions to Answer
 fields are cleared for manual entry. Existing 50-mark defaults and 25-mark zero values remain.
@@ -373,7 +373,7 @@ Visible headline version badge: 2026.12.08.96.
   PRESERVED: Home + Hamburger menu, question bank, paper generation, language/theme,
              print/PDF controls, Firebase configuration, and existing functionality.
 -->
-<meta name="generator-version" content="2026.12.24.276">
+<meta name="generator-version" content="2026.12.24.277">
 <!-- CHANGELOG 2026.12.06.17
 BUG FIX — MOBILE HAMBURGER MENU INTERACTION: The dropdown now escapes the horizontally
   scrolling navigation container, is positioned within the visible viewport, and
@@ -4136,23 +4136,47 @@ function fitGrammarChildLayouts(){
 }
 function fitPaperColumnLayouts(){fitMcqOptionLayouts();fitGrammarChildLayouts();}
 function fitMcqOptionLayouts(){
-  // Universal MCQ layout: try two columns for every question and every paper
-  // mode. If even one choice becomes too tall/narrow in its half-width cell,
-  // move the complete choice group to one choice per line.
+  // Universal MCQ layout: calculate the real printable width of the options
+  // container, subtract its actual CSS gap, then test each choice at the
+  // resulting half-column width using the same font and line-height as print.
+  // Two rendered lines are allowed; a choice needing more than two lines
+  // moves the complete question's choices to one column.
   document.querySelectorAll('#paper .mcq-options').forEach(group=>{
     group.classList.remove('mcq-single-column');
     const options=[...group.querySelectorAll('.mcq-option')];
     if(options.length<2)return;
+
+    const groupStyle=getComputedStyle(group);
+    const gap=parseFloat(groupStyle.columnGap)||0;
+    const availableWidth=group.getBoundingClientRect().width;
+    const columnWidth=Math.max(0,(availableWidth-gap)/2);
+    if(!columnWidth)return;
+
     const needsSingleColumn=options.some(option=>{
       const style=getComputedStyle(option);
       const fontSize=parseFloat(style.fontSize)||16;
       const lineHeight=style.lineHeight==='normal'?fontSize*1.4:(parseFloat(style.lineHeight)||fontSize*1.4);
-      const renderedLines=Math.max(1,Math.round(option.getBoundingClientRect().height/lineHeight));
-      // Two wrapped lines are acceptable in a half-width column.
-      // Do not use scrollWidth here: it reports the unwrapped text's intrinsic
-      // width even when the browser has wrapped it correctly inside the cell.
-      // Switch to one column only when a choice needs more than two lines.
-      return renderedLines>2;
+
+      // Measure a temporary copy at the exact calculated column width.
+      // This avoids estimating from the mobile viewport or from raw text width.
+      const probe=option.cloneNode(true);
+      probe.style.setProperty('position','fixed','important');
+      probe.style.setProperty('left','-100000px','important');
+      probe.style.setProperty('top','0','important');
+      probe.style.setProperty('visibility','hidden','important');
+      probe.style.setProperty('display','block','important');
+      probe.style.setProperty('box-sizing','border-box','important');
+      probe.style.setProperty('width',columnWidth+'px','important');
+      probe.style.setProperty('min-width','0','important');
+      probe.style.setProperty('max-width','none','important');
+      probe.style.setProperty('white-space','pre-wrap','important');
+      probe.style.setProperty('overflow-wrap','break-word','important');
+      document.body.appendChild(probe);
+      const measuredHeight=probe.getBoundingClientRect().height;
+      probe.remove();
+
+      // Allow up to two actual rendered lines, with a small sub-pixel tolerance.
+      return measuredHeight>(lineHeight*2)+2;
     });
     if(needsSingleColumn)group.classList.add('mcq-single-column');
   });
@@ -4659,7 +4683,7 @@ function clearGeneratedPaper(){
  $('genStatus').classList.add('hidden');
  $('genStatus').classList.remove('error');
 }
-/* VERSION 2026.12.24.276: Custom mode question-count inputs start blank. */
+/* VERSION 2026.12.24.277: Custom mode question-count inputs start blank. */
 $('pattern').addEventListener('change',()=>{
  clearGeneratedPaper();
  const mode=$('pattern').value;
@@ -6329,7 +6353,7 @@ selected Q41 record by its Question Bank heading (R), then use the same existing
 q41FormCategory resolution and embedded PDF rendering. No question selection,
 Firebase, paper layout, or other generator logic changed.
 -->
-<span id="appVersionBadge" aria-label="Version 2026.12.24.276"><span>Version</span><span class="version-number">2026.12.24.276</span></span>
+<span id="appVersionBadge" aria-label="Version 2026.12.24.277"><span>Version</span><span class="version-number">2026.12.24.277</span></span>
 
 <style id="v20261220-216-custom-pattern-layout">
 /* v2026.12.20.216: equal selection columns, centered numeric fields,
