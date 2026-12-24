@@ -2847,8 +2847,8 @@ body.dark #setupCard {
 @media(max-width:420px){.allocation-filter-row{grid-template-columns:minmax(0,1fr) 48px!important;gap:6px}.allocation-inline-input{width:48px!important;min-width:48px!important;max-width:48px!important}}
 </style>
 
-<style id="tqpg-preview-mobile-width-283">
-/* Version 283: Optimise only the on-screen mobile preview width.
+<style id="tqpg-preview-mobile-width-284">
+/* Version 284: Optimise only the on-screen mobile preview width.
    Desktop keeps its existing 850px paper. Mobile uses the available viewport width;
    print/PDF rules remain independent and unchanged. */
 #previewFixedViewport.preview-fixed-viewport {
@@ -2863,7 +2863,9 @@ body.dark #setupCard {
     overflow-x:hidden !important;
   }
   #previewFixedViewport #previewCard {
-    display:block !important; width:100% !important; min-width:0 !important;
+    /* Do not force display:block here: the .hidden class must control
+       the entire preview section until a paper is successfully generated. */
+    width:100% !important; min-width:0 !important;
     max-width:100% !important; margin:0 !important; padding:10px 6px !important;
     box-sizing:border-box !important;
   }
@@ -2901,7 +2903,7 @@ body.dark #setupCard {
   }
 }
 </style>
-<!-- VERSION 2026.12.24.283: Based on 282. Mobile-only preview width now fits the available screen and content wraps within the sheet. Desktop preview, homepage/generation controls, question-generation logic, and print/PDF rules are preserved. -->
+<!-- VERSION 2026.12.24.284: Based on 282. Mobile-only preview width now fits the available screen and content wraps within the sheet. Desktop preview, homepage/generation controls, question-generation logic, and print/PDF rules are preserved. -->
 </head><!-- CHANGELOG 2026.12.06.18
 BUG FIX — MOBILE MENU TAP:
 The menu is moved temporarily to the document body when opened on mobile,
