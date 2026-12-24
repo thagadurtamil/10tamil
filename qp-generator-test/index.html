@@ -1,5 +1,5 @@
 <!--
-VERSION 2026.12.24.255
+VERSION 2026.12.24.256
 BASE: Approved Version 2026.12.24.254.
 FIX: Customised 50-mark, 25-mark and Custom Marks Manual Choose now uses a two-level
 Heading -> Question picker. Eligible headings are drawn from records matching the
@@ -211,6 +211,7 @@ Visible headline version badge: 2026.12.08.96.
 -->
 <!-- VERSION 2026.12.12.174: Heading Q Q40 now recognises QBM recordType="image" entries as individual visual-question candidates, so generated Q40 can select Q-001, Q-002, etc. and render the attached imageData. No QBM IDs or Firebase records changed. Based on working Version 2026.12.12.171. -->
 <!-- VERSION 2026.12.12.171: Q29 passage parent records are now recognised by the shared parent/child generation and Swap/Choose candidate paths. Includes recordType="passage" alongside parent and poem; no Firebase records, IDs, child links, lesson filters, or other question logic changed. Based on uploaded TQPG source index(20261212-001725).html (Version 2026.12.11.170). -->
+<!-- VERSION 2026.12.24.256: Universal heading picker labels now show heading code plus full heading name in every mode; subheading labels remain visible. Based on Version 2026.12.24.255. -->
 <!-- VERSION 2026.12.10.150: Q24–Q27 grammar parent/child Swap and Choose now use the same parent-preserving targeting as Q12–Q15 and Q29. Parent swaps target the parent; child swaps replace only the selected child. Based on Version 2026.12.10.149. -->
 <!-- VERSION 2026.12.10.151: Q24–Q27 Swap/Choose now expose all headings and child questions in the combined G section; selecting a child from another subheading switches the complete parent-child group. Based on 2026.12.10.150. -->
 <!-- VERSION 2026.12.10.152: Q24–Q27 parent Swap/Choose shows all headings; child Swap/Choose is restricted to children of the currently selected parent heading. Based on 2026.12.10.151. -->
@@ -375,7 +376,7 @@ Visible headline version badge: 2026.12.08.96.
   PRESERVED: Home + Hamburger menu, question bank, paper generation, language/theme,
              print/PDF controls, Firebase configuration, and existing functionality.
 -->
-<meta name="generator-version" content="2026.12.24.255">
+<meta name="generator-version" content="2026.12.24.256">
 <!-- CHANGELOG 2026.12.06.17
 BUG FIX — MOBILE HAMBURGER MENU INTERACTION: The dropdown now escapes the horizontally
   scrolling navigation container, is positioned within the visible viewport, and
@@ -4653,7 +4654,7 @@ function clearGeneratedPaper(){
  $('genStatus').classList.add('hidden');
  $('genStatus').classList.remove('error');
 }
-/* VERSION 2026.12.24.255: Custom mode question-count inputs start blank. */
+/* VERSION 2026.12.24.256: Custom mode question-count inputs start blank. */
 $('pattern').addEventListener('change',()=>{
  clearGeneratedPaper();
  const mode=$('pattern').value;
@@ -5294,13 +5295,25 @@ window.addEventListener('afterprint',()=>{restorePaperPreviewMode();document.tit
         : (String(r.subheading||'').trim() || (uiLanguage==='en'?'No sub heading':'துணைத்தலைப்பு இல்லை'));
       if(!groups.has(key))groups.set(key,[]);groups.get(key).push(r);
     });
+    const headingDisplay=(name,items)=>{
+      const first=(items||[])[0];
+      const code=heading(first);
+      const fullName=QUESTION_HEADING_NAMES[code]||'';
+      // Always show the heading code and its full name in heading-selection lists.
+      // Preserve subheading labels (e.g. Group A/B) where the picker groups by them.
+      if(code && fullName){
+        const isCodeLabel=String(name).trim().toUpperCase()===code;
+        return isCodeLabel?`${code} – ${fullName}`:`${code} – ${fullName} · ${name}`;
+      }
+      return String(name);
+    };
     let list=candidates;
     let title=headingName;
     let showBack=false;
-    if(hasSubheadings && chosenSubheading!==null){list=groups.get(chosenSubheading)||[];title=chosenSubheading;showBack=true;}
+    if(hasSubheadings && chosenSubheading!==null){list=groups.get(chosenSubheading)||[];title=headingDisplay(chosenSubheading,list);showBack=true;}
     else if(hasSubheadings){
       const groupLabel=useCustomHeadingLevels?(uiLanguage==='en'?'Select a heading':'தலைப்பைத் தேர்ந்தெடுக்க') : headingName;
-      const rows=[...groups.entries()].sort((a,b)=>a[0].localeCompare(b[0],'ta',{numeric:true})).map(([name,items])=>`<button type="button" data-subgroup="${esc(name)}" style="display:flex;justify-content:space-between;align-items:center;text-align:left;padding:12px;border:1px solid var(--border,#555);border-radius:9px;background:var(--card,#292e38);color:inherit;cursor:pointer;gap:12px"><span>${esc(name)}</span><small>${items.length} ${uiLanguage==='en'?'questions':'வினாக்கள்'}　›</small></button>`).join('');
+      const rows=[...groups.entries()].sort((a,b)=>a[0].localeCompare(b[0],'ta',{numeric:true})).map(([name,items])=>`<button type="button" data-subgroup="${esc(name)}" style="display:flex;justify-content:space-between;align-items:center;text-align:left;padding:12px;border:1px solid var(--border,#555);border-radius:9px;background:var(--card,#292e38);color:inherit;cursor:pointer;gap:12px"><span>${esc(headingDisplay(name,items))}</span><small>${items.length} ${uiLanguage==='en'?'questions':'வினாக்கள்'}　›</small></button>`).join('');
       card.innerHTML=`<div style="padding:15px 16px;border-bottom:1px solid var(--border,#555);display:flex;justify-content:space-between;align-items:center;gap:10px"><b>${groupLabel}</b><button type="button" data-close style="padding:6px 10px">✕</button></div><div class="fq-chooser-scroll" tabindex="0" style="padding:12px;display:grid;gap:8px;overflow:auto;overscroll-behavior:contain;touch-action:pan-y;min-height:0;outline:none">${rows||`<p>${uiLanguage==='en'?'No alternatives available.':'மாற்று வினாக்கள் இல்லை.'}</p>`}</div>`;
       card.querySelector('[data-close]').onclick=close;
       card.querySelectorAll('[data-subgroup]').forEach(b=>b.onclick=()=>{chosenSubheading=b.dataset.subgroup;renderList();requestAnimationFrame(focusChooserScroll);});
@@ -6317,7 +6330,7 @@ selected Q41 record by its Question Bank heading (R), then use the same existing
 q41FormCategory resolution and embedded PDF rendering. No question selection,
 Firebase, paper layout, or other generator logic changed.
 -->
-<span id="appVersionBadge" aria-label="Version 2026.12.24.255"><span>Version</span><span class="version-number">2026.12.24.255</span></span>
+<span id="appVersionBadge" aria-label="Version 2026.12.24.256"><span>Version</span><span class="version-number">2026.12.24.256</span></span>
 
 <style id="v20261220-216-custom-pattern-layout">
 /* v2026.12.20.216: equal selection columns, centered numeric fields,
