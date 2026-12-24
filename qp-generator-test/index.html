@@ -1,11 +1,12 @@
 <!--
-VERSION 2026.12.24.256
-BASE: Approved Version 2026.12.24.254.
-FIX: Customised 50-mark, 25-mark and Custom Marks Manual Choose now uses a two-level
-Heading -> Question picker. Eligible headings are drawn from records matching the
-current slot's marks value and active filters; selecting a heading lists its questions.
-Parent/child child-level choices remain linked to their existing parent to preserve structure.
-PRESERVED: All Version 254 UI, question generation, parent-child, image, Q41 attachment,
+VERSION 2026.12.24.257
+BASE: Approved Version 2026.12.24.257.
+FIX: Custom Manual Choose uses the user's approved heading-to-marks mapping:
+A-B=1 mark, C-H=2 marks, I-N=3 marks, O-S=5 marks, T-V=8 marks.
+Heading eligibility is determined by this mapping, rather than inconsistent per-record
+mark metadata, while active filters and existing parent/child eligibility remain applied.
+The two-level Heading -> Question picker and full heading names are preserved.
+PRESERVED: All Version 256 UI, question generation, parent-child, image, Q41 attachment,
 selection, lock, swap, choose, preview, layout, font, Firebase and print behavior.
 No Firestore records were changed by this source-code update.
 -->
@@ -211,7 +212,7 @@ Visible headline version badge: 2026.12.08.96.
 -->
 <!-- VERSION 2026.12.12.174: Heading Q Q40 now recognises QBM recordType="image" entries as individual visual-question candidates, so generated Q40 can select Q-001, Q-002, etc. and render the attached imageData. No QBM IDs or Firebase records changed. Based on working Version 2026.12.12.171. -->
 <!-- VERSION 2026.12.12.171: Q29 passage parent records are now recognised by the shared parent/child generation and Swap/Choose candidate paths. Includes recordType="passage" alongside parent and poem; no Firebase records, IDs, child links, lesson filters, or other question logic changed. Based on uploaded TQPG source index(20261212-001725).html (Version 2026.12.11.170). -->
-<!-- VERSION 2026.12.24.256: Universal heading picker labels now show heading code plus full heading name in every mode; subheading labels remain visible. Based on Version 2026.12.24.255. -->
+<!-- VERSION 2026.12.24.257: Universal heading picker labels now show heading code plus full heading name in every mode; subheading labels remain visible. Based on Version 2026.12.24.255. -->
 <!-- VERSION 2026.12.10.150: Q24–Q27 grammar parent/child Swap and Choose now use the same parent-preserving targeting as Q12–Q15 and Q29. Parent swaps target the parent; child swaps replace only the selected child. Based on Version 2026.12.10.149. -->
 <!-- VERSION 2026.12.10.151: Q24–Q27 Swap/Choose now expose all headings and child questions in the combined G section; selecting a child from another subheading switches the complete parent-child group. Based on 2026.12.10.150. -->
 <!-- VERSION 2026.12.10.152: Q24–Q27 parent Swap/Choose shows all headings; child Swap/Choose is restricted to children of the currently selected parent heading. Based on 2026.12.10.151. -->
@@ -376,7 +377,7 @@ Visible headline version badge: 2026.12.08.96.
   PRESERVED: Home + Hamburger menu, question bank, paper generation, language/theme,
              print/PDF controls, Firebase configuration, and existing functionality.
 -->
-<meta name="generator-version" content="2026.12.24.256">
+<meta name="generator-version" content="2026.12.24.257">
 <!-- CHANGELOG 2026.12.06.17
 BUG FIX — MOBILE HAMBURGER MENU INTERACTION: The dropdown now escapes the horizontally
   scrolling navigation container, is positioned within the visible viewport, and
@@ -3867,11 +3868,20 @@ function refreshCustomQuestionFilters(){
  configs.forEach(c=>renderMultiFilterList(c.list,c.values,c.old.filter(v=>c.values.includes(v))));
  updateFilterCounts();
 }
+function customHeadingMark(code){
+ const h=String(code||'').trim().toUpperCase();
+ if(['A','B'].includes(h))return 1;
+ if(['C','D','E','F','G','H'].includes(h))return 2;
+ if(['I','J','K','L','M','N'].includes(h))return 3;
+ if(['O','P','Q','R','S'].includes(h))return 5;
+ if(['T','U','V'].includes(h))return 8;
+ return null;
+}
 function customCandidates(mark){
  const chosenHeadings=selectedHeadingFilter(),chosenLessons=selectedLessonFilter(),chosenPortions=selectedPortionFilter(),chosenCategories=[];
  return filteredRecords(records).filter(r=>{
-  if(markValue(r)!==Number(mark) || r.parentId || type(r)==='child') return false;
   const h=String(heading(r)||'').trim().toUpperCase();
+  if(customHeadingMark(h)!==Number(mark) || r.parentId || type(r)==='child') return false;
   const lesson=String(r.lessonNo??'').trim(),portion=String(r.portion??'').trim(),category=String(r.category??'').trim();
   if(chosenHeadings.length&&!chosenHeadings.includes(h))return false;
   if(chosenLessons.length&&!chosenLessons.includes(lesson))return false;
@@ -4654,7 +4664,7 @@ function clearGeneratedPaper(){
  $('genStatus').classList.add('hidden');
  $('genStatus').classList.remove('error');
 }
-/* VERSION 2026.12.24.256: Custom mode question-count inputs start blank. */
+/* VERSION 2026.12.24.257: Custom mode question-count inputs start blank. */
 $('pattern').addEventListener('change',()=>{
  clearGeneratedPaper();
  const mode=$('pattern').value;
@@ -6330,7 +6340,7 @@ selected Q41 record by its Question Bank heading (R), then use the same existing
 q41FormCategory resolution and embedded PDF rendering. No question selection,
 Firebase, paper layout, or other generator logic changed.
 -->
-<span id="appVersionBadge" aria-label="Version 2026.12.24.256"><span>Version</span><span class="version-number">2026.12.24.256</span></span>
+<span id="appVersionBadge" aria-label="Version 2026.12.24.257"><span>Version</span><span class="version-number">2026.12.24.257</span></span>
 
 <style id="v20261220-216-custom-pattern-layout">
 /* v2026.12.20.216: equal selection columns, centered numeric fields,
