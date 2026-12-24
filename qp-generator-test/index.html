@@ -1,10 +1,9 @@
 <!--
-VERSION 2026.12.24.253
-BASE: Approved Version 2026.12.24.250.
-UI FIX: Restyled the custom filter summary row to match the supplied light-theme
-reference: pale outer container, white/blue marks card, outlined filter launchers,
-blue plus signs, and navy Tamil explanation. Responsive layout and dark theme retained.
-PRESERVED: All existing question generation, parent-child, image, Q41 attachment,
+VERSION 2026.12.24.254
+BASE: Approved Version 2026.12.24.253.
+FIX: When Question Paper Mode is set to Custom, Total Questions and Questions to Answer
+fields are cleared for manual entry. Existing 50-mark defaults and 25-mark zero values remain.
+PRESERVED: All Version 253 UI, question generation, parent-child, image, Q41 attachment,
 selection, lock, swap, choose, preview, layout, font, Firebase and print behavior.
 No Firestore records were changed by this source-code update.
 -->
@@ -374,7 +373,7 @@ Visible headline version badge: 2026.12.08.96.
   PRESERVED: Home + Hamburger menu, question bank, paper generation, language/theme,
              print/PDF controls, Firebase configuration, and existing functionality.
 -->
-<meta name="generator-version" content="2026.12.24.253">
+<meta name="generator-version" content="2026.12.24.254">
 <!-- CHANGELOG 2026.12.06.17
 BUG FIX — MOBILE HAMBURGER MENU INTERACTION: The dropdown now escapes the horizontally
   scrolling navigation container, is positioned within the visible viewport, and
@@ -4652,6 +4651,7 @@ function clearGeneratedPaper(){
  $('genStatus').classList.add('hidden');
  $('genStatus').classList.remove('error');
 }
+/* VERSION 2026.12.24.254: Custom mode question-count inputs start blank. */
 $('pattern').addEventListener('change',()=>{
  clearGeneratedPaper();
  const mode=$('pattern').value;
@@ -4663,6 +4663,9 @@ $('pattern').addEventListener('change',()=>{
  }else if(mode==='50'){
   const defaults={1:[8,8],2:[7,5],3:[5,3],5:[4,3],8:[2,1]};
   Object.entries(defaults).forEach(([mark,values])=>{$('customGenerate'+mark).value=values[0];$('customAnswer'+mark).value=values[1];});
+ }else if(mode==='custom'){
+  // Custom mode starts with empty question-count fields for teacher entry.
+  [1,2,3,5,8].forEach(mark=>{$('customGenerate'+mark).value='';$('customAnswer'+mark).value='';});
  }
  $('duration').disabled=(mode==='100');
  syncPositionLockControls();
@@ -6292,7 +6295,7 @@ selected Q41 record by its Question Bank heading (R), then use the same existing
 q41FormCategory resolution and embedded PDF rendering. No question selection,
 Firebase, paper layout, or other generator logic changed.
 -->
-<span id="appVersionBadge" aria-label="Version 2026.12.24.253"><span>Version</span><span class="version-number">2026.12.24.253</span></span>
+<span id="appVersionBadge" aria-label="Version 2026.12.24.254"><span>Version</span><span class="version-number">2026.12.24.254</span></span>
 
 <style id="v20261220-216-custom-pattern-layout">
 /* v2026.12.20.216: equal selection columns, centered numeric fields,
