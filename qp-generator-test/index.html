@@ -1,5 +1,5 @@
 <!--
-VERSION 2026.12.24.251
+VERSION 2026.12.24.252
 BASE: Approved Version 2026.12.24.250.
 UI FIX: Restyled the custom filter summary row to match the supplied light-theme
 reference: pale outer container, white/blue marks card, outlined filter launchers,
@@ -374,7 +374,7 @@ Visible headline version badge: 2026.12.08.96.
   PRESERVED: Home + Hamburger menu, question bank, paper generation, language/theme,
              print/PDF controls, Firebase configuration, and existing functionality.
 -->
-<meta name="generator-version" content="2026.12.24.251">
+<meta name="generator-version" content="2026.12.24.252">
 <!-- CHANGELOG 2026.12.06.17
 BUG FIX — MOBILE HAMBURGER MENU INTERACTION: The dropdown now escapes the horizontally
   scrolling navigation container, is positioned within the visible viewport, and
@@ -6292,7 +6292,7 @@ selected Q41 record by its Question Bank heading (R), then use the same existing
 q41FormCategory resolution and embedded PDF rendering. No question selection,
 Firebase, paper layout, or other generator logic changed.
 -->
-<span id="appVersionBadge" aria-label="Version 2026.12.24.251"><span>Version</span><span class="version-number">2026.12.24.251</span></span>
+<span id="appVersionBadge" aria-label="Version 2026.12.24.252"><span>Version</span><span class="version-number">2026.12.24.252</span></span>
 
 <style id="v20261220-216-custom-pattern-layout">
 /* v2026.12.20.216: equal selection columns, centered numeric fields,
@@ -7045,7 +7045,7 @@ body.dark #previewEditControls #previewEditToolbar .preview-action-caption {
 
 
 <style id="v20261224-251-custom-filter-light-theme">
-/* Version 2026.12.24.251: match the custom filter summary row to the light Question Paper setup theme. */
+/* Version 2026.12.24.252: match the custom filter summary row to the light Question Paper setup theme. */
 #customQuestionFilters {
   display:grid!important;
   grid-template-columns:minmax(290px,1.18fr) minmax(390px,1.55fr) minmax(250px,1.12fr)!important;
@@ -7171,6 +7171,68 @@ body.dark #customQuestionFilters .lesson-allocation-total-value {background:#344
 body.dark #customQuestionFilters .tqpg-filter-launcher {background:#26364b!important;color:#f1f5f9!important;border-color:#668fbd!important}
 body.dark #customQuestionFilters .tqpg-filter-launcher:hover {background:#314763!important}
 body.dark #customQuestionFilters > p.muted {border-color:#526176!important}
+</style>
+
+<style id="v20261224-252-custom-filter-dark-blue-reference">
+/* Version 2026.12.24.252: reproduce the approved dark-mode reference visual exactly in the custom filter summary area. */
+body.dark #customQuestionFilters {
+  background:#1e293b!important;
+  border:1.5px solid #526176!important;
+  border-radius:16px!important;
+  color:#f8fafc!important;
+  box-shadow:none!important;
+}
+body.dark #customQuestionFilters .lesson-allocation-total-card {
+  background:linear-gradient(145deg,#176db8 0%,#1260a8 100%)!important;
+  border:1.5px solid #278bd7!important;
+  border-radius:18px!important;
+  color:#ffffff!important;
+  box-shadow:none!important;
+}
+body.dark #customQuestionFilters .lesson-allocation-total-icon {
+  background:#07528f!important;
+  border:1.5px solid #3195df!important;
+  border-radius:13px!important;
+  color:#ffffff!important;
+}
+body.dark #customQuestionFilters .lesson-allocation-total-copy strong,
+body.dark #customQuestionFilters .lesson-allocation-total-copy small {
+  color:#ffffff!important;
+  opacity:1!important;
+}
+body.dark #customQuestionFilters .lesson-allocation-total-value {
+  background:#07528f!important;
+  border:1.5px solid #3195df!important;
+  border-radius:15px!important;
+  color:#fde047!important;
+  font-weight:800!important;
+}
+body.dark #customQuestionFilters .tqpg-filter-launcher {
+  background:linear-gradient(145deg,#176db8 0%,#1260a8 100%)!important;
+  border:1.5px solid #278bd7!important;
+  border-radius:18px!important;
+  color:#ffffff!important;
+  box-shadow:none!important;
+}
+body.dark #customQuestionFilters .tqpg-filter-launcher:hover,
+body.dark #customQuestionFilters .tqpg-filter-launcher:focus-visible {
+  background:linear-gradient(145deg,#207bc6 0%,#176db8 100%)!important;
+  border-color:#48a5eb!important;
+  color:#ffffff!important;
+}
+body.dark #customQuestionFilters .tqpg-filter-launcher:after {
+  color:#ffffff!important;
+  font-weight:800!important;
+}
+body.dark #customQuestionFilters > p.muted {
+  color:#f8fafc!important;
+  border-color:#526176!important;
+}
+@media(max-width:900px) {
+  body.dark #customQuestionFilters > p.muted {
+    border-top-color:#526176!important;
+  }
+}
 </style>
 
 </body></html>
