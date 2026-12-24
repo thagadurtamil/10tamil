@@ -1,9 +1,9 @@
 <!--
-VERSION 2026.12.24.250
-BASE: Approved Version 2026.12.23.249.
-FIX: In the Custom Pattern page, the “Confirm pattern and show filters” button
-remains visible after confirmation. Filters still open and remain available;
-pattern invalidation continues to hide the filters until reconfirmed.
+VERSION 2026.12.24.251
+BASE: Approved Version 2026.12.24.250.
+UI FIX: Restyled the custom filter summary row to match the supplied light-theme
+reference: pale outer container, white/blue marks card, outlined filter launchers,
+blue plus signs, and navy Tamil explanation. Responsive layout and dark theme retained.
 PRESERVED: All existing question generation, parent-child, image, Q41 attachment,
 selection, lock, swap, choose, preview, layout, font, Firebase and print behavior.
 No Firestore records were changed by this source-code update.
@@ -374,7 +374,7 @@ Visible headline version badge: 2026.12.08.96.
   PRESERVED: Home + Hamburger menu, question bank, paper generation, language/theme,
              print/PDF controls, Firebase configuration, and existing functionality.
 -->
-<meta name="generator-version" content="2026.12.24.250">
+<meta name="generator-version" content="2026.12.24.251">
 <!-- CHANGELOG 2026.12.06.17
 BUG FIX — MOBILE HAMBURGER MENU INTERACTION: The dropdown now escapes the horizontally
   scrolling navigation container, is positioned within the visible viewport, and
@@ -6292,7 +6292,7 @@ selected Q41 record by its Question Bank heading (R), then use the same existing
 q41FormCategory resolution and embedded PDF rendering. No question selection,
 Firebase, paper layout, or other generator logic changed.
 -->
-<span id="appVersionBadge" aria-label="Version 2026.12.24.250"><span>Version</span><span class="version-number">2026.12.24.250</span></span>
+<span id="appVersionBadge" aria-label="Version 2026.12.24.251"><span>Version</span><span class="version-number">2026.12.24.251</span></span>
 
 <style id="v20261220-216-custom-pattern-layout">
 /* v2026.12.20.216: equal selection columns, centered numeric fields,
@@ -7042,6 +7042,136 @@ body.dark #previewEditControls #previewEditToolbar .preview-action-caption {
  else initTqpgFilterPopups();
 })();
 </script>
+
+
+<style id="v20261224-251-custom-filter-light-theme">
+/* Version 2026.12.24.251: match the custom filter summary row to the light Question Paper setup theme. */
+#customQuestionFilters {
+  display:grid!important;
+  grid-template-columns:minmax(290px,1.18fr) minmax(390px,1.55fr) minmax(250px,1.12fr)!important;
+  align-items:center!important;
+  column-gap:14px!important;
+  row-gap:12px!important;
+  padding:16px!important;
+  border:1px solid #d7e2ef!important;
+  border-radius:14px!important;
+  background:#f7faff!important;
+  color:#172b45!important;
+}
+#customQuestionFilters .lesson-allocation-total-card {
+  grid-column:1!important;
+  grid-row:1!important;
+  min-height:112px!important;
+  margin:0!important;
+  padding:14px!important;
+  gap:12px!important;
+  border:1.5px solid #68a9f5!important;
+  border-radius:15px!important;
+  background:linear-gradient(110deg,#ffffff 0%,#f1f7ff 100%)!important;
+  color:#142b49!important;
+  box-shadow:0 2px 8px rgba(40,91,150,.06)!important;
+}
+#customQuestionFilters .lesson-allocation-total-icon {
+  flex-basis:42px!important;height:42px!important;
+  border:1px solid #b8d4f5!important;border-radius:11px!important;
+  background:#e4f0ff!important;color:#2383d5!important;
+}
+#customQuestionFilters .lesson-allocation-total-copy strong {color:#142b49!important;font-size:14px!important}
+#customQuestionFilters .lesson-allocation-total-copy small {color:#64748b!important;opacity:1!important}
+#customQuestionFilters .lesson-allocation-total-value {
+  padding:10px 12px!important;
+  border:1px solid #9bc5fa!important;border-radius:11px!important;
+  background:#dcecff!important;color:#1769c2!important;
+  font-size:18px!important;font-weight:800!important;
+}
+#customQuestionFilters .tqpg-filter-launchers {
+  grid-column:2!important;
+  grid-row:1!important;
+  display:grid!important;
+  grid-template-columns:repeat(4,minmax(0,1fr))!important;
+  align-items:stretch!important;
+  gap:20px!important;
+  width:100%!important;
+  min-width:0!important;
+}
+#customQuestionFilters .tqpg-filter-launcher {
+  position:relative!important;
+  display:flex!important;align-items:center!important;justify-content:center!important;
+  min-width:0!important;min-height:112px!important;
+  padding:12px 8px!important;
+  border:1.5px solid #83b8f4!important;
+  border-radius:15px!important;
+  background:linear-gradient(145deg,#ffffff 0%,#f3f8ff 100%)!important;
+  color:#142b49!important;
+  font-family:inherit!important;font-size:14px!important;font-weight:700!important;
+  line-height:1.4!important;text-align:center!important;
+  box-shadow:0 2px 7px rgba(40,91,150,.05)!important;
+}
+#customQuestionFilters .tqpg-filter-launcher:after {
+  content:'＋'!important;
+  position:absolute!important;right:-18px!important;top:50%!important;
+  transform:translateY(-50%)!important;
+  color:#3698e8!important;font-size:19px!important;font-weight:700!important;
+}
+#customQuestionFilters .tqpg-filter-launcher:last-child:after {content:none!important}
+#customQuestionFilters .tqpg-filter-launcher:hover {
+  background:#eaf4ff!important;border-color:#559be9!important;
+}
+#customQuestionFilters > p.muted {
+  grid-column:3!important;
+  grid-row:1!important;
+  align-self:stretch!important;
+  display:flex!important;align-items:center!important;
+  margin:0!important;padding:4px 0 4px 16px!important;
+  border-left:2px solid #d9e8f8!important;
+  color:#263c58!important;
+  font-size:14px!important;line-height:1.65!important;
+}
+#customQuestionFilters .tqpg-filter-modal {
+  grid-column:auto!important;grid-row:auto!important;
+}
+@media(max-width:900px){
+  #customQuestionFilters {
+    grid-template-columns:minmax(0,1fr)!important;
+    gap:12px!important;
+  }
+  #customQuestionFilters .lesson-allocation-total-card,
+  #customQuestionFilters .tqpg-filter-launchers,
+  #customQuestionFilters > p.muted {
+    grid-column:1!important;grid-row:auto!important;
+  }
+  #customQuestionFilters .lesson-allocation-total-card {min-height:94px!important}
+  #customQuestionFilters .tqpg-filter-launcher {min-height:92px!important}
+  #customQuestionFilters > p.muted {
+    border-left:0!important;border-top:1px solid #d9e8f8!important;
+    padding:10px 0 0!important;
+  }
+}
+@media(max-width:520px){
+  #customQuestionFilters .tqpg-filter-launchers {grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:12px!important}
+  #customQuestionFilters .tqpg-filter-launcher {min-height:76px!important;font-size:13px!important}
+  #customQuestionFilters .tqpg-filter-launcher:after {right:-12px!important;font-size:15px!important}
+  #customQuestionFilters .tqpg-filter-launcher:nth-child(2):after {content:none!important}
+  #customQuestionFilters .lesson-allocation-total-card {gap:8px!important;padding:10px!important}
+  #customQuestionFilters .lesson-allocation-total-copy strong {font-size:12px!important}
+  #customQuestionFilters .lesson-allocation-total-copy small {font-size:10px!important}
+  #customQuestionFilters .lesson-allocation-total-value {font-size:15px!important;padding:8px!important}
+}
+body.dark #customQuestionFilters {
+  background:#1f2937!important;border-color:#526176!important;color:#e5e7eb!important;
+}
+body.dark #customQuestionFilters .lesson-allocation-total-card {
+  background:#26364b!important;border-color:#668fbd!important;color:#f1f5f9!important;
+}
+body.dark #customQuestionFilters .lesson-allocation-total-icon {background:#344b67!important;color:#93c5fd!important;border-color:#668fbd!important}
+body.dark #customQuestionFilters .lesson-allocation-total-copy strong,
+body.dark #customQuestionFilters > p.muted {color:#e5edf8!important}
+body.dark #customQuestionFilters .lesson-allocation-total-copy small {color:#cbd5e1!important}
+body.dark #customQuestionFilters .lesson-allocation-total-value {background:#344b67!important;color:#bfdbfe!important;border-color:#668fbd!important}
+body.dark #customQuestionFilters .tqpg-filter-launcher {background:#26364b!important;color:#f1f5f9!important;border-color:#668fbd!important}
+body.dark #customQuestionFilters .tqpg-filter-launcher:hover {background:#314763!important}
+body.dark #customQuestionFilters > p.muted {border-color:#526176!important}
+</style>
 
 </body></html>
 
