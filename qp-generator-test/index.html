@@ -1,5 +1,5 @@
 <!--
-VERSION 2026.12.24.266
+VERSION 2026.12.24.267
 BASE: Approved Version 2026.12.24.258.
 FIX: Custom Manual Choose uses the user's approved heading-to-marks mapping:
 A-B=1 mark, C-H=2 marks, I-N=3 marks, O-S=5 marks, T-V=8 marks.
@@ -215,7 +215,7 @@ Visible headline version badge: 2026.12.08.96.
 <!-- VERSION 2026.12.24.257: Universal heading picker labels now show heading code plus full heading name in every mode; subheading labels remain visible. Based on Version 2026.12.24.255. -->
 <!-- VERSION 2026.12.24.258: Custom Manual Choose ignores the active Heading filter at the first level, showing all eligible headings in the current marks band; Lesson and Portion filters remain active. Generation candidate logic unchanged. Based on Version 2026.12.24.257. -->
 <!-- VERSION 2026.12.24.259: Custom Manual Choose always renders the complete ordered marks-band heading list; headings with no eligible replacement questions remain visible and disabled. Based on Version 2026.12.24.258. -->
-<!-- VERSION 2026.12.24.266: Manual Choose supports Heading -> Parent -> Child for linked parent-child records; single questions remain selectable at level two. Parent and child relationship is retained when applying a child selection. Based on Version 2026.12.24.260. -->
+<!-- VERSION 2026.12.24.267: Manual Choose supports Heading -> Parent -> Child for linked parent-child records; single questions remain selectable at level two. Parent and child relationship is retained when applying a child selection. Based on Version 2026.12.24.260. -->
 <!-- VERSION 2026.12.24.260: In customised Manual Choose, duplicate-blocked records remain visible at level two and are individually disabled; this prevents duplicate checks from disabling an entire heading. Based on Version 2026.12.24.259. -->
 <!-- VERSION 2026.12.10.150: Q24–Q27 grammar parent/child Swap and Choose now use the same parent-preserving targeting as Q12–Q15 and Q29. Parent swaps target the parent; child swaps replace only the selected child. Based on Version 2026.12.10.149. -->
 <!-- VERSION 2026.12.10.151: Q24–Q27 Swap/Choose now expose all headings and child questions in the combined G section; selecting a child from another subheading switches the complete parent-child group. Based on 2026.12.10.150. -->
@@ -381,7 +381,7 @@ Visible headline version badge: 2026.12.08.96.
   PRESERVED: Home + Hamburger menu, question bank, paper generation, language/theme,
              print/PDF controls, Firebase configuration, and existing functionality.
 -->
-<meta name="generator-version" content="2026.12.24.266">
+<meta name="generator-version" content="2026.12.24.267">
 <!-- CHANGELOG 2026.12.06.17
 BUG FIX — MOBILE HAMBURGER MENU INTERACTION: The dropdown now escapes the horizontally
   scrolling navigation container, is positioned within the visible viewport, and
@@ -5291,7 +5291,14 @@ window.addEventListener('afterprint',()=>{restorePaperPreviewMode();document.tit
     // single records and top-level parent/poem/passage groups in the pool;
     // applySelection() retains the existing replacement/child-link behaviour.
     let manualPool=sameHeadingCandidates(slot,index);
-    if(isCustom && slot.custom){
+    // Whole-question Manual Choose uses the complete marks-based heading
+    // pool. When the clicked target is a child inside a parent/shared group,
+    // do NOT replace its sibling pool with top-level heading candidates:
+    // keep sameHeadingCandidates(), which restricts choices to children of
+    // that exact parent.
+    const isChildTarget=(slot.mode==='parent'||slot.mode==='shared') &&
+      index>=0 && !!slot.items[0]?.children?.length;
+    if(isCustom && slot.custom && !isChildTarget){
       manualPool=customManualCandidates(slot.mark).filter(r=>
         !r.parentId && (
           type(r)==='single' ||
@@ -6428,7 +6435,7 @@ selected Q41 record by its Question Bank heading (R), then use the same existing
 q41FormCategory resolution and embedded PDF rendering. No question selection,
 Firebase, paper layout, or other generator logic changed.
 -->
-<span id="appVersionBadge" aria-label="Version 2026.12.24.266"><span>Version</span><span class="version-number">2026.12.24.266</span></span>
+<span id="appVersionBadge" aria-label="Version 2026.12.24.267"><span>Version</span><span class="version-number">2026.12.24.267</span></span>
 
 <style id="v20261220-216-custom-pattern-layout">
 /* v2026.12.20.216: equal selection columns, centered numeric fields,
