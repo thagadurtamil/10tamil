@@ -1,5 +1,5 @@
 <!--
-VERSION 2026.12.24.275
+VERSION 2026.12.24.282
 BASE: Approved Version 2026.12.24.253.
 FIX: When Question Paper Mode is set to Custom, Total Questions and Questions to Answer
 fields are cleared for manual entry. Existing 50-mark defaults and 25-mark zero values remain.
@@ -373,7 +373,7 @@ Visible headline version badge: 2026.12.08.96.
   PRESERVED: Home + Hamburger menu, question bank, paper generation, language/theme,
              print/PDF controls, Firebase configuration, and existing functionality.
 -->
-<meta name="generator-version" content="2026.12.24.275">
+<meta name="generator-version" content="2026.12.24.282">
 <!-- CHANGELOG 2026.12.06.17
 BUG FIX — MOBILE HAMBURGER MENU INTERACTION: The dropdown now escapes the horizontally
   scrolling navigation container, is positioned within the visible viewport, and
@@ -2846,6 +2846,43 @@ body.dark #setupCard {
 .allocation-inline-total{padding:10px;text-align:right;font-weight:600;border-top:1px solid rgba(148,163,184,.35)}
 @media(max-width:420px){.allocation-filter-row{grid-template-columns:minmax(0,1fr) 48px!important;gap:6px}.allocation-inline-input{width:48px!important;min-width:48px!important;max-width:48px!important}}
 </style>
+
+<style id="tqpg-preview-fixed-layout-282">
+/* Version 282: Keep the complete Question Paper Preview at a fixed desktop-style
+   layout on phones. Only its viewport scrolls horizontally; paper internals do not reflow. */
+#previewFixedViewport.preview-fixed-viewport {
+  display:block; width:100%; max-width:100%; min-width:0;
+  overflow-x:auto; overflow-y:visible; -webkit-overflow-scrolling:touch;
+  overscroll-behavior-x:contain;
+}
+#previewFixedViewport #previewCard { box-sizing:border-box; }
+@media (max-width:650px) {
+  #previewFixedViewport #previewCard {
+    width:900px !important; min-width:900px !important; max-width:900px !important;
+    margin-left:0 !important; margin-right:0 !important;
+  }
+  #previewFixedViewport #paper.paper {
+    width:850px !important; min-width:850px !important; max-width:850px !important;
+    box-sizing:border-box !important; padding:20px !important; margin:12px auto !important;
+  }
+  #previewFixedViewport #paper .paperq .question-line {
+    grid-template-columns:9mm minmax(0,1fr) !important; column-gap:0 !important;
+  }
+  #previewFixedViewport #paper .paperq .qbody {
+    overflow-wrap:break-word !important; word-break:normal !important;
+  }
+  #previewFixedViewport #paper .paper-set-topline { column-gap:8px !important; }
+  #previewFixedViewport #paper .paper-set-name { font-size:12pt !important; }
+  #previewFixedViewport #paper .paper-set-school,
+  #previewFixedViewport #paper .paper-set-class { font-size:13.5pt !important; }
+  #previewFixedViewport #paper .exam-number-wrap { gap:4px !important; }
+  #previewFixedViewport #paper .exam-number-title { font-size:10pt !important; }
+  #previewFixedViewport #paper .exam-number-boxes {
+    grid-template-columns:repeat(7,8mm) !important; grid-template-rows:8mm !important;
+  }
+}
+</style>
+<!-- VERSION 2026.12.24.282: Based on 275. Question-generation/homepage layout remains responsive. The entire Question Paper Preview section keeps a fixed desktop-style 900px layout on mobile with horizontal scrolling; paper content does not reflow. No generation, question formatting, or PDF/print logic changed. -->
 </head><!-- CHANGELOG 2026.12.06.18
 BUG FIX — MOBILE MENU TAP:
 The menu is moved temporarily to the document body when opened on mobile,
@@ -2952,7 +2989,7 @@ MOBILE NAVIGATION:
 </div>
 <p class="muted" id="standardHint">நிலையான முறை: 100 மதிப்பெண்கள் · 3 மணி நேரம் · 45 வினாக்கள். தேர்வு வினாக்கள் ஒவ்வொரு தலைப்பிலிருந்தும் சீரற்ற முறையில் எடுக்கப்படும்.</p>
 <button id="generate">வினாத்தாளை உருவாக்குக</button><div class="status hidden" id="genStatus"></div></section>
-<section class="card hidden" id="previewCard"><h2 class="noprint">வினாத்தாள் முன்னோட்டம்</h2>
+<div id="previewFixedViewport" class="preview-fixed-viewport"><section class="card hidden" id="previewCard"><h2 class="noprint">வினாத்தாள் முன்னோட்டம்</h2>
 <div class="preview-edit-controls noprint" id="previewEditControls">
  <label class="preview-edit-switch is-off" for="editQuestionPaperToggle">
   <span class="preview-edit-title">Edit Question Paper</span>
@@ -2997,7 +3034,7 @@ MOBILE NAVIGATION:
 <button type="button" class="manual-master noprint hidden" id="manualMaster" aria-pressed="false">🔒 பூட்டப்பட்டுள்ளது / Locked — திருத்த Edit அழுத்தவும்</button>
 <div id="paper" class="paper"></div>
 
-<div class="paper-controls noprint" id="paperActions"><div class="paper-action-buttons"><button class="secondary" id="print">அச்சிடு / Print</button></div></div></section>
+<div class="paper-controls noprint" id="paperActions"><div class="paper-action-buttons"><button class="secondary" id="print">அச்சிடு / Print</button></div></div></section></div>
 </main>
 
 
@@ -4656,7 +4693,7 @@ function clearGeneratedPaper(){
  $('genStatus').classList.add('hidden');
  $('genStatus').classList.remove('error');
 }
-/* VERSION 2026.12.24.275: Custom mode question-count inputs start blank. */
+/* VERSION 2026.12.24.282: Custom mode question-count inputs start blank. */
 $('pattern').addEventListener('change',()=>{
  clearGeneratedPaper();
  const mode=$('pattern').value;
@@ -6326,7 +6363,7 @@ selected Q41 record by its Question Bank heading (R), then use the same existing
 q41FormCategory resolution and embedded PDF rendering. No question selection,
 Firebase, paper layout, or other generator logic changed.
 -->
-<span id="appVersionBadge" aria-label="Version 2026.12.24.275"><span>Version</span><span class="version-number">2026.12.24.275</span></span>
+<span id="appVersionBadge" aria-label="Version 2026.12.24.282"><span>Version</span><span class="version-number">2026.12.24.282</span></span>
 
 <style id="v20261220-216-custom-pattern-layout">
 /* v2026.12.20.216: equal selection columns, centered numeric fields,
