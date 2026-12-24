@@ -1,5 +1,5 @@
 <!--
-VERSION 2026.12.24.260
+VERSION 2026.12.24.261
 BASE: Approved Version 2026.12.24.258.
 FIX: Custom Manual Choose uses the user's approved heading-to-marks mapping:
 A-B=1 mark, C-H=2 marks, I-N=3 marks, O-S=5 marks, T-V=8 marks.
@@ -215,6 +215,7 @@ Visible headline version badge: 2026.12.08.96.
 <!-- VERSION 2026.12.24.257: Universal heading picker labels now show heading code plus full heading name in every mode; subheading labels remain visible. Based on Version 2026.12.24.255. -->
 <!-- VERSION 2026.12.24.258: Custom Manual Choose ignores the active Heading filter at the first level, showing all eligible headings in the current marks band; Lesson and Portion filters remain active. Generation candidate logic unchanged. Based on Version 2026.12.24.257. -->
 <!-- VERSION 2026.12.24.259: Custom Manual Choose always renders the complete ordered marks-band heading list; headings with no eligible replacement questions remain visible and disabled. Based on Version 2026.12.24.258. -->
+<!-- VERSION 2026.12.24.261: Manual Choose supports Heading -> Parent -> Child for linked parent-child records; single questions remain selectable at level two. Parent and child relationship is retained when applying a child selection. Based on Version 2026.12.24.260. -->
 <!-- VERSION 2026.12.24.260: In customised Manual Choose, duplicate-blocked records remain visible at level two and are individually disabled; this prevents duplicate checks from disabling an entire heading. Based on Version 2026.12.24.259. -->
 <!-- VERSION 2026.12.10.150: Q24–Q27 grammar parent/child Swap and Choose now use the same parent-preserving targeting as Q12–Q15 and Q29. Parent swaps target the parent; child swaps replace only the selected child. Based on Version 2026.12.10.149. -->
 <!-- VERSION 2026.12.10.151: Q24–Q27 Swap/Choose now expose all headings and child questions in the combined G section; selecting a child from another subheading switches the complete parent-child group. Based on 2026.12.10.150. -->
@@ -380,7 +381,7 @@ Visible headline version badge: 2026.12.08.96.
   PRESERVED: Home + Hamburger menu, question bank, paper generation, language/theme,
              print/PDF controls, Firebase configuration, and existing functionality.
 -->
-<meta name="generator-version" content="2026.12.24.260">
+<meta name="generator-version" content="2026.12.24.261">
 <!-- CHANGELOG 2026.12.06.17
 BUG FIX — MOBILE HAMBURGER MENU INTERACTION: The dropdown now escapes the horizontally
   scrolling navigation container, is positioned within the visible viewport, and
@@ -3642,7 +3643,7 @@ function manualSelectionConflicts(chosen,currentSlot,source){
   }
   return false;
 }
-function applySelection(n,index,id,isCustom=false){
+function applySelection(n,index,id,isCustom=false,selectedChildId=null){
   // Custom papers restart question numbering at 1. Resolve against the
   // originating paper, not whichever slot happens to share the same number.
   const source=isCustom?customSlots:paperSlots;
@@ -3653,6 +3654,45 @@ function applySelection(n,index,id,isCustom=false){
   slot.__manualTargetIndex=index;
   if(manualSelectionConflicts(chosen,slot,source)){
     window.alert(uiLanguage==='en'?'This question already exists in the question paper':'இந்த வினா ஏற்கனவே வினாத்தாளில் உள்ளது');
+    delete slot.__manualTargetIndex;
+    if(isCustom)renderCustomPaper();else renderPaper();
+    return;
+  }
+  // Three-level Manual Choose: heading -> parent -> child. When a child is
+  // chosen, keep its parent and rebuild the required child group around that
+  // explicitly selected child; fill any remaining positions from unused
+  // siblings without breaking the parent-child relationship.
+  if(selectedChildId!==null && selectedChildId!==undefined){
+    const parent=chosen;
+    const childPool=childrenOf(parent);
+    const selectedChild=childPool.find(c=>String(c.id)===String(selectedChildId));
+    if(!selectedChild){
+      delete slot.__manualTargetIndex;
+      window.alert(uiLanguage==='en'?'The selected child question is not linked to this parent.':'தேர்ந்தெடுத்த துணை வினா இந்த மூல வினாவுடன் இணைக்கப்படவில்லை.');
+      if(isCustom)renderCustomPaper();else renderPaper();
+      return;
+    }
+    if(manualSelectionConflicts(selectedChild,slot,source)){
+      delete slot.__manualTargetIndex;
+      window.alert(uiLanguage==='en'?'This child question is already used in the question paper.':'இந்தத் துணை வினா ஏற்கனவே வினாத்தாளில் பயன்படுத்தப்பட்டுள்ளது.');
+      if(isCustom)renderCustomPaper();else renderPaper();
+      return;
+    }
+    let requiredCount=Math.max(1,slot.items?.[0]?.children?.length||1);
+    if(slot.mode==='shared') requiredCount=slot.h==='B'?4:(slot.n===16?2:(isLanguagePlaySlot(slot)?grammarChildCount(parent,2):Math.max(1,slot.items?.[0]?.children?.length||3)));
+    else if(slot.mode==='grammar') requiredCount=2;
+    else if(slot.mode==='parent') requiredCount=Math.max(1,slot.items?.[0]?.children?.length||2);
+    const remaining=shuffle(childPool.filter(c=>String(c.id)!==String(selectedChild.id)&&!manualSelectionConflicts(c,slot,source)));
+    const selectedChildren=[selectedChild,...remaining.slice(0,Math.max(0,requiredCount-1))];
+    if(selectedChildren.length<requiredCount){
+      delete slot.__manualTargetIndex;
+      window.alert(uiLanguage==='en'?'This parent does not have enough unused child questions for this question-paper position.':'இந்த இடத்திற்குத் தேவையான பயன்படுத்தப்படாத துணை வினாக்கள் இந்த மூல வினாவில் போதுமானதாக இல்லை.');
+      if(isCustom)renderCustomPaper();else renderPaper();
+      return;
+    }
+    slot.items=[item(parent,{children:selectedChildren.map(item)})];
+    if(slot.mode!=='shared'&&slot.mode!=='grammar'&&slot.mode!=='parent')slot.mode='parent';
+    slot.used=[parent.id,...selectedChildren.map(c=>c.id)];
     delete slot.__manualTargetIndex;
     if(isCustom)renderCustomPaper();else renderPaper();
     return;
@@ -5316,6 +5356,7 @@ window.addEventListener('afterprint',()=>{restorePaperPreviewMode();document.tit
   visual?.addEventListener('scroll',positionChooser);
   window.addEventListener('resize',positionChooser);
   let chosenSubheading=null;
+  let chosenParentId=null;
   const useCustomHeadingLevels=!!(isCustom && slot.custom);
   const close=()=>{
     visual?.removeEventListener('resize',positionChooser);
@@ -5327,7 +5368,8 @@ window.addEventListener('afterprint',()=>{restorePaperPreviewMode();document.tit
   };
   const headingName=uiLanguage==='en'?'Choose a question':'வினாவைத் தேர்ந்தெடுக்க';
   function renderList(){
-    const hasSubheadings=useCustomHeadingLevels || candidates.some(r=>String(r.subheading||'').trim());
+    const useParentChildLevels=useCustomHeadingLevels || candidates.some(r=>['parent','poem','passage'].includes(type(r)) && childrenOf(r).length>0);
+    const hasSubheadings=useParentChildLevels || candidates.some(r=>String(r.subheading||'').trim());
     const groups=new Map();
     // Custom Manual Choose must always show the complete, ordered heading band
     // for the target marks. Do not derive the first-level list from the remaining
@@ -5337,7 +5379,7 @@ window.addEventListener('afterprint',()=>{restorePaperPreviewMode();document.tit
       customManualHeadingCodes(slot.mark).forEach(code=>groups.set(code,[]));
     }
     candidates.forEach(r=>{
-      const key=useCustomHeadingLevels
+      const key=useParentChildLevels
         ? (String(heading(r)||'').trim().toUpperCase() || (uiLanguage==='en'?'Uncategorised heading':'தலைப்பிடப்படாதவை'))
         : (String(r.subheading||'').trim() || (uiLanguage==='en'?'No sub heading':'துணைத்தலைப்பு இல்லை'));
       if(!groups.has(key))groups.set(key,[]);groups.get(key).push(r);
@@ -5357,6 +5399,40 @@ window.addEventListener('afterprint',()=>{restorePaperPreviewMode();document.tit
     let list=candidates;
     let title=headingName;
     let showBack=false;
+    if(useParentChildLevels && chosenSubheading!==null){
+      const headingRows=groups.get(chosenSubheading)||[];
+      const headingTitle=headingDisplay(chosenSubheading,headingRows);
+      if(chosenParentId!==null){
+        const parent=records.find(r=>String(r.id)===String(chosenParentId));
+        const kids=parent?childrenOf(parent):[];
+        const childRows=kids.map(child=>{
+          const conflict=manualSelectionConflicts(child,slot,source);
+          const active=String(child.id)===String(current?.id||'');
+          const disabled=conflict||active;
+          const status=active?(uiLanguage==='en'?'Current question':'தற்போதைய வினா'):conflict?(uiLanguage==='en'?'Already used in this paper':'ஏற்கனவே பயன்படுத்தப்பட்டது'):'';
+          return `<button type="button" data-child-id="${esc(child.id)}" ${disabled?'disabled aria-disabled="true"':''} style="display:block;width:100%;text-align:left;padding:11px 12px;border:1px solid var(--border,#555);border-radius:9px;background:${disabled?'rgba(128,128,128,.12)':'var(--card,#292e38)'};color:inherit;cursor:${disabled?'not-allowed':'pointer'};opacity:${disabled?'.45':'1'};margin-bottom:7px"><b>${esc(child.id)}</b> – ${esc((text(child)||child.notes||'').replace(/\s+/g,' ').slice(0,220))}${status?` <small>(${status})</small>`:''}</button>`;
+        }).join('');
+        card.innerHTML=`<div style="padding:15px 16px;border-bottom:1px solid var(--border,#555);display:flex;justify-content:space-between;align-items:center;gap:10px"><div style="display:flex;align-items:center;gap:10px"><button type="button" data-back-parent style="padding:6px 10px">←</button><b>${esc(parent?candidateLabel(parent):headingTitle)}</b></div><button type="button" data-close style="padding:6px 10px">✕</button></div><div class="fq-chooser-scroll" tabindex="0" style="padding:12px;overflow:auto;overscroll-behavior:contain;touch-action:pan-y;min-height:0;outline:none">${childRows||`<p>${uiLanguage==='en'?'No linked child questions.':'இணைக்கப்பட்ட துணை வினாக்கள் இல்லை.'}</p>`}</div>`;
+        card.querySelector('[data-close]').onclick=close;
+        card.querySelector('[data-back-parent]').onclick=()=>{chosenParentId=null;renderList();};
+        card.querySelectorAll('[data-child-id]:not(:disabled)').forEach(b=>b.onclick=()=>{const childId=b.dataset.childId;const parentId=chosenParentId;close();applySelection(n,index,parentId,isCustom,childId);});
+        return;
+      }
+      const parentRows=headingRows.map(r=>{
+        const isParent=['parent','poem','passage'].includes(type(r))&&childrenOf(r).length>0;
+        const conflict=blockedCandidateIds.has(String(r.id));
+        const active=String(r.id)===String(current?.id||'');
+        const disabled=conflict||active||(!isParent&&type(r)!=='single');
+        const count=isParent?childrenOf(r).length:0;
+        const label=(text(r)||r.notes||'').replace(/\s+/g,' ').slice(0,180);
+        return `<button type="button" data-parent-id="${esc(r.id)}" data-single-id="${esc(r.id)}" ${disabled?'disabled aria-disabled="true"':''} style="display:block;width:100%;text-align:left;padding:11px 12px;border:1px solid var(--border,#555);border-radius:9px;background:${disabled?'rgba(128,128,128,.12)':'var(--card,#292e38)'};color:inherit;cursor:${disabled?'not-allowed':'pointer'};opacity:${disabled?'.45':'1'};margin-bottom:7px"><b>${esc(r.id)}</b> – ${esc(label)}${isParent?` <small> · ${count} ${uiLanguage==='en'?'child questions':'துணை வினாக்கள்'}　›</small>`:''}${conflict?` <small>(${uiLanguage==='en'?'Already used':'ஏற்கனவே பயன்படுத்தப்பட்டது'})</small>`:''}</button>`;
+      }).join('');
+      card.innerHTML=`<div style="padding:15px 16px;border-bottom:1px solid var(--border,#555);display:flex;justify-content:space-between;align-items:center;gap:10px"><div style="display:flex;align-items:center;gap:10px"><button type="button" data-back-heading style="padding:6px 10px">←</button><b>${esc(headingTitle)}</b></div><button type="button" data-close style="padding:6px 10px">✕</button></div><div class="fq-chooser-scroll" tabindex="0" style="padding:12px;overflow:auto;overscroll-behavior:contain;touch-action:pan-y;min-height:0;outline:none">${parentRows||`<p>${uiLanguage==='en'?'No questions available.':'வினாக்கள் இல்லை.'}</p>`}</div>`;
+      card.querySelector('[data-close]').onclick=close;
+      card.querySelector('[data-back-heading]').onclick=()=>{chosenSubheading=null;renderList();};
+      card.querySelectorAll('[data-parent-id]:not(:disabled)').forEach(b=>b.onclick=()=>{const rec=records.find(r=>String(r.id)===String(b.dataset.parentId));if(rec&&['parent','poem','passage'].includes(type(rec))&&childrenOf(rec).length){chosenParentId=String(rec.id);renderList();}else{const id=b.dataset.singleId;close();applySelection(n,index,id,isCustom);}});
+      return;
+    }
     if(hasSubheadings && chosenSubheading!==null){list=groups.get(chosenSubheading)||[];title=headingDisplay(chosenSubheading,list);showBack=true;}
     else if(hasSubheadings){
       const groupLabel=useCustomHeadingLevels?(uiLanguage==='en'?'Select a heading':'தலைப்பைத் தேர்ந்தெடுக்க') : headingName;
@@ -5369,7 +5445,7 @@ window.addEventListener('afterprint',()=>{restorePaperPreviewMode();document.tit
       }).join('');
       card.innerHTML=`<div style="padding:15px 16px;border-bottom:1px solid var(--border,#555);display:flex;justify-content:space-between;align-items:center;gap:10px"><b>${groupLabel}</b><button type="button" data-close style="padding:6px 10px">✕</button></div><div class="fq-chooser-scroll" tabindex="0" style="padding:12px;display:grid;gap:8px;overflow:auto;overscroll-behavior:contain;touch-action:pan-y;min-height:0;outline:none">${rows||`<p>${uiLanguage==='en'?'No alternatives available.':'மாற்று வினாக்கள் இல்லை.'}</p>`}</div>`;
       card.querySelector('[data-close]').onclick=close;
-      card.querySelectorAll('[data-subgroup]:not(:disabled)').forEach(b=>b.onclick=()=>{chosenSubheading=b.dataset.subgroup;renderList();requestAnimationFrame(focusChooserScroll);});
+      card.querySelectorAll('[data-subgroup]:not(:disabled)').forEach(b=>b.onclick=()=>{chosenSubheading=b.dataset.subgroup;chosenParentId=null;renderList();requestAnimationFrame(focusChooserScroll);});
       return;
     }
     const rows=list.map(r=>{const id=String(r.id);const active=id===String(current?.id||'');const selectedOther=eitherOrSelectedIds.has(id)&&!active;const usedGrammarParent=blockedParentIds.has(id);const usedElsewhere=blockedCandidateIds.has(id);const disabled=active||selectedOther||usedGrammarParent||usedElsewhere;const status=active?(uiLanguage==='en'?'Current':'தற்போதையது'):selectedOther?(uiLanguage==='en'?'Already selected':'ஏற்கனவே தேர்வு செய்யப்பட்டது'):usedGrammarParent?(uiLanguage==='en'?'Already used in another Q24-Q27 position':'மற்றொரு Q24-Q27 வினாவில் ஏற்கனவே பயன்படுத்தப்பட்டது'):usedElsewhere?(uiLanguage==='en'?'Already used elsewhere in this paper':'இந்த வினாத்தாளில் ஏற்கனவே பயன்படுத்தப்பட்டது'):'';return `<button type="button" data-question-id="${esc(r.id)}" ${disabled?'disabled':''} aria-disabled="${disabled?'true':'false'}" style="display:block;width:100%;text-align:left;padding:11px 12px;border:1px solid var(--border,#555);border-radius:9px;background:${disabled?'rgba(128,128,128,.12)':'var(--card,#292e38)'};color:inherit;cursor:${disabled?'not-allowed':'pointer'};opacity:${disabled?'.42':'1'};margin-bottom:7px"><b>${esc(r.id)}</b> – ${esc((text(r)||r.notes||'').replace(/\s+/g,' ').slice(0,180))}${status?` <small>(${status})</small>`:''}</button>`;}).join('');
@@ -6383,7 +6459,7 @@ selected Q41 record by its Question Bank heading (R), then use the same existing
 q41FormCategory resolution and embedded PDF rendering. No question selection,
 Firebase, paper layout, or other generator logic changed.
 -->
-<span id="appVersionBadge" aria-label="Version 2026.12.24.260"><span>Version</span><span class="version-number">2026.12.24.260</span></span>
+<span id="appVersionBadge" aria-label="Version 2026.12.24.261"><span>Version</span><span class="version-number">2026.12.24.261</span></span>
 
 <style id="v20261220-216-custom-pattern-layout">
 /* v2026.12.20.216: equal selection columns, centered numeric fields,
