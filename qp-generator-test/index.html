@@ -1,5 +1,5 @@
 <!--
-VERSION 2026.12.24.262
+VERSION 2026.12.24.266
 BASE: Approved Version 2026.12.24.258.
 FIX: Custom Manual Choose uses the user's approved heading-to-marks mapping:
 A-B=1 mark, C-H=2 marks, I-N=3 marks, O-S=5 marks, T-V=8 marks.
@@ -215,7 +215,7 @@ Visible headline version badge: 2026.12.08.96.
 <!-- VERSION 2026.12.24.257: Universal heading picker labels now show heading code plus full heading name in every mode; subheading labels remain visible. Based on Version 2026.12.24.255. -->
 <!-- VERSION 2026.12.24.258: Custom Manual Choose ignores the active Heading filter at the first level, showing all eligible headings in the current marks band; Lesson and Portion filters remain active. Generation candidate logic unchanged. Based on Version 2026.12.24.257. -->
 <!-- VERSION 2026.12.24.259: Custom Manual Choose always renders the complete ordered marks-band heading list; headings with no eligible replacement questions remain visible and disabled. Based on Version 2026.12.24.258. -->
-<!-- VERSION 2026.12.24.262: Manual Choose supports Heading -> Parent -> Child for linked parent-child records; single questions remain selectable at level two. Parent and child relationship is retained when applying a child selection. Based on Version 2026.12.24.260. -->
+<!-- VERSION 2026.12.24.266: Manual Choose supports Heading -> Parent -> Child for linked parent-child records; single questions remain selectable at level two. Parent and child relationship is retained when applying a child selection. Based on Version 2026.12.24.260. -->
 <!-- VERSION 2026.12.24.260: In customised Manual Choose, duplicate-blocked records remain visible at level two and are individually disabled; this prevents duplicate checks from disabling an entire heading. Based on Version 2026.12.24.259. -->
 <!-- VERSION 2026.12.10.150: Q24–Q27 grammar parent/child Swap and Choose now use the same parent-preserving targeting as Q12–Q15 and Q29. Parent swaps target the parent; child swaps replace only the selected child. Based on Version 2026.12.10.149. -->
 <!-- VERSION 2026.12.10.151: Q24–Q27 Swap/Choose now expose all headings and child questions in the combined G section; selecting a child from another subheading switches the complete parent-child group. Based on 2026.12.10.150. -->
@@ -381,7 +381,7 @@ Visible headline version badge: 2026.12.08.96.
   PRESERVED: Home + Hamburger menu, question bank, paper generation, language/theme,
              print/PDF controls, Firebase configuration, and existing functionality.
 -->
-<meta name="generator-version" content="2026.12.24.262">
+<meta name="generator-version" content="2026.12.24.266">
 <!-- CHANGELOG 2026.12.06.17
 BUG FIX — MOBILE HAMBURGER MENU INTERACTION: The dropdown now escapes the horizontally
   scrolling navigation container, is positioned within the visible viewport, and
@@ -5284,26 +5284,20 @@ window.addEventListener('afterprint',()=>{restorePaperPreviewMode();document.tit
   // list (which made the available headings appear to change on each tap).
   const showCompleteGrammarParentList=!isCustom && isLanguagePlaySlot(slot) && index===-1;
   try{
-    // In customised 50/25/Custom modes, top-level Manual Choose must be
-    // marks-based across all eligible headings, not restricted to slot.h.
-    // Parent-level choices remain parent-only; child-level choices stay linked
-    // to their current parent so the parent/child structure is never broken.
+    // In customised 50/25/Custom modes, Manual Choose must use one shared
+    // marks-based candidate pool for both single-question and parent-question
+    // targets. Filtering by slot.mode here hides headings that contain the
+    // other record type (the reported Edit popup bug). Keep both independent
+    // single records and top-level parent/poem/passage groups in the pool;
+    // applySelection() retains the existing replacement/child-link behaviour.
     let manualPool=sameHeadingCandidates(slot,index);
     if(isCustom && slot.custom){
-      // Keep the two record structures separate in customised Manual Choose.
-      // Parent/child slots must search top-level parent records across the full
-      // marks band, even when the clicked target is a child. Single slots must
-      // search only independent single records, not headings populated by
-      // parent/child records. The three-level picker then resolves parent->child.
-      if(slot.mode==='parent'){
-        manualPool=customManualCandidates(slot.mark).filter(r=>
-          !r.parentId && ['parent','poem','passage'].includes(type(r)) && childrenOf(r).length>0
-        );
-      }else{
-        manualPool=customManualCandidates(slot.mark).filter(r=>
-          !r.parentId && type(r)==='single'
-        );
-      }
+      manualPool=customManualCandidates(slot.mark).filter(r=>
+        !r.parentId && (
+          type(r)==='single' ||
+          (['parent','poem','passage'].includes(type(r)) && childrenOf(r).length>0)
+        )
+      );
     }
     candidates=manualPool.filter(r=>{
       const same=String(r.id)===String(current?.id||'');
@@ -5365,9 +5359,7 @@ window.addEventListener('afterprint',()=>{restorePaperPreviewMode();document.tit
   window.addEventListener('resize',positionChooser);
   let chosenSubheading=null;
   let chosenParentId=null;
-  // Always render the complete marks-based heading band in the edit popup,
-  // regardless of whether the current target is a single or parent question.
-  const useCustomHeadingLevels=true;
+  const useCustomHeadingLevels=!!(isCustom && slot.custom);
   const close=()=>{
     visual?.removeEventListener('resize',positionChooser);
     visual?.removeEventListener('scroll',positionChooser);
@@ -5416,12 +5408,13 @@ window.addEventListener('afterprint',()=>{restorePaperPreviewMode();document.tit
         ? customManualHeadingCodes(slot.mark).indexOf(a[0])-customManualHeadingCodes(slot.mark).indexOf(b[0])
         : a[0].localeCompare(b[0],'ta',{numeric:true}));
       const rows=orderedGroups.map(([name,items])=>{
-        const unavailable=useCustomHeadingLevels&&items.length===0;
-        return `<button type="button" data-subgroup="${esc(name)}" ${unavailable?'disabled aria-disabled="true"':''} style="display:flex;justify-content:space-between;align-items:center;text-align:left;padding:12px;border:1px solid var(--border,#555);border-radius:9px;background:${unavailable?'rgba(128,128,128,.10)':'var(--card,#292e38)'};color:inherit;cursor:${unavailable?'not-allowed':'pointer'};opacity:${unavailable?'.48':'1'};gap:12px"><span>${esc(headingDisplay(name,items))}</span><small>${items.length} ${uiLanguage==='en'?'questions':'வினாக்கள்'}${unavailable?'':'　›'}</small></button>`;
+        // Every heading in the marks band remains selectable, even when the
+        // active lesson/portion filters leave it with zero candidates.
+        return `<button type="button" data-subgroup="${esc(name)}" style="display:flex;justify-content:space-between;align-items:center;text-align:left;padding:12px;border:1px solid var(--border,#555);border-radius:9px;background:var(--card,#292e38);color:inherit;cursor:pointer;gap:12px"><span>${esc(headingDisplay(name,items))}</span><small>${items.length} ${uiLanguage==='en'?'questions':'வினாக்கள்'}　›</small></button>`;
       }).join('');
       card.innerHTML=`<div style="padding:15px 16px;border-bottom:1px solid var(--border,#555);display:flex;justify-content:space-between;align-items:center;gap:10px"><b>${groupLabel}</b><button type="button" data-close style="padding:6px 10px">✕</button></div><div class="fq-chooser-scroll" tabindex="0" style="padding:12px;display:grid;gap:8px;overflow:auto;overscroll-behavior:contain;touch-action:pan-y;min-height:0;outline:none">${rows||`<p>${uiLanguage==='en'?'No alternatives available.':'மாற்று வினாக்கள் இல்லை.'}</p>`}</div>`;
       card.querySelector('[data-close]').onclick=close;
-      card.querySelectorAll('[data-subgroup]:not(:disabled)').forEach(b=>b.onclick=()=>{chosenSubheading=b.dataset.subgroup;chosenParentId=null;renderList();requestAnimationFrame(focusChooserScroll);});
+      card.querySelectorAll('[data-subgroup]').forEach(b=>b.onclick=()=>{chosenSubheading=b.dataset.subgroup;chosenParentId=null;renderList();requestAnimationFrame(focusChooserScroll);});
       return;
     }
     const rows=list.map(r=>{const id=String(r.id);const active=id===String(current?.id||'');const selectedOther=eitherOrSelectedIds.has(id)&&!active;const usedGrammarParent=blockedParentIds.has(id);const usedElsewhere=blockedCandidateIds.has(id);const disabled=active||selectedOther||usedGrammarParent||usedElsewhere;const status=active?(uiLanguage==='en'?'Current':'தற்போதையது'):selectedOther?(uiLanguage==='en'?'Already selected':'ஏற்கனவே தேர்வு செய்யப்பட்டது'):usedGrammarParent?(uiLanguage==='en'?'Already used in another Q24-Q27 position':'மற்றொரு Q24-Q27 வினாவில் ஏற்கனவே பயன்படுத்தப்பட்டது'):usedElsewhere?(uiLanguage==='en'?'Already used elsewhere in this paper':'இந்த வினாத்தாளில் ஏற்கனவே பயன்படுத்தப்பட்டது'):'';return `<button type="button" data-question-id="${esc(r.id)}" ${disabled?'disabled':''} aria-disabled="${disabled?'true':'false'}" style="display:block;width:100%;text-align:left;padding:11px 12px;border:1px solid var(--border,#555);border-radius:9px;background:${disabled?'rgba(128,128,128,.12)':'var(--card,#292e38)'};color:inherit;cursor:${disabled?'not-allowed':'pointer'};opacity:${disabled?'.42':'1'};margin-bottom:7px"><b>${esc(r.id)}</b> – ${esc((text(r)||r.notes||'').replace(/\s+/g,' ').slice(0,180))}${status?` <small>(${status})</small>`:''}</button>`;}).join('');
@@ -6435,7 +6428,7 @@ selected Q41 record by its Question Bank heading (R), then use the same existing
 q41FormCategory resolution and embedded PDF rendering. No question selection,
 Firebase, paper layout, or other generator logic changed.
 -->
-<span id="appVersionBadge" aria-label="Version 2026.12.24.262"><span>Version</span><span class="version-number">2026.12.24.262</span></span>
+<span id="appVersionBadge" aria-label="Version 2026.12.24.266"><span>Version</span><span class="version-number">2026.12.24.266</span></span>
 
 <style id="v20261220-216-custom-pattern-layout">
 /* v2026.12.20.216: equal selection columns, centered numeric fields,
