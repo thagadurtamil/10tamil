@@ -1,5 +1,5 @@
 <!--
-VERSION 2026.12.24.268
+VERSION 2026.12.24.269
 BASE: Approved Version 2026.12.24.254.
 FIX: Customised 50-mark, 25-mark and Custom Marks Manual Choose now uses a two-level
 Heading -> Question picker. Eligible headings are drawn from records matching the
@@ -5309,7 +5309,11 @@ window.addEventListener('afterprint',()=>{restorePaperPreviewMode();document.tit
     });
     const headingDisplay=(name,items)=>{
       const first=(items||[])[0];
-      const code=heading(first);
+      // Empty mapped headings are intentionally displayed. Do not call
+      // heading() with undefined when a heading has no available records.
+      const code=first ? String(heading(first)||'').trim().toUpperCase() :
+        (useCustomHeadingLevels && manualHeadingCodesForMark(slot.mark).includes(String(name).trim().toUpperCase())
+          ? String(name).trim().toUpperCase() : '');
       const fullName=QUESTION_HEADING_NAMES[code]||'';
       // Always show the heading code and its full name in heading-selection lists.
       // Preserve subheading labels (e.g. Group A/B) where the picker groups by them.
