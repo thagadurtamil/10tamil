@@ -1,5 +1,5 @@
 <!--
-VERSION 2026.12.24.281
+VERSION 2026.12.24.275
 BASE: Approved Version 2026.12.24.253.
 FIX: When Question Paper Mode is set to Custom, Total Questions and Questions to Answer
 fields are cleared for manual entry. Existing 50-mark defaults and 25-mark zero values remain.
@@ -373,7 +373,7 @@ Visible headline version badge: 2026.12.08.96.
   PRESERVED: Home + Hamburger menu, question bank, paper generation, language/theme,
              print/PDF controls, Firebase configuration, and existing functionality.
 -->
-<meta name="generator-version" content="2026.12.24.281">
+<meta name="generator-version" content="2026.12.24.275">
 <!-- CHANGELOG 2026.12.06.17
 BUG FIX — MOBILE HAMBURGER MENU INTERACTION: The dropdown now escapes the horizontally
   scrolling navigation container, is positioned within the visible viewport, and
@@ -2846,7 +2846,6 @@ body.dark #setupCard {
 .allocation-inline-total{padding:10px;text-align:right;font-weight:600;border-top:1px solid rgba(148,163,184,.35)}
 @media(max-width:420px){.allocation-filter-row{grid-template-columns:minmax(0,1fr) 48px!important;gap:6px}.allocation-inline-input{width:48px!important;min-width:48px!important;max-width:48px!important}}
 </style>
-
 </head><!-- CHANGELOG 2026.12.06.18
 BUG FIX — MOBILE MENU TAP:
 The menu is moved temporarily to the document body when opened on mobile,
@@ -4137,47 +4136,20 @@ function fitGrammarChildLayouts(){
 }
 function fitPaperColumnLayouts(){fitMcqOptionLayouts();fitGrammarChildLayouts();}
 function fitMcqOptionLayouts(){
-  // Universal MCQ layout: calculate the real printable width of the options
-  // container, subtract its actual CSS gap, then test each choice at the
-  // resulting half-column width using the same font and line-height as print.
-  // Two rendered lines are allowed; a choice needing more than two lines
-  // moves the complete question's choices to one column.
+  // Universal MCQ layout: try two columns for every question and every paper
+  // mode. If even one choice becomes too tall/narrow in its half-width cell,
+  // move the complete choice group to one choice per line.
   document.querySelectorAll('#paper .mcq-options').forEach(group=>{
     group.classList.remove('mcq-single-column');
     const options=[...group.querySelectorAll('.mcq-option')];
     if(options.length<2)return;
-
-    const groupStyle=getComputedStyle(group);
-    const gap=parseFloat(groupStyle.columnGap)||0;
-    const availableWidth=group.getBoundingClientRect().width;
-    const columnWidth=Math.max(0,(availableWidth-gap)/2);
-    if(!columnWidth)return;
-
     const needsSingleColumn=options.some(option=>{
       const style=getComputedStyle(option);
       const fontSize=parseFloat(style.fontSize)||16;
       const lineHeight=style.lineHeight==='normal'?fontSize*1.4:(parseFloat(style.lineHeight)||fontSize*1.4);
-
-      // Measure a temporary copy at the exact calculated column width.
-      // This avoids estimating from the mobile viewport or from raw text width.
-      const probe=option.cloneNode(true);
-      probe.style.setProperty('position','fixed','important');
-      probe.style.setProperty('left','-100000px','important');
-      probe.style.setProperty('top','0','important');
-      probe.style.setProperty('visibility','hidden','important');
-      probe.style.setProperty('display','block','important');
-      probe.style.setProperty('box-sizing','border-box','important');
-      probe.style.setProperty('width',columnWidth+'px','important');
-      probe.style.setProperty('min-width','0','important');
-      probe.style.setProperty('max-width','none','important');
-      probe.style.setProperty('white-space','pre-wrap','important');
-      probe.style.setProperty('overflow-wrap','break-word','important');
-      document.body.appendChild(probe);
-      const measuredHeight=probe.getBoundingClientRect().height;
-      probe.remove();
-
-      // Allow up to two actual rendered lines, with a small sub-pixel tolerance.
-      return measuredHeight>(lineHeight*2)+2;
+      const renderedLines=Math.max(1,Math.round(option.getBoundingClientRect().height/lineHeight));
+      // More than two wrapped lines in a half-width column is not a clear fit.
+      return renderedLines>2 || option.scrollWidth>option.clientWidth+2;
     });
     if(needsSingleColumn)group.classList.add('mcq-single-column');
   });
@@ -4684,7 +4656,7 @@ function clearGeneratedPaper(){
  $('genStatus').classList.add('hidden');
  $('genStatus').classList.remove('error');
 }
-/* VERSION 2026.12.24.281: Custom mode question-count inputs start blank. */
+/* VERSION 2026.12.24.275: Custom mode question-count inputs start blank. */
 $('pattern').addEventListener('change',()=>{
  clearGeneratedPaper();
  const mode=$('pattern').value;
@@ -6354,7 +6326,7 @@ selected Q41 record by its Question Bank heading (R), then use the same existing
 q41FormCategory resolution and embedded PDF rendering. No question selection,
 Firebase, paper layout, or other generator logic changed.
 -->
-<span id="appVersionBadge" aria-label="Version 2026.12.24.281"><span>Version</span><span class="version-number">2026.12.24.281</span></span>
+<span id="appVersionBadge" aria-label="Version 2026.12.24.275"><span>Version</span><span class="version-number">2026.12.24.275</span></span>
 
 <style id="v20261220-216-custom-pattern-layout">
 /* v2026.12.20.216: equal selection columns, centered numeric fields,
@@ -7308,7 +7280,6 @@ body:not(.dark) #customPatternActionRow .stat {
   box-shadow:0 2px 8px rgba(40,91,150,.06)!important;
 }
 </style>
-
 </body></html>
 
 <!-- 2026.12.06.14 | BUG FIX CONFIRMED: Dark-mode Class/Subject selector container now follows dark theme. -->
@@ -7369,15 +7340,4 @@ Q41 FORM ATTACHMENT FIX based on current Version 2026.12.20.232.
   grid-template-columns:repeat(2,minmax(0,1fr)) !important;
 }
 #paper .paperq .mcq-option { min-width:0; box-sizing:border-box; }
-/* TEMP DEBUG: visibly outline the complete MCQ choices container and each choice cell. */
-#paper .paperq .mcq-options {
-  outline: 2px solid #e11d48 !important;
-  outline-offset: 2px !important;
-  background: rgba(225,29,72,.035) !important;
-}
-#paper .paperq .mcq-option {
-  outline: 1px dashed #2563eb !important;
-  outline-offset: -1px !important;
-  background: rgba(37,99,235,.035) !important;
-}
 </style>
