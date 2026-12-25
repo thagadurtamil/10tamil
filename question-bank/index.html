@@ -1,4 +1,4 @@
-<!-- QBM VERSION 2026.12.25.13; based on 2026.12.25.01: Added Parent-level childSelectionCount (default 2), stored separately from the existing creation-console grouping count. -->
+<!-- QBM VERSION 2026.12.25.14; based on 2026.12.25.01: Added Parent-level childSelectionCount (default 2), stored separately from the existing creation-console grouping count. -->
 <!--
 Question Bank Manager version QBM-2026.12.23.05
 Combines parent and child question import/export into one worksheet.
@@ -142,8 +142,28 @@ body:not(.dark) .exam-qno-field input::placeholder{color:#7b8da2}
 body:not(.dark) .entry-identity-panel{background:linear-gradient(145deg,#f4f8fc,#eaf1f8);border-color:#258bd7}
 body:not(.dark) .entry-identity-field select,body:not(.dark) .entry-identity-field input{background:#fff;color:#203247;border-color:#9aacc0}
 @media(max-width:700px){.entry-identity-panel{grid-template-columns:minmax(0,1fr);gap:13px;padding:15px 10px 12px;margin-top:12px}.entry-identity-field{padding:0 3px}.entry-identity-field+.entry-identity-field{border-left:0;border-top:1px solid #268fe0;padding-top:13px}.entry-identity-title{position:static;align-self:flex-start;margin:0 0 8px;min-height:34px;padding:4px 10px;font-size:13px}.entry-identity-title svg{width:20px;height:20px;flex-basis:20px}.entry-identity-field select,.entry-identity-field input{height:43px}.entry-id-field{padding-left:3px;padding-right:3px}}
+
+/* QBM 2026.12.25.14: Public Exam Mapping controls mirror the New Entry identity panel. */
+.mapping-identity-panel{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1.2fr);gap:0;align-items:stretch;position:relative;margin:20px 0 16px;padding:25px 12px 12px;border:2px solid #268fe0;border-radius:17px;background:linear-gradient(145deg,rgba(18,43,67,.55),rgba(10,25,43,.38));box-sizing:border-box;min-width:0}
+.mapping-identity-field{position:relative;min-width:0;padding:0 12px;display:flex;flex-direction:column;justify-content:flex-end}
+.mapping-identity-field+.mapping-identity-field{border-left:2px solid #268fe0}
+.mapping-identity-title{position:absolute;top:-44px;left:12px;display:flex;align-items:center;gap:9px;min-height:43px;padding:6px 14px;border:2px solid #32a9f2;border-radius:13px;background:linear-gradient(135deg,#0875c9,#0753a4);color:#fff;font-size:15px;font-weight:800;white-space:nowrap;box-shadow:0 2px 8px rgba(0,0,0,.18)}
+.mapping-identity-title svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:0 0 24px}
+.mapping-identity-control{display:flex;align-items:center;gap:8px;min-width:0}
+.mapping-identity-field select{width:100%;min-width:0;height:47px;box-sizing:border-box;padding:8px 12px;border:2px solid #8796a8;border-radius:11px;background:#101d31;color:#f7fbff;font-size:14px}
+.mapping-identity-control select{flex:1 1 auto}
+.mapping-identity-actions{display:flex;align-items:center;gap:6px;flex:0 0 auto}
+.map-icon{display:inline-flex;align-items:center;justify-content:center;width:37px;height:40px;padding:6px;border:2px solid;border-radius:9px;background:transparent;flex:0 0 37px;transition:background .15s,transform .15s}
+.map-icon:hover{background:rgba(255,255,255,.08);transform:translateY(-1px)}
+.map-icon svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:2.3;stroke-linecap:round;stroke-linejoin:round}
+.map-icon.add{color:#43df72;border-color:#31c961}
+.map-icon.edit{color:#63b8ff;border-color:#258de8}
+.map-icon.delete{color:#ff7777;border-color:#ef535b}
+body:not(.dark) .mapping-identity-panel{background:linear-gradient(145deg,#f4f8fc,#eaf1f8);border-color:#258bd7}
+body:not(.dark) .mapping-identity-field select{background:#fff;color:#203247;border-color:#9aacc0}
+@media(max-width:760px){.mapping-identity-panel{grid-template-columns:minmax(0,1fr);gap:13px;padding:13px 10px 12px;margin-top:12px}.mapping-identity-field{padding:0 3px}.mapping-identity-field+.mapping-identity-field{border-left:0;border-top:1px solid #268fe0;padding-top:13px}.mapping-identity-title{position:static;align-self:flex-start;margin:0 0 8px;min-height:34px;padding:4px 10px;font-size:13px}.mapping-identity-title svg{width:20px;height:20px;flex-basis:20px}.mapping-identity-field select{height:43px}.mapping-identity-control{gap:6px}.mapping-identity-actions{gap:5px}.map-icon{width:34px;height:36px;flex-basis:34px;padding:5px}}
 </style></head><body>
-<header><div class="headrow" style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap"><div><h1>பத்தாம் வகுப்பு தமிழ் – Question Bank Manager</h1><div>Stage 1 · Structured A–V bank · Firebase cloud storage</div></div><div class="qbm-head-actions" style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><div id="headerAccount" class="header-account hidden"><span class="account-indicator" aria-hidden="true"></span><span id="headerAccountText">Signed in</span><button type="button" id="headerLogout" class="header-logout">Sign Out</button></div><span id="qbmVersion" style="display:inline-block;padding:6px 10px;border-radius:18px;background:#dbeafe;color:#17365d;border:1px solid #93c5fd;font-size:12px;font-weight:800;letter-spacing:.2px">QBM 2026.12.25.13</span><button type="button" id="themeToggle" class="secondary" aria-label="Switch to dark mode">🌙 Dark mode</button></div></div></header>
+<header><div class="headrow" style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap"><div><h1>பத்தாம் வகுப்பு தமிழ் – Question Bank Manager</h1><div>Stage 1 · Structured A–V bank · Firebase cloud storage</div></div><div class="qbm-head-actions" style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><div id="headerAccount" class="header-account hidden"><span class="account-indicator" aria-hidden="true"></span><span id="headerAccountText">Signed in</span><button type="button" id="headerLogout" class="header-logout">Sign Out</button></div><span id="qbmVersion" style="display:inline-block;padding:6px 10px;border-radius:18px;background:#dbeafe;color:#17365d;border:1px solid #93c5fd;font-size:12px;font-weight:800;letter-spacing:.2px">QBM 2026.12.25.14</span><button type="button" id="themeToggle" class="secondary" aria-label="Switch to dark mode">🌙 Dark mode</button></div></div></header>
 <div id="toast" class="toast" role="alert" aria-live="assertive"></div><main><div id="status" class="status">Loading…</div>
 <section id="authPanel" class="card auth"><h2>Teacher Login</h2><p class="hint">Use the same Firebase account that you already created. Existing saved questions remain in the same Firestore collection.</p>
 <div class="field"><label>Email</label><input id="email" type="email" autocomplete="username"></div><div class="field"><label>Password</label><input id="password" type="password" autocomplete="current-password"></div>
@@ -156,10 +176,27 @@ body:not(.dark) .entry-identity-field select,body:not(.dark) .entry-identity-fie
 
 <section class="card hidden" id="examMappingTab">
  <div class="topline"><div><h2>Permanent Public Examination Question Mapping</h2><p class="hint">Record the questions that actually appeared in each public examination. These mappings are stored separately from the question bank.</p></div><button type="button" class="secondary" id="backToBank">← Question Bank</button></div>
- <div class="grid">
-  <div class="field"><label>Examination Year</label><select id="mapYear"><option value="">Select year</option></select><div class="actions"><button type="button" class="secondary" id="addMapYear">+ Add Year</button><button type="button" class="secondary" id="editMapYear">Edit</button><button type="button" class="danger" id="deleteMapYear">Delete</button></div></div>
-  <div class="field"><label>Exam Name</label><select id="mapExamName"><option value="">Select exam name</option></select><div class="actions"><button type="button" class="secondary" id="addMapExamName">+ Add Exam Name</button><button type="button" class="secondary" id="editMapExamName">Edit</button><button type="button" class="danger" id="deleteMapExamName">Delete</button></div></div>
-  <div class="field"><label>Pattern</label><select id="mapPattern"><option value="TN10TAMIL_100_2026">10th Tamil – 100 Marks – March 2026 pattern</option></select></div>
+ <div class="mapping-identity-panel">
+  <div class="mapping-identity-field">
+   <div class="mapping-identity-title"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 10h18"/></svg><span>Examination Year</span></div>
+   <div class="mapping-identity-control"><select id="mapYear" aria-label="Examination Year"><option value="">Select year</option></select><div class="mapping-identity-actions">
+    <button type="button" class="map-icon add" id="addMapYear" aria-label="Add year" title="Add year"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
+    <button type="button" class="map-icon edit" id="editMapYear" aria-label="Edit year" title="Edit year"><svg viewBox="0 0 24 24"><path d="m4 16.5-.8 4.3 4.3-.8L20 7.5 16.5 4 4 16.5Z"/><path d="m14.8 5.7 3.5 3.5"/></svg></button>
+    <button type="button" class="map-icon delete" id="deleteMapYear" aria-label="Delete year" title="Delete year"><svg viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3m-9 0 1 14h10l1-14M10 11v6m4-6v6"/></svg></button>
+   </div></div>
+  </div>
+  <div class="mapping-identity-field">
+   <div class="mapping-identity-title"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h4"/></svg><span>Exam Name</span></div>
+   <div class="mapping-identity-control"><select id="mapExamName" aria-label="Exam Name"><option value="">Select exam name</option></select><div class="mapping-identity-actions">
+    <button type="button" class="map-icon add" id="addMapExamName" aria-label="Add exam name" title="Add exam name"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
+    <button type="button" class="map-icon edit" id="editMapExamName" aria-label="Edit exam name" title="Edit exam name"><svg viewBox="0 0 24 24"><path d="m4 16.5-.8 4.3 4.3-.8L20 7.5 16.5 4 4 16.5Z"/><path d="m14.8 5.7 3.5 3.5"/></svg></button>
+    <button type="button" class="map-icon delete" id="deleteMapExamName" aria-label="Delete exam name" title="Delete exam name"><svg viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3m-9 0 1 14h10l1-14M10 11v6m4-6v6"/></svg></button>
+   </div></div>
+  </div>
+  <div class="mapping-identity-field mapping-pattern-field">
+   <div class="mapping-identity-title"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 9 5-9 5-9-5 9-5Z"/><path d="m3 12 9 5 9-5M3 16l9 5 9-5"/></svg><span>Pattern</span></div>
+   <select id="mapPattern" aria-label="Pattern"><option value="TN10TAMIL_100_2026">10th Tamil – 100 Marks – March 2026 pattern</option></select>
+  </div>
  </div>
  <div class="actions"><button type="button" class="primary" id="createExamMapping">Create / Open Examination Mapping</button><button type="button" class="secondary" id="refreshMapQuestions">Refresh Question Bank</button></div>
  <div id="mappingEditor" class="hidden">
