@@ -1,4 +1,4 @@
-<!-- QBM VERSION 2026.12.25.20; based on 2026.12.25.01: Added Parent-level childSelectionCount (default 2), stored separately from the existing creation-console grouping count. -->
+<!-- QBM VERSION 2026.12.25.21; based on 2026.12.25.01: Added Parent-level childSelectionCount (default 2), stored separately from the existing creation-console grouping count. -->
 <!--
 Question Bank Manager version QBM-2026.12.23.05
 Combines parent and child question import/export into one worksheet.
@@ -188,8 +188,55 @@ body.qbm-workspace-modal::before{content:"";position:fixed;inset:0;background:rg
  #entryConsole.qbm-fullpage-modal .topline,
  #examMappingTab.qbm-fullpage-modal .topline{top:-12px}
 }
+
+/* QBM 2026.12.25.21: unify the header control styling. */
+.qbm-head-actions{gap:10px!important}
+.qbm-head-actions #headerAccount,
+.qbm-head-actions #publishQuestionBank,
+.qbm-head-actions #qbmVersion,
+.qbm-head-actions #themeToggle{
+  min-height:40px;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  box-sizing:border-box;
+  border:1px solid #52647c!important;
+  border-radius:10px!important;
+  background:#26364b!important;
+  color:#f1f5f9!important;
+  font:700 12px/1.2 Arial,"Noto Sans Tamil",sans-serif;
+  letter-spacing:.1px;
+  white-space:nowrap;
+  box-shadow:0 2px 5px rgba(0,0,0,.16);
+}
+.qbm-head-actions #headerAccount{padding:5px 7px 5px 10px}
+.qbm-head-actions #headerLogout{
+  min-height:28px;
+  padding:5px 9px;
+  border:1px solid #60738b;
+  border-radius:7px;
+  background:#35475e;
+  color:#f8fafc;
+  font:700 12px/1.2 Arial,"Noto Sans Tamil",sans-serif;
+}
+.qbm-head-actions #publishQuestionBank,
+.qbm-head-actions #themeToggle{padding:0 14px}
+.qbm-head-actions #publishQuestionBank{border-color:#7189a5!important}
+.qbm-head-actions #publishQuestionBank:disabled{opacity:.65;cursor:not-allowed}
+.qbm-head-actions #qbmVersion{padding:0 12px!important;background:#1e4774!important;border-color:#527da9!important;color:#e4f1ff!important}
+.qbm-head-actions #themeToggle{cursor:pointer}
+.qbm-head-actions #headerAccount .account-indicator{flex:0 0 8px}
+@media(max-width:620px){
+  .qbm-head-actions{gap:7px!important}
+  .qbm-head-actions #headerAccount,
+  .qbm-head-actions #publishQuestionBank,
+  .qbm-head-actions #qbmVersion,
+  .qbm-head-actions #themeToggle{min-height:36px;font-size:11px;padding-left:9px;padding-right:9px}
+  .qbm-head-actions #headerLogout{min-height:26px;font-size:11px;padding:4px 7px}
+}
+
 </style></head><body>
-<header><div class="headrow" style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap"><div><h1>பத்தாம் வகுப்பு தமிழ் – Question Bank Manager</h1><div>Stage 1 · Structured A–V bank · Firebase cloud storage</div></div><div class="qbm-head-actions" style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><div id="headerAccount" class="header-account hidden"><span class="account-indicator" aria-hidden="true"></span><span id="headerAccountText">Signed in</span><button type="button" id="headerLogout" class="header-logout">Sign Out</button></div><button type="button" id="publishQuestionBank" class="secondary" disabled style="font-weight:800;border:1px solid #86b7a8">☁️ Publish Question Bank</button><span id="qbmVersion" style="display:inline-block;padding:6px 10px;border-radius:18px;background:#dbeafe;color:#17365d;border:1px solid #93c5fd;font-size:12px;font-weight:800;letter-spacing:.2px">QBM 2026.12.25.20</span><button type="button" id="themeToggle" class="secondary" aria-label="Switch to dark mode">🌙 Dark mode</button></div></div></header>
+<header><div class="headrow" style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap"><div><h1>பத்தாம் வகுப்பு தமிழ் – Question Bank Manager</h1><div>Stage 1 · Structured A–V bank · Firebase cloud storage</div></div><div class="qbm-head-actions" style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><div id="headerAccount" class="header-account hidden"><span class="account-indicator" aria-hidden="true"></span><span id="headerAccountText">Signed in</span><button type="button" id="headerLogout" class="header-logout">Sign Out</button></div><button type="button" id="publishQuestionBank" class="secondary" disabled style="font-weight:800;border:1px solid #86b7a8">☁️ Publish Question Bank</button><span id="qbmVersion" style="display:inline-block;padding:6px 10px;border-radius:18px;background:#dbeafe;color:#17365d;border:1px solid #93c5fd;font-size:12px;font-weight:800;letter-spacing:.2px">QBM 2026.12.25.21</span><button type="button" id="themeToggle" class="secondary" aria-label="Switch to dark mode">🌙 Dark mode</button></div></div></header>
 <div id="toast" class="toast" role="alert" aria-live="assertive"></div><main><div id="status" class="status">Loading…</div>
 <section id="authPanel" class="card auth"><h2>Teacher Login</h2><p class="hint">Use the same Firebase account that you already created. Existing saved questions remain in the same Firestore collection.</p>
 <div class="field"><label>Email</label><input id="email" type="email" autocomplete="username"></div><div class="field"><label>Password</label><input id="password" type="password" autocomplete="current-password"></div>
