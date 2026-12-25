@@ -5684,6 +5684,14 @@ function getParentChildGroup(){
 window.buildPaperSectionChoices = buildPaperSectionChoices;
 window.selectedPaperSections = selectedPaperSections;
 window.renderAllPaperSets = renderAllPaperSets;
+
+
+/* 299: expose module-scoped UI language to classic-script dialog controllers. */
+Object.defineProperty(window, 'uiLanguage', {
+  configurable: true,
+  get(){ return uiLanguage; },
+  set(value){ if(value === 'ta' || value === 'en') uiLanguage = value; }
+});
 </script><!-- VERSION HISTORY -->
 <!-- 2026.12.06.13 | BUG FIX: Dark-mode Class/Subject selector panel now uses dark background, readable light labels, and dark dropdown controls. Preserves all existing functionality. -->
 
@@ -6418,7 +6426,7 @@ selected Q41 record by its Question Bank heading (R), then use the same existing
 q41FormCategory resolution and embedded PDF rendering. No question selection,
 Firebase, paper layout, or other generator logic changed.
 -->
-<span id="appVersionBadge" aria-label="Version 2026.12.25.298"><span>Version</span><span class="version-number">2026.12.25.298</span></span>
+<span id="appVersionBadge" aria-label="Version 2026.12.25.299"><span>Version</span><span class="version-number">2026.12.25.299</span></span>
 
 <style id="v20261220-216-custom-pattern-layout">
 /* v2026.12.20.216: equal selection columns, centered numeric fields,
