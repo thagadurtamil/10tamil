@@ -6411,7 +6411,7 @@ selected Q41 record by its Question Bank heading (R), then use the same existing
 q41FormCategory resolution and embedded PDF rendering. No question selection,
 Firebase, paper layout, or other generator logic changed.
 -->
-<span id="appVersionBadge" aria-label="Version 2026.12.25.293"><span>Version</span><span class="version-number">2026.12.25.293</span></span>
+<span id="appVersionBadge" aria-label="Version 2026.12.25.289"><span>Version</span><span class="version-number">2026.12.25.289</span></span>
 
 <style id="v20261220-216-custom-pattern-layout">
 /* v2026.12.20.216: equal selection columns, centered numeric fields,
@@ -7547,124 +7547,58 @@ body:not(.dark) #previewCard .position-lock-panel input[type="checkbox"] {
 body.dark #tqpgGeneratingOverlay .tqpg-generating-card{background:linear-gradient(145deg,#18283d,#101b2b);color:#f1f6ff;border-color:#42698f}
 body.dark #tqpgGeneratingOverlay .tqpg-generating-subtitle{color:#c1d1e4}
 @media(prefers-reduced-motion:reduce){#tqpgGeneratingOverlay .tqpg-generating-dots span{animation:none;opacity:1}}
-
-/* 290: contained writing animation; no zoom or popup resizing. */
-#tqpgGeneratingOverlay .tqpg-writing-emblem{width:124px;height:98px;display:flex;align-items:center;justify-content:center;overflow:visible}
-#tqpgGeneratingOverlay .tqpg-writing-emblem svg{width:124px;height:98px;overflow:visible}
-#tqpgGeneratingOverlay .tqpg-book-left,#tqpgGeneratingOverlay .tqpg-book-right{fill:#f8fbff;stroke:#0b4c89;stroke-width:3.5;stroke-linejoin:round}
-#tqpgGeneratingOverlay .tqpg-book-spine,#tqpgGeneratingOverlay .tqpg-book-base{fill:none;stroke:#d89a16;stroke-width:3;stroke-linecap:round}
-#tqpgGeneratingOverlay .tqpg-ink-line{fill:none;stroke:#1765a2;stroke-width:2.5;stroke-linecap:round;stroke-dasharray:40;stroke-dashoffset:40;animation:tqpgInkWrite290 2.2s ease-in-out infinite}
-#tqpgGeneratingOverlay .ink-two{animation-delay:.66s}
-#tqpgGeneratingOverlay .ink-three{animation-delay:1.32s}
-#tqpgGeneratingOverlay .tqpg-writing-feather{transform-origin:2px 43px;animation:tqpgFeatherWrite290 2.2s ease-in-out infinite}
-#tqpgGeneratingOverlay .antique-quill-shadow{fill:#4b2a17;stroke:#3b2115;stroke-width:1}
-#tqpgGeneratingOverlay .antique-quill-base{fill:#ead4a5;stroke:#6a4321;stroke-width:1.1}
-#tqpgGeneratingOverlay .antique-quill-darktip{fill:#4a2918}
-#tqpgGeneratingOverlay .antique-barbs{fill:none;stroke:#9b7040;stroke-width:1.05;stroke-linecap:round;opacity:.95}
-#tqpgGeneratingOverlay .antique-quill-rachis{fill:none;stroke:#57331b;stroke-width:1.8;stroke-linecap:round}
-#tqpgGeneratingOverlay .antique-gold-collar{fill:#d9a12c;stroke:#805315;stroke-width:1}
-#tqpgGeneratingOverlay .antique-gold-nib{fill:#d8a12c;stroke:#765018;stroke-width:1.1;stroke-linejoin:round}
-#tqpgGeneratingOverlay .antique-nib-slit{fill:none;stroke:#fff0c5;stroke-width:.8;stroke-linecap:round}
-@keyframes tqpgFeatherWrite290{
-0%{transform:translate(27px,55px) rotate(0deg)}
-25%{transform:translate(63px,55px) rotate(0deg)}
-30%{transform:translate(27px,67px) rotate(0deg)}
-55%{transform:translate(63px,67px) rotate(0deg)}
-60%{transform:translate(27px,79px) rotate(0deg)}
-85%{transform:translate(63px,79px) rotate(0deg)}
-92%,100%{transform:translate(27px,55px) rotate(0deg)}
-}
-@keyframes tqpgInkWrite290{
-0%,4%{stroke-dashoffset:40;opacity:.15}
-22%,28%{stroke-dashoffset:0;opacity:1}
-34%,100%{stroke-dashoffset:40;opacity:.15}
-}
-body.dark #tqpgGeneratingOverlay .tqpg-book-left,body.dark #tqpgGeneratingOverlay .tqpg-book-right{fill:#eaf2fc}
-@media(prefers-reduced-motion:reduce){#tqpgGeneratingOverlay .tqpg-writing-feather,#tqpgGeneratingOverlay .tqpg-ink-line{animation:none;stroke-dashoffset:0}}
-
 </style>
 <div id="tqpgGeneratingOverlay" role="status" aria-live="polite" aria-hidden="true">
   <div class="tqpg-generating-card">
-    <div class="tqpg-writing-emblem" role="img" aria-label="Feather writing in an open book">
-      <svg viewBox="0 0 150 112" aria-hidden="true">
-        <path class="tqpg-book-left" d="M16 36 Q42 24 73 43 L73 94 Q43 76 16 88 Z"/>
-        <path class="tqpg-book-right" d="M77 43 Q108 24 134 36 L134 88 Q107 76 77 94 Z"/>
-        <path class="tqpg-book-spine" d="M75 42 L75 95"/>
-        <path class="tqpg-ink-line ink-one" d="M27 55 Q44 49 63 55"/>
-        <path class="tqpg-ink-line ink-two" d="M27 67 Q44 61 63 67"/>
-        <path class="tqpg-ink-line ink-three" d="M27 79 Q44 73 63 79"/>
-        <g class="tqpg-writing-feather">
-          <!-- Antique quill: layered barbs, central rachis and ornate gold nib -->
-          <path class="antique-quill-shadow" d="M1 39 C-5 25 1 8 18 1 C29 -4 42 0 48 5 C42 8 37 12 33 18 C25 29 14 37 1 39 Z"/>
-          <path class="antique-quill-base" d="M1 38 C-2 24 5 9 19 3 C29 -1 39 2 45 6 C34 12 27 22 19 30 C13 35 7 38 1 38 Z"/>
-          <path class="antique-quill-darktip" d="M19 3 C29 -1 39 2 45 6 C39 8 33 11 28 15 C31 9 27 5 19 3 Z"/>
-          <g class="antique-barbs">
-            <path d="M5 33 Q3 25 7 17 Q11 23 15 27"/>
-            <path d="M9 29 Q8 20 14 11 Q17 19 20 23"/>
-            <path d="M14 24 Q14 14 22 7 Q23 15 25 19"/>
-            <path d="M19 19 Q22 9 31 5 Q29 13 29 16"/>
-            <path d="M24 14 Q30 6 39 5 Q34 11 32 14"/>
-          </g>
-          <path class="antique-quill-rachis" d="M1 39 Q17 23 43 5"/>
-          <path class="antique-gold-collar" d="M-1 37 Q3 34 7 37 L5 43 Q1 44 -2 41 Z"/>
-          <path class="antique-gold-nib" d="M1 40 L-8 52 L-3 43 L-1 36 Z"/>
-          <path class="antique-nib-slit" d="M-1 39 L-5 48"/>
-        </g>
-        <path class="tqpg-book-base" d="M10 96 Q42 84 75 101 Q108 84 140 96"/>
-      </svg>
-    </div>
+    <img class="tqpg-generating-logo" alt="Tamil Question Paper Generator logo">
     <div class="tqpg-generating-title" data-ta="வினாத்தாள் உருவாக்கப்படுகிறது ..." data-en="Question Paper is Generating ...">வினாத்தாள் உருவாக்கப்படுகிறது ...</div>
     <p class="tqpg-generating-subtitle" data-ta="தயவுசெய்து காத்திருக்கவும்" data-en="Please wait while your paper is prepared">தயவுசெய்து காத்திருக்கவும்</p>
     <div class="tqpg-generating-dots" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></div>
   </div>
 </div>
-<script id="tqpg-generation-popup-291-script">
+<script id="tqpg-generation-popup-289-script">
 (function(){
-  function install(){
-    const button=document.getElementById('generate');
-    const overlay=document.getElementById('tqpgGeneratingOverlay');
-    if(!button||!overlay||button.__tqpgPopup291)return;
-    button.__tqpgPopup291=true;
-    const title=overlay.querySelector('.tqpg-generating-title');
-    const subtitle=overlay.querySelector('.tqpg-generating-subtitle');
-    function updateLanguage(){
-      const english=(window.uiLanguage==='en'||document.documentElement.lang==='en');
-      title.textContent=english?title.dataset.en:title.dataset.ta;
-      subtitle.textContent=english?subtitle.dataset.en:subtitle.dataset.ta;
-    }
-    let replaying=false,startedAt=0,hideTimer=null;
-    function hideWhenReady(){
-      const remaining=Math.max(0,5000-(Date.now()-startedAt));
-      window.setTimeout(function(){
-        overlay.classList.remove('is-visible');
-        overlay.setAttribute('aria-hidden','true');
-        button.disabled=false;
-        replaying=false;
-      },remaining);
-    }
-    // Capture the first click, show the popup, then replay the original click
-    // so the application's existing registered generation handlers still run.
-    button.addEventListener('click',function(event){
-      if(replaying)return;
-      event.preventDefault();
-      event.stopImmediatePropagation();
-      startedAt=Date.now();
-      updateLanguage();
-      overlay.classList.add('is-visible');
-      overlay.setAttribute('aria-hidden','false');
-      button.disabled=true;
-      window.setTimeout(function(){
-        replaying=true;
-        button.disabled=false;
-        button.click();
-        // Existing generation handler has now received the replayed click.
-        button.disabled=true;
-        hideWhenReady();
-      },80);
-    },true);
+  const button=document.getElementById('generate');
+  const overlay=document.getElementById('tqpgGeneratingOverlay');
+  if(!button||!overlay||button.__tqpgPopup289)return;
+  button.__tqpgPopup289=true;
+  const logo=document.querySelector('.app-header .app-logo');
+  const popupLogo=overlay.querySelector('.tqpg-generating-logo');
+  if(logo&&popupLogo)popupLogo.src=logo.currentSrc||logo.src;
+  const title=overlay.querySelector('.tqpg-generating-title');
+  const subtitle=overlay.querySelector('.tqpg-generating-subtitle');
+  function updateLanguage(){
+    const english=window.uiLanguage==='en';
+    title.textContent=english?title.dataset.en:title.dataset.ta;
+    subtitle.textContent=english?subtitle.dataset.en:subtitle.dataset.ta;
   }
-  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',install,{once:true});
-  else install();
+  const original=button.onclick;
+  if(typeof original!=='function')return;
+  button.onclick=function(event){
+    if(button.__tqpgGenerating)return;
+    button.__tqpgGenerating=true;
+    const started=Date.now();
+    updateLanguage();
+    overlay.classList.add('is-visible');
+    overlay.setAttribute('aria-hidden','false');
+    button.disabled=true;
+    window.setTimeout(function(){
+      try{original.call(button,event);}
+      catch(err){
+        const status=document.getElementById('genStatus');
+        if(status){status.classList.remove('hidden');status.classList.add('error');status.textContent=err&&err.message?err.message:String(err);}
+      }finally{
+        const remaining=Math.max(0,5000-(Date.now()-started));
+        window.setTimeout(function(){
+          overlay.classList.remove('is-visible');
+          overlay.setAttribute('aria-hidden','true');
+          button.disabled=false;
+          button.__tqpgGenerating=false;
+        },remaining);
+      }
+    },80);
+    return false;
+  };
 })();
 </script>
 
