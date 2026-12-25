@@ -1,6 +1,8 @@
 <!--
-VERSION 2026.12.25.284
+VERSION 2026.12.25.285
 BASE: Version 2026.12.25.283.
+FIX: Q24–Q27 now prioritise the QBM Parent Child Selection Count; removed the legacy two-child default when an explicit count is saved.
+
 FIX: Heading G Q24–Q27 grammarSlots now honours the QBM Parent field
 childSelectionCount, while retaining the existing fallback rule when the field is absent
 or invalid and preserving lesson-filtered child eligibility.
@@ -3448,19 +3450,28 @@ function childrenOf(parent){
  }
  return filteredRecords(children,parent);
 }
+function configuredChildCount(parent,fallback=2){
+ // The QBM Parent field is the source of truth for every parent-child slot.
+ // Do not force two children merely because a parent has multiple children.
+ const raw=parent?.childSelectionCount;
+ const value=raw===undefined||raw===null||String(raw).trim()===''?NaN:Number(raw);
+ if(Number.isInteger(value)&&value>0)return value;
+ return Math.max(1,Number(fallback)||2);
+}
 function grammarChildCount(parent,defaultCount=2){
- // Heading G only: retain the Q24-P001 one-child rule, and also allow any
- // other G parent with exactly one lesson-eligible child to use that child.
- // Parents with two or more eligible children retain their existing count.
+ // Heading G legacy fallback only. An explicit QBM count always wins,
+ // including Child Selection Count = 1 when several children are available.
  const availableCount=lessonFilteredGrammarChildren(parent).length;
  if(availableCount<=0)return 0;
+ const configured=parent?.childSelectionCount;
+ if(configured!==undefined&&configured!==null&&String(configured).trim()!== ''){
+  const value=Number(configured);
+  if(Number.isInteger(value)&&value>0)return Math.min(value,availableCount);
+ }
+ // Preserve the historical one-child exception for Q24-P001 only when no
+ // explicit QBM count exists. Other legacy parents retain the old fallback.
  if(availableCount===1)return 1;
  return String(parent?.id??'')==='Q24-P001'?1:defaultCount;
-}
-function configuredChildCount(parent,fallback=2){
- // QBM Parent field: childSelectionCount. Legacy/missing values retain the existing count.
- const value=Number.parseInt(parent?.childSelectionCount,10);
- return Number.isFinite(value)&&value>0?value:Math.max(1,Number(fallback)||2);
 }
 function lessonFilteredGrammarChildren(parent){
  // Q24–Q27: lesson filtering is evaluated on each child record, not the parent.
@@ -3846,7 +3857,7 @@ function numberedParentLine(slot,content,index=0){
  return `<div class="question-line"><span class="qnum qnum-with-swap"><span class="question-number">${slot.n}.</span>${parentControl}</span><span class="qbody">${content}</span></div>`;
 }
 
-function grammarSlots(used){let out=[];for(let i=0;i<4;i++){let s=makeSlot(24+i,'G',2,'இலக்கணம்','parent');let eligibleParents=parents('G').filter(p=>availableRecords(lessonFilteredGrammarChildren(p),used).length>0);let p=pickOne(eligibleParents,used);if(p){let available=shuffle(availableRecords(lessonFilteredGrammarChildren(p),used));let required=Math.min(configuredChildCount(p,grammarChildCount(p,2)),available.length);let ch=available.slice(0,required);if(required>0&&ch.length===required){reserveItemTree(p,ch,used);s.items=[item(p,{children:ch.map(item)})];s.used=[p.id,...ch.map(x=>x.id)];}}if(!s.items.length){let a=pickOne(singles('G'),used);if(a){s.items=[item(a)];s.used=[a.id]}}out.push(s)}return out}
+function grammarSlots(used){let out=[];for(let i=0;i<4;i++){let s=makeSlot(24+i,'G',2,'இலக்கணம்','parent');let eligibleParents=parents('G').filter(p=>availableRecords(lessonFilteredGrammarChildren(p),used).length>0);let p=pickOne(eligibleParents,used);if(p){let available=shuffle(availableRecords(lessonFilteredGrammarChildren(p),used));let required=Math.min(grammarChildCount(p,2),available.length);let ch=available.slice(0,required);if(required>0&&ch.length===required){reserveItemTree(p,ch,used);s.items=[item(p,{children:ch.map(item)})];s.used=[p.id,...ch.map(x=>x.id)];}}if(!s.items.length){let a=pickOne(singles('G'),used);if(a){s.items=[item(a)];s.used=[a.id]}}out.push(s)}return out}
 function buildPaper(lockedSnapshots=[],excludedIds=[]){let out=[];const used={ids:new Set(),texts:new Set()};const lockedIds=lockedSlotRecordIds(lockedSnapshots);const blockedIds=new Set([...(excludedIds||[]).map(String),...lockedIds]);
 // Seed every excluded ID directly. Child records may exist only inside a
 // parent's embedded children[] array and therefore may not appear in records.
@@ -6400,7 +6411,7 @@ selected Q41 record by its Question Bank heading (R), then use the same existing
 q41FormCategory resolution and embedded PDF rendering. No question selection,
 Firebase, paper layout, or other generator logic changed.
 -->
-<span id="appVersionBadge" aria-label="Version 2026.12.25.284"><span>Version</span><span class="version-number">2026.12.25.284</span></span>
+<span id="appVersionBadge" aria-label="Version 2026.12.25.285"><span>Version</span><span class="version-number">2026.12.25.285</span></span>
 
 <style id="v20261220-216-custom-pattern-layout">
 /* v2026.12.20.216: equal selection columns, centered numeric fields,
