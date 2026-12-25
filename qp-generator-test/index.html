@@ -441,6 +441,7 @@ question bank, generation, preview, print/PDF and all previously confirmed funct
 TESTING: Source-level CSS rule added; JavaScript syntax validation performed separately.
 -->
 <head>
+<!-- VERSION 2026.12.25.305: Remove duplicate inner heading labels from Custom Question Paper filter pop-ups. -->
 <!-- Version 2026.12.06.15: Device-specific default theme added; cumulative changelog updated. -->
 <!-- Confirmed update 2026.12.05.05: Lesson and Portion/Category filters auto-fit in one horizontal row. --><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Tamil Question Paper Generator</title>
@@ -6443,7 +6444,7 @@ selected Q41 record by its Question Bank heading (R), then use the same existing
 q41FormCategory resolution and embedded PDF rendering. No question selection,
 Firebase, paper layout, or other generator logic changed.
 -->
-<span id="appVersionBadge" aria-label="Version 2026.12.25.304"><span>Version</span><span class="version-number">2026.12.25.304</span></span>
+<span id="appVersionBadge" aria-label="Version 2026.12.25.305"><span>Version</span><span class="version-number">2026.12.25.305</span></span>
 
 <style id="v20261220-216-custom-pattern-layout">
 /* v2026.12.20.216: equal selection columns, centered numeric fields,
@@ -7200,6 +7201,9 @@ body.dark #previewEditControls #previewEditToolbar .preview-action-caption {
    head.append(heading,close);
    const body=document.createElement('div');body.className='tqpg-filter-modal-body';
    body.appendChild(target);
+   // The modal header already displays the filter name. Remove the
+   // duplicate inner filter-panel heading (Lesson / Heading / Category).
+   target.querySelectorAll('.filter-panel-heading').forEach(el=>el.remove());
    dialog.append(head,body);modal.appendChild(dialog);filters.appendChild(modal);
    launcherGrid.appendChild(trigger);
    const closeModal=()=>{modal.hidden=true;trigger.focus();};
