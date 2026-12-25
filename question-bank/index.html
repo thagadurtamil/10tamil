@@ -1,4 +1,4 @@
-<!-- QBM VERSION 2026.12.25.09; based on 2026.12.25.01: Added Parent-level childSelectionCount (default 2), stored separately from the existing creation-console grouping count. -->
+<!-- QBM VERSION 2026.12.25.10; based on 2026.12.25.01: Added Parent-level childSelectionCount (default 2), stored separately from the existing creation-console grouping count. -->
 <!--
 Question Bank Manager version QBM-2026.12.23.05
 Combines parent and child question import/export into one worksheet.
@@ -95,8 +95,34 @@ body.dark #themeToggle{background:#29384d;color:#f8fafc;border:1px solid #52647c
 .qbm-main-tabs button svg{width:21px;height:21px;flex:0 0 21px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 @media(prefers-color-scheme:dark){.qbm-main-tabs{background:#111827;border-color:#64748b}.qbm-main-tabs button.secondary{background:#111827!important;color:#f1f5f9!important}.qbm-main-tabs button+button{border-left-color:#64748b!important}}
 @media(max-width:520px){.qbm-main-tabs button{min-height:48px;padding:10px 6px;gap:6px;font-size:12px}.qbm-main-tabs button svg{width:18px;height:18px;flex-basis:18px}}
+
+/* QBM 2026.12.25.10: compact two-row classification controls, matching approved visual. */
+.classification-layout{display:flex;flex-direction:column;gap:18px;width:100%;margin:2px 0 8px}
+.classification-row{display:grid;gap:14px;align-items:stretch}
+.classification-row-one{grid-template-columns:1fr 1fr}
+.classification-row-two{grid-template-columns:1fr 1fr .72fr}
+.classification-field{min-width:0;padding:13px 14px 14px;border:2px solid #45617e;border-radius:15px;background:linear-gradient(145deg,rgba(22,49,72,.42),rgba(18,35,54,.2))}
+.classification-field>label{display:flex;align-items:center;gap:10px;margin:0 0 10px;font-size:14px;font-weight:800;color:#edf5ff;letter-spacing:.1px}
+.classification-field>label:before{content:"";display:block;width:5px;height:24px;border-radius:5px;background:#2196ed;flex:0 0 5px}
+.classification-control{display:flex;align-items:center;gap:9px;min-width:0}
+.classification-control select{flex:1 1 auto;min-width:0;height:44px;padding:9px 12px;border:2px solid #52677f;border-radius:10px;background:#14283d;color:#f5f8fc;font-size:14px}
+.classification-actions{display:flex;align-items:center;gap:7px;flex:0 0 auto}
+.class-icon{display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;padding:7px;border:2px solid;border-radius:9px;background:transparent;transition:background .15s,transform .15s;flex:0 0 40px}
+.class-icon:hover{transform:translateY(-1px);background:rgba(255,255,255,.08)}
+.class-icon svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.class-icon.add{color:#43df72;border-color:#31c961}
+.class-icon.edit{color:#63b8ff;border-color:#258de8}
+.class-icon.delete{color:#ff7777;border-color:#ef535b}
+.exam-qno-field input{height:44px;padding:9px 12px;border:2px solid #52677f;border-radius:10px;background:#14283d;color:#f5f8fc;font-size:14px}
+.exam-qno-field input::placeholder{color:#a5b5c7}
+body:not(.dark) .classification-field{background:linear-gradient(145deg,#f7fbff,#eef4fa);border-color:#9bb2ca}
+body:not(.dark) .classification-field>label{color:#17365d}
+body:not(.dark) .classification-control select,body:not(.dark) .exam-qno-field input{background:#fff;color:#243447;border-color:#a9bbcf}
+body:not(.dark) .exam-qno-field input::placeholder{color:#7b8da2}
+@media(max-width:760px){.classification-row-one{grid-template-columns:1fr}.classification-row-two{grid-template-columns:1fr}.classification-layout{gap:12px}.classification-field{padding:11px 10px 12px}.classification-control{gap:6px}.classification-actions{gap:5px}.class-icon{width:36px;height:36px;flex-basis:36px;padding:6px}.class-icon svg{width:20px;height:20px}}
+
 </style></head><body>
-<header><div class="headrow" style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap"><div><h1>பத்தாம் வகுப்பு தமிழ் – Question Bank Manager</h1><div>Stage 1 · Structured A–V bank · Firebase cloud storage</div></div><div class="qbm-head-actions" style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><div id="headerAccount" class="header-account hidden"><span class="account-indicator" aria-hidden="true"></span><span id="headerAccountText">Signed in</span><button type="button" id="headerLogout" class="header-logout">Sign Out</button></div><span id="qbmVersion" style="display:inline-block;padding:6px 10px;border-radius:18px;background:#dbeafe;color:#17365d;border:1px solid #93c5fd;font-size:12px;font-weight:800;letter-spacing:.2px">QBM 2026.12.25.09</span><button type="button" id="themeToggle" class="secondary" aria-label="Switch to dark mode">🌙 Dark mode</button></div></div></header>
+<header><div class="headrow" style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap"><div><h1>பத்தாம் வகுப்பு தமிழ் – Question Bank Manager</h1><div>Stage 1 · Structured A–V bank · Firebase cloud storage</div></div><div class="qbm-head-actions" style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><div id="headerAccount" class="header-account hidden"><span class="account-indicator" aria-hidden="true"></span><span id="headerAccountText">Signed in</span><button type="button" id="headerLogout" class="header-logout">Sign Out</button></div><span id="qbmVersion" style="display:inline-block;padding:6px 10px;border-radius:18px;background:#dbeafe;color:#17365d;border:1px solid #93c5fd;font-size:12px;font-weight:800;letter-spacing:.2px">QBM 2026.12.25.10</span><button type="button" id="themeToggle" class="secondary" aria-label="Switch to dark mode">🌙 Dark mode</button></div></div></header>
 <div id="toast" class="toast" role="alert" aria-live="assertive"></div><main><div id="status" class="status">Loading…</div>
 <section id="authPanel" class="card auth"><h2>Teacher Login</h2><p class="hint">Use the same Firebase account that you already created. Existing saved questions remain in the same Firestore collection.</p>
 <div class="field"><label>Email</label><input id="email" type="email" autocomplete="username"></div><div class="field"><label>Password</label><input id="password" type="password" autocomplete="current-password"></div>
@@ -131,13 +157,48 @@ body.dark #themeToggle{background:#29384d;color:#f8fafc;border:1px solid #52647c
 <div class="field"><label>Heading</label><select id="heading"></select></div>
 <div class="field"><label>Entry structure</label><select id="kind"><option value="single">Individual question</option><option value="parent">Parent question with linked children</option><option value="child">Child question (link to existing parent)</option><option value="poem">Poem + linked MCQs (Heading B)</option><option value="passage">Passage + linked questions (Heading I)</option><option value="image">Image prompt (Heading Q)</option></select><span class="hint">Choose Parent to enter the main question and add all child questions in the section below. You can also add more children later by editing the same parent. Choose Child only when you want to save a child as a separate entry and link it to an existing parent.</span></div>
 <div class="field full"><label>Record ID</label><input id="qid" readonly></div>
-<div class="field"><label>Lesson No.</label><select id="lessonNo"><option value="">Select lesson</option></select><div class="actions"><button type="button" class="secondary" id="addLesson">+ Add New Lesson</button><button type="button" class="secondary" id="editLesson">Edit Lesson</button><button type="button" class="danger" id="deleteLesson">Delete Lesson</button></div></div>
-<div class="field"><label>Portion / Category</label><select id="portion"><option value="">Select portion / category</option></select><div class="actions"><button type="button" class="secondary" id="addPortion">+ Add New Category</button><button type="button" class="secondary" id="editPortion">Edit Category</button><button type="button" class="danger" id="deletePortion">Delete Category</button></div></div>
-<div class="field full"><div class="exam-entry-inline">
- <div class="field"><label>Public Exam Year</label><select id="questionExamYear"><option value="">Select year</option></select><div class="actions"><button type="button" class="secondary" id="addQuestionExamYear">+ Add</button><button type="button" class="secondary" id="editQuestionExamYear">Edit</button><button type="button" class="danger" id="deleteQuestionExamYear">Delete</button></div></div>
- <div class="field"><label>Public Exam Name</label><select id="questionExamName"><option value="">Select exam name</option></select><div class="actions"><button type="button" class="secondary" id="addQuestionExamName">+ Add</button><button type="button" class="secondary" id="editQuestionExamName">Edit</button><button type="button" class="danger" id="deleteQuestionExamName">Delete</button></div></div>
- <div class="field"><label>Public Exam Q.No</label><input id="questionExamNo" type="text" inputmode="numeric" placeholder="e.g. 12 or 12(a)"><span class="hint">Enter the question number as printed in this selected public examination.</span></div>
- </div></div>
+<div class="classification-layout">
+ <div class="classification-row classification-row-one">
+  <div class="classification-field">
+   <label for="lessonNo">Select Lesson</label>
+   <div class="classification-control"><select id="lessonNo"><option value="">Select lesson</option></select><div class="classification-actions">
+    <button type="button" class="class-icon add" id="addLesson" aria-label="Add lesson" title="Add lesson"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
+    <button type="button" class="class-icon edit" id="editLesson" aria-label="Edit lesson" title="Edit lesson"><svg viewBox="0 0 24 24"><path d="m4 16.5-.8 4.3 4.3-.8L20 7.5 16.5 4 4 16.5Z"/><path d="m14.8 5.7 3.5 3.5"/></svg></button>
+    <button type="button" class="class-icon delete" id="deleteLesson" aria-label="Delete lesson" title="Delete lesson"><svg viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3m-9 0 1 14h10l1-14M10 11v6m4-6v6"/></svg></button>
+   </div></div>
+  </div>
+  <div class="classification-field">
+   <label for="portion">Portion / Category</label>
+   <div class="classification-control"><select id="portion"><option value="">Select portion / category</option></select><div class="classification-actions">
+    <button type="button" class="class-icon add" id="addPortion" aria-label="Add portion or category" title="Add portion/category"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
+    <button type="button" class="class-icon edit" id="editPortion" aria-label="Edit portion or category" title="Edit portion/category"><svg viewBox="0 0 24 24"><path d="m4 16.5-.8 4.3 4.3-.8L20 7.5 16.5 4 4 16.5Z"/><path d="m14.8 5.7 3.5 3.5"/></svg></button>
+    <button type="button" class="class-icon delete" id="deletePortion" aria-label="Delete portion or category" title="Delete portion/category"><svg viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3m-9 0 1 14h10l1-14M10 11v6m4-6v6"/></svg></button>
+   </div></div>
+  </div>
+ </div>
+ <div class="classification-row classification-row-two">
+  <div class="classification-field">
+   <label for="questionExamYear">Public Exam Year</label>
+   <div class="classification-control"><select id="questionExamYear"><option value="">Select year</option></select><div class="classification-actions">
+    <button type="button" class="class-icon add" id="addQuestionExamYear" aria-label="Add exam year" title="Add exam year"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
+    <button type="button" class="class-icon edit" id="editQuestionExamYear" aria-label="Edit exam year" title="Edit exam year"><svg viewBox="0 0 24 24"><path d="m4 16.5-.8 4.3 4.3-.8L20 7.5 16.5 4 4 16.5Z"/><path d="m14.8 5.7 3.5 3.5"/></svg></button>
+    <button type="button" class="class-icon delete" id="deleteQuestionExamYear" aria-label="Delete exam year" title="Delete exam year"><svg viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3m-9 0 1 14h10l1-14M10 11v6m4-6v6"/></svg></button>
+   </div></div>
+  </div>
+  <div class="classification-field">
+   <label for="questionExamName">Public Exam Name</label>
+   <div class="classification-control"><select id="questionExamName"><option value="">Select exam name</option></select><div class="classification-actions">
+    <button type="button" class="class-icon add" id="addQuestionExamName" aria-label="Add exam name" title="Add exam name"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
+    <button type="button" class="class-icon edit" id="editQuestionExamName" aria-label="Edit exam name" title="Edit exam name"><svg viewBox="0 0 24 24"><path d="m4 16.5-.8 4.3 4.3-.8L20 7.5 16.5 4 4 16.5Z"/><path d="m14.8 5.7 3.5 3.5"/></svg></button>
+    <button type="button" class="class-icon delete" id="deleteQuestionExamName" aria-label="Delete exam name" title="Delete exam name"><svg viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3m-9 0 1 14h10l1-14M10 11v6m4-6v6"/></svg></button>
+   </div></div>
+  </div>
+  <div class="classification-field exam-qno-field">
+   <label for="questionExamNo">Public Exam Q.No</label>
+   <input id="questionExamNo" type="text" inputmode="numeric" placeholder="Enter Q.No">
+  </div>
+ </div>
+</div>
 <select id="publicExam" class="hidden"><option value="">Not selected</option></select>
 <div class="field full hidden" id="parentWrap"><label>Parent ID</label><select id="parentId"><option value="">Select parent</option></select></div>
 <div class="field full hidden" id="categoryWrap"><label>Question category</label><select id="category"><option value="">Select category</option><option>மொழிபெயர்க்க</option><option>நிற்க அதற்குத் தக</option></select></div>
