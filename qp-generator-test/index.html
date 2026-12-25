@@ -6411,7 +6411,7 @@ selected Q41 record by its Question Bank heading (R), then use the same existing
 q41FormCategory resolution and embedded PDF rendering. No question selection,
 Firebase, paper layout, or other generator logic changed.
 -->
-<span id="appVersionBadge" aria-label="Version 2026.12.25.294"><span>Version</span><span class="version-number">2026.12.25.294</span></span>
+<span id="appVersionBadge" aria-label="Version 2026.12.25.295"><span>Version</span><span class="version-number">2026.12.25.295</span></span>
 
 <style id="v20261220-216-custom-pattern-layout">
 /* v2026.12.20.216: equal selection columns, centered numeric fields,
@@ -7605,6 +7605,49 @@ body.dark #tqpgGeneratingOverlay .tqpg-generating-subtitle{color:#c1d1e4}
   }else{
     install();
   }
+})();
+</script>
+
+
+<script id="tqpg-preview-actions-enable-295">
+(function(){
+  function enablePreviewActions(){
+    const bulk=document.getElementById('generateTeacherPapers');
+    const more=document.getElementById('openPaperSets');
+    const toggle=document.getElementById('editQuestionPaperToggle');
+    const controls=document.getElementById('previewEditControls');
+    if(!bulk||!more||!controls||controls.dataset.actions295==='1')return;
+    controls.dataset.actions295='1';
+
+    // The toolbar reuses the original buttons and their original dialog handlers.
+    // Ensure the hidden edit controller is in its enabled state, otherwise the
+    // More Sets button remains disabled after the toolbar hides its switch.
+    if(toggle){
+      toggle.checked=true;
+      toggle.dispatchEvent(new Event('change',{bubbles:true}));
+    }
+    bulk.disabled=false;
+    more.disabled=false;
+    bulk.removeAttribute('aria-disabled');
+    more.setAttribute('aria-disabled','false');
+    bulk.style.pointerEvents='auto';
+    more.style.pointerEvents='auto';
+
+    // Some later preview refreshes re-apply the locked state. Re-enable only
+    // these two toolbar actions; do not alter question editing or paper content.
+    const keepActionsEnabled=()=>{
+      if(controls.contains(bulk))bulk.disabled=false;
+      if(controls.contains(more)){
+        more.disabled=false;
+        more.setAttribute('aria-disabled','false');
+      }
+    };
+    keepActionsEnabled();
+    const observer=new MutationObserver(keepActionsEnabled);
+    observer.observe(controls,{subtree:true,attributes:true,attributeFilter:['disabled','aria-disabled']});
+  }
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>setTimeout(enablePreviewActions,0),{once:true});
+  else setTimeout(enablePreviewActions,0);
 })();
 </script>
 
