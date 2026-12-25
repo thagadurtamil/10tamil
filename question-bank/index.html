@@ -1,4 +1,4 @@
-<!-- QBM VERSION 2026.12.25.06; based on 2026.12.25.01: Added Parent-level childSelectionCount (default 2), stored separately from the existing creation-console grouping count. -->
+<!-- QBM VERSION 2026.12.25.07; based on 2026.12.25.01: Added Parent-level childSelectionCount (default 2), stored separately from the existing creation-console grouping count. -->
 <!--
 Question Bank Manager version QBM-2026.12.23.05
 Combines parent and child question import/export into one worksheet.
@@ -64,8 +64,29 @@ body.dark #themeToggle{background:#29384d;color:#f8fafc;border:1px solid #52647c
 .header-account .account-indicator{width:8px;height:8px;flex:0 0 8px;border-radius:50%;background:#22c55e;box-shadow:0 0 0 3px rgba(34,197,94,.15)}
 .header-logout{padding:6px 9px;border:0;border-radius:8px;background:rgba(120,140,165,.22);color:inherit;font-size:12px;font-weight:700;white-space:nowrap}
 @media(max-width:620px){.qbm-head-actions{gap:7px!important}.header-account{padding:4px 6px 4px 8px;font-size:11px;gap:6px}.header-logout{padding:5px 7px;font-size:11px}#qbmVersion{font-size:11px!important;padding:5px 8px!important}}
+
+/* QBM 2026.12.25.07: categorized status and data tools. */
+.qbm-tools-grid{display:grid;grid-template-columns:minmax(280px,.9fr) minmax(380px,1.15fr);gap:14px;align-items:stretch;margin:12px 0 18px}
+.qbm-tool-group{position:relative;min-width:0;padding:24px 12px 12px;border:2px solid;border-radius:16px;background:rgba(30,48,69,.22)}
+.qbm-status-group{border-color:#3b82d6;background:linear-gradient(145deg,rgba(37,99,235,.09),rgba(30,48,69,.18))}
+.qbm-data-group{border-color:#22a65a;background:linear-gradient(145deg,rgba(34,197,94,.08),rgba(30,48,69,.18))}
+.qbm-category-heading{position:absolute;top:-17px;left:14px;display:inline-flex;align-items:center;gap:9px;margin:0;padding:7px 13px;border:2px solid;border-radius:11px;color:#f8fbff;font-size:clamp(13px,1.5vw,17px);font-weight:800;line-height:1.25}
+.qbm-category-heading svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.qbm-status-group .qbm-category-heading{background:#1559a5;border-color:#438fe8}
+.qbm-data-group .qbm-category-heading{background:#087b39;border-color:#26c96b}
+.qbm-status-group .stats{display:flex;flex-wrap:wrap;gap:8px;margin:0}
+.qbm-status-group .stat{display:flex;align-items:center;gap:6px;min-width:0;padding:10px 12px;border:1px solid rgba(125,160,195,.42);border-radius:11px;background:rgba(32,52,75,.72);font-size:13px}
+.qbm-status-group .stat b{font-size:clamp(18px,2vw,23px);color:#9dccff}
+.qbm-data-toolbar{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:0}
+.qbm-action-button{display:flex;align-items:center;justify-content:center;gap:8px;min-width:0;min-height:48px;padding:8px 9px!important;border:1px solid rgba(130,158,190,.32)!important;border-radius:10px!important;background:rgba(37,56,79,.9)!important;color:var(--text,#eef4ff)!important;font-size:clamp(11px,1.1vw,13px)!important;font-weight:750!important;line-height:1.25;white-space:normal}
+.qbm-action-button:hover{filter:brightness(1.13)}
+.qbm-action-icon{display:inline-flex;align-items:center;justify-content:center;width:29px;height:29px;flex:0 0 29px;border-radius:8px;font-weight:900}
+.qbm-excel-icon{background:#087a3c;color:#fff;border:1px solid #28c76f}
+.qbm-json-icon{background:#5140a5;color:#fff;border:1px solid #8a79ef;font-family:monospace;font-size:11px}
+@media(max-width:900px){.qbm-tools-grid{grid-template-columns:1fr}.qbm-data-toolbar{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:420px){.qbm-tool-group{padding:24px 9px 10px}.qbm-status-group .stat{padding:8px;font-size:11px}.qbm-data-toolbar{gap:7px}.qbm-action-button{font-size:11px!important;padding:7px!important}}
 </style></head><body>
-<header><div class="headrow" style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap"><div><h1>பத்தாம் வகுப்பு தமிழ் – Question Bank Manager</h1><div>Stage 1 · Structured A–V bank · Firebase cloud storage</div></div><div class="qbm-head-actions" style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><div id="headerAccount" class="header-account hidden"><span class="account-indicator" aria-hidden="true"></span><span id="headerAccountText">Signed in</span><button type="button" id="headerLogout" class="header-logout">Sign Out</button></div><span id="qbmVersion" style="display:inline-block;padding:6px 10px;border-radius:18px;background:#dbeafe;color:#17365d;border:1px solid #93c5fd;font-size:12px;font-weight:800;letter-spacing:.2px">QBM 2026.12.25.06</span><button type="button" id="themeToggle" class="secondary" aria-label="Switch to dark mode">🌙 Dark mode</button></div></div></header>
+<header><div class="headrow" style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap"><div><h1>பத்தாம் வகுப்பு தமிழ் – Question Bank Manager</h1><div>Stage 1 · Structured A–V bank · Firebase cloud storage</div></div><div class="qbm-head-actions" style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><div id="headerAccount" class="header-account hidden"><span class="account-indicator" aria-hidden="true"></span><span id="headerAccountText">Signed in</span><button type="button" id="headerLogout" class="header-logout">Sign Out</button></div><span id="qbmVersion" style="display:inline-block;padding:6px 10px;border-radius:18px;background:#dbeafe;color:#17365d;border:1px solid #93c5fd;font-size:12px;font-weight:800;letter-spacing:.2px">QBM 2026.12.25.07</span><button type="button" id="themeToggle" class="secondary" aria-label="Switch to dark mode">🌙 Dark mode</button></div></div></header>
 <div id="toast" class="toast" role="alert" aria-live="assertive"></div><main><div id="status" class="status">Loading…</div>
 <section id="authPanel" class="card auth"><h2>Teacher Login</h2><p class="hint">Use the same Firebase account that you already created. Existing saved questions remain in the same Firestore collection.</p>
 <div class="field"><label>Email</label><input id="email" type="email" autocomplete="username"></div><div class="field"><label>Password</label><input id="password" type="password" autocomplete="current-password"></div>
@@ -138,8 +159,24 @@ body.dark #themeToggle{background:#29384d;color:#f8fafc;border:1px solid #52647c
 
 
 
-<section class="card"><h2>Saved Question Bank</h2><div class="stats"><div class="stat"><b id="total">0</b>Records</div><div class="stat"><b id="headCount">0</b>Headings used</div><div class="stat"><b id="legacyCount">0</b>Legacy records</div></div>
-<div class="toolbar"><button id="exportExcel" class="secondary">Export Excel (.xlsx)</button><button id="importExcelBtn" class="secondary">Import Excel (.xlsx)</button><input id="importExcelFile" type="file" accept=".xlsx,.xls" class="hidden"><button id="export" class="secondary">Export JSON backup</button><button id="importBtn" class="secondary">Import JSON backup</button><input id="importFile" type="file" accept=".json,application/json" class="hidden"></div>
+<section class="card"><h2>Saved Question Bank</h2>
+<div class="qbm-tools-grid">
+  <section class="qbm-tool-group qbm-status-group" aria-labelledby="qbmStatusHeading">
+    <h3 id="qbmStatusHeading" class="qbm-category-heading"><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v6c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 11v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6"/></svg>Question Bank Status</h3>
+    <div class="stats"><div class="stat"><b id="total">0</b>Records</div><div class="stat"><b id="headCount">0</b>Headings used</div><div class="stat"><b id="legacyCount">0</b>Legacy records</div></div>
+  </section>
+  <section class="qbm-tool-group qbm-data-group" aria-labelledby="qbmDataHeading">
+    <h3 id="qbmDataHeading" class="qbm-category-heading"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 17v4h16v-4"/></svg>Data Import / Export</h3>
+    <div class="toolbar qbm-data-toolbar">
+      <button id="exportExcel" class="secondary qbm-action-button"><span class="qbm-action-icon qbm-excel-icon" aria-hidden="true">X</span>Export Excel (.xlsx)</button>
+      <button id="importExcelBtn" class="secondary qbm-action-button"><span class="qbm-action-icon qbm-excel-icon" aria-hidden="true">X</span>Import Excel (.xlsx)</button>
+      <input id="importExcelFile" type="file" accept=".xlsx,.xls" class="hidden">
+      <button id="export" class="secondary qbm-action-button"><span class="qbm-action-icon qbm-json-icon" aria-hidden="true">{ }</span>Export JSON backup</button>
+      <button id="importBtn" class="secondary qbm-action-button"><span class="qbm-action-icon qbm-json-icon" aria-hidden="true">{ }</span>Import JSON backup</button>
+      <input id="importFile" type="file" accept=".json,application/json" class="hidden">
+    </div>
+  </section>
+</div>
 <p class="hint" id="filterSummary">Use the funnel icons in the column headings to filter records, just like Excel. You can select multiple values in each column.</p>
 <div class="tablewrap"><table><thead><tr><th data-filter-col="id">ID</th><th data-filter-col="heading">Heading</th><th data-filter-col="type">Type</th><th data-filter-col="lesson">Lesson</th><th data-filter-col="portion">Portion</th><th data-filter-col="marks">Marks</th><th data-filter-col="exam">Public Exam</th><th data-filter-col="subheading">Sub heading</th><th data-filter-col="content">Content / linked parent</th><th>Actions</th></tr></thead><tbody id="rows"></tbody></table></div></section>
 </div></main><script src="https://cdn.jsdelivr.net/npm/xlsx-js-style@1.2.0/dist/xlsx.bundle.js"></script><script src="https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js"></script>
