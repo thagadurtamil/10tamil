@@ -4771,8 +4771,8 @@ $('pattern').addEventListener('change',()=>{
   const defaults={1:[8,8],2:[7,5],3:[5,3],5:[4,3],8:[2,1]};
   Object.entries(defaults).forEach(([mark,values])=>{$('customGenerate'+mark).value=values[0];$('customAnswer'+mark).value=values[1];});
  }else if(mode==='custom'){
-  // Custom mode starts with empty question-count fields for teacher entry.
-  [1,2,3,5,8].forEach(mark=>{$('customGenerate'+mark).value='';$('customAnswer'+mark).value='';});
+  // Custom mode starts at visible zero on every device; teachers can overwrite values.
+  [1,2,3,5,8].forEach(mark=>{$('customGenerate'+mark).value='0';$('customAnswer'+mark).value='0';});
  }
  $('duration').disabled=(mode==='100');
  syncPositionLockControls();
@@ -6443,7 +6443,7 @@ selected Q41 record by its Question Bank heading (R), then use the same existing
 q41FormCategory resolution and embedded PDF rendering. No question selection,
 Firebase, paper layout, or other generator logic changed.
 -->
-<span id="appVersionBadge" aria-label="Version 2026.12.25.303"><span>Version</span><span class="version-number">2026.12.25.303</span></span>
+<span id="appVersionBadge" aria-label="Version 2026.12.25.304"><span>Version</span><span class="version-number">2026.12.25.304</span></span>
 
 <style id="v20261220-216-custom-pattern-layout">
 /* v2026.12.20.216: equal selection columns, centered numeric fields,
