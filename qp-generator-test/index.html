@@ -6411,7 +6411,7 @@ selected Q41 record by its Question Bank heading (R), then use the same existing
 q41FormCategory resolution and embedded PDF rendering. No question selection,
 Firebase, paper layout, or other generator logic changed.
 -->
-<span id="appVersionBadge" aria-label="Version 2026.12.25.287"><span>Version</span><span class="version-number">2026.12.25.287</span></span>
+<span id="appVersionBadge" aria-label="Version 2026.12.25.288"><span>Version</span><span class="version-number">2026.12.25.288</span></span>
 
 <style id="v20261220-216-custom-pattern-layout">
 /* v2026.12.20.216: equal selection columns, centered numeric fields,
@@ -7439,6 +7439,95 @@ body:not(.dark) #previewCard .position-lock-panel input[type="checkbox"] {
   accent-color: #2563eb !important;
 }
 </style>
+
+
+
+<!-- VERSION 2026.12.25.288: bilingual UI consistency corrections. -->
+<script id="v20261225-288-language-consistency">
+(function(){
+  if (window.__tqpgLanguageConsistency288) return;
+  window.__tqpgLanguageConsistency288 = true;
+
+  const exactEnglishToTamil = {
+    'Question Selection Table':'வினா தேர்வு அட்டவணை',
+    'Marks':'மதிப்பெண்கள்',
+    'Total Questions':'மொத்த வினாக்கள்',
+    'Questions to Answer':'விடையளிக்க வேண்டிய வினாக்கள்',
+    'Calculated Marks':'கணக்கிடப்பட்ட மதிப்பெண்கள்',
+    'Connected Question Bank':'இணைக்கப்பட்ட வினா வங்கி',
+    'Reload question bank':'வினா வங்கியை மீண்டும் ஏற்று',
+    'Public Question Paper Generator':'பொது வினாத்தாள் உருவாக்கி',
+    'You can generate a paper without signing in. Sign in separately for teacher administration.':'உள்நுழையாமல் வினாத்தாளை உருவாக்கலாம். ஆசிரியர் நிர்வாகத்திற்குத் தனியாக உள்நுழைக.',
+    'Teacher question bank. Only safe question details are published to the public bank.':'ஆசிரியர் வினா வங்கி. பொது வினா வங்கிக்குப் பாதுகாப்பான வினா விவரங்கள் மட்டுமே வெளியிடப்படும்.',
+    'Total records:':'மொத்தப் பதிவுகள்:',
+    'Categories:':'தலைப்புகள்:',
+    'Question Paper':'வினாத்தாள்',
+    'Question Paper Mode':'வினாத்தாள் முறை',
+    'Exam Duration':'தேர்வு நேரம்',
+    'Generate Question Paper':'வினாத்தாளை உருவாக்குக',
+    'Question Paper Preview':'வினாத்தாள் முன்னோட்டம்',
+    'Confirm pattern and show filters':'வினாத்தாள் அமைப்பை உறுதிசெய்து வடிகட்டிகளைக் காட்டு',
+    'Lesson':'பாடம்',
+    'Category':'வகை',
+    'Portion':'பகுதி',
+    'Heading':'தலைப்பு',
+    'Public Exam':'பொதுத்தேர்வு',
+    'All Lessons':'அனைத்துப் பாடங்களும்',
+    'All Portions':'அனைத்துப் பகுதிகளும்',
+    'Search Lesson...':'பாடத்தைத் தேடுக...',
+    'Search Category...':'வகையைத் தேடுக...',
+    'Search Heading...':'தலைப்பைத் தேடுக...',
+    'Select All':'அனைத்தையும் தேர்வு செய்க',
+    'Clear Selection':'தேர்வை நீக்குக',
+    'Sign out':'வெளியேறு',
+    'Sign in':'உள்நுழைக',
+    'Teacher Login':'ஆசிரியர் உள்நுழைவு',
+    'Home':'முகப்பு',
+    'Help':'உதவி',
+    'User Manual':'பயனர் கையேடு',
+    'Change Appearance':'தோற்றத்தை மாற்றுக',
+    'Change Language':'மொழியை மாற்றுக',
+    'Desktop / Mobile View':'கணினி / கைப்பேசி காட்சி'
+  };
+
+  function applyExactLanguage(){
+    const lang = (typeof uiLanguage !== 'undefined' && uiLanguage) ? uiLanguage : 'ta';
+    if (lang === 'ta' && typeof uiEnglishToTamil !== 'undefined') {
+      Object.assign(uiEnglishToTamil, exactEnglishToTamil);
+    }
+    const brand = document.querySelector('.app-header .brand-title h1');
+    if (brand) brand.textContent = lang === 'ta'
+      ? 'தமிழ் வினாத்தாள் உருவாக்கி'
+      : 'Tamil Question Paper Generator';
+  }
+
+  // Add explicit reverse entries after the original dictionaries are built.
+  const install = () => {
+    if (typeof uiEnglishToTamil !== 'undefined') Object.assign(uiEnglishToTamil, exactEnglishToTamil);
+    applyExactLanguage();
+    if (typeof translateUiRoot === 'function') translateUiRoot(document.body);
+  };
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', install, {once:true});
+  } else {
+    install();
+  }
+
+  // Keep explicit labels in sync when the user's language is switched.
+  const originalSetLanguage = window.setInterfaceLanguage;
+  if (typeof originalSetLanguage === 'function' && !originalSetLanguage.__wrapped288) {
+    const wrapped = function(lang){
+      const result = originalSetLanguage.apply(this, arguments);
+      applyExactLanguage();
+      if (typeof translateUiRoot === 'function') translateUiRoot(document.body);
+      return result;
+    };
+    wrapped.__wrapped288 = true;
+    window.setInterfaceLanguage = wrapped;
+  }
+})();
+</script>
 
 </body></html>
 
