@@ -1,4 +1,4 @@
-<!-- QBM VERSION 2026.12.25.15; based on 2026.12.25.01: Added Parent-level childSelectionCount (default 2), stored separately from the existing creation-console grouping count. -->
+<!-- QBM VERSION 2026.12.25.20; based on 2026.12.25.01: Added Parent-level childSelectionCount (default 2), stored separately from the existing creation-console grouping count. -->
 <!--
 Question Bank Manager version QBM-2026.12.23.05
 Combines parent and child question import/export into one worksheet.
@@ -189,7 +189,7 @@ body.qbm-workspace-modal::before{content:"";position:fixed;inset:0;background:rg
  #examMappingTab.qbm-fullpage-modal .topline{top:-12px}
 }
 </style></head><body>
-<header><div class="headrow" style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap"><div><h1>பத்தாம் வகுப்பு தமிழ் – Question Bank Manager</h1><div>Stage 1 · Structured A–V bank · Firebase cloud storage</div></div><div class="qbm-head-actions" style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><div id="headerAccount" class="header-account hidden"><span class="account-indicator" aria-hidden="true"></span><span id="headerAccountText">Signed in</span><button type="button" id="headerLogout" class="header-logout">Sign Out</button></div><span id="qbmVersion" style="display:inline-block;padding:6px 10px;border-radius:18px;background:#dbeafe;color:#17365d;border:1px solid #93c5fd;font-size:12px;font-weight:800;letter-spacing:.2px">QBM 2026.12.25.19</span><button type="button" id="themeToggle" class="secondary" aria-label="Switch to dark mode">🌙 Dark mode</button></div></div></header>
+<header><div class="headrow" style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap"><div><h1>பத்தாம் வகுப்பு தமிழ் – Question Bank Manager</h1><div>Stage 1 · Structured A–V bank · Firebase cloud storage</div></div><div class="qbm-head-actions" style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><div id="headerAccount" class="header-account hidden"><span class="account-indicator" aria-hidden="true"></span><span id="headerAccountText">Signed in</span><button type="button" id="headerLogout" class="header-logout">Sign Out</button></div><button type="button" id="publishQuestionBank" class="secondary" disabled style="font-weight:800;border:1px solid #86b7a8">☁️ Publish Question Bank</button><span id="qbmVersion" style="display:inline-block;padding:6px 10px;border-radius:18px;background:#dbeafe;color:#17365d;border:1px solid #93c5fd;font-size:12px;font-weight:800;letter-spacing:.2px">QBM 2026.12.25.20</span><button type="button" id="themeToggle" class="secondary" aria-label="Switch to dark mode">🌙 Dark mode</button></div></div></header>
 <div id="toast" class="toast" role="alert" aria-live="assertive"></div><main><div id="status" class="status">Loading…</div>
 <section id="authPanel" class="card auth"><h2>Teacher Login</h2><p class="hint">Use the same Firebase account that you already created. Existing saved questions remain in the same Firestore collection.</p>
 <div class="field"><label>Email</label><input id="email" type="email" autocomplete="username"></div><div class="field"><label>Password</label><input id="password" type="password" autocomplete="current-password"></div>
@@ -1138,5 +1138,29 @@ function byCurrentId(id){return all.find(r=>r.id===id);}
 // One-time repair for the freshly imported Q24–Q27 parent/child records.
 $("importBtn").onclick=()=>$("importFile").click();$("importFile").onchange=async e=>{let file=e.target.files[0];if(!file)return;try{let data=JSON.parse(await file.text());if(!Array.isArray(data))throw Error("Backup must be a JSON array.");if(!confirm(`Import ${data.length} records? Existing IDs will be updated.`))return;for(let r of data){if(!r.id||!r.heading)continue;let {id,...v}=r;await setDoc(doc(col(),id),{...v,importedAt:serverTimestamp()},{merge:true});}await load();msg("Import completed.","ok");}catch(err){msg(err.message,"error");}e.target.value="";};
 fill();
-try{const app=initializeApp(firebaseConfig);auth=getAuth(app);db=getFirestore(app);onAuthStateChanged(auth,async u=>{user=u;$("authPanel").classList.toggle("hidden",!!u);$("app").classList.toggle("hidden",!u);$("headerAccount").classList.toggle("hidden",!u);if(u){$("headerAccountText").textContent="Signed in";try{await load();await loadMapLists();await renderSavedExamMappings();clear();msg("Connected. Your existing Firebase question records have been loaded.","ok");}catch(e){msg(e.message,"error");}}else msg("Please sign in to access your question bank.");});}catch(e){msg("Firebase setup error: "+e.message,"error");}
+try{const app=initializeApp(firebaseConfig);auth=getAuth(app);db=getFirestore(app);
+$("publishQuestionBank").addEventListener("click",async()=>{
+ const btn=$("publishQuestionBank");
+ if(!user){msg("Please sign in before publishing the Question Bank.","error");return;}
+ if(!Array.isArray(all)||!all.length){msg("The private Question Bank is empty. Nothing was published.","error");return;}
+ btn.disabled=true;const oldLabel=btn.textContent;btn.textContent="Checking public bank…";
+ try{
+  const publicCol=collection(db,"publicQuestions");
+  const snap=await getDocs(publicCol);
+  const desired=new Map(all.map(r=>[String(r.id),publicQuestionProjection(r)]));
+  const existing=new Map(snap.docs.filter(d=>d.id!=="_metadata_lessons").map(d=>[d.id,d.data()]));
+  const stale=snap.docs.filter(d=>d.id!=="_metadata_lessons"&&!desired.has(d.id));
+  const writes=[...desired.entries()].filter(([id,data])=>{const old=existing.get(id);return !old||JSON.stringify(publicQuestionProjection(old))!==JSON.stringify(data);});
+  const unchanged=desired.size-writes.length;
+  const summary=`Private Question Bank: ${desired.size} records\nPublic Question Bank currently: ${existing.size} records\nTo add/update: ${writes.length}\nTo remove from public bank: ${stale.length}\nAlready matching: ${unchanged}\n\nPublishing will update publicQuestions and remove ${stale.length} public record(s) that are not in the private bank. The private Question Bank will not be changed. The _metadata_lessons document will be preserved.\n\nContinue?`;
+  if(!confirm(summary)){msg("Publication cancelled. No public question records were changed.","info");return;}
+  btn.textContent="Publishing…";
+  await syncPublicQuestionBank();
+  const verify=await getDocs(publicCol);
+  const publicCount=verify.docs.filter(d=>d.id!=="_metadata_lessons").length;
+  msg(`Publication completed. Private records: ${all.length}; public question records verified: ${publicCount}.`,"ok");
+ }catch(e){msg("Publication failed: "+(e?.message||e),"error");}
+ finally{btn.disabled=false;btn.textContent=oldLabel;}
+});
+onAuthStateChanged(auth,async u=>{user=u;$("authPanel").classList.toggle("hidden",!!u);$("app").classList.toggle("hidden",!u);$("headerAccount").classList.toggle("hidden",!u);$("publishQuestionBank").disabled=!u;if(u){$("headerAccountText").textContent="Signed in";try{await load();await loadMapLists();await renderSavedExamMappings();clear();msg("Connected. Your existing Firebase question records have been loaded.","ok");}catch(e){msg(e.message,"error");}}else msg("Please sign in to access your question bank.");});}catch(e){msg("Firebase setup error: "+e.message,"error");}
 </script></body></html>
