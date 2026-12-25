@@ -189,7 +189,7 @@ body.qbm-workspace-modal::before{content:"";position:fixed;inset:0;background:rg
  #examMappingTab.qbm-fullpage-modal .topline{top:-12px}
 }
 </style></head><body>
-<header><div class="headrow" style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap"><div><h1>பத்தாம் வகுப்பு தமிழ் – Question Bank Manager</h1><div>Stage 1 · Structured A–V bank · Firebase cloud storage</div></div><div class="qbm-head-actions" style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><div id="headerAccount" class="header-account hidden"><span class="account-indicator" aria-hidden="true"></span><span id="headerAccountText">Signed in</span><button type="button" id="headerLogout" class="header-logout">Sign Out</button></div><span id="qbmVersion" style="display:inline-block;padding:6px 10px;border-radius:18px;background:#dbeafe;color:#17365d;border:1px solid #93c5fd;font-size:12px;font-weight:800;letter-spacing:.2px">QBM 2026.12.25.16</span><button type="button" id="themeToggle" class="secondary" aria-label="Switch to dark mode">🌙 Dark mode</button></div></div></header>
+<header><div class="headrow" style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap"><div><h1>பத்தாம் வகுப்பு தமிழ் – Question Bank Manager</h1><div>Stage 1 · Structured A–V bank · Firebase cloud storage</div></div><div class="qbm-head-actions" style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><div id="headerAccount" class="header-account hidden"><span class="account-indicator" aria-hidden="true"></span><span id="headerAccountText">Signed in</span><button type="button" id="headerLogout" class="header-logout">Sign Out</button></div><span id="qbmVersion" style="display:inline-block;padding:6px 10px;border-radius:18px;background:#dbeafe;color:#17365d;border:1px solid #93c5fd;font-size:12px;font-weight:800;letter-spacing:.2px">QBM 2026.12.25.17</span><button type="button" id="themeToggle" class="secondary" aria-label="Switch to dark mode">🌙 Dark mode</button></div></div></header>
 <div id="toast" class="toast" role="alert" aria-live="assertive"></div><main><div id="status" class="status">Loading…</div>
 <section id="authPanel" class="card auth"><h2>Teacher Login</h2><p class="hint">Use the same Firebase account that you already created. Existing saved questions remain in the same Firestore collection.</p>
 <div class="field"><label>Email</label><input id="email" type="email" autocomplete="username"></div><div class="field"><label>Password</label><input id="password" type="password" autocomplete="current-password"></div>
@@ -201,7 +201,7 @@ body.qbm-workspace-modal::before{content:"";position:fixed;inset:0;background:rg
 </div>
 
 <section class="card hidden qbm-fullpage-modal" id="examMappingTab" role="dialog" aria-modal="true" aria-label="Public Exam Mapping">
- <div class="topline"><div><h2>Permanent Public Examination Question Mapping</h2><p class="hint">Record the questions that actually appeared in each public examination. These mappings are stored separately from the question bank.</p></div><button type="button" class="secondary" id="backToBank">← Question Bank</button></div>
+ <div class="topline"><div><h2>Permanent Public Examination Question Mapping</h2><p class="hint">Record the questions that actually appeared in each public examination. These mappings are stored separately from the question bank.</p></div><button type="button" class="secondary qbm-modal-close" id="backToBank" aria-label="Close Public Exam Mapping" title="Close">✕ Close</button></div>
  <div class="mapping-identity-panel">
   <div class="mapping-identity-field">
    <div class="mapping-identity-title"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 10h18"/></svg><span>Examination Year</span></div>
@@ -237,7 +237,7 @@ body.qbm-workspace-modal::before{content:"";position:fixed;inset:0;background:rg
 
 
 
-<section class="card qbm-fullpage-modal" id="entryConsole" role="dialog" aria-modal="true" aria-label="New Entry"><div class="topline"><h2 id="formTitle">Add bank entry</h2><button type="button" class="secondary" id="entryBack">← Back to entry options</button></div><p class="hint" id="formHint">Choose a heading. Only the fields required for that question type will be shown.</p><div class="grid">
+<section class="card hidden qbm-fullpage-modal" id="entryConsole" role="dialog" aria-modal="true" aria-label="New Entry"><div class="topline"><h2 id="formTitle">Add bank entry</h2><button type="button" class="secondary qbm-modal-close" id="entryBack" aria-label="Close New Entry" title="Close">✕ Close</button></div><p class="hint" id="formHint">Choose a heading. Only the fields required for that question type will be shown.</p><div class="grid">
 <div class="entry-identity-panel">
  <div class="entry-identity-field entry-heading-field">
   <div class="entry-identity-title"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 9 5-9 5-9-5 9-5Z"/><path d="m3 12 9 5 9-5M3 16l9 5 9-5"/></svg><span>Headings</span></div>
@@ -444,7 +444,7 @@ async function manageClassification(field,action){
 function fill(){heads.forEach(([c,n])=>{ $("heading").add(new Option(`${c} – ${n}`,c));});refreshClassificationOptions(false);}
 
 // New Entry is opened directly from the two-section navigation bar.
-$("entryBack").onclick=()=>showMainTab("new");
+$("entryBack").onclick=closeWorkspaceModal;
 const requestedNewHeading=new URLSearchParams(location.search).get("newQuestionForHeading");
 if(requestedNewHeading&&heads.some(x=>x[0]===requestedNewHeading)){showMainTab("new");$("heading").value=requestedNewHeading;refreshId();}
 
@@ -717,6 +717,15 @@ async function renderSavedExamMappings(){
  $("savedExamMappings").innerHTML=snap.empty?'<tr><td colspan="4">No saved examination mappings yet.</td></tr>':snap.docs.map(d=>{const x=d.data();return `<tr><td>${safe(x.year||"")}</td><td>${safe(x.examName||"")}</td><td>${Number(x.questionCount||Object.keys(x.mappings||{}).length)}</td><td><button type="button" class="secondary" data-open-map="${safe(d.id)}">Open</button></td></tr>`;}).join("");
  $("savedExamMappings").querySelectorAll("[data-open-map]").forEach(btn=>btn.addEventListener("click",async()=>{const snap=await getDocs(examMappings()),d=snap.docs.find(x=>x.id===btn.dataset.openMap);if(!d)return;const x=d.data();$("mapYear").value=x.year;$("mapExamName").value=x.examName;await openExamMapping();}));
 }
+function closeWorkspaceModal(){
+ $("examMappingTab").classList.add("hidden");
+ $("entryConsole").classList.add("hidden");
+ document.body.classList.remove("qbm-workspace-modal");
+ $("tabNewEntry").className="secondary";
+ $("tabExamMapping").className="secondary";
+ $("tabNewEntry").setAttribute("aria-selected","false");
+ $("tabExamMapping").setAttribute("aria-selected","false");
+}
 function showMainTab(which){
  const mapping=which==="mapping";
  document.body.classList.add("qbm-workspace-modal");
@@ -730,7 +739,9 @@ function showMainTab(which){
 }
 $("tabNewEntry").addEventListener("click",()=>showMainTab("new"));
 $("tabExamMapping").addEventListener("click",()=>showMainTab("mapping"));
-$("backToBank").addEventListener("click",()=>showMainTab("new"));
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&document.body.classList.contains("qbm-workspace-modal"))closeWorkspaceModal();});
+
+$("backToBank").addEventListener("click",closeWorkspaceModal);
 $("addMapYear").addEventListener("click",()=>addMapListValue("examYears","examination year"));
 $("addMapExamName").addEventListener("click",()=>addMapListValue("examNames","exam name"));
 $("addQuestionExamYear").addEventListener("click",()=>addMapListValue("examYears","examination year","question"));
