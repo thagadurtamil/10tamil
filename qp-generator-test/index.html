@@ -6411,7 +6411,7 @@ selected Q41 record by its Question Bank heading (R), then use the same existing
 q41FormCategory resolution and embedded PDF rendering. No question selection,
 Firebase, paper layout, or other generator logic changed.
 -->
-<span id="appVersionBadge" aria-label="Version 2026.12.25.285"><span>Version</span><span class="version-number">2026.12.25.285</span></span>
+<span id="appVersionBadge" aria-label="Version 2026.12.25.287"><span>Version</span><span class="version-number">2026.12.25.287</span></span>
 
 <style id="v20261220-216-custom-pattern-layout">
 /* v2026.12.20.216: equal selection columns, centered numeric fields,
@@ -7365,6 +7365,81 @@ body:not(.dark) #customPatternActionRow .stat {
   box-shadow:0 2px 8px rgba(40,91,150,.06)!important;
 }
 </style>
+
+
+<!-- VERSION 2026.12.25.286: Lesson, Category and Heading filter popups now follow the active light theme. -->
+<style id="v20261225-286-filter-popup-light-theme">
+/* The popup was hard-coded to the dark palette. Keep its existing dark appearance
+   in dark mode, and apply the same light palette as the page in light mode. */
+body:not(.dark) .tqpg-filter-modal-dialog {
+  background:#ffffff !important; color:#1f2937 !important;
+  border-color:#cbd5e1 !important;
+  box-shadow:0 20px 60px rgba(15,23,42,.22) !important;
+}
+body:not(.dark) .tqpg-filter-modal-head {
+  background:#eaf4ff !important; color:#17324f !important;
+  border-bottom:1px solid #cbd5e1 !important;
+}
+body:not(.dark) .tqpg-filter-modal-close {
+  background:#ffffff !important; color:#1f2937 !important;
+  border-color:#94a3b8 !important;
+}
+body:not(.dark) .tqpg-filter-modal-body .filter-panel-heading {
+  background:#eaf4ff !important; color:#17324f !important;
+}
+body:not(.dark) .tqpg-filter-modal-body .filter-panel-search {
+  background:#ffffff !important; color:#1f2937 !important;
+  border-color:#cbd5e1 !important;
+}
+body:not(.dark) .tqpg-filter-modal-body .filter-dropdown-options {
+  background:transparent !important;
+}
+body:not(.dark) .tqpg-filter-modal-body .multi-filter-option {
+  color:#1f2937 !important; border-bottom-color:#dbe2ea !important;
+  background:transparent !important;
+}
+body:not(.dark) .tqpg-filter-modal-body .multi-filter-option::before {
+  border-color:#94a3b8 !important; background:#ffffff !important;
+}
+body:not(.dark) .tqpg-filter-modal-body .multi-filter-option:has(input[type="checkbox"]:checked)::before {
+  border-color:#0284c7 !important; background:#0284c7 !important;
+  box-shadow:inset 0 0 0 3px #ffffff !important;
+}
+body:not(.dark) .tqpg-filter-modal-body .filter-panel-pagination {
+  color:#334155 !important;
+}
+body:not(.dark) .tqpg-filter-modal-body .filter-panel-pagination button {
+  background:#eff6ff !important; color:#1e3a5f !important;
+  border-color:#cbd5e1 !important;
+}
+</style>
+
+
+<!-- VERSION 2026.12.25.287: whole-program theme audit — correct lock-panel theme leakage. -->
+<style id="v20261225-287-theme-consistency-audit">
+/* Light Mode: override legacy dark-only lock-panel colours that were not scoped
+   to body.dark. Keep the panel readable and consistent with the light interface. */
+body:not(.dark) #previewCard .position-lock-panel {
+  background: #f8fafc !important;
+  color: #172b45 !important;
+  border-color: #cbd5e1 !important;
+}
+body:not(.dark) #previewCard .position-lock-panel label,
+body:not(.dark) #previewCard .position-lock-panel .position-lock-master,
+body:not(.dark) #previewCard .position-lock-panel p,
+body:not(.dark) #previewCard .position-lock-panel b {
+  color: #172b45 !important;
+}
+body:not(.dark) #previewCard .position-lock-panel .position-lock-list .shuffle-check {
+  background: #ffffff !important;
+  color: #172b45 !important;
+  border-color: #94a3b8 !important;
+}
+body:not(.dark) #previewCard .position-lock-panel input[type="checkbox"] {
+  accent-color: #2563eb !important;
+}
+</style>
+
 </body></html>
 
 <!-- 2026.12.06.14 | BUG FIX CONFIRMED: Dark-mode Class/Subject selector container now follows dark theme. -->
