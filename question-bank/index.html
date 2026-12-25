@@ -1,4 +1,4 @@
-<!-- QBM VERSION 2026.12.25.08; based on 2026.12.25.01: Added Parent-level childSelectionCount (default 2), stored separately from the existing creation-console grouping count. -->
+<!-- QBM VERSION 2026.12.25.09; based on 2026.12.25.01: Added Parent-level childSelectionCount (default 2), stored separately from the existing creation-console grouping count. -->
 <!--
 Question Bank Manager version QBM-2026.12.23.05
 Combines parent and child question import/export into one worksheet.
@@ -96,7 +96,7 @@ body.dark #themeToggle{background:#29384d;color:#f8fafc;border:1px solid #52647c
 @media(prefers-color-scheme:dark){.qbm-main-tabs{background:#111827;border-color:#64748b}.qbm-main-tabs button.secondary{background:#111827!important;color:#f1f5f9!important}.qbm-main-tabs button+button{border-left-color:#64748b!important}}
 @media(max-width:520px){.qbm-main-tabs button{min-height:48px;padding:10px 6px;gap:6px;font-size:12px}.qbm-main-tabs button svg{width:18px;height:18px;flex-basis:18px}}
 </style></head><body>
-<header><div class="headrow" style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap"><div><h1>பத்தாம் வகுப்பு தமிழ் – Question Bank Manager</h1><div>Stage 1 · Structured A–V bank · Firebase cloud storage</div></div><div class="qbm-head-actions" style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><div id="headerAccount" class="header-account hidden"><span class="account-indicator" aria-hidden="true"></span><span id="headerAccountText">Signed in</span><button type="button" id="headerLogout" class="header-logout">Sign Out</button></div><span id="qbmVersion" style="display:inline-block;padding:6px 10px;border-radius:18px;background:#dbeafe;color:#17365d;border:1px solid #93c5fd;font-size:12px;font-weight:800;letter-spacing:.2px">QBM 2026.12.25.08</span><button type="button" id="themeToggle" class="secondary" aria-label="Switch to dark mode">🌙 Dark mode</button></div></div></header>
+<header><div class="headrow" style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap"><div><h1>பத்தாம் வகுப்பு தமிழ் – Question Bank Manager</h1><div>Stage 1 · Structured A–V bank · Firebase cloud storage</div></div><div class="qbm-head-actions" style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><div id="headerAccount" class="header-account hidden"><span class="account-indicator" aria-hidden="true"></span><span id="headerAccountText">Signed in</span><button type="button" id="headerLogout" class="header-logout">Sign Out</button></div><span id="qbmVersion" style="display:inline-block;padding:6px 10px;border-radius:18px;background:#dbeafe;color:#17365d;border:1px solid #93c5fd;font-size:12px;font-weight:800;letter-spacing:.2px">QBM 2026.12.25.09</span><button type="button" id="themeToggle" class="secondary" aria-label="Switch to dark mode">🌙 Dark mode</button></div></div></header>
 <div id="toast" class="toast" role="alert" aria-live="assertive"></div><main><div id="status" class="status">Loading…</div>
 <section id="authPanel" class="card auth"><h2>Teacher Login</h2><p class="hint">Use the same Firebase account that you already created. Existing saved questions remain in the same Firestore collection.</p>
 <div class="field"><label>Email</label><input id="email" type="email" autocomplete="username"></div><div class="field"><label>Password</label><input id="password" type="password" autocomplete="current-password"></div>
@@ -290,8 +290,7 @@ function fill(){heads.forEach(([c,n])=>{ $("heading").add(new Option(`${c} – $
 // New Entry is opened directly from the two-section navigation bar.
 $("entryBack").onclick=()=>showMainTab("new");
 const requestedNewHeading=new URLSearchParams(location.search).get("newQuestionForHeading");
-if(requestedNewHeading&&heads.some(x=>x[0]===requestedNewHeading)){showMainTab("new");showEntryMode("new");$("heading").value=requestedNewHeading;refreshId();}
-showEntryMode(null);
+if(requestedNewHeading&&heads.some(x=>x[0]===requestedNewHeading)){showMainTab("new");$("heading").value=requestedNewHeading;refreshId();}
 
 function defaultKind(h){return ({B:"poem",I:"passage",Q:"image"})[h]||"single";}
 function setHeadingDefault(){if(!editing){$("kind").value=defaultKind($("heading").value);$("children").innerHTML="";}updateKind();}
