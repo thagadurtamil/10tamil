@@ -7797,7 +7797,7 @@ body.dark #tqpgGeneratingOverlay .tqpg-generating-subtitle{color:#c1d1e4}
 
 
 
-<!-- Version 2026.12.25.308: add explicit Clear controls to custom filter panels. -->
+<!-- Version 2026.12.25.309: Clear also resets that filter's allocation marks to zero. -->
 <style id="v20261225-308-filter-clear-style">
 #customQuestionFilters .tqpg-filter-clear-row {
   display:flex !important;
@@ -7870,13 +7870,21 @@ body.dark #customQuestionFilters .tqpg-filter-clear-row button {
         clear.textContent = 'Clear';
         clear.setAttribute('aria-label', 'Clear ' + cfg.label + ' selection');
         clear.addEventListener('click', () => {
+          // Clear the selections and reset every allocation value belonging
+          // to this filter so cleared options cannot retain stale marks.
           list.querySelectorAll('input[type="checkbox"]').forEach(input => {
             if (input.checked) {
               input.checked = false;
               input.dispatchEvent(new Event('change', { bubbles: true }));
             }
           });
+          list.querySelectorAll('input[data-allocation-key]').forEach(input => {
+            input.value = '0';
+            input.dispatchEvent(new Event('input', { bubbles: true }));
+            input.dispatchEvent(new Event('change', { bubbles: true }));
+          });
           if (typeof updateFilterCounts === 'function') updateFilterCounts();
+          if (typeof updateCustomAllocationTotals === 'function') updateCustomAllocationTotals();
         });
         bar.append(title, clear);
         field.insertBefore(bar, list);
