@@ -2975,6 +2975,19 @@ MOBILE NAVIGATION:
     <label for="duration"><svg class="settings-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg>தேர்வு நேரம் / Time Duration</label>
     <select id="duration"><option value="180">3 மணி நேரம்</option><option value="90">1½ மணி நேரம்</option><option value="45">45 நிமிடங்கள்</option><option value="custom">Custom</option></select>
   </div>
+  <div class="field settings-field custom-duration-inline hidden" id="customDurationWrap">
+    <label class="settings-visible-label" for="customHours"><svg class="settings-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg>Custom Duration</label>
+    <div class="custom-duration-inline-controls">
+      <div class="custom-duration-unit">
+        <input id="customHours" type="number" min="0" max="12" value="1" inputmode="numeric" aria-label="Hours">
+        <span aria-hidden="true">H</span>
+      </div>
+      <div class="custom-duration-unit">
+        <input id="customMinutes" type="number" min="0" max="59" value="30" inputmode="numeric" aria-label="Minutes">
+        <span aria-hidden="true">M</span>
+      </div>
+    </div>
+  </div>
   <div class="field settings-field">
     <label for="school"><svg class="settings-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21V7l9-4 9 4v14M8 21v-5h8v5M7 10h2M15 10h2M7 13h2M15 13h2"/></svg>பள்ளியின் பெயர் / School Name</label>
     <input id="school" placeholder="Enter the School Name">
@@ -3001,7 +3014,7 @@ MOBILE NAVIGATION:
 <p class="muted" id="publicStatus">பொது வினா வங்கி தயார்.</p>
 <div id="customModeFields" class="custom-mode-fields hidden">
 <input id="customTotal" type="hidden" value="75">
-<div class="field hidden" id="customDurationWrap"><label>Custom கால அளவு – மணி</label><input id="customHours" type="number" min="0" max="12" value="1"><label>நிமிடம்</label><input id="customMinutes" type="number" min="0" max="59" value="30"></div>
+
 <div class="filter-grid" id="customQuestionFilters" style="display:grid;grid-template-columns:1fr;gap:12px;margin:14px 0;padding:14px;border:1px solid #d7e0ea;border-radius:12px;background:#f7f9fc">
 <div id="filterMasterBar" class="filter-master-bar">
   <strong>Question Filters</strong>
@@ -6430,7 +6443,7 @@ selected Q41 record by its Question Bank heading (R), then use the same existing
 q41FormCategory resolution and embedded PDF rendering. No question selection,
 Firebase, paper layout, or other generator logic changed.
 -->
-<span id="appVersionBadge" aria-label="Version 2026.12.25.301"><span>Version</span><span class="version-number">2026.12.25.301</span></span>
+<span id="appVersionBadge" aria-label="Version 2026.12.25.302"><span>Version</span><span class="version-number">2026.12.25.302</span></span>
 
 <style id="v20261220-216-custom-pattern-layout">
 /* v2026.12.20.216: equal selection columns, centered numeric fields,
@@ -7755,4 +7768,73 @@ Q41 FORM ATTACHMENT FIX based on current Version 2026.12.20.232.
   grid-template-columns:repeat(2,minmax(0,1fr)) !important;
 }
 #paper .paperq .mcq-option { min-width:0; box-sizing:border-box; }
+
+/* 302: compact custom duration row within the main settings card. */
+#customDurationWrap.custom-duration-inline{
+  grid-column:1 / -1;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:16px;
+  margin:2px 0 4px;
+  padding:14px 16px;
+  border:1px solid var(--border,#526174);
+  border-radius:14px;
+  background:var(--surface-2,rgba(255,255,255,.035));
+  min-width:0;
+}
+#customDurationWrap.custom-duration-inline.hidden{display:none!important}
+#customDurationWrap .settings-visible-label{
+  display:flex;
+  align-items:center;
+  gap:12px;
+  margin:0;
+  white-space:nowrap;
+  font-weight:700;
+}
+#customDurationWrap .custom-duration-inline-controls{
+  display:flex;
+  align-items:center;
+  justify-content:flex-end;
+  gap:14px;
+  min-width:0;
+}
+#customDurationWrap .custom-duration-unit{
+  display:flex;
+  align-items:center;
+  overflow:hidden;
+  border-radius:12px;
+  background:rgba(76,103,135,.35);
+  border:1px solid var(--border,#526174);
+}
+#customDurationWrap .custom-duration-unit input{
+  width:76px;
+  min-width:0;
+  height:54px;
+  margin:0;
+  padding:8px 10px;
+  border:2px solid var(--border,#526174);
+  border-radius:12px;
+  background:var(--input-bg,#101a2b);
+  color:var(--text,#f5f7fb);
+  font:inherit;
+  font-weight:700;
+  text-align:center;
+  box-sizing:border-box;
+}
+#customDurationWrap .custom-duration-unit span{
+  min-width:42px;
+  padding:0 10px;
+  text-align:center;
+  font-weight:800;
+  color:var(--text,#f5f7fb);
+}
+@media(max-width:560px){
+  #customDurationWrap.custom-duration-inline{gap:10px;padding:12px}
+  #customDurationWrap .settings-visible-label{gap:8px;font-size:clamp(13px,3.5vw,16px)}
+  #customDurationWrap .custom-duration-inline-controls{gap:8px}
+  #customDurationWrap .custom-duration-unit input{width:clamp(48px,15vw,66px);height:48px}
+  #customDurationWrap .custom-duration-unit span{min-width:30px;padding:0 6px}
+}
+
 </style>
