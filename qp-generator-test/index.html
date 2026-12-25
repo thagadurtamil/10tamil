@@ -1,4 +1,14 @@
 <!--
+VERSION 2026.12.25.283
+BASE: User-uploaded and verified Version 2026.12.24.282.
+FIX: Parent-child generation, custom parent selection/replacement, and regeneration
+now read the QBM Parent field childSelectionCount. Missing or invalid values retain
+existing fallback child counts. The field is carried through the public projection.
+PRESERVED: Existing TQPG functionality, layouts, filters, Firebase integration,
+question selection, preview, fonts, and print behavior.
+No Firestore records were changed by this source-code update.
+-->
+<!--
 VERSION 2026.12.24.282
 BASE: Approved Version 2026.12.24.253.
 FIX: When Question Paper Mode is set to Custom, Total Questions and Questions to Answer
@@ -3447,6 +3457,11 @@ function grammarChildCount(parent,defaultCount=2){
  if(availableCount===1)return 1;
  return String(parent?.id??'')==='Q24-P001'?1:defaultCount;
 }
+function configuredChildCount(parent,fallback=2){
+ // QBM Parent field: childSelectionCount. Legacy/missing values retain the existing count.
+ const value=Number.parseInt(parent?.childSelectionCount,10);
+ return Number.isFinite(value)&&value>0?value:Math.max(1,Number(fallback)||2);
+}
 function lessonFilteredGrammarChildren(parent){
  // Q24–Q27: lesson filtering is evaluated on each child record, not the parent.
  // With no lesson filter selected, preserve the complete existing child pool.
@@ -3504,7 +3519,7 @@ function promptHtml(it,num='',prefix='',flow=false){
 }
 function fillSingle(slot,used){let r=pickOne(singles(slot.h),used);if(!r)return false;slot.items=[item(r)];slot.used=[r.id];return true}
 function fillPair(slot,used){let a=shuffle(availableRecords(singles(slot.h),used));if(a.length<2)return fillSingle(slot,used);a=a.slice(0,2);a.forEach(r=>reserveRecord(r,used));slot.items=a.map(item);slot.used=a.map(x=>x.id);return true}
-function fillParentChildren(slot,requiredChildren=2,used){let p=pickOne(parents(slot.h),used);if(!p){let a=pickOne(singles(slot.h),used);if(!a)return false;slot.items=[item(a)];slot.used=[a.id];return true}let ch=shuffle(availableRecords(childrenOf(p),used)).slice(0,requiredChildren);reserveItemTree(p,ch,used);slot.items=[item(p,{children:ch.map(item)})];slot.used=[p.id,...ch.map(x=>x.id)];return true}
+function fillParentChildren(slot,requiredChildren=2,used){let p=pickOne(parents(slot.h),used);if(!p){let a=pickOne(singles(slot.h),used);if(!a)return false;slot.items=[item(a)];slot.used=[a.id];return true}requiredChildren=configuredChildCount(p,requiredChildren);let ch=shuffle(availableRecords(childrenOf(p),used)).slice(0,requiredChildren);reserveItemTree(p,ch,used);slot.items=[item(p,{children:ch.map(item)})];slot.used=[p.id,...ch.map(x=>x.id)];return true}
 function fillShared(slot,count,used){let p=pickOne(parents(slot.h),used);if(p){let ch=shuffle(availableRecords(childrenOf(p),used)).slice(0,count);reserveItemTree(p,ch,used);slot.items=[item(p,{children:ch.map(item)})];slot.used=[p.id,...ch.map(x=>x.id)];return true}let a=shuffle(availableRecords(singles(slot.h),used)).slice(0,count);if(!a.length)return false;a.forEach(r=>reserveRecord(r,used));slot.items=a.map(item);slot.used=a.map(x=>x.id);return true}
 function fillVisual(slot,used){
   const p=pickOne(parents(slot.h),used);
@@ -3748,7 +3763,7 @@ function applySelection(n,index,id,isCustom=false){
     slot.used=[parent.id,...kids.map(x=>x.record.id)];
   }else if(slot.mode==='parent' && isCustom && !chosen.parentId && (type(chosen)==='parent'||type(chosen)==='poem'||type(chosen)==='passage')){
     const oldChildren=slot.items[0]?.children||[];
-    const count=Math.max(1,oldChildren.length);
+    const count=configuredChildCount(chosen,Math.max(1,oldChildren.length));
     const kids=shuffle(childrenOf(chosen)).slice(0,count);
     slot.items=[item(chosen,{children:kids.map(item)})];
     slot.used=[chosen.id,...kids.map(x=>x.id)];
@@ -3782,7 +3797,7 @@ function applySelection(n,index,id,isCustom=false){
     if(type(chosen)==='parent'||type(chosen)==='poem'||type(chosen)==='passage'){
       const ch=childrenOf(chosen);
       if(slot.mode==='shared'||slot.mode==='parent'||slot.mode==='grammar'){
-        const count=slot.mode==='shared'?(slot.h==='B'?4:(slot.n===16?2:(isLanguagePlaySlot(slot)?grammarChildCount(chosen,2):3))):slot.mode==='grammar'?2:2;
+        const count=configuredChildCount(chosen,slot.mode==='shared'?(slot.h==='B'?4:(slot.n===16?2:(isLanguagePlaySlot(slot)?grammarChildCount(chosen,2):3))):2);
         const eligibleChildren=isLanguagePlaySlot(slot)?lessonFilteredGrammarChildren(chosen):ch;
         slot.items=[item(chosen,{children:shuffle(eligibleChildren).slice(0,count).map(item)})];
         slot.used=[chosen.id,...slot.items[0].children.map(x=>x.record.id)];
@@ -4027,8 +4042,9 @@ function generateCustom(lockedSnapshots=[],excludedIds=[]){
     // question already allocated to an earlier paper in this bulk batch.
     const blocked=new Set([...(excludedIds||[]).map(String),...lockedIds]);
     const kids=shuffle(childrenOf(record).filter(child=>!blocked.has(String(child.id))&&!blocked.has(imageIdentity(child))));
-    if(kids.length<2)throw new Error(`${record.id}: 2 தனி துணை வினாக்கள் தேவை; மீதமுள்ளவை ${kids.length} மட்டுமே.`);
-    const chosenKids=kids.slice(0,2);slot.items=[item(record,{children:chosenKids.map(item)})];slot.used=[record.id,...chosenKids.map(x=>x.id)];
+    const required=configuredChildCount(record,2);
+    if(kids.length<required)throw new Error(`${record.id}: ${required} தனி துணை வினாக்கள் தேவை; மீதமுள்ளவை ${kids.length} மட்டுமே.`);
+    const chosenKids=kids.slice(0,required);slot.items=[item(record,{children:chosenKids.map(item)})];slot.used=[record.id,...chosenKids.map(x=>x.id)];
    }
    else{slot.items=[item(record)];slot.used=[record.id];}
    customSlots.push(slot);
@@ -4240,7 +4256,7 @@ html+='<div class="smallnote">தமிழ் வினாத்தாள் உ
 fitPaperColumnLayouts();
 bindPaperSelectors(false)}
 function swap(n){let s=paperSlots.find(x=>x.n===n);if(!s)return;let old=new Set(paperSlots.filter(x=>x!==s).flatMap(x=>x.used));let replacements=s.mode==='splitChoice'?[pickOne(s42Pool(0).filter(x=>!old.has(x.id))),pickOne(s42Pool(1).filter(x=>!old.has(x.id)))].filter(Boolean):s.mode==='choice'?shuffle(singles(s.h).filter(x=>!old.has(x.id))).slice(0,2):s.mode==='parent'?[]:shuffle(singles(s.h).filter(x=>!old.has(x.id))).slice(0,1);
-if(s.mode==='visual'){let p=pickOne(parents(s.h),old);if(p){let ch=pickOne(childrenOf(p));if(ch){s.items=[item(p,{visual:item(ch)})];s.used=[p.id,ch.id]}else alert('இந்தக் காட்சிக்கான child பதிவு இல்லை.')}else alert('Category Q-இல் parent பதிவு இல்லை.')}else if(s.mode==='splitChoice'&&replacements.length===2){s.items=replacements.map(item);s.used=replacements.map(x=>x.id)}else if(s.mode==='choice'&&replacements.length>=2){s.items=replacements.map(item);s.used=replacements.map(x=>x.id)}else if(s.mode==='parent'){let p=s.items[0]?.record||pickOne(parents(s.h));if(p){let ch=shuffle(childrenOf(p)).slice(0,2);s.items=[item(p,{children:ch.map(item)})];s.used=[p.id,...ch.map(x=>x.id)]}}else if(s.mode==='shared'){let p=pickOne(parents(s.h));if(p){let ch=shuffle(childrenOf(p)).slice(0,s.h==='B'?4:3);s.items=[item(p,{children:ch.map(item)})];s.used=[p.id,...ch.map(x=>x.id)]}}else if(replacements.length){s.items=[item(replacements[0])];s.used=[replacements[0].id]}else alert('இந்தத் தலைப்பில் மாற்று வினா இல்லை.');renderPaper()}
+if(s.mode==='visual'){let p=pickOne(parents(s.h),old);if(p){let ch=pickOne(childrenOf(p));if(ch){s.items=[item(p,{visual:item(ch)})];s.used=[p.id,ch.id]}else alert('இந்தக் காட்சிக்கான child பதிவு இல்லை.')}else alert('Category Q-இல் parent பதிவு இல்லை.')}else if(s.mode==='splitChoice'&&replacements.length===2){s.items=replacements.map(item);s.used=replacements.map(x=>x.id)}else if(s.mode==='choice'&&replacements.length>=2){s.items=replacements.map(item);s.used=replacements.map(x=>x.id)}else if(s.mode==='parent'){let p=s.items[0]?.record||pickOne(parents(s.h));if(p){let ch=shuffle(childrenOf(p)).slice(0,configuredChildCount(p,2));s.items=[item(p,{children:ch.map(item)})];s.used=[p.id,...ch.map(x=>x.id)]}}else if(s.mode==='shared'){let p=pickOne(parents(s.h));if(p){let ch=shuffle(childrenOf(p)).slice(0,configuredChildCount(p,s.h==='B'?4:3));s.items=[item(p,{children:ch.map(item)})];s.used=[p.id,...ch.map(x=>x.id)]}}else if(replacements.length){s.items=[item(replacements[0])];s.used=[replacements[0].id]}else alert('இந்தத் தலைப்பில் மாற்று வினா இல்லை.');renderPaper()}
 function showBank(){ refreshPublicExamFilterOptions(); refreshCustomQuestionFilters();$('total').textContent=records.length;$('headings').textContent=new Set(records.map(heading).filter(Boolean)).size;$('setupCard').classList.remove('hidden');let c={};records.forEach(r=>{let h=heading(r)||'?';c[h]=(c[h]||0)+1});$('counts').innerHTML='<p class="muted">'+Object.entries(c).sort((a,b)=>a[0].localeCompare(b[0])).map(([h,n])=>`${h}: ${n}`).join(' · ')+'</p>';}
 async function loadSavedLessonOptions(uid){
  try{
@@ -4251,7 +4267,7 @@ async function loadSavedLessonOptions(uid){
 }
 async function loadBank(uid){try{const snap=await getDocs(collection(db,'users',uid,'questions'));records=snap.docs.map(d=>({id:d.id,...d.data()}));await loadSavedLessonOptions(uid);showBank();status('ஆசிரியர் வினா வங்கி ஏற்றப்பட்டது. '+records.length+' பதிவுகள்.');}catch(e){status('ஆசிரியர் வினா வங்கியை வாசிக்க முடியவில்லை: '+e.message,true)}}
 async function loadPublicBank(){try{const snap=await getDocs(collection(db,'publicQuestions'));const docs=snap.docs;const lessonMeta=docs.find(d=>d.id==='_metadata_lessons');savedLessonOptions=lessonMeta&&Array.isArray(lessonMeta.data().values)?lessonMeta.data().values.map(v=>String(v??'').trim()).filter(Boolean):[];records=docs.filter(d=>d.id!=='_metadata_lessons').map(d=>({id:d.id,...d.data()}));showBank();status(records.length?'':'பொது வினா வங்கி இன்னும் வெளியிடப்படவில்லை. ஆசிரியர் உள்நுழைந்து வெளியிட வேண்டும்.',!records.length);}catch(e){status('பொது வினா வங்கியை வாசிக்க முடியவில்லை. Firebase விதிகளில் publicQuestions வாசிப்பு அனுமதி உள்ளதா எனச் சரிபார்க்கவும். '+e.message,true)}}
-function publicProjection(r){const out={};for(const k of ['content','question','text','heading','marks','lessonNo','portion','options','choices','recordType','parentId','children','imageData','imageUrl','imageURL','mediaUrl','downloadURL','image','url','src','tableHtml','tableHTML','htmlTable','tableData','table','rows','tableRows','publicExamAsked','publicExamYear','publicExamType','publicExamName','publicExamHistory','subheading','q41FormCategory','formCategory','q41FormType','attachedFormCategory'])if(r[k]!==undefined)out[k]=r[k];return out;}
+function publicProjection(r){const out={};for(const k of ['content','question','text','heading','marks','lessonNo','portion','options','choices','recordType','parentId','childSelectionCount','children','imageData','imageUrl','imageURL','mediaUrl','downloadURL','image','url','src','tableHtml','tableHTML','htmlTable','tableData','table','rows','tableRows','publicExamAsked','publicExamYear','publicExamType','publicExamName','publicExamHistory','subheading','q41FormCategory','formCategory','q41FormType','attachedFormCategory'])if(r[k]!==undefined)out[k]=r[k];return out;}
 async function publishPublicBank(){if(!currentUser||!TEACHER_UID||currentUser.uid!==TEACHER_UID){status('இந்த ஆசிரியர் கணக்கிற்கு வெளியிட அனுமதி இல்லை. firebase-config.js இல் அங்கீகரிக்கப்பட்ட teacherUID அமைக்கப்பட்டுள்ளதா எனச் சரிபார்க்கவும்.',true);return;}try{$('publish').disabled=true;status('பொது வினா வங்கியைப் பாதுகாப்பாக வெளியிடுகிறது…');for(let i=0;i<records.length;i+=400){const batch=writeBatch(db);for(const r of records.slice(i,i+400))batch.set(doc(db,'publicQuestions',r.id),publicProjection(r));await batch.commit();}status('வெற்றிகரமாக வெளியிடப்பட்டது. '+records.length+' பதிவுகள். answer, notes, importedAt போன்ற புலங்கள் வெளியிடப்படவில்லை.');}catch(e){status('வெளியிட முடியவில்லை: '+e.message,true)}finally{$('publish').disabled=false;}}
 
 // Public Exam ON/OFF filter: shared by standard/custom generation and manual selection.
@@ -6384,7 +6400,7 @@ selected Q41 record by its Question Bank heading (R), then use the same existing
 q41FormCategory resolution and embedded PDF rendering. No question selection,
 Firebase, paper layout, or other generator logic changed.
 -->
-<span id="appVersionBadge" aria-label="Version 2026.12.24.282"><span>Version</span><span class="version-number">2026.12.24.282</span></span>
+<span id="appVersionBadge" aria-label="Version 2026.12.25.283"><span>Version</span><span class="version-number">2026.12.25.283</span></span>
 
 <style id="v20261220-216-custom-pattern-layout">
 /* v2026.12.20.216: equal selection columns, centered numeric fields,
