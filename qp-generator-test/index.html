@@ -6412,7 +6412,7 @@ selected Q41 record by its Question Bank heading (R), then use the same existing
 q41FormCategory resolution and embedded PDF rendering. No question selection,
 Firebase, paper layout, or other generator logic changed.
 -->
-<span id="appVersionBadge" aria-label="Version 2026.12.25.296"><span>Version</span><span class="version-number">2026.12.25.296</span></span>
+<span id="appVersionBadge" aria-label="Version 2026.12.25.297"><span>Version</span><span class="version-number">2026.12.25.297</span></span>
 
 <style id="v20261220-216-custom-pattern-layout">
 /* v2026.12.20.216: equal selection columns, centered numeric fields,
@@ -6940,7 +6940,7 @@ body.dark #previewEditControls #previewEditToolbar .preview-action-caption {
   <footer class="tqpg-set-dialog-foot"><button type="button" class="tqpg-set-cancel" id="tqpgSetDialogCancel">Cancel</button><button type="button" class="tqpg-set-confirm" id="tqpgSetDialogGo">Generate</button></footer>
  </section>
 </div>
-<script id="v20261220-set-dialog-224">
+<script id="v20261225-set-dialog-297">
 (function(){
  const $=id=>document.getElementById(id);
  let mode='bulk';
@@ -6951,58 +6951,83 @@ body.dark #previewEditControls #previewEditToolbar .preview-action-caption {
   $('tqpgSetDialogIcon').textContent=bulk?'▤':'▣';
   $('tqpgSetDialogInfo').textContent=bulk
    ?'Generate multiple independent question papers in one PDF. Each paper will have different questions wherever the question bank allows.'
-   :'Generate Set A, B and D using the same question selection with shuffled section order, as applicable.';
+   :'Generate Set A, B, C or D using the same question selection with shuffled section order, as applicable.';
   $('tqpgSetDialogLabel').textContent='Number of Sets';
   $('tqpgSetCustomCount').value=bulk?($('teacherPaperCount')?.value||'5'):'2';
   document.querySelectorAll('input[name="tqpgSetChoice"]').forEach(r=>r.checked=r.value===(bulk?'custom':'2'));
   $('tqpgSetDialogError').textContent='';
-  $('tqpgSetDialog').classList.add('open');$('tqpgSetDialog').setAttribute('aria-hidden','false');
+  $('tqpgSetCustomCount').disabled=!bulk;
+  $('tqpgSetDialog').classList.add('open');
+  $('tqpgSetDialog').setAttribute('aria-hidden','false');
  }
- function closeDialog(){$('tqpgSetDialog').classList.remove('open');$('tqpgSetDialog').setAttribute('aria-hidden','true');}
+ function closeDialog(){
+  $('tqpgSetDialog').classList.remove('open');
+  $('tqpgSetDialog').setAttribute('aria-hidden','true');
+ }
  function chosenCount(){
   const choice=document.querySelector('input[name="tqpgSetChoice"]:checked')?.value;
   const n=choice==='custom'?Number($('tqpgSetCustomCount').value):Number(choice);
   const max=mode==='bulk'?50:4,min=mode==='bulk'?1:2;
   if(!Number.isInteger(n)||n<min||n>max){
-   $('tqpgSetDialogError').textContent=mode==='bulk'?'Enter a whole number from 1 to 50.':'Enter 2, 3 or 4 sets.';
+   $('tqpgSetDialogError').textContent=mode==='bulk'?'Enter a whole number from 1 to 50.':'Enter 2 or 4 sets, or choose Enter.';
    return null;
   }
   return n;
  }
+ function showError(err){
+  const message=err&&err.message?err.message:String(err||'Unknown error');
+  $('tqpgSetDialogError').textContent=message;
+  $('genStatus').classList.remove('hidden');
+  $('genStatus').classList.add('error');
+  $('genStatus').textContent=message;
+  closeDialog();
+  $('genStatus').scrollIntoView({behavior:'smooth',block:'center'});
+ }
  function run(){
   const n=chosenCount();if(n===null)return;
-  closeDialog();
-  if(mode==='bulk'){
-   $('teacherPaperCount').value=String(n);
-   try{window.generateTeacherBulkPapers(false);}catch(e){$('genStatus').classList.remove('hidden');$('genStatus').classList.add('error');$('genStatus').textContent=e.message;}
-  }else{
-   $('paperSetCount').value=String(n);
-   buildPaperSectionChoices();
-   $('paperEditor').classList.remove('hidden');
-   const selected=selectedPaperSections();
-   if(!selected.size){
-    $('paperEditor').classList.add('hidden');
-    $('genStatus').classList.remove('hidden','error');
-    $('genStatus').textContent=uiLanguage==='en'?'Select at least one section to shuffle before generating more sets.':'கூடுதல் தொகுப்புகளை உருவாக்குவதற்கு முன் வரிசைமாற்ற குறைந்தது ஒரு பகுதியையாவது தேர்ந்தெடுக்கவும்.';
+  try{
+   if(mode==='bulk'){
+    $('teacherPaperCount').value=String(n);
+    closeDialog();
+    window.generateTeacherBulkPapers(false);
     return;
    }
+   $('paperSetCount').value=String(n);
+   buildPaperSectionChoices();
+   const selected=selectedPaperSections();
+   if(!selected.size){
+    $('tqpgSetDialogError').textContent=uiLanguage==='en'
+     ?'No shuffle sections were found in the current question paper. Generate a paper first.'
+     :'தற்போதைய வினாத்தாளில் வரிசைமாற்றப் பகுதிகள் இல்லை. முதலில் வினாத்தாளை உருவாக்கவும்.';
+    return;
+   }
+   closeDialog();
+   $('paperEditor').classList.remove('hidden');
    renderAllPaperSets();
    $('paperEditor').classList.add('hidden');
    $('openPaperSets').classList.remove('hidden');
+   $('genStatus').classList.remove('hidden','error');
+   $('genStatus').textContent=uiLanguage==='en'?`${n} sets generated successfully.`:`${n} வினாத்தாள் தொகுப்புகள் உருவாக்கப்பட்டன.`;
+  }catch(err){
+   showError(err);
   }
  }
- document.addEventListener('DOMContentLoaded',()=>{
-  $('generateTeacherPapers')?.addEventListener('click',e=>{e.preventDefault();e.stopImmediatePropagation();openDialog('bulk');},true);
-  $('openPaperSets')?.addEventListener('click',e=>{e.preventDefault();e.stopImmediatePropagation();openDialog('more');},true);
-  $('tqpgSetDialogGo').addEventListener('click',run);
+ function install(){
+  const bulk=$('generateTeacherPapers'),more=$('openPaperSets'),go=$('tqpgSetDialogGo');
+  if(!bulk||!more||!go||go.dataset.controller297==='1')return;
+  go.dataset.controller297='1';
+  bulk.addEventListener('click',e=>{e.preventDefault();e.stopImmediatePropagation();openDialog('bulk');},true);
+  more.addEventListener('click',e=>{e.preventDefault();e.stopImmediatePropagation();openDialog('more');},true);
+  go.addEventListener('click',e=>{e.preventDefault();e.stopImmediatePropagation();run();},true);
   $('tqpgSetDialogClose').addEventListener('click',closeDialog);
   $('tqpgSetDialogCancel').addEventListener('click',closeDialog);
   $('tqpgSetDialog').addEventListener('click',e=>{if(e.target===$('tqpgSetDialog'))closeDialog();});
   document.querySelectorAll('input[name="tqpgSetChoice"]').forEach(r=>r.addEventListener('change',()=>{
    $('tqpgSetCustomCount').disabled=r.value!=='custom';
   }));
-  $('tqpgSetCustomCount').disabled=document.querySelector('input[name="tqpgSetChoice"]:checked')?.value!=='custom';
- });
+ }
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',install,{once:true});
+ else install();
 })();
 </script>
 
