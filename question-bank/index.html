@@ -1,4 +1,4 @@
-<!-- QBM VERSION 2026.12.25.01: Added Parent-level childSelectionCount (default 2), stored separately from the existing creation-console grouping count. -->
+<!-- QBM VERSION 2026.12.25.02; based on 2026.12.25.01: Added Parent-level childSelectionCount (default 2), stored separately from the existing creation-console grouping count. -->
 <!--
 Question Bank Manager version QBM-2026.12.23.05
 Combines parent and child question import/export into one worksheet.
@@ -54,8 +54,11 @@ body.dark #themeToggle{background:#29384d;color:#f8fafc;border:1px solid #52647c
 #themeToggle{white-space:nowrap}body.dark #qbmVersion{background:#1e3a5f!important;color:#dbeafe!important;border-color:#4775a8!important}
 @media(max-width:480px){header .headrow{align-items:flex-start}#themeToggle{padding:8px 10px}}
 .exam-entry-inline{display:grid;grid-template-columns:1fr 1.25fr .7fr;gap:12px;align-items:start}.exam-entry-inline>.field{min-width:0}.exam-entry-inline .actions{display:flex;flex-wrap:wrap;gap:6px}.exam-entry-inline .actions button{padding:8px 10px;font-size:12px}@media(max-width:760px){.exam-entry-inline{grid-template-columns:1fr}}
+
+/* QBM 2026.12.25.02: New Entry is the only entry-method tile. */
+#entryModeChooser .grid{grid-template-columns:minmax(0,1fr)}
 </style></head><body>
-<header><div class="headrow" style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap"><div><h1>பத்தாம் வகுப்பு தமிழ் – Question Bank Manager</h1><div>Stage 1 · Structured A–V bank · Firebase cloud storage</div></div><div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><span id="qbmVersion" style="display:inline-block;padding:6px 10px;border-radius:18px;background:#dbeafe;color:#17365d;border:1px solid #93c5fd;font-size:12px;font-weight:800;letter-spacing:.2px">QBM 2026.12.23.11</span><button type="button" id="themeToggle" class="secondary" aria-label="Switch to dark mode">🌙 Dark mode</button></div></div></header>
+<header><div class="headrow" style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap"><div><h1>பத்தாம் வகுப்பு தமிழ் – Question Bank Manager</h1><div>Stage 1 · Structured A–V bank · Firebase cloud storage</div></div><div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><span id="qbmVersion" style="display:inline-block;padding:6px 10px;border-radius:18px;background:#dbeafe;color:#17365d;border:1px solid #93c5fd;font-size:12px;font-weight:800;letter-spacing:.2px">QBM 2026.12.25.02</span><button type="button" id="themeToggle" class="secondary" aria-label="Switch to dark mode">🌙 Dark mode</button></div></div></header>
 <div id="toast" class="toast" role="alert" aria-live="assertive"></div><main><div id="status" class="status">Loading…</div>
 <section id="authPanel" class="card auth"><h2>Teacher Login</h2><p class="hint">Use the same Firebase account that you already created. Existing saved questions remain in the same Firestore collection.</p>
 <div class="field"><label>Email</label><input id="email" type="email" autocomplete="username"></div><div class="field"><label>Password</label><input id="password" type="password" autocomplete="current-password"></div>
@@ -89,7 +92,7 @@ body.dark #themeToggle{background:#29384d;color:#f8fafc;border:1px solid #52647c
 <p class="hint">Select how you want to add questions. Only the selected form will be displayed.</p>
 <div class="grid">
  <button type="button" class="primary" id="chooseNewEntry" style="padding:18px;text-align:left"><span style="font-size:16px">＋ New Entry</span><br><span style="font-size:12px;font-weight:normal">Add one question or a standard structured entry</span></button>
- <button type="button" class="secondary" id="chooseParentChild" style="padding:18px;text-align:left"><span style="font-size:16px">▤ Parent–Child Form</span><br><span style="font-size:12px;font-weight:normal">Create multiple independent questions from grouped child items</span></button>
+
 </div>
 </section>
 <section class="card"><div class="topline"><div><b id="userLabel"></b><div class="hint">Private question bank · records are stored under your existing account</div></div><button id="logout" class="secondary">Sign Out</button></div></section>
@@ -127,34 +130,7 @@ body.dark #themeToggle{background:#29384d;color:#f8fafc;border:1px solid #52647c
 <p class="note">Legacy records are read from the original <code>questions</code> collection. New structured entries use that same collection and the same heading-based ID sequence; no existing records are deleted during this upgrade.</p></section>
 
 
-<section class="card" id="creationConsole">
-<div class="topline"><h2>Parent–Child Question Creation Console</h2><button type="button" class="secondary" id="parentChildBack">← Back to entry options</button></div>
-<p class="hint">Create new independent questions, or reconstruct existing linked parent–child records. Replacement mode assigns entirely new IDs and removes the old linked records only after the replacement is committed successfully.</p>
-<div class="subbox" id="legacyRebuildPanel">
- <div class="topline"><b>Reconstruct existing parent–child questions</b><button type="button" class="secondary" id="refreshLegacyParents">Refresh list</button></div>
- <div class="field" style="margin-top:10px"><label>Existing parent question</label><select id="legacyParentSelect"><option value="">Select an existing parent question</option></select></div>
- <div class="actions"><button type="button" class="primary" id="fetchLegacyParent">Fetch into this form</button></div>
- <div id="legacyFetchStatus" class="hint" style="margin-top:8px">Select a parent record to load its linked child questions for review.</div>
-</div>
-<div class="grid">
- <div class="field"><label>Import into existing heading</label><select id="consoleHeading"></select></div>
- <div class="field"><label>Children per generated question</label><input id="childrenPerQuestion" type="number" min="1" step="1" value="1"><span class="hint">For example, 2 combines each pair of child items.</span></div>
- <div class="field"><label>Lesson No.</label><select id="consoleLesson"><option value="">No lesson selected</option></select></div>
- <div class="field"><label>Portion / Category</label><select id="consolePortion"><option value="">No portion selected</option></select></div>
- <div class="field"><label>Marks per question (optional)</label><input id="consoleMarks" type="number" min="0" step="1" placeholder="e.g. 2"></div>
- <div class="field"><label>Source reference (optional)</label><input id="consoleSource" placeholder="Original Word file / page"></div>
- <div class="field full"><label>Sub heading (parent question / common instruction)</label><textarea id="consoleParent" placeholder="Enter the parent question or common instruction; it will be saved as the sub heading"></textarea><span class="hint">This text is saved as the sub heading for every generated question, not repeated inside each question.</span></div>
- <div class="field full"><label>Child options – one child per line</label><textarea id="consoleChildren" placeholder="Enter child 1&#10;Enter child 2&#10;Enter child 3&#10;Enter child 4"></textarea><span class="hint">Each line becomes part of one generated question. Blank lines are ignored.</span></div>
-</div>
-<div class="actions"><button type="button" class="primary" id="consoleGenerate">Generate questions</button><button type="button" class="secondary" id="consoleClear">Clear console</button></div>
-<div id="consoleRemainder" class="subbox hidden"></div>
-<div id="consolePreview" class="hidden">
- <div class="topline"><b>Generated question preview</b><span class="tag" id="consoleCount">0 questions</span></div>
- <p class="hint">Review or edit each complete question, then save them directly to your existing Firebase Question Bank under the selected heading. No JSON export or re-import is needed. Reused child items are marked in the preview.</p>
- <div id="consolePreviewRows"></div>
- <div class="actions"><button type="button" class="primary" id="consoleImport">Save directly to Question Bank</button></div>
-</div>
-</section>
+
 <section class="card"><h2>Saved Question Bank</h2><div class="stats"><div class="stat"><b id="total">0</b>Records</div><div class="stat"><b id="headCount">0</b>Headings used</div><div class="stat"><b id="legacyCount">0</b>Legacy records</div></div>
 <div class="toolbar"><button id="downloadExcelTemplate" class="secondary">Download Excel Template</button><button id="exportExcel" class="secondary">Export Excel (.xlsx)</button><button id="importExcelBtn" class="secondary">Import Excel (.xlsx)</button><input id="importExcelFile" type="file" accept=".xlsx,.xls" class="hidden"><button id="export" class="secondary">Export JSON backup</button><button id="importBtn" class="secondary">Import JSON backup</button><button id="fixQ24Heading" class="secondary" style="border:1px solid #d97706;color:#f59e0b">Fix Q24–Q27 Heading</button><button id="updateLessonMapping" class="secondary" style="border:1px solid #2563eb;color:#2563eb">Update Lesson Mapping</button><input id="importFile" type="file" accept=".json,application/json" class="hidden"></div>
 <p class="hint" id="filterSummary">Use the funnel icons in the column headings to filter records, just like Excel. You can select multiple values in each column.</p>
@@ -268,13 +244,10 @@ function fill(){heads.forEach(([c,n])=>{ $("heading").add(new Option(`${c} – $
 function showEntryMode(mode){
  $("entryModeChooser").classList.toggle("hidden",!!mode);
  $("entryConsole").classList.toggle("hidden",mode!=="new");
- $("creationConsole").classList.toggle("hidden",mode!=="parentChild");
  if(!mode){$("entryModeChooser").scrollIntoView({behavior:"smooth",block:"start"});}
- else if(mode==="new"){$("entryConsole").scrollIntoView({behavior:"smooth",block:"start"});}
- else{$("creationConsole").scrollIntoView({behavior:"smooth",block:"start"});}
+ else{$("entryConsole").scrollIntoView({behavior:"smooth",block:"start"});}
 }
 $("chooseNewEntry").onclick=()=>showEntryMode("new");
-$("chooseParentChild").onclick=()=>showEntryMode("parentChild");
 $("entryBack").onclick=()=>showEntryMode(null);
 const requestedNewHeading=new URLSearchParams(location.search).get("newQuestionForHeading");
 if(requestedNewHeading&&heads.some(x=>x[0]===requestedNewHeading)){showMainTab("bank");showEntryMode("new");$("heading").value=requestedNewHeading;refreshId();}
