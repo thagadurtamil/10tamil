@@ -6411,7 +6411,7 @@ selected Q41 record by its Question Bank heading (R), then use the same existing
 q41FormCategory resolution and embedded PDF rendering. No question selection,
 Firebase, paper layout, or other generator logic changed.
 -->
-<span id="appVersionBadge" aria-label="Version 2026.12.25.290"><span>Version</span><span class="version-number">2026.12.25.290</span></span>
+<span id="appVersionBadge" aria-label="Version 2026.12.25.291"><span>Version</span><span class="version-number">2026.12.25.291</span></span>
 
 <style id="v20261220-216-custom-pattern-layout">
 /* v2026.12.20.216: equal selection columns, centered numeric fields,
@@ -7589,49 +7589,53 @@ body.dark #tqpgGeneratingOverlay .tqpg-book-left,body.dark #tqpgGeneratingOverla
     <div class="tqpg-generating-dots" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></div>
   </div>
 </div>
-<script id="tqpg-generation-popup-289-script">
+<script id="tqpg-generation-popup-291-script">
 (function(){
-  const button=document.getElementById('generate');
-  const overlay=document.getElementById('tqpgGeneratingOverlay');
-  if(!button||!overlay||button.__tqpgPopup289)return;
-  button.__tqpgPopup289=true;
-  const logo=document.querySelector('.app-header .app-logo');
-  const popupLogo=overlay.querySelector('.tqpg-generating-logo');
-  if(logo&&popupLogo)popupLogo.src=logo.currentSrc||logo.src;
-  const title=overlay.querySelector('.tqpg-generating-title');
-  const subtitle=overlay.querySelector('.tqpg-generating-subtitle');
-  function updateLanguage(){
-    const english=window.uiLanguage==='en';
-    title.textContent=english?title.dataset.en:title.dataset.ta;
-    subtitle.textContent=english?subtitle.dataset.en:subtitle.dataset.ta;
+  function install(){
+    const button=document.getElementById('generate');
+    const overlay=document.getElementById('tqpgGeneratingOverlay');
+    if(!button||!overlay||button.__tqpgPopup291)return;
+    button.__tqpgPopup291=true;
+    const title=overlay.querySelector('.tqpg-generating-title');
+    const subtitle=overlay.querySelector('.tqpg-generating-subtitle');
+    function updateLanguage(){
+      const english=(window.uiLanguage==='en'||document.documentElement.lang==='en');
+      title.textContent=english?title.dataset.en:title.dataset.ta;
+      subtitle.textContent=english?subtitle.dataset.en:subtitle.dataset.ta;
+    }
+    let replaying=false,startedAt=0,hideTimer=null;
+    function hideWhenReady(){
+      const remaining=Math.max(0,5000-(Date.now()-startedAt));
+      window.setTimeout(function(){
+        overlay.classList.remove('is-visible');
+        overlay.setAttribute('aria-hidden','true');
+        button.disabled=false;
+        replaying=false;
+      },remaining);
+    }
+    // Capture the first click, show the popup, then replay the original click
+    // so the application's existing registered generation handlers still run.
+    button.addEventListener('click',function(event){
+      if(replaying)return;
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      startedAt=Date.now();
+      updateLanguage();
+      overlay.classList.add('is-visible');
+      overlay.setAttribute('aria-hidden','false');
+      button.disabled=true;
+      window.setTimeout(function(){
+        replaying=true;
+        button.disabled=false;
+        button.click();
+        // Existing generation handler has now received the replayed click.
+        button.disabled=true;
+        hideWhenReady();
+      },80);
+    },true);
   }
-  const original=button.onclick;
-  if(typeof original!=='function')return;
-  button.onclick=function(event){
-    if(button.__tqpgGenerating)return;
-    button.__tqpgGenerating=true;
-    const started=Date.now();
-    updateLanguage();
-    overlay.classList.add('is-visible');
-    overlay.setAttribute('aria-hidden','false');
-    button.disabled=true;
-    window.setTimeout(function(){
-      try{original.call(button,event);}
-      catch(err){
-        const status=document.getElementById('genStatus');
-        if(status){status.classList.remove('hidden');status.classList.add('error');status.textContent=err&&err.message?err.message:String(err);}
-      }finally{
-        const remaining=Math.max(0,5000-(Date.now()-started));
-        window.setTimeout(function(){
-          overlay.classList.remove('is-visible');
-          overlay.setAttribute('aria-hidden','true');
-          button.disabled=false;
-          button.__tqpgGenerating=false;
-        },remaining);
-      }
-    },80);
-    return false;
-  };
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',install,{once:true});
+  else install();
 })();
 </script>
 
