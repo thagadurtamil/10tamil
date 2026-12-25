@@ -4713,8 +4713,10 @@ onAuthStateChanged(auth, async user => {
     $('logout').classList.remove('hidden');
     const authorised=!!TEACHER_UID && currentUser.uid===TEACHER_UID;
     if(authorised){
+      // Keep the bank data/session ready, but never reveal the bank card
+      // automatically on sign-in or page refresh. It opens only from the menu.
+      $('bankCard').classList.add('hidden');
       await loadBank(currentUser.uid);
-      $('bankCard').classList.remove('hidden');
     }else{
       $('bankCard').classList.add('hidden');
       status(TEACHER_UID
@@ -6428,7 +6430,7 @@ selected Q41 record by its Question Bank heading (R), then use the same existing
 q41FormCategory resolution and embedded PDF rendering. No question selection,
 Firebase, paper layout, or other generator logic changed.
 -->
-<span id="appVersionBadge" aria-label="Version 2026.12.25.300"><span>Version</span><span class="version-number">2026.12.25.300</span></span>
+<span id="appVersionBadge" aria-label="Version 2026.12.25.301"><span>Version</span><span class="version-number">2026.12.25.301</span></span>
 
 <style id="v20261220-216-custom-pattern-layout">
 /* v2026.12.20.216: equal selection columns, centered numeric fields,
