@@ -1,4 +1,4 @@
-<!-- QBM VERSION 2026.12.25.14; based on 2026.12.25.01: Added Parent-level childSelectionCount (default 2), stored separately from the existing creation-console grouping count. -->
+<!-- QBM VERSION 2026.12.25.15; based on 2026.12.25.01: Added Parent-level childSelectionCount (default 2), stored separately from the existing creation-console grouping count. -->
 <!--
 Question Bank Manager version QBM-2026.12.23.05
 Combines parent and child question import/export into one worksheet.
@@ -162,8 +162,10 @@ body:not(.dark) .entry-identity-field select,body:not(.dark) .entry-identity-fie
 body:not(.dark) .mapping-identity-panel{background:linear-gradient(145deg,#f4f8fc,#eaf1f8);border-color:#258bd7}
 body:not(.dark) .mapping-identity-field select{background:#fff;color:#203247;border-color:#9aacc0}
 @media(max-width:760px){.mapping-identity-panel{grid-template-columns:minmax(0,1fr);gap:13px;padding:13px 10px 12px;margin-top:12px}.mapping-identity-field{padding:0 3px}.mapping-identity-field+.mapping-identity-field{border-left:0;border-top:1px solid #268fe0;padding-top:13px}.mapping-identity-title{position:static;align-self:flex-start;margin:0 0 8px;min-height:34px;padding:4px 10px;font-size:13px}.mapping-identity-title svg{width:20px;height:20px;flex-basis:20px}.mapping-identity-field select{height:43px}.mapping-identity-control{gap:6px}.mapping-identity-actions{gap:5px}.map-icon{width:34px;height:36px;flex-basis:34px;padding:5px}}
+
+#refreshMapQuestions[aria-busy="true"]{opacity:.72;cursor:wait;min-width:170px}#refreshMapQuestions:disabled{pointer-events:none}
 </style></head><body>
-<header><div class="headrow" style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap"><div><h1>பத்தாம் வகுப்பு தமிழ் – Question Bank Manager</h1><div>Stage 1 · Structured A–V bank · Firebase cloud storage</div></div><div class="qbm-head-actions" style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><div id="headerAccount" class="header-account hidden"><span class="account-indicator" aria-hidden="true"></span><span id="headerAccountText">Signed in</span><button type="button" id="headerLogout" class="header-logout">Sign Out</button></div><span id="qbmVersion" style="display:inline-block;padding:6px 10px;border-radius:18px;background:#dbeafe;color:#17365d;border:1px solid #93c5fd;font-size:12px;font-weight:800;letter-spacing:.2px">QBM 2026.12.25.14</span><button type="button" id="themeToggle" class="secondary" aria-label="Switch to dark mode">🌙 Dark mode</button></div></div></header>
+<header><div class="headrow" style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap"><div><h1>பத்தாம் வகுப்பு தமிழ் – Question Bank Manager</h1><div>Stage 1 · Structured A–V bank · Firebase cloud storage</div></div><div class="qbm-head-actions" style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><div id="headerAccount" class="header-account hidden"><span class="account-indicator" aria-hidden="true"></span><span id="headerAccountText">Signed in</span><button type="button" id="headerLogout" class="header-logout">Sign Out</button></div><span id="qbmVersion" style="display:inline-block;padding:6px 10px;border-radius:18px;background:#dbeafe;color:#17365d;border:1px solid #93c5fd;font-size:12px;font-weight:800;letter-spacing:.2px">QBM 2026.12.25.15</span><button type="button" id="themeToggle" class="secondary" aria-label="Switch to dark mode">🌙 Dark mode</button></div></div></header>
 <div id="toast" class="toast" role="alert" aria-live="assertive"></div><main><div id="status" class="status">Loading…</div>
 <section id="authPanel" class="card auth"><h2>Teacher Login</h2><p class="hint">Use the same Firebase account that you already created. Existing saved questions remain in the same Firestore collection.</p>
 <div class="field"><label>Email</label><input id="email" type="email" autocomplete="username"></div><div class="field"><label>Password</label><input id="password" type="password" autocomplete="current-password"></div>
@@ -719,7 +721,31 @@ $("deleteQuestionExamName").addEventListener("click",()=>manageMapListValue("exa
 $("createExamMapping").addEventListener("click",()=>openExamMapping().catch(e=>msg(e.message,"error")));
 $("saveExamMapping").addEventListener("click",saveActiveExamMapping);
 $("reloadExamMapping").addEventListener("click",()=>openExamMapping().catch(e=>msg(e.message,"error")));
-$("refreshMapQuestions").addEventListener("click",()=>load().then(()=>activeExamMapping?openExamMapping():null).catch(e=>msg(e.message,"error")));
+async function refreshQuestionBankFromMapping(){
+ const btn=$("refreshMapQuestions");
+ if(!user){msg("Please sign in before refreshing the Question Bank.","error");return;}
+ const original=btn.innerHTML;
+ btn.disabled=true;btn.setAttribute("aria-busy","true");btn.textContent="Refreshing…";
+ msg("Refreshing questions from your signed-in teacher Question Bank…");
+ try{
+  await load();
+  await loadMapLists();
+  await renderSavedExamMappings();
+  if(activeExamMapping){
+   $("mapYear").value=activeExamMapping.year;
+   $("mapExamName").value=activeExamMapping.name;
+   await openExamMapping();
+  }
+  msg(`Question Bank refreshed successfully. ${all.length} question records are now loaded from your private teacher account.`,"ok");
+ }catch(e){
+  console.error("Question Bank refresh failed:",e);
+  const detail=e?.code?`${e.code}: `:"";
+  msg(`Question Bank refresh failed. ${detail}${e?.message||String(e)}`,"error");
+ }finally{
+  btn.disabled=false;btn.removeAttribute("aria-busy");btn.innerHTML=original;
+ }
+}
+$("refreshMapQuestions").addEventListener("click",refreshQuestionBankFromMapping);
 
 window.addEventListener("message",e=>{if(e.data?.type==="QBM_QUESTION_SAVED"){load().then(()=>{if(activeExamMapping)openExamMapping();msg("New question loaded from the Question Bank.","ok");}).catch(err=>msg(err.message,"error"));}});
 const columnFilters=new Map();
