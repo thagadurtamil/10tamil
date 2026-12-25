@@ -5678,6 +5678,12 @@ function getParentChildGroup(){
  // Initial state: no question-editing toolbar is shown on the homepage.
  closeMore();closeToolbar();
 })();
+
+
+/* 298: expose set-builder functions for the external set-dialog controller. */
+window.buildPaperSectionChoices = buildPaperSectionChoices;
+window.selectedPaperSections = selectedPaperSections;
+window.renderAllPaperSets = renderAllPaperSets;
 </script><!-- VERSION HISTORY -->
 <!-- 2026.12.06.13 | BUG FIX: Dark-mode Class/Subject selector panel now uses dark background, readable light labels, and dark dropdown controls. Preserves all existing functionality. -->
 
@@ -6412,7 +6418,7 @@ selected Q41 record by its Question Bank heading (R), then use the same existing
 q41FormCategory resolution and embedded PDF rendering. No question selection,
 Firebase, paper layout, or other generator logic changed.
 -->
-<span id="appVersionBadge" aria-label="Version 2026.12.25.297"><span>Version</span><span class="version-number">2026.12.25.297</span></span>
+<span id="appVersionBadge" aria-label="Version 2026.12.25.298"><span>Version</span><span class="version-number">2026.12.25.298</span></span>
 
 <style id="v20261220-216-custom-pattern-layout">
 /* v2026.12.20.216: equal selection columns, centered numeric fields,
@@ -6993,8 +6999,8 @@ body.dark #previewEditControls #previewEditToolbar .preview-action-caption {
     return;
    }
    $('paperSetCount').value=String(n);
-   buildPaperSectionChoices();
-   const selected=selectedPaperSections();
+   window.buildPaperSectionChoices();
+   const selected=window.selectedPaperSections();
    if(!selected.size){
     $('tqpgSetDialogError').textContent=uiLanguage==='en'
      ?'No shuffle sections were found in the current question paper. Generate a paper first.'
@@ -7003,7 +7009,7 @@ body.dark #previewEditControls #previewEditToolbar .preview-action-caption {
    }
    closeDialog();
    $('paperEditor').classList.remove('hidden');
-   renderAllPaperSets();
+   window.renderAllPaperSets();
    $('paperEditor').classList.add('hidden');
    $('openPaperSets').classList.remove('hidden');
    $('genStatus').classList.remove('hidden','error');
