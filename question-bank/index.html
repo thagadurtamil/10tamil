@@ -1,3 +1,4 @@
+<!-- QBM VERSION 2026.12.25.18; based on uploaded QBM 2026.12.25.17. Added a Custom Pattern option to Public Exam Mapping, retained per-question heading selection for Custom, and persist/restores the selected pattern with each saved mapping. No Firebase records were modified. -->
 <!-- QBM VERSION 2026.12.25.15; based on 2026.12.25.01: Added Parent-level childSelectionCount (default 2), stored separately from the existing creation-console grouping count. -->
 <!--
 Question Bank Manager version QBM-2026.12.23.05
@@ -189,7 +190,7 @@ body.qbm-workspace-modal::before{content:"";position:fixed;inset:0;background:rg
  #examMappingTab.qbm-fullpage-modal .topline{top:-12px}
 }
 </style></head><body>
-<header><div class="headrow" style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap"><div><h1>பத்தாம் வகுப்பு தமிழ் – Question Bank Manager</h1><div>Stage 1 · Structured A–V bank · Firebase cloud storage</div></div><div class="qbm-head-actions" style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><div id="headerAccount" class="header-account hidden"><span class="account-indicator" aria-hidden="true"></span><span id="headerAccountText">Signed in</span><button type="button" id="headerLogout" class="header-logout">Sign Out</button></div><span id="qbmVersion" style="display:inline-block;padding:6px 10px;border-radius:18px;background:#dbeafe;color:#17365d;border:1px solid #93c5fd;font-size:12px;font-weight:800;letter-spacing:.2px">QBM 2026.12.25.17</span><button type="button" id="themeToggle" class="secondary" aria-label="Switch to dark mode">🌙 Dark mode</button></div></div></header>
+<header><div class="headrow" style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap"><div><h1>பத்தாம் வகுப்பு தமிழ் – Question Bank Manager</h1><div>Stage 1 · Structured A–V bank · Firebase cloud storage</div></div><div class="qbm-head-actions" style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><div id="headerAccount" class="header-account hidden"><span class="account-indicator" aria-hidden="true"></span><span id="headerAccountText">Signed in</span><button type="button" id="headerLogout" class="header-logout">Sign Out</button></div><span id="qbmVersion" style="display:inline-block;padding:6px 10px;border-radius:18px;background:#dbeafe;color:#17365d;border:1px solid #93c5fd;font-size:12px;font-weight:800;letter-spacing:.2px">QBM 2026.12.25.18</span><button type="button" id="themeToggle" class="secondary" aria-label="Switch to dark mode">🌙 Dark mode</button></div></div></header>
 <div id="toast" class="toast" role="alert" aria-live="assertive"></div><main><div id="status" class="status">Loading…</div>
 <section id="authPanel" class="card auth"><h2>Teacher Login</h2><p class="hint">Use the same Firebase account that you already created. Existing saved questions remain in the same Firestore collection.</p>
 <div class="field"><label>Email</label><input id="email" type="email" autocomplete="username"></div><div class="field"><label>Password</label><input id="password" type="password" autocomplete="current-password"></div>
@@ -221,13 +222,13 @@ body.qbm-workspace-modal::before{content:"";position:fixed;inset:0;background:rg
   </div>
   <div class="mapping-identity-field mapping-pattern-field">
    <div class="mapping-identity-title"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 9 5-9 5-9-5 9-5Z"/><path d="m3 12 9 5 9-5M3 16l9 5 9-5"/></svg><span>Pattern</span></div>
-   <select id="mapPattern" aria-label="Pattern"><option value="TN10TAMIL_100_2026">10th Tamil – 100 Marks – March 2026 pattern</option></select>
+   <select id="mapPattern" aria-label="Pattern"><option value="TN10TAMIL_100_2026">10th Tamil – 100 Marks – March 2026 pattern</option><option value="CUSTOM">Custom</option></select>
   </div>
  </div>
  <div class="actions"><button type="button" class="primary" id="createExamMapping">Create / Open Examination Mapping</button><button type="button" class="secondary" id="refreshMapQuestions">Refresh Question Bank</button></div>
  <div id="mappingEditor" class="hidden">
   <div class="status" id="mappingTitle">Select a year and exam name.</div>
-  <p class="hint">Choose a heading first. The question dropdown will then show only questions under that heading. If the required question is missing, use “New Question”; it opens the normal entry form in a separate window and saves into the same permanent question bank.</p>
+  <p class="hint">For the Custom pattern, choose a heading for each question number; the question dropdown will then show only questions under that heading. Choose a heading first. The question dropdown will then show only questions under that heading. If the required question is missing, use “New Question”; it opens the normal entry form in a separate window and saves into the same permanent question bank.</p>
   <div class="tablewrap"><table style="min-width:900px"><thead><tr><th style="width:100px">Question No.</th><th style="width:240px">Heading</th><th>Question from Question Bank</th><th style="width:130px">Action</th></tr></thead><tbody id="mappingRows"></tbody></table></div>
   <div class="actions"><button type="button" class="primary" id="saveExamMapping">Save Permanent Mapping</button><button type="button" class="secondary" id="reloadExamMapping">Reload Saved Mapping</button></div>
   <p class="note">Mapped questions are automatically tagged with this examination year and name. If the same question appears in another examination, its other examination history is retained.</p>
@@ -675,10 +676,12 @@ async function openExamMapping(){
  const year=$("mapYear").value,name=$("mapExamName").value;
  if(!year||!name){msg("Select the examination year and exam name first.","error");return;}
  const id=`${year}__${name}`.replace(/[\/.#$\[\]]/g,"_");
- activeExamMapping={id,year,name};
+ activeExamMapping={id,year,name,pattern:$("mapPattern").value||"TN10TAMIL_100_2026"};
  const ref=doc(examMappings(),id),snap=await getDocs(examMappings());
  const found=snap.docs.find(d=>d.id===id);
  const data=found?found.data():{};
+ $("mapPattern").value=data.pattern||"TN10TAMIL_100_2026";
+ activeExamMapping.pattern=$("mapPattern").value;
  $("mappingTitle").textContent=`${year} – ${name} · Permanent question history`;
  buildMappingRows(data.mappings||{});
  $("mappingEditor").classList.remove("hidden");
@@ -693,7 +696,7 @@ async function saveActiveExamMapping(){
  try{
   const batch=writeBatch(db);
   const ref=doc(examMappings(),activeExamMapping.id);
-  batch.set(ref,{year:activeExamMapping.year,examName:activeExamMapping.name,pattern:"TN10TAMIL_100_2026",mappings,questionCount:Object.keys(mappings).length,updatedAt:serverTimestamp(),createdAt:serverTimestamp()},{merge:true});
+  batch.set(ref,{year:activeExamMapping.year,examName:activeExamMapping.name,pattern:activeExamMapping.pattern||$("mapPattern").value||"TN10TAMIL_100_2026",mappings,questionCount:Object.keys(mappings).length,updatedAt:serverTimestamp(),createdAt:serverTimestamp()},{merge:true});
   // Maintain an array of exam appearances on each question without overwriting previous examinations.
   for(const qid of [...new Set(Object.values(mappings).map(x=>x.questionId))]){
    const qref=doc(col(),qid),q=all.find(x=>x.id===qid);if(!q)continue;
@@ -755,6 +758,7 @@ $("deleteQuestionExamYear").addEventListener("click",()=>manageMapListValue("exa
 $("editQuestionExamName").addEventListener("click",()=>manageMapListValue("examNames","edit","question"));
 $("deleteQuestionExamName").addEventListener("click",()=>manageMapListValue("examNames","delete","question"));
 $("createExamMapping").addEventListener("click",()=>openExamMapping().catch(e=>msg(e.message,"error")));
+$("mapPattern").addEventListener("change",()=>{if(activeExamMapping)activeExamMapping.pattern=$("mapPattern").value;});
 $("saveExamMapping").addEventListener("click",saveActiveExamMapping);
 $("reloadExamMapping").addEventListener("click",()=>openExamMapping().catch(e=>msg(e.message,"error")));
 async function refreshQuestionBankFromMapping(){
