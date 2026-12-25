@@ -1,4 +1,4 @@
-<!-- QBM VERSION 2026.12.25.03; based on 2026.12.25.01: Added Parent-level childSelectionCount (default 2), stored separately from the existing creation-console grouping count. -->
+<!-- QBM VERSION 2026.12.25.04; based on 2026.12.25.01: Added Parent-level childSelectionCount (default 2), stored separately from the existing creation-console grouping count. -->
 <!--
 Question Bank Manager version QBM-2026.12.23.05
 Combines parent and child question import/export into one worksheet.
@@ -58,7 +58,7 @@ body.dark #themeToggle{background:#29384d;color:#f8fafc;border:1px solid #52647c
 /* QBM 2026.12.25.02: New Entry is the only entry-method tile. */
 #entryModeChooser .grid{grid-template-columns:minmax(0,1fr)}
 </style></head><body>
-<header><div class="headrow" style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap"><div><h1>பத்தாம் வகுப்பு தமிழ் – Question Bank Manager</h1><div>Stage 1 · Structured A–V bank · Firebase cloud storage</div></div><div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><span id="qbmVersion" style="display:inline-block;padding:6px 10px;border-radius:18px;background:#dbeafe;color:#17365d;border:1px solid #93c5fd;font-size:12px;font-weight:800;letter-spacing:.2px">QBM 2026.12.25.03</span><button type="button" id="themeToggle" class="secondary" aria-label="Switch to dark mode">🌙 Dark mode</button></div></div></header>
+<header><div class="headrow" style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap"><div><h1>பத்தாம் வகுப்பு தமிழ் – Question Bank Manager</h1><div>Stage 1 · Structured A–V bank · Firebase cloud storage</div></div><div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><span id="qbmVersion" style="display:inline-block;padding:6px 10px;border-radius:18px;background:#dbeafe;color:#17365d;border:1px solid #93c5fd;font-size:12px;font-weight:800;letter-spacing:.2px">QBM 2026.12.25.04</span><button type="button" id="themeToggle" class="secondary" aria-label="Switch to dark mode">🌙 Dark mode</button></div></div></header>
 <div id="toast" class="toast" role="alert" aria-live="assertive"></div><main><div id="status" class="status">Loading…</div>
 <section id="authPanel" class="card auth"><h2>Teacher Login</h2><p class="hint">Use the same Firebase account that you already created. Existing saved questions remain in the same Firestore collection.</p>
 <div class="field"><label>Email</label><input id="email" type="email" autocomplete="username"></div><div class="field"><label>Password</label><input id="password" type="password" autocomplete="current-password"></div>
@@ -319,7 +319,7 @@ async function syncPublicQuestionBank(){
  const oldMeta=current.docs.find(d=>d.id==='_metadata_lessons')?.data();
  if(!oldMeta||JSON.stringify(oldMeta.values||[])!==JSON.stringify(lessonValuesNow))await setDoc(lessonMeta,{values:lessonValuesNow,updatedAt:serverTimestamp()},{merge:true});
 }
-async function load(){let s=await getDocs(col());all=s.docs.map(d=>({id:d.id,...d.data()}));await loadClassificationLists();await syncPublicExamOptions();refreshClassificationOptions();consoleFillSelectors();consoleFillLegacyParents();render();loadParents();/* PUBLIC SYNC PAUSED for controlled rebuild. Do not write to publicQuestions on load. */}
+async function load(){let s=await getDocs(col());all=s.docs.map(d=>({id:d.id,...d.data()}));await loadClassificationLists();await syncPublicExamOptions();refreshClassificationOptions();render();loadParents();/* PUBLIC SYNC PAUSED for controlled rebuild. Do not write to publicQuestions on load. */}
 
 // Public Examination Mapping: immutable history is stored separately from question records.
 const mapYearValues = () => [...new Set((window.__mapYears||[]).map(String))].sort((a,b)=>a.localeCompare(b,undefined,{numeric:true}));
