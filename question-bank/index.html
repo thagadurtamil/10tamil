@@ -1,4 +1,4 @@
-<!-- QBM VERSION 2026.12.25.07; based on 2026.12.25.01: Added Parent-level childSelectionCount (default 2), stored separately from the existing creation-console grouping count. -->
+<!-- QBM VERSION 2026.12.25.08; based on 2026.12.25.01: Added Parent-level childSelectionCount (default 2), stored separately from the existing creation-console grouping count. -->
 <!--
 Question Bank Manager version QBM-2026.12.23.05
 Combines parent and child question import/export into one worksheet.
@@ -85,16 +85,26 @@ body.dark #themeToggle{background:#29384d;color:#f8fafc;border:1px solid #52647c
 .qbm-json-icon{background:#5140a5;color:#fff;border:1px solid #8a79ef;font-family:monospace;font-size:11px}
 @media(max-width:900px){.qbm-tools-grid{grid-template-columns:1fr}.qbm-data-toolbar{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:420px){.qbm-tool-group{padding:24px 9px 10px}.qbm-status-group .stat{padding:8px;font-size:11px}.qbm-data-toolbar{gap:7px}.qbm-action-button{font-size:11px!important;padding:7px!important}}
+
+/* QBM 2026.12.25.08: two equal-width primary navigation tabs. */
+.qbm-main-tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));width:100%;gap:0;margin:12px 0 16px;border:1px solid var(--border,#cbd5e1);border-radius:13px;overflow:hidden;background:var(--surface,#fff)}
+.qbm-main-tabs button{display:flex;align-items:center;justify-content:center;gap:10px;min-width:0;min-height:54px;margin:0;padding:12px 14px;border:0!important;border-radius:0!important;background:var(--surface,#fff)!important;color:var(--text,#172033)!important;font-weight:750;font-size:clamp(13px,1.5vw,16px);line-height:1.2;box-shadow:none!important}
+.qbm-main-tabs button+button{border-left:1px solid var(--border,#cbd5e1)!important}
+.qbm-main-tabs button.primary{background:#1768c5!important;color:#fff!important}
+.qbm-main-tabs button.secondary{background:var(--surface,#fff)!important;color:var(--text,#172033)!important}
+.qbm-main-tabs button svg{width:21px;height:21px;flex:0 0 21px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+@media(prefers-color-scheme:dark){.qbm-main-tabs{background:#111827;border-color:#64748b}.qbm-main-tabs button.secondary{background:#111827!important;color:#f1f5f9!important}.qbm-main-tabs button+button{border-left-color:#64748b!important}}
+@media(max-width:520px){.qbm-main-tabs button{min-height:48px;padding:10px 6px;gap:6px;font-size:12px}.qbm-main-tabs button svg{width:18px;height:18px;flex-basis:18px}}
 </style></head><body>
-<header><div class="headrow" style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap"><div><h1>பத்தாம் வகுப்பு தமிழ் – Question Bank Manager</h1><div>Stage 1 · Structured A–V bank · Firebase cloud storage</div></div><div class="qbm-head-actions" style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><div id="headerAccount" class="header-account hidden"><span class="account-indicator" aria-hidden="true"></span><span id="headerAccountText">Signed in</span><button type="button" id="headerLogout" class="header-logout">Sign Out</button></div><span id="qbmVersion" style="display:inline-block;padding:6px 10px;border-radius:18px;background:#dbeafe;color:#17365d;border:1px solid #93c5fd;font-size:12px;font-weight:800;letter-spacing:.2px">QBM 2026.12.25.07</span><button type="button" id="themeToggle" class="secondary" aria-label="Switch to dark mode">🌙 Dark mode</button></div></div></header>
+<header><div class="headrow" style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap"><div><h1>பத்தாம் வகுப்பு தமிழ் – Question Bank Manager</h1><div>Stage 1 · Structured A–V bank · Firebase cloud storage</div></div><div class="qbm-head-actions" style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><div id="headerAccount" class="header-account hidden"><span class="account-indicator" aria-hidden="true"></span><span id="headerAccountText">Signed in</span><button type="button" id="headerLogout" class="header-logout">Sign Out</button></div><span id="qbmVersion" style="display:inline-block;padding:6px 10px;border-radius:18px;background:#dbeafe;color:#17365d;border:1px solid #93c5fd;font-size:12px;font-weight:800;letter-spacing:.2px">QBM 2026.12.25.08</span><button type="button" id="themeToggle" class="secondary" aria-label="Switch to dark mode">🌙 Dark mode</button></div></div></header>
 <div id="toast" class="toast" role="alert" aria-live="assertive"></div><main><div id="status" class="status">Loading…</div>
 <section id="authPanel" class="card auth"><h2>Teacher Login</h2><p class="hint">Use the same Firebase account that you already created. Existing saved questions remain in the same Firestore collection.</p>
 <div class="field"><label>Email</label><input id="email" type="email" autocomplete="username"></div><div class="field"><label>Password</label><input id="password" type="password" autocomplete="current-password"></div>
 <div class="actions"><button id="login" class="primary">Sign In</button><button id="signup" class="secondary">Create Account</button><button id="reset" class="secondary">Forgot Password</button></div></section>
 <div id="app" class="hidden">
-<div class="actions" id="mainTabs" style="margin:12px 0 16px">
-<button type="button" class="primary" id="tabBank">Question Bank</button>
-<button type="button" class="secondary" id="tabExamMapping">Public Exam Mapping</button>
+<div class="qbm-main-tabs" id="mainTabs" role="tablist" aria-label="Question Bank Manager sections">
+<button type="button" class="primary" id="tabNewEntry" role="tab" aria-selected="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>New Entry</span></button>
+<button type="button" class="secondary" id="tabExamMapping" role="tab" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h4M8 3V1h8v2"/></svg><span>Public Exam Mapping</span></button>
 </div>
 
 <section class="card hidden" id="examMappingTab">
@@ -115,14 +125,7 @@ body.dark #themeToggle{background:#29384d;color:#f8fafc;border:1px solid #52647c
  <div style="margin-top:18px"><h3>Saved Public Examinations</h3><div class="tablewrap"><table><thead><tr><th>Year</th><th>Exam Name</th><th>Mapped questions</th><th>Action</th></tr></thead><tbody id="savedExamMappings"><tr><td colspan="4">No saved mappings loaded.</td></tr></tbody></table></div></div>
 </section>
 
-<section class="card" id="entryModeChooser">
-<h2>Choose an entry method</h2>
-<p class="hint">Select how you want to add questions. Only the selected form will be displayed.</p>
-<div class="grid">
- <button type="button" class="primary" id="chooseNewEntry" style="padding:18px;text-align:left"><span style="font-size:16px">＋ New Entry</span><br><span style="font-size:12px;font-weight:normal">Add one question or a standard structured entry</span></button>
 
-</div>
-</section>
 
 <section class="card" id="entryConsole"><div class="topline"><h2 id="formTitle">Add bank entry</h2><button type="button" class="secondary" id="entryBack">← Back to entry options</button></div><p class="hint" id="formHint">Choose a heading. Only the fields required for that question type will be shown.</p><div class="grid">
 <div class="field"><label>Heading</label><select id="heading"></select></div>
@@ -284,17 +287,10 @@ async function manageClassification(field,action){
 }
 function fill(){heads.forEach(([c,n])=>{ $("heading").add(new Option(`${c} – ${n}`,c));});refreshClassificationOptions(false);}
 
-// Entry mode chooser: show only the selected question-entry console.
-function showEntryMode(mode){
- $("entryModeChooser").classList.toggle("hidden",!!mode);
- $("entryConsole").classList.toggle("hidden",mode!=="new");
- if(!mode){$("entryModeChooser").scrollIntoView({behavior:"smooth",block:"start"});}
- else{$("entryConsole").scrollIntoView({behavior:"smooth",block:"start"});}
-}
-$("chooseNewEntry").onclick=()=>showEntryMode("new");
-$("entryBack").onclick=()=>showEntryMode(null);
+// New Entry is opened directly from the two-section navigation bar.
+$("entryBack").onclick=()=>showMainTab("new");
 const requestedNewHeading=new URLSearchParams(location.search).get("newQuestionForHeading");
-if(requestedNewHeading&&heads.some(x=>x[0]===requestedNewHeading)){showMainTab("bank");showEntryMode("new");$("heading").value=requestedNewHeading;refreshId();}
+if(requestedNewHeading&&heads.some(x=>x[0]===requestedNewHeading)){showMainTab("new");showEntryMode("new");$("heading").value=requestedNewHeading;refreshId();}
 showEntryMode(null);
 
 function defaultKind(h){return ({B:"poem",I:"passage",Q:"image"})[h]||"single";}
@@ -569,13 +565,16 @@ async function renderSavedExamMappings(){
 function showMainTab(which){
  const mapping=which==="mapping";
  $("examMappingTab").classList.toggle("hidden",!mapping);
- ["entryModeChooser","entryConsole"].forEach(id=>$(id).classList.toggle("hidden",mapping));
- $("tabBank").className=mapping?"secondary":"primary";$("tabExamMapping").className=mapping?"primary":"secondary";
+ $("entryConsole").classList.toggle("hidden",mapping);
+ $("tabNewEntry").className=mapping?"secondary":"primary";
+ $("tabExamMapping").className=mapping?"primary":"secondary";
+ $("tabNewEntry").setAttribute("aria-selected",String(!mapping));
+ $("tabExamMapping").setAttribute("aria-selected",String(mapping));
  if(mapping){loadMapLists().then(renderSavedExamMappings).catch(e=>msg(e.message,"error"));}
 }
-$("tabBank").addEventListener("click",()=>showMainTab("bank"));
+$("tabNewEntry").addEventListener("click",()=>showMainTab("new"));
 $("tabExamMapping").addEventListener("click",()=>showMainTab("mapping"));
-$("backToBank").addEventListener("click",()=>showMainTab("bank"));
+$("backToBank").addEventListener("click",()=>showMainTab("new"));
 $("addMapYear").addEventListener("click",()=>addMapListValue("examYears","examination year"));
 $("addMapExamName").addEventListener("click",()=>addMapListValue("examNames","exam name"));
 $("addQuestionExamYear").addEventListener("click",()=>addMapListValue("examYears","examination year","question"));
