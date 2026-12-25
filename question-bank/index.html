@@ -1,4 +1,4 @@
-<!-- QBM VERSION 2026.12.25.10; based on 2026.12.25.01: Added Parent-level childSelectionCount (default 2), stored separately from the existing creation-console grouping count. -->
+<!-- QBM VERSION 2026.12.25.11; based on 2026.12.25.01: Added Parent-level childSelectionCount (default 2), stored separately from the existing creation-console grouping count. -->
 <!--
 Question Bank Manager version QBM-2026.12.23.05
 Combines parent and child question import/export into one worksheet.
@@ -97,10 +97,9 @@ body.dark #themeToggle{background:#29384d;color:#f8fafc;border:1px solid #52647c
 @media(max-width:520px){.qbm-main-tabs button{min-height:48px;padding:10px 6px;gap:6px;font-size:12px}.qbm-main-tabs button svg{width:18px;height:18px;flex-basis:18px}}
 
 /* QBM 2026.12.25.10: compact two-row classification controls, matching approved visual. */
-.classification-layout{display:flex;flex-direction:column;gap:18px;width:100%;margin:2px 0 8px}
-.classification-row{display:grid;gap:14px;align-items:stretch}
-.classification-row-one{grid-template-columns:1fr 1fr}
-.classification-row-two{grid-template-columns:1fr 1fr .72fr}
+.classification-layout{display:grid;grid-template-columns:1.08fr 1.28fr 1.02fr 1.02fr .82fr;gap:10px;width:100%;margin:2px 0 8px;align-items:stretch}
+.classification-row{display:contents}
+.classification-row-one,.classification-row-two{display:contents}
 .classification-field{min-width:0;padding:13px 14px 14px;border:2px solid #45617e;border-radius:15px;background:linear-gradient(145deg,rgba(22,49,72,.42),rgba(18,35,54,.2))}
 .classification-field>label{display:flex;align-items:center;gap:10px;margin:0 0 10px;font-size:14px;font-weight:800;color:#edf5ff;letter-spacing:.1px}
 .classification-field>label:before{content:"";display:block;width:5px;height:24px;border-radius:5px;background:#2196ed;flex:0 0 5px}
@@ -119,10 +118,10 @@ body:not(.dark) .classification-field{background:linear-gradient(145deg,#f7fbff,
 body:not(.dark) .classification-field>label{color:#17365d}
 body:not(.dark) .classification-control select,body:not(.dark) .exam-qno-field input{background:#fff;color:#243447;border-color:#a9bbcf}
 body:not(.dark) .exam-qno-field input::placeholder{color:#7b8da2}
-@media(max-width:760px){.classification-row-one{grid-template-columns:1fr}.classification-row-two{grid-template-columns:1fr}.classification-layout{gap:12px}.classification-field{padding:11px 10px 12px}.classification-control{gap:6px}.classification-actions{gap:5px}.class-icon{width:36px;height:36px;flex-basis:36px;padding:6px}.class-icon svg{width:20px;height:20px}}
+@media(max-width:900px){.classification-layout{display:flex;gap:10px;overflow-x:auto;overflow-y:hidden;padding:3px 2px 10px;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch}.classification-row,.classification-row-one,.classification-row-two{display:contents}.classification-field{flex:0 0 245px;scroll-snap-align:start;padding:11px 10px 12px}.classification-field.exam-qno-field{flex-basis:190px}.classification-control{gap:6px}.classification-actions{gap:5px}.class-icon{width:36px;height:36px;flex-basis:36px;padding:6px}.class-icon svg{width:20px;height:20px}}
 
 </style></head><body>
-<header><div class="headrow" style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap"><div><h1>பத்தாம் வகுப்பு தமிழ் – Question Bank Manager</h1><div>Stage 1 · Structured A–V bank · Firebase cloud storage</div></div><div class="qbm-head-actions" style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><div id="headerAccount" class="header-account hidden"><span class="account-indicator" aria-hidden="true"></span><span id="headerAccountText">Signed in</span><button type="button" id="headerLogout" class="header-logout">Sign Out</button></div><span id="qbmVersion" style="display:inline-block;padding:6px 10px;border-radius:18px;background:#dbeafe;color:#17365d;border:1px solid #93c5fd;font-size:12px;font-weight:800;letter-spacing:.2px">QBM 2026.12.25.10</span><button type="button" id="themeToggle" class="secondary" aria-label="Switch to dark mode">🌙 Dark mode</button></div></div></header>
+<header><div class="headrow" style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap"><div><h1>பத்தாம் வகுப்பு தமிழ் – Question Bank Manager</h1><div>Stage 1 · Structured A–V bank · Firebase cloud storage</div></div><div class="qbm-head-actions" style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><div id="headerAccount" class="header-account hidden"><span class="account-indicator" aria-hidden="true"></span><span id="headerAccountText">Signed in</span><button type="button" id="headerLogout" class="header-logout">Sign Out</button></div><span id="qbmVersion" style="display:inline-block;padding:6px 10px;border-radius:18px;background:#dbeafe;color:#17365d;border:1px solid #93c5fd;font-size:12px;font-weight:800;letter-spacing:.2px">QBM 2026.12.25.11</span><button type="button" id="themeToggle" class="secondary" aria-label="Switch to dark mode">🌙 Dark mode</button></div></div></header>
 <div id="toast" class="toast" role="alert" aria-live="assertive"></div><main><div id="status" class="status">Loading…</div>
 <section id="authPanel" class="card auth"><h2>Teacher Login</h2><p class="hint">Use the same Firebase account that you already created. Existing saved questions remain in the same Firestore collection.</p>
 <div class="field"><label>Email</label><input id="email" type="email" autocomplete="username"></div><div class="field"><label>Password</label><input id="password" type="password" autocomplete="current-password"></div>
