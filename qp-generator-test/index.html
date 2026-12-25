@@ -7795,6 +7795,114 @@ body.dark #tqpgGeneratingOverlay .tqpg-generating-subtitle{color:#c1d1e4}
 })();
 </script>
 
+
+
+<!-- Version 2026.12.25.308: add explicit Clear controls to custom filter panels. -->
+<style id="v20261225-308-filter-clear-style">
+#customQuestionFilters .tqpg-filter-clear-row {
+  display:flex !important;
+  align-items:center !important;
+  justify-content:space-between !important;
+  gap:12px !important;
+  min-height:42px !important;
+  box-sizing:border-box !important;
+  margin:0 0 7px !important;
+  padding:7px 11px !important;
+  border:1px solid #d5e1ef !important;
+  border-radius:9px !important;
+  background:#edf4fc !important;
+  color:#23476d !important;
+  font-size:14px !important;
+  font-weight:750 !important;
+}
+#customQuestionFilters .tqpg-filter-clear-row button {
+  flex:0 0 auto !important;
+  min-height:30px !important;
+  padding:4px 13px !important;
+  border:1px solid #8aaed4 !important;
+  border-radius:7px !important;
+  background:#fff !important;
+  color:#174f83 !important;
+  font-size:12px !important;
+  font-weight:750 !important;
+  cursor:pointer !important;
+}
+#customQuestionFilters .tqpg-filter-clear-row button:active {
+  transform:scale(.97);
+}
+body.dark #customQuestionFilters .tqpg-filter-clear-row {
+  background:#26364b !important;
+  border-color:#526176 !important;
+  color:#f1f5f9 !important;
+}
+body.dark #customQuestionFilters .tqpg-filter-clear-row button {
+  background:#172337 !important;
+  border-color:#7187a3 !important;
+  color:#eaf3ff !important;
+}
+</style>
+<script id="v20261225-308-filter-clear-behaviour">
+(function () {
+  const configs = [
+    { id: 'filterLessonList', label: 'All Lessons' },
+    { id: 'filterPortionList', label: 'All Portions / Categories' },
+    { id: 'filterHeadingList', label: 'All Headings' }
+  ];
+
+  function installClearRows() {
+    const root = document.getElementById('customQuestionFilters');
+    if (!root || root.dataset.clearRows308 === '1') return;
+    root.dataset.clearRows308 = '1';
+
+    configs.forEach(cfg => {
+      const list = document.getElementById(cfg.id);
+      const field = list && list.closest('.field');
+      if (!list || !field) return;
+
+      let bar = field.querySelector('.tqpg-filter-clear-row');
+      if (!bar) {
+        bar = document.createElement('div');
+        bar.className = 'tqpg-filter-clear-row';
+        const title = document.createElement('span');
+        title.textContent = cfg.label;
+        const clear = document.createElement('button');
+        clear.type = 'button';
+        clear.textContent = 'Clear';
+        clear.setAttribute('aria-label', 'Clear ' + cfg.label + ' selection');
+        clear.addEventListener('click', () => {
+          list.querySelectorAll('input[type="checkbox"]').forEach(input => {
+            if (input.checked) {
+              input.checked = false;
+              input.dispatchEvent(new Event('change', { bubbles: true }));
+            }
+          });
+          if (typeof updateFilterCounts === 'function') updateFilterCounts();
+        });
+        bar.append(title, clear);
+        field.insertBefore(bar, list);
+      }
+    });
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', installClearRows, { once: true });
+  } else {
+    installClearRows();
+  }
+  // Filter fields may be moved into their popup after initialisation.
+  const observer = new MutationObserver(installClearRows);
+  const startObserver = () => {
+    const root = document.getElementById('customQuestionFilters');
+    if (root) observer.observe(root, { childList: true, subtree: true });
+  };
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', startObserver, { once: true });
+  } else {
+    startObserver();
+  }
+})();
+</script>
+
 </body></html>
 
 <!-- 2026.12.06.14 | BUG FIX CONFIRMED: Dark-mode Class/Subject selector container now follows dark theme. -->
