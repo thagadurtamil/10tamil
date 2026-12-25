@@ -1,4 +1,4 @@
-<!-- QBM VERSION 2026.12.25.12; based on 2026.12.25.01: Added Parent-level childSelectionCount (default 2), stored separately from the existing creation-console grouping count. -->
+<!-- QBM VERSION 2026.12.25.13; based on 2026.12.25.01: Added Parent-level childSelectionCount (default 2), stored separately from the existing creation-console grouping count. -->
 <!--
 Question Bank Manager version QBM-2026.12.23.05
 Combines parent and child question import/export into one worksheet.
@@ -128,8 +128,22 @@ body:not(.dark) .exam-qno-field input::placeholder{color:#7b8da2}
 .classification-actions{gap:5px}
 .class-icon{width:34px;height:36px;flex-basis:34px;padding:5px}
 @media(min-width:901px) and (max-width:1180px){.classification-layout{grid-template-columns:repeat(5,minmax(0,1fr));gap:7px}.classification-field{padding:10px 8px}.classification-actions{gap:3px}.class-icon{width:30px;height:34px;flex-basis:30px}}
+
+/* QBM 2026.12.25.13: grouped identity controls with floating icon tabs. */
+.entry-identity-panel{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1.65fr) minmax(0,1fr) minmax(150px,.58fr);gap:0;align-items:stretch;position:relative;margin:17px 0 12px;padding:24px 12px 12px;border:2px solid #268fe0;border-radius:17px;background:linear-gradient(145deg,rgba(18,43,67,.55),rgba(10,25,43,.38));box-sizing:border-box;min-width:0}
+.entry-identity-field{position:relative;min-width:0;padding:0 12px;display:flex;flex-direction:column;justify-content:flex-end}
+.entry-identity-field+.entry-identity-field{border-left:2px solid #268fe0}
+.entry-identity-title{position:absolute;top:-43px;left:12px;display:flex;align-items:center;gap:10px;min-height:43px;padding:6px 15px;border:2px solid #32a9f2;border-radius:13px;background:linear-gradient(135deg,#0875c9,#0753a4);color:#fff;font-size:16px;font-weight:800;white-space:nowrap;box-shadow:0 2px 8px rgba(0,0,0,.18)}
+.entry-identity-title svg{width:25px;height:25px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:0 0 25px}
+.entry-identity-field select,.entry-identity-field input{width:100%;min-width:0;height:47px;box-sizing:border-box;padding:8px 13px;border:2px solid #8796a8;border-radius:12px;background:#101d31;color:#f7fbff;font-size:15px}
+.entry-identity-field input{font-weight:700;letter-spacing:.2px}
+.entry-identity-field select:focus,.entry-identity-field input:focus{outline:2px solid #36a9f5;outline-offset:1px}
+.entry-id-field{padding-left:16px;padding-right:8px}
+body:not(.dark) .entry-identity-panel{background:linear-gradient(145deg,#f4f8fc,#eaf1f8);border-color:#258bd7}
+body:not(.dark) .entry-identity-field select,body:not(.dark) .entry-identity-field input{background:#fff;color:#203247;border-color:#9aacc0}
+@media(max-width:700px){.entry-identity-panel{grid-template-columns:minmax(0,1fr);gap:13px;padding:15px 10px 12px;margin-top:12px}.entry-identity-field{padding:0 3px}.entry-identity-field+.entry-identity-field{border-left:0;border-top:1px solid #268fe0;padding-top:13px}.entry-identity-title{position:static;align-self:flex-start;margin:0 0 8px;min-height:34px;padding:4px 10px;font-size:13px}.entry-identity-title svg{width:20px;height:20px;flex-basis:20px}.entry-identity-field select,.entry-identity-field input{height:43px}.entry-id-field{padding-left:3px;padding-right:3px}}
 </style></head><body>
-<header><div class="headrow" style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap"><div><h1>பத்தாம் வகுப்பு தமிழ் – Question Bank Manager</h1><div>Stage 1 · Structured A–V bank · Firebase cloud storage</div></div><div class="qbm-head-actions" style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><div id="headerAccount" class="header-account hidden"><span class="account-indicator" aria-hidden="true"></span><span id="headerAccountText">Signed in</span><button type="button" id="headerLogout" class="header-logout">Sign Out</button></div><span id="qbmVersion" style="display:inline-block;padding:6px 10px;border-radius:18px;background:#dbeafe;color:#17365d;border:1px solid #93c5fd;font-size:12px;font-weight:800;letter-spacing:.2px">QBM 2026.12.25.12</span><button type="button" id="themeToggle" class="secondary" aria-label="Switch to dark mode">🌙 Dark mode</button></div></div></header>
+<header><div class="headrow" style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap"><div><h1>பத்தாம் வகுப்பு தமிழ் – Question Bank Manager</h1><div>Stage 1 · Structured A–V bank · Firebase cloud storage</div></div><div class="qbm-head-actions" style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><div id="headerAccount" class="header-account hidden"><span class="account-indicator" aria-hidden="true"></span><span id="headerAccountText">Signed in</span><button type="button" id="headerLogout" class="header-logout">Sign Out</button></div><span id="qbmVersion" style="display:inline-block;padding:6px 10px;border-radius:18px;background:#dbeafe;color:#17365d;border:1px solid #93c5fd;font-size:12px;font-weight:800;letter-spacing:.2px">QBM 2026.12.25.13</span><button type="button" id="themeToggle" class="secondary" aria-label="Switch to dark mode">🌙 Dark mode</button></div></div></header>
 <div id="toast" class="toast" role="alert" aria-live="assertive"></div><main><div id="status" class="status">Loading…</div>
 <section id="authPanel" class="card auth"><h2>Teacher Login</h2><p class="hint">Use the same Firebase account that you already created. Existing saved questions remain in the same Firestore collection.</p>
 <div class="field"><label>Email</label><input id="email" type="email" autocomplete="username"></div><div class="field"><label>Password</label><input id="password" type="password" autocomplete="current-password"></div>
@@ -161,9 +175,20 @@ body:not(.dark) .exam-qno-field input::placeholder{color:#7b8da2}
 
 
 <section class="card" id="entryConsole"><div class="topline"><h2 id="formTitle">Add bank entry</h2><button type="button" class="secondary" id="entryBack">← Back to entry options</button></div><p class="hint" id="formHint">Choose a heading. Only the fields required for that question type will be shown.</p><div class="grid">
-<div class="field"><label>Heading</label><select id="heading"></select></div>
-<div class="field"><label>Entry structure</label><select id="kind"><option value="single">Individual question</option><option value="parent">Parent question with linked children</option><option value="child">Child question (link to existing parent)</option><option value="poem">Poem + linked MCQs (Heading B)</option><option value="passage">Passage + linked questions (Heading I)</option><option value="image">Image prompt (Heading Q)</option></select><span class="hint">Choose Parent to enter the main question and add all child questions in the section below. You can also add more children later by editing the same parent. Choose Child only when you want to save a child as a separate entry and link it to an existing parent.</span></div>
-<div class="field full"><label>Record ID</label><input id="qid" readonly></div>
+<div class="entry-identity-panel">
+ <div class="entry-identity-field entry-heading-field">
+  <div class="entry-identity-title"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 9 5-9 5-9-5 9-5Z"/><path d="m3 12 9 5 9-5M3 16l9 5 9-5"/></svg><span>Headings</span></div>
+  <select id="heading" aria-label="Headings"></select>
+ </div>
+ <div class="entry-identity-field entry-kind-field">
+  <div class="entry-identity-title"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="2" width="6" height="5" rx="1"/><rect x="2" y="17" width="6" height="5" rx="1"/><rect x="16" y="17" width="6" height="5" rx="1"/><path d="M12 7v5M5 17v-3h14v3"/></svg><span>Entry Structure</span></div>
+  <select id="kind" aria-label="Entry Structure"><option value="single">Individual question</option><option value="parent">Parent question with linked children</option><option value="child">Child question (link to existing parent)</option><option value="poem">Poem + linked MCQs (Heading B)</option><option value="passage">Passage + linked questions (Heading I)</option><option value="image">Image prompt (Heading Q)</option></select>
+ </div>
+ <div class="entry-identity-field entry-id-field">
+  <div class="entry-identity-title"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8Z"/><circle cx="8" cy="8" r="1.3"/></svg><span>Record ID</span></div>
+  <input id="qid" readonly aria-label="Record ID">
+ </div>
+</div>
 <div class="classification-layout">
  <div class="classification-row classification-row-one">
   <div class="classification-field">
