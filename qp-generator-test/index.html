@@ -1,13 +1,11 @@
 <!--
-VERSION 2026.12.25.285
-BASE: Version 2026.12.25.283.
-FIX: Q24–Q27 now prioritise the QBM Parent Child Selection Count; removed the legacy two-child default when an explicit count is saved.
-
-FIX: Heading G Q24–Q27 grammarSlots now honours the QBM Parent field
-childSelectionCount, while retaining the existing fallback rule when the field is absent
-or invalid and preserving lesson-filtered child eligibility.
-PRESERVED: Existing TQPG functionality, layouts, filters, Firebase integration,
-question selection, preview, fonts, and print behavior.
+VERSION 2026.12.25.306
+BASE: Version 2026.12.25.285.
+FIX: The circular selection indicators in Lesson, Portion, Category and Heading
+filter lists are now directly tappable. The real checkbox hit area overlays the
+visible circle, so tapping the circle toggles the existing selection state.
+Text-label selection, multi-select behavior, allocation inputs, filter logic,
+Firebase integration, question generation, preview, fonts and print behavior remain unchanged.
 No Firestore records were changed by this source-code update.
 -->
 <!--
@@ -385,7 +383,7 @@ Visible headline version badge: 2026.12.08.96.
   PRESERVED: Home + Hamburger menu, question bank, paper generation, language/theme,
              print/PDF controls, Firebase configuration, and existing functionality.
 -->
-<meta name="generator-version" content="2026.12.24.282">
+<meta name="generator-version" content="2026.12.25.306">
 <!-- CHANGELOG 2026.12.06.17
 BUG FIX — MOBILE HAMBURGER MENU INTERACTION: The dropdown now escapes the horizontally
   scrolling navigation container, is positioned within the visible viewport, and
@@ -2917,6 +2915,36 @@ body.dark #setupCard {
 }
 </style>
 <!-- VERSION 2026.12.24.284: Based on 282. Mobile-only preview width now fits the available screen and content wraps within the sheet. Desktop preview, homepage/generation controls, question-generation logic, and print/PDF rules are preserved. -->
+
+
+<!-- VERSION 2026.12.25.306: Make the circular Lesson, Portion, Category and Heading filter indicators directly tappable. -->
+<style id="v20261225-306-filter-radio-hit-area">
+/* The visible circle is a CSS indicator; place the real checkbox over it so
+   tapping the circle toggles the existing checkbox and preserves filter logic. */
+#customQuestionFilters .multi-filter-option {
+  position:relative !important;
+}
+#customQuestionFilters .multi-filter-option label input[type="checkbox"] {
+  position:absolute !important;
+  left:6px !important;
+  top:50% !important;
+  transform:translateY(-50%) !important;
+  width:22px !important;
+  height:22px !important;
+  min-width:22px !important;
+  min-height:22px !important;
+  margin:0 !important;
+  padding:0 !important;
+  opacity:0 !important;
+  pointer-events:auto !important;
+  cursor:pointer !important;
+  z-index:3 !important;
+}
+#customQuestionFilters .multi-filter-option label {
+  cursor:pointer !important;
+}
+</style>
+
 </head><!-- CHANGELOG 2026.12.06.18
 BUG FIX — MOBILE MENU TAP:
 The menu is moved temporarily to the document body when opened on mobile,
