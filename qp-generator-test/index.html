@@ -6411,7 +6411,7 @@ selected Q41 record by its Question Bank heading (R), then use the same existing
 q41FormCategory resolution and embedded PDF rendering. No question selection,
 Firebase, paper layout, or other generator logic changed.
 -->
-<span id="appVersionBadge" aria-label="Version 2026.12.25.291"><span>Version</span><span class="version-number">2026.12.25.291</span></span>
+<span id="appVersionBadge" aria-label="Version 2026.12.25.293"><span>Version</span><span class="version-number">2026.12.25.293</span></span>
 
 <style id="v20261220-216-custom-pattern-layout">
 /* v2026.12.20.216: equal selection columns, centered numeric fields,
@@ -7554,14 +7554,31 @@ body.dark #tqpgGeneratingOverlay .tqpg-generating-subtitle{color:#c1d1e4}
 #tqpgGeneratingOverlay .tqpg-book-left,#tqpgGeneratingOverlay .tqpg-book-right{fill:#f8fbff;stroke:#0b4c89;stroke-width:3.5;stroke-linejoin:round}
 #tqpgGeneratingOverlay .tqpg-book-spine,#tqpgGeneratingOverlay .tqpg-book-base{fill:none;stroke:#d89a16;stroke-width:3;stroke-linecap:round}
 #tqpgGeneratingOverlay .tqpg-ink-line{fill:none;stroke:#1765a2;stroke-width:2.5;stroke-linecap:round;stroke-dasharray:40;stroke-dashoffset:40;animation:tqpgInkWrite290 2.2s ease-in-out infinite}
-#tqpgGeneratingOverlay .ink-two{animation-delay:.32s}
-#tqpgGeneratingOverlay .ink-three{animation-delay:.64s}
+#tqpgGeneratingOverlay .ink-two{animation-delay:.66s}
+#tqpgGeneratingOverlay .ink-three{animation-delay:1.32s}
 #tqpgGeneratingOverlay .tqpg-writing-feather{transform-origin:2px 43px;animation:tqpgFeatherWrite290 2.2s ease-in-out infinite}
-#tqpgGeneratingOverlay .feather-main{fill:#0b4c89;stroke:#073766;stroke-width:1.4}
-#tqpgGeneratingOverlay .feather-vein{fill:none;stroke:#f4d28a;stroke-width:1.4;stroke-linecap:round}
-#tqpgGeneratingOverlay .feather-nib{fill:#d89a16}
-@keyframes tqpgFeatherWrite290{0%,100%{transform:translate(105px,8px) rotate(18deg)}18%{transform:translate(103px,23px) rotate(8deg)}45%{transform:translate(115px,53px) rotate(-12deg)}70%{transform:translate(121px,68px) rotate(-18deg)}88%{transform:translate(109px,27px) rotate(8deg)}}
-@keyframes tqpgInkWrite290{0%,18%{stroke-dashoffset:40;opacity:.25}65%,88%{stroke-dashoffset:0;opacity:1}100%{stroke-dashoffset:40;opacity:.25}}
+#tqpgGeneratingOverlay .antique-quill-shadow{fill:#4b2a17;stroke:#3b2115;stroke-width:1}
+#tqpgGeneratingOverlay .antique-quill-base{fill:#ead4a5;stroke:#6a4321;stroke-width:1.1}
+#tqpgGeneratingOverlay .antique-quill-darktip{fill:#4a2918}
+#tqpgGeneratingOverlay .antique-barbs{fill:none;stroke:#9b7040;stroke-width:1.05;stroke-linecap:round;opacity:.95}
+#tqpgGeneratingOverlay .antique-quill-rachis{fill:none;stroke:#57331b;stroke-width:1.8;stroke-linecap:round}
+#tqpgGeneratingOverlay .antique-gold-collar{fill:#d9a12c;stroke:#805315;stroke-width:1}
+#tqpgGeneratingOverlay .antique-gold-nib{fill:#d8a12c;stroke:#765018;stroke-width:1.1;stroke-linejoin:round}
+#tqpgGeneratingOverlay .antique-nib-slit{fill:none;stroke:#fff0c5;stroke-width:.8;stroke-linecap:round}
+@keyframes tqpgFeatherWrite290{
+0%{transform:translate(27px,55px) rotate(0deg)}
+25%{transform:translate(63px,55px) rotate(0deg)}
+30%{transform:translate(27px,67px) rotate(0deg)}
+55%{transform:translate(63px,67px) rotate(0deg)}
+60%{transform:translate(27px,79px) rotate(0deg)}
+85%{transform:translate(63px,79px) rotate(0deg)}
+92%,100%{transform:translate(27px,55px) rotate(0deg)}
+}
+@keyframes tqpgInkWrite290{
+0%,4%{stroke-dashoffset:40;opacity:.15}
+22%,28%{stroke-dashoffset:0;opacity:1}
+34%,100%{stroke-dashoffset:40;opacity:.15}
+}
 body.dark #tqpgGeneratingOverlay .tqpg-book-left,body.dark #tqpgGeneratingOverlay .tqpg-book-right{fill:#eaf2fc}
 @media(prefers-reduced-motion:reduce){#tqpgGeneratingOverlay .tqpg-writing-feather,#tqpgGeneratingOverlay .tqpg-ink-line{animation:none;stroke-dashoffset:0}}
 
@@ -7573,13 +7590,25 @@ body.dark #tqpgGeneratingOverlay .tqpg-book-left,body.dark #tqpgGeneratingOverla
         <path class="tqpg-book-left" d="M16 36 Q42 24 73 43 L73 94 Q43 76 16 88 Z"/>
         <path class="tqpg-book-right" d="M77 43 Q108 24 134 36 L134 88 Q107 76 77 94 Z"/>
         <path class="tqpg-book-spine" d="M75 42 L75 95"/>
-        <path class="tqpg-ink-line ink-one" d="M88 56 Q105 49 122 55"/>
-        <path class="tqpg-ink-line ink-two" d="M88 68 Q105 61 122 67"/>
-        <path class="tqpg-ink-line ink-three" d="M88 80 Q105 73 122 79"/>
+        <path class="tqpg-ink-line ink-one" d="M27 55 Q44 49 63 55"/>
+        <path class="tqpg-ink-line ink-two" d="M27 67 Q44 61 63 67"/>
+        <path class="tqpg-ink-line ink-three" d="M27 79 Q44 73 63 79"/>
         <g class="tqpg-writing-feather">
-          <path class="feather-main" d="M0 40 C-4 20 9 3 34 0 C30 19 19 34 0 40 Z"/>
-          <path class="feather-vein" d="M1 39 L29 5 M9 28 L23 26 M15 19 L27 15"/>
-          <path class="feather-nib" d="M0 40 L-3 49 L5 43 Z"/>
+          <!-- Antique quill: layered barbs, central rachis and ornate gold nib -->
+          <path class="antique-quill-shadow" d="M1 39 C-5 25 1 8 18 1 C29 -4 42 0 48 5 C42 8 37 12 33 18 C25 29 14 37 1 39 Z"/>
+          <path class="antique-quill-base" d="M1 38 C-2 24 5 9 19 3 C29 -1 39 2 45 6 C34 12 27 22 19 30 C13 35 7 38 1 38 Z"/>
+          <path class="antique-quill-darktip" d="M19 3 C29 -1 39 2 45 6 C39 8 33 11 28 15 C31 9 27 5 19 3 Z"/>
+          <g class="antique-barbs">
+            <path d="M5 33 Q3 25 7 17 Q11 23 15 27"/>
+            <path d="M9 29 Q8 20 14 11 Q17 19 20 23"/>
+            <path d="M14 24 Q14 14 22 7 Q23 15 25 19"/>
+            <path d="M19 19 Q22 9 31 5 Q29 13 29 16"/>
+            <path d="M24 14 Q30 6 39 5 Q34 11 32 14"/>
+          </g>
+          <path class="antique-quill-rachis" d="M1 39 Q17 23 43 5"/>
+          <path class="antique-gold-collar" d="M-1 37 Q3 34 7 37 L5 43 Q1 44 -2 41 Z"/>
+          <path class="antique-gold-nib" d="M1 40 L-8 52 L-3 43 L-1 36 Z"/>
+          <path class="antique-nib-slit" d="M-1 39 L-5 48"/>
         </g>
         <path class="tqpg-book-base" d="M10 96 Q42 84 75 101 Q108 84 140 96"/>
       </svg>
