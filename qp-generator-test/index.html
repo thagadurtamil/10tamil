@@ -4706,7 +4706,9 @@ onAuthStateChanged(auth, async user => {
   currentUser=user||null;
   $('teacherToggle').classList.remove('hidden');
   if(currentUser){
-    $('loginCard').classList.remove('hidden');
+    // Keep Firebase authentication active, but collapse the login container
+    // after sign-in. The Teacher button can reopen it to access Sign out.
+    $('loginCard').classList.add('hidden');
     $('loginFields').classList.add('hidden');
     $('logout').classList.remove('hidden');
     const authorised=!!TEACHER_UID && currentUser.uid===TEACHER_UID;
@@ -6426,7 +6428,7 @@ selected Q41 record by its Question Bank heading (R), then use the same existing
 q41FormCategory resolution and embedded PDF rendering. No question selection,
 Firebase, paper layout, or other generator logic changed.
 -->
-<span id="appVersionBadge" aria-label="Version 2026.12.25.299"><span>Version</span><span class="version-number">2026.12.25.299</span></span>
+<span id="appVersionBadge" aria-label="Version 2026.12.25.300"><span>Version</span><span class="version-number">2026.12.25.300</span></span>
 
 <style id="v20261220-216-custom-pattern-layout">
 /* v2026.12.20.216: equal selection columns, centered numeric fields,
