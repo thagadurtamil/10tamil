@@ -164,8 +164,32 @@ body:not(.dark) .mapping-identity-field select{background:#fff;color:#203247;bor
 @media(max-width:760px){.mapping-identity-panel{grid-template-columns:minmax(0,1fr);gap:13px;padding:13px 10px 12px;margin-top:12px}.mapping-identity-field{padding:0 3px}.mapping-identity-field+.mapping-identity-field{border-left:0;border-top:1px solid #268fe0;padding-top:13px}.mapping-identity-title{position:static;align-self:flex-start;margin:0 0 8px;min-height:34px;padding:4px 10px;font-size:13px}.mapping-identity-title svg{width:20px;height:20px;flex-basis:20px}.mapping-identity-field select{height:43px}.mapping-identity-control{gap:6px}.mapping-identity-actions{gap:5px}.map-icon{width:34px;height:36px;flex-basis:34px;padding:5px}}
 
 #refreshMapQuestions[aria-busy="true"]{opacity:.72;cursor:wait;min-width:170px}#refreshMapQuestions:disabled{pointer-events:none}
+
+/* Full-page workspace popups for New Entry and Public Exam Mapping */
+body.qbm-workspace-modal{overflow:hidden}
+body.qbm-workspace-modal::before{content:"";position:fixed;inset:0;background:rgba(2,8,20,.78);backdrop-filter:blur(3px);z-index:900}
+#entryConsole.qbm-fullpage-modal:not(.hidden),
+#examMappingTab.qbm-fullpage-modal:not(.hidden){
+ position:fixed!important;inset:12px!important;z-index:910!important;
+ width:auto!important;max-width:none!important;max-height:calc(100dvh - 24px)!important;
+ margin:0!important;padding:clamp(14px,2vw,24px)!important;
+ overflow:auto!important;overscroll-behavior:contain;
+ border:1px solid var(--border,#3b526c)!important;border-radius:16px!important;
+ box-shadow:0 22px 70px rgba(0,0,0,.55)!important;
+ background:var(--surface,#1b2939)!important;
+}
+#entryConsole.qbm-fullpage-modal .topline,
+#examMappingTab.qbm-fullpage-modal .topline{position:sticky;top:calc(-1 * clamp(14px,2vw,24px));z-index:3;padding:8px 0 12px;background:var(--surface,#1b2939)}
+#entryConsole.qbm-fullpage-modal .entry-identity-panel,
+#examMappingTab.qbm-fullpage-modal .mapping-identity-panel{scroll-margin-top:72px}
+@media(max-width:680px){
+ #entryConsole.qbm-fullpage-modal:not(.hidden),
+ #examMappingTab.qbm-fullpage-modal:not(.hidden){inset:6px!important;max-height:calc(100dvh - 12px)!important;padding:12px!important;border-radius:12px!important}
+ #entryConsole.qbm-fullpage-modal .topline,
+ #examMappingTab.qbm-fullpage-modal .topline{top:-12px}
+}
 </style></head><body>
-<header><div class="headrow" style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap"><div><h1>பத்தாம் வகுப்பு தமிழ் – Question Bank Manager</h1><div>Stage 1 · Structured A–V bank · Firebase cloud storage</div></div><div class="qbm-head-actions" style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><div id="headerAccount" class="header-account hidden"><span class="account-indicator" aria-hidden="true"></span><span id="headerAccountText">Signed in</span><button type="button" id="headerLogout" class="header-logout">Sign Out</button></div><span id="qbmVersion" style="display:inline-block;padding:6px 10px;border-radius:18px;background:#dbeafe;color:#17365d;border:1px solid #93c5fd;font-size:12px;font-weight:800;letter-spacing:.2px">QBM 2026.12.25.15</span><button type="button" id="themeToggle" class="secondary" aria-label="Switch to dark mode">🌙 Dark mode</button></div></div></header>
+<header><div class="headrow" style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap"><div><h1>பத்தாம் வகுப்பு தமிழ் – Question Bank Manager</h1><div>Stage 1 · Structured A–V bank · Firebase cloud storage</div></div><div class="qbm-head-actions" style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><div id="headerAccount" class="header-account hidden"><span class="account-indicator" aria-hidden="true"></span><span id="headerAccountText">Signed in</span><button type="button" id="headerLogout" class="header-logout">Sign Out</button></div><span id="qbmVersion" style="display:inline-block;padding:6px 10px;border-radius:18px;background:#dbeafe;color:#17365d;border:1px solid #93c5fd;font-size:12px;font-weight:800;letter-spacing:.2px">QBM 2026.12.25.16</span><button type="button" id="themeToggle" class="secondary" aria-label="Switch to dark mode">🌙 Dark mode</button></div></div></header>
 <div id="toast" class="toast" role="alert" aria-live="assertive"></div><main><div id="status" class="status">Loading…</div>
 <section id="authPanel" class="card auth"><h2>Teacher Login</h2><p class="hint">Use the same Firebase account that you already created. Existing saved questions remain in the same Firestore collection.</p>
 <div class="field"><label>Email</label><input id="email" type="email" autocomplete="username"></div><div class="field"><label>Password</label><input id="password" type="password" autocomplete="current-password"></div>
@@ -176,7 +200,7 @@ body:not(.dark) .mapping-identity-field select{background:#fff;color:#203247;bor
 <button type="button" class="secondary" id="tabExamMapping" role="tab" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h4M8 3V1h8v2"/></svg><span>Public Exam Mapping</span></button>
 </div>
 
-<section class="card hidden" id="examMappingTab">
+<section class="card hidden qbm-fullpage-modal" id="examMappingTab" role="dialog" aria-modal="true" aria-label="Public Exam Mapping">
  <div class="topline"><div><h2>Permanent Public Examination Question Mapping</h2><p class="hint">Record the questions that actually appeared in each public examination. These mappings are stored separately from the question bank.</p></div><button type="button" class="secondary" id="backToBank">← Question Bank</button></div>
  <div class="mapping-identity-panel">
   <div class="mapping-identity-field">
@@ -213,7 +237,7 @@ body:not(.dark) .mapping-identity-field select{background:#fff;color:#203247;bor
 
 
 
-<section class="card" id="entryConsole"><div class="topline"><h2 id="formTitle">Add bank entry</h2><button type="button" class="secondary" id="entryBack">← Back to entry options</button></div><p class="hint" id="formHint">Choose a heading. Only the fields required for that question type will be shown.</p><div class="grid">
+<section class="card qbm-fullpage-modal" id="entryConsole" role="dialog" aria-modal="true" aria-label="New Entry"><div class="topline"><h2 id="formTitle">Add bank entry</h2><button type="button" class="secondary" id="entryBack">← Back to entry options</button></div><p class="hint" id="formHint">Choose a heading. Only the fields required for that question type will be shown.</p><div class="grid">
 <div class="entry-identity-panel">
  <div class="entry-identity-field entry-heading-field">
   <div class="entry-identity-title"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 9 5-9 5-9-5 9-5Z"/><path d="m3 12 9 5 9-5M3 16l9 5 9-5"/></svg><span>Headings</span></div>
@@ -695,6 +719,7 @@ async function renderSavedExamMappings(){
 }
 function showMainTab(which){
  const mapping=which==="mapping";
+ document.body.classList.add("qbm-workspace-modal");
  $("examMappingTab").classList.toggle("hidden",!mapping);
  $("entryConsole").classList.toggle("hidden",mapping);
  $("tabNewEntry").className=mapping?"secondary":"primary";
