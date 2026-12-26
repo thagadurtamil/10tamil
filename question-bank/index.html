@@ -236,7 +236,7 @@ body.qbm-workspace-modal::before{content:"";position:fixed;inset:0;background:rg
 }
 
 </style></head><body>
-<header><div class="headrow" style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap"><div><h1>பத்தாம் வகுப்பு தமிழ் – Question Bank Manager</h1><div>Stage 1 · Structured A–V bank · Firebase cloud storage</div></div><div class="qbm-head-actions" style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><div id="headerAccount" class="header-account hidden"><span class="account-indicator" aria-hidden="true"></span><span id="headerAccountText">Signed in</span><button type="button" id="headerLogout" class="header-logout">Sign Out</button></div><button type="button" id="publishQuestionBank" class="secondary" disabled style="font-weight:800;border:1px solid #86b7a8">☁️ Publish Question Bank</button><span id="qbmVersion" style="display:inline-block;padding:6px 10px;border-radius:18px;background:#dbeafe;color:#17365d;border:1px solid #93c5fd;font-size:12px;font-weight:800;letter-spacing:.2px">QBM 2026.12.25.21</span><button type="button" id="themeToggle" class="secondary" aria-label="Switch to dark mode">🌙 Dark mode</button></div></div></header>
+<header><div class="headrow" style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap"><div><h1>பத்தாம் வகுப்பு தமிழ் – Question Bank Manager</h1><div>Stage 1 · Structured A–V bank · Firebase cloud storage</div></div><div class="qbm-head-actions" style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><div id="headerAccount" class="header-account hidden"><span class="account-indicator" aria-hidden="true"></span><span id="headerAccountText">Signed in</span><button type="button" id="headerLogout" class="header-logout">Sign Out</button></div><button type="button" id="publishQuestionBank" class="secondary" disabled style="font-weight:800;border:1px solid #86b7a8">☁️ Publish Question Bank</button><span id="qbmVersion" style="display:inline-block;padding:6px 10px;border-radius:18px;background:#dbeafe;color:#17365d;border:1px solid #93c5fd;font-size:12px;font-weight:800;letter-spacing:.2px">QBM 2026.12.25.22</span><button type="button" id="themeToggle" class="secondary" aria-label="Switch to dark mode">🌙 Dark mode</button></div></div></header>
 <div id="toast" class="toast" role="alert" aria-live="assertive"></div><main><div id="status" class="status">Loading…</div>
 <section id="authPanel" class="card auth"><h2>Teacher Login</h2><p class="hint">Use the same Firebase account that you already created. Existing saved questions remain in the same Firestore collection.</p>
 <div class="field"><label>Email</label><input id="email" type="email" autocomplete="username"></div><div class="field"><label>Password</label><input id="password" type="password" autocomplete="current-password"></div>
@@ -838,7 +838,7 @@ function showMainTab(which){
  $("tabExamMapping").setAttribute("aria-selected",String(mapping));
  if(mapping){loadMapLists().then(renderSavedExamMappings).catch(e=>msg(e.message,"error"));}
 }
-$("tabNewEntry").addEventListener("click",()=>showMainTab("new"));
+$("tabNewEntry").addEventListener("click",()=>{if(editing)clear();showMainTab("new");});
 $("tabExamMapping").addEventListener("click",()=>showMainTab("mapping"));
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&document.body.classList.contains("qbm-workspace-modal"))closeWorkspaceModal();});
 
@@ -988,7 +988,7 @@ $("childSelectionCount").value=String(Number.isInteger(Number(r.childSelectionCo
    msg("No linked sub-questions were found for this parent. The parent record has not been changed.","error");
  }
  // Bring the edit form into view so the user does not have to scroll back manually.
- requestAnimationFrame(()=>{const card=$("formTitle").closest("section");card.scrollIntoView({behavior:"smooth",block:"start"});$("content").focus({preventScroll:true});});
+ showMainTab("new");requestAnimationFrame(()=>{$("entryConsole").scrollTop=0;if(window.matchMedia("(pointer:fine)").matches)$("content").focus({preventScroll:true});});
 }
 async function remove(id){
  const target=all.find(r=>String(r.id)===String(id));
