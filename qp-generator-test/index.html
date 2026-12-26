@@ -383,7 +383,7 @@ Visible headline version badge: 2026.12.08.96.
   PRESERVED: Home + Hamburger menu, question bank, paper generation, language/theme,
              print/PDF controls, Firebase configuration, and existing functionality.
 -->
-<meta name="generator-version" content="2026.12.26.313">
+<meta name="generator-version" content="2026.12.26.314">
 <!-- CHANGELOG 2026.12.06.17
 BUG FIX — MOBILE HAMBURGER MENU INTERACTION: The dropdown now escapes the horizontally
   scrolling navigation container, is positioned within the visible viewport, and
@@ -1234,80 +1234,95 @@ body.dark #setupCard .app-selection-grid select option { color:#f9fafb; backgrou
 }
 
 /* Parent/child layout restoration:
-   Ordinary linked questions use the plain block layout.
-   Only Q24-Q27 use the grammar wrapper and Q28 its dedicated wrapper.
-   All child items occupy the full available line in Preview and Print. */
-#paper .paperq .subquestions,
-#paper .paperq .subquestions-grid,
-#paper .paperq .grammar-subquestions-grid {
-  display: block !important;
-  width: auto !important;
-  max-width: 100% !important;
-  min-width: 0 !important;
-  grid-template-columns: none !important;
-  grid-auto-flow: initial !important;
-  margin: 4px 0 6px 11mm !important;
+   Ordinary linked questions remain block layout.
+   Q24-Q28 use the adaptive two-column layout, with the same fallback
+   decision threshold as MCQ Q1-Q15. */
+#paper .paperq .subquestions {
+  display:block !important;
+  width:auto !important;
+  max-width:100% !important;
+  min-width:0 !important;
+  margin:4px 0 6px 11mm !important;
 }
-#paper .paperq .subquestions > div,
-#paper .paperq .subquestions-grid > div,
-#paper .paperq .grammar-subquestions-grid > div {
-  display: block !important;
-  width: 100% !important;
-  max-width: 100% !important;
-  min-width: 0 !important;
-  grid-column: auto !important;
-  break-inside: avoid !important;
+#paper .paperq .subquestions > div {
+  display:block !important;
+  width:100% !important;
+  max-width:100% !important;
+  min-width:0 !important;
+  break-inside:avoid !important;
+}
+#paper .paperq .grammar-subquestions-grid,
+#paper .paperq .subquestions-grid {
+  display:grid !important;
+  grid-template-columns:repeat(2,minmax(0,1fr)) !important;
+  grid-auto-flow:row !important;
+  width:auto !important;
+  max-width:100% !important;
+  min-width:0 !important;
+  margin:4px 0 6px 11mm !important;
+  column-gap:12px !important;
+  row-gap:4px !important;
+}
+#paper .paperq .grammar-subquestions-grid.adaptive-single-column,
+#paper .paperq .subquestions-grid.adaptive-single-column {
+  grid-template-columns:minmax(0,1fr) !important;
+  column-gap:0 !important;
+}
+#paper .paperq .grammar-subquestions-grid > div,
+#paper .paperq .subquestions-grid > div {
+  display:block !important;
+  width:auto !important;
+  max-width:100% !important;
+  min-width:0 !important;
+  grid-column:auto !important;
+  break-inside:avoid !important;
 }
 #paper .paperq .subquestions .question-line,
 #paper .paperq .subquestions-grid .question-line,
 #paper .paperq .grammar-subquestions-grid .question-line {
-  display: block !important;
-  width: 100% !important;
-  max-width: 100% !important;
-  min-width: 0 !important;
-  white-space: pre-wrap !important;
+  display:block !important;
+  width:100% !important;
+  max-width:100% !important;
+  min-width:0 !important;
+  white-space:pre-wrap !important;
 }
 #paper .paperq .subquestions .qbody,
 #paper .paperq .subquestions-grid .qbody,
 #paper .paperq .grammar-subquestions-grid .qbody {
-  display: block !important;
-  width: 100% !important;
-  max-width: 100% !important;
-  min-width: 0 !important;
-  grid-column: auto !important;
-  white-space: pre-wrap !important;
-  overflow-wrap: break-word !important;
-  word-break: normal !important;
+  display:block !important;
+  width:100% !important;
+  max-width:100% !important;
+  min-width:0 !important;
+  white-space:pre-wrap !important;
+  overflow-wrap:break-word !important;
+  word-break:normal !important;
 }
 @media print {
-  #paper .paperq .subquestions,
-  #paper .paperq .subquestions-grid,
-  #paper .paperq .grammar-subquestions-grid {
-    display: block !important;
-    width: auto !important;
-    max-width: 100% !important;
-    grid-template-columns: none !important;
-    margin: 4px 0 6px 11mm !important;
+  #paper .paperq .subquestions {
+    display:block !important;
+    width:auto !important;
+    max-width:100% !important;
+    margin:4px 0 6px 11mm !important;
+  }
+  #paper .paperq .grammar-subquestions-grid,
+  #paper .paperq .subquestions-grid {
+    display:grid !important;
+    grid-template-columns:repeat(2,minmax(0,1fr)) !important;
+  }
+  #paper .paperq .grammar-subquestions-grid.adaptive-single-column,
+  #paper .paperq .subquestions-grid.adaptive-single-column {
+    grid-template-columns:minmax(0,1fr) !important;
   }
   #paper .paperq .subquestions > div,
   #paper .paperq .subquestions-grid > div,
-  #paper .paperq .grammar-subquestions-grid > div,
-  #paper .paperq .subquestions .question-line,
-  #paper .paperq .subquestions-grid .question-line,
-  #paper .paperq .grammar-subquestions-grid .question-line,
-  #paper .paperq .subquestions .qbody,
-  #paper .paperq .subquestions-grid .qbody,
-  #paper .paperq .grammar-subquestions-grid .qbody {
-    display: block !important;
-    width: 100% !important;
-    max-width: 100% !important;
-    min-width: 0 !important;
-    grid-column: auto !important;
-    break-inside: avoid !important;
-    page-break-inside: avoid !important;
+  #paper .paperq .grammar-subquestions-grid > div {
+    display:block !important;
+    max-width:100% !important;
+    min-width:0 !important;
+    break-inside:avoid !important;
+    page-break-inside:avoid !important;
   }
 }
-
 </style>
 
 <style id="v2026120612-setup-label-contrast">
@@ -4236,7 +4251,7 @@ function bindPaperSelectors(isCustom=false){
 function sectionFor(n){if(n<=15)return 'I';if(n<=28)return 'II';if(n<=37)return 'III';if(n<=42)return 'IV';return 'V'}
 function validate(){let s42=paperSlots.find(s=>s.n===42);if(s42&&s42.items.length!==2)return 'Q42-க்கு S-A (மொழிபெயர்க்க) மற்றும் S-B (நிற்க அதற்குத் தக) ஆகிய இரு வகைகளிலும் வினாக்கள் இருக்க வேண்டும். வினா வங்கி ID-களைச் சரிபார்க்கவும்.';let missing=paperSlots.filter(s=>!s.items.length);if(missing.length)return 'வினா வங்கியில் தேவையான பதிவுகள் இல்லை: '+missing.map(s=>s.n+' ('+s.h+')').join(', ');return ''}
 function fitGrammarChildLayouts(){
-  // Reuse the exact MCQ Q1-Q15 measurement rule for Q24-Q28 child groups.
+  // Same measurement/fallback algorithm as MCQ Q1-Q15, applied to Q24-Q28.
   document.querySelectorAll('#paper .paperq[data-slot="24"] .grammar-subquestions-grid, #paper .paperq[data-slot="25"] .grammar-subquestions-grid, #paper .paperq[data-slot="26"] .grammar-subquestions-grid, #paper .paperq[data-slot="27"] .grammar-subquestions-grid, #paper .paperq[data-slot="28"] .subquestions-grid').forEach(group=>{
     group.classList.remove('adaptive-single-column');
     const children=[...group.children];
@@ -4246,7 +4261,6 @@ function fitGrammarChildLayouts(){
       const fontSize=parseFloat(style.fontSize)||16;
       const lineHeight=style.lineHeight==='normal'?fontSize*1.4:(parseFloat(style.lineHeight)||fontSize*1.4);
       const renderedLines=Math.max(1,Math.round(child.getBoundingClientRect().height/lineHeight));
-      // Same threshold as MCQ: more than two rendered lines or horizontal overflow.
       return renderedLines>2 || child.scrollWidth>child.clientWidth+2;
     });
     if(needsSingleColumn)group.classList.add('adaptive-single-column');
@@ -6463,7 +6477,7 @@ selected Q41 record by its Question Bank heading (R), then use the same existing
 q41FormCategory resolution and embedded PDF rendering. No question selection,
 Firebase, paper layout, or other generator logic changed.
 -->
-<span id="appVersionBadge" aria-label="Version 2026.12.26.313"><span>Version</span><span class="version-number">2026.12.26.313</span></span>
+<span id="appVersionBadge" aria-label="Version 2026.12.26.314"><span>Version</span><span class="version-number">2026.12.26.314</span></span>
 
 <style id="v20261220-216-custom-pattern-layout">
 /* v2026.12.20.216: equal selection columns, centered numeric fields,
