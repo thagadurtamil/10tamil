@@ -383,7 +383,7 @@ Visible headline version badge: 2026.12.08.96.
   PRESERVED: Home + Hamburger menu, question bank, paper generation, language/theme,
              print/PDF controls, Firebase configuration, and existing functionality.
 -->
-<meta name="generator-version" content="2026.12.26.317">
+<meta name="generator-version" content="2026.12.26.318">
 <!-- CHANGELOG 2026.12.06.17
 BUG FIX — MOBILE HAMBURGER MENU INTERACTION: The dropdown now escapes the horizontally
   scrolling navigation container, is positioned within the visible viewport, and
@@ -1155,7 +1155,7 @@ body.dark #setupCard .app-selection-grid select option { color:#f9fafb; backgrou
   }
 }
 
-/* VERSION 2026.12.26.317 — compact mobile image editor; preserve all behaviour. */
+/* VERSION 2026.12.26.318 — compact mobile image editor; preserve all behaviour. */
 @media (max-width:600px){
   #fqImageEditPanel{
     top:50%!important;
@@ -1215,6 +1215,23 @@ body.dark #setupCard .app-selection-grid select option { color:#f9fafb; backgrou
   #paper .paperq[data-slot="42"] .q42-translation-paragraph{
     display:block;
     margin-left:10mm;
+  }
+}
+
+
+/* Q42: match the justified paragraph alignment in the reference paper. */
+#paper .paperq[data-slot="42"] .qbody,
+#paper .paperq[data-slot="42"] .qbody p,
+#paper .paperq[data-slot="42"] .q42-translation-paragraph{
+  text-align:justify!important;
+  text-justify:inter-word;
+}
+@media print{
+  #paper .paperq[data-slot="42"] .qbody,
+  #paper .paperq[data-slot="42"] .qbody p,
+  #paper .paperq[data-slot="42"] .q42-translation-paragraph{
+    text-align:justify!important;
+    text-justify:inter-word;
   }
 }
 
@@ -6568,7 +6585,7 @@ selected Q41 record by its Question Bank heading (R), then use the same existing
 q41FormCategory resolution and embedded PDF rendering. No question selection,
 Firebase, paper layout, or other generator logic changed.
 -->
-<span id="appVersionBadge" aria-label="Version 2026.12.26.317"><span>Version</span><span class="version-number">2026.12.26.317</span></span>
+<span id="appVersionBadge" aria-label="Version 2026.12.26.318"><span>Version</span><span class="version-number">2026.12.26.318</span></span>
 
 <style id="v20261220-216-custom-pattern-layout">
 /* v2026.12.20.216: equal selection columns, centered numeric fields,
