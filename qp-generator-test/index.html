@@ -388,7 +388,7 @@ Visible headline version badge: 2026.12.08.96.
   PRESERVED: Home + Hamburger menu, question bank, paper generation, language/theme,
              print/PDF controls, Firebase configuration, and existing functionality.
 -->
-<meta name="generator-version" content="2026.12.26.327">
+<meta name="generator-version" content="2026.12.26.328">
 <!-- CHANGELOG 2026.12.06.17
 BUG FIX — MOBILE HAMBURGER MENU INTERACTION: The dropdown now escapes the horizontally
   scrolling navigation container, is positioned within the visible viewport, and
@@ -6603,7 +6603,7 @@ selected Q41 record by its Question Bank heading (R), then use the same existing
 q41FormCategory resolution and embedded PDF rendering. No question selection,
 Firebase, paper layout, or other generator logic changed.
 -->
-<span id="appVersionBadge" aria-label="Version 2026.12.26.327"><span>Version</span><span class="version-number">2026.12.26.327</span></span>
+<span id="appVersionBadge" aria-label="Version 2026.12.26.328"><span>Version</span><span class="version-number">2026.12.26.328</span></span>
 
 <style id="v20261220-216-custom-pattern-layout">
 /* v2026.12.20.216: equal selection columns, centered numeric fields,
@@ -8139,6 +8139,7 @@ body.dark #customQuestionFilters .tqpg-filter-clear-row button {
       }
       return Math.floor(cut);
     }
+    const setStarts=[...paper.querySelectorAll('.multi-paper-set')].map(el=>Math.floor(rect(el).top));
     const pages=[];
     let start=0;
     while(start<total-2){
@@ -8151,9 +8152,10 @@ body.dark #customQuestionFilters .tqpg-filter-clear-row button {
         if(end-start<H*.6)end=cutBefore(limit,start,lines);
         if(end-start<40)end=limit;
       }
-      if(lines.some(l=>l.bottom>start+1&&l.top<end-1))pages.push({from:start,to:end});
+      if(lines.some(l=>l.bottom>start+1&&l.top<end-1))pages.push({from:start,to:end,set:setStarts.filter(y=>y<=start+2).length});
       start=end;
     }
+    pages.forEach(pg=>{const same=pages.filter(o=>o.set===pg.set);pg.number=`${same.indexOf(pg)+1} of ${same.length}`;});
     return pages;
   }
 
@@ -8175,6 +8177,8 @@ body.dark #customQuestionFilters .tqpg-filter-clear-row button {
       const size=400*SCALE;
       ctx.globalAlpha=.1;ctx.drawImage(logo,(canvas.width-size)/2,(canvas.height-size)/2,size,size);ctx.globalAlpha=1;
     }
+    ctx.fillStyle='#222';ctx.font=`${11*SCALE}px Arial, sans-serif`;ctx.textAlign='right';ctx.textBaseline='middle';
+    ctx.fillText(page.number,(PAGE_W-SIDE)*SCALE,(PAGE_H-BOTTOM/2)*SCALE);
     const jpeg=canvas.toDataURL('image/jpeg',.92);
     const result={bytes:Uint8Array.from(atob(jpeg.split(',')[1]),c=>c.charCodeAt(0)),w:canvas.width,h:canvas.height};
     canvas.width=canvas.height=1;
@@ -8300,8 +8304,8 @@ body.dark #customQuestionFilters .tqpg-filter-clear-row button {
           const img=document.createElement('img');
           img.src=URL.createObjectURL(new Blob([im.bytes],{type:'image/jpeg'}));urls.push(img.src);
           img.alt=`A4 page ${i+1} of ${images.length}`;
-          const figure=document.createElement('figure');const caption=document.createElement('figcaption');
-          caption.textContent=`${i+1} / ${images.length}`;figure.append(img,caption);return figure;
+          const figure=document.createElement('figure');
+          figure.append(img);return figure;
         });
         view.replaceChildren(...pages);shown=paper.innerHTML;
       }catch(error){
@@ -8315,6 +8319,15 @@ body.dark #customQuestionFilters .tqpg-filter-clear-row button {
   }
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',initA4Preview,{once:true});else initA4Preview();
   window.tqpgCreatePdfBlob=createPdfBlob;
+
+  window.addEventListener('beforeprint',()=>{
+    document.getElementById('printPageNumbers')?.remove();
+    if(document.querySelectorAll('#paper .multi-paper-set').length>1)return;
+    const style=document.createElement('style');style.id='printPageNumbers';
+    style.textContent='@page{@bottom-right{content:counter(page) " of " counter(pages);font:9pt Arial,sans-serif;color:#222}}';
+    document.body.appendChild(style);
+  });
+  window.addEventListener('afterprint',()=>document.getElementById('printPageNumbers')?.remove());
 
   function init(){
     const print=document.getElementById('print');
