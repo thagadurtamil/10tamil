@@ -383,7 +383,7 @@ Visible headline version badge: 2026.12.08.96.
   PRESERVED: Home + Hamburger menu, question bank, paper generation, language/theme,
              print/PDF controls, Firebase configuration, and existing functionality.
 -->
-<meta name="generator-version" content="2026.12.26.318">
+<meta name="generator-version" content="2026.12.26.319">
 <!-- CHANGELOG 2026.12.06.17
 BUG FIX — MOBILE HAMBURGER MENU INTERACTION: The dropdown now escapes the horizontally
   scrolling navigation container, is positioned within the visible viewport, and
@@ -1155,7 +1155,7 @@ body.dark #setupCard .app-selection-grid select option { color:#f9fafb; backgrou
   }
 }
 
-/* VERSION 2026.12.26.318 — compact mobile image editor; preserve all behaviour. */
+/* VERSION 2026.12.26.319 — compact mobile image editor; preserve all behaviour. */
 @media (max-width:600px){
   #fqImageEditPanel{
     top:50%!important;
@@ -4382,7 +4382,7 @@ else if(s.mode==='visual'){
  if(src)html+=`<div class="q40-image-wrap"><img src="${esc(src)}" alt="வினா 40 காட்சி"></div>`;
  else html+=`<div class="sub">${esc(ch?.content||'காட்சி படம் இணைக்கப்படவில்லை. வினா வங்கியில் child பதிவின் பட URL அல்லது image field சரிபார்க்கவும்.')}</div>`;
 }
-else{for(let ix=0;ix<s.items.length;ix++){let it=s.items[ix];if(s.mode==='shared'&&ix===0&&it.children){if(s.h==='B'){const poemNums=it.children.map((_,j)=>s.n+j);const poemNumText=poemNums.join(', ');html+=instructionHtml(`பாடலைப் படித்து வினவரும் வினாக்களுக்கு (${poemNumText}) விடை தருக.`).replace('class="instruction"','class="instruction poem-instruction"');html+=`<div class="parentcontent poem-content">${inlineSwapHtml(s,-1)}${recordContentHtml(it.record)||richContent(it.content)}</div>`;it.children.forEach((ch,j)=>html+=promptWithSwapIcon(ch,`${s.n+j}.`,'',false,s,j))}else{html+=numberedParentLine(s,recordContentHtml(it.record)||richContent(it.content),s.mode==='shared'?-1:0);html+=`<div class="${childContainerClass}">`;it.children.forEach((ch,j)=>html+=`<div>${(s.mode==='parent'||s.mode==='shared')?promptWithSubSwap(ch,`${String.fromCharCode(0x0b85+j)}) `,s,j):promptHtml(ch,'',`${String.fromCharCode(0x0b85+j)}) `)}</div>`);html+='</div>'}}else if(it.children){html+=numberedParentLine(s,recordContentHtml(it.record)||richContent(it.content),s.mode==='parent'?-1:0);html+=`<div class="${childContainerClass}">`;it.children.forEach((ch,j)=>html+=`<div>${s.mode==='parent'?promptWithSubSwap(ch,`${String.fromCharCode(0x0b85+j)}) `,s,j):promptHtml(ch,'',`${String.fromCharCode(0x0b85+j)}) `)}</div>`);html+='</div>'}else html+=promptWithSwapIcon(it,`${s.n}.`,s.items.length>1?`${String.fromCharCode(0x0b85+ix)}) `:'',false,s,ix)}}
+else{for(let ix=0;ix<s.items.length;ix++){let it=s.items[ix];if(s.mode==='shared'&&ix===0&&it.children){if(s.h==='B'){const poemNums=it.children.map((_,j)=>s.n+j);const poemNumText=poemNums.join(', ');html+=instructionHtml(`பாடலைப் படித்து பின்வரும் வினாக்களுக்கு (${poemNumText}) விடை தருக.`).replace('class="instruction"','class="instruction poem-instruction"');html+=`<div class="parentcontent poem-content">${inlineSwapHtml(s,-1)}${recordContentHtml(it.record)||richContent(it.content)}</div>`;it.children.forEach((ch,j)=>html+=promptWithSwapIcon(ch,`${s.n+j}.`,'',false,s,j))}else{html+=numberedParentLine(s,recordContentHtml(it.record)||richContent(it.content),s.mode==='shared'?-1:0);html+=`<div class="${childContainerClass}">`;it.children.forEach((ch,j)=>html+=`<div>${(s.mode==='parent'||s.mode==='shared')?promptWithSubSwap(ch,`${String.fromCharCode(0x0b85+j)}) `,s,j):promptHtml(ch,'',`${String.fromCharCode(0x0b85+j)}) `)}</div>`);html+='</div>'}}else if(it.children){html+=numberedParentLine(s,recordContentHtml(it.record)||richContent(it.content),s.mode==='parent'?-1:0);html+=`<div class="${childContainerClass}">`;it.children.forEach((ch,j)=>html+=`<div>${s.mode==='parent'?promptWithSubSwap(ch,`${String.fromCharCode(0x0b85+j)}) `,s,j):promptHtml(ch,'',`${String.fromCharCode(0x0b85+j)}) `)}</div>`);html+='</div>'}else html+=promptWithSwapIcon(it,`${s.n}.`,s.items.length>1?`${String.fromCharCode(0x0b85+ix)}) `:'',false,s,ix)}}
 html+='</div>';
 return html;}
 
@@ -6585,7 +6585,7 @@ selected Q41 record by its Question Bank heading (R), then use the same existing
 q41FormCategory resolution and embedded PDF rendering. No question selection,
 Firebase, paper layout, or other generator logic changed.
 -->
-<span id="appVersionBadge" aria-label="Version 2026.12.26.318"><span>Version</span><span class="version-number">2026.12.26.318</span></span>
+<span id="appVersionBadge" aria-label="Version 2026.12.26.319"><span>Version</span><span class="version-number">2026.12.26.319</span></span>
 
 <style id="v20261220-216-custom-pattern-layout">
 /* v2026.12.20.216: equal selection columns, centered numeric fields,
