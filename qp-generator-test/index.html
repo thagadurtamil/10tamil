@@ -388,7 +388,7 @@ Visible headline version badge: 2026.12.08.96.
   PRESERVED: Home + Hamburger menu, question bank, paper generation, language/theme,
              print/PDF controls, Firebase configuration, and existing functionality.
 -->
-<meta name="generator-version" content="2026.12.26.324">
+<meta name="generator-version" content="2026.12.26.326">
 <!-- CHANGELOG 2026.12.06.17
 BUG FIX — MOBILE HAMBURGER MENU INTERACTION: The dropdown now escapes the horizontally
   scrolling navigation container, is positioned within the visible viewport, and
@@ -6603,7 +6603,7 @@ selected Q41 record by its Question Bank heading (R), then use the same existing
 q41FormCategory resolution and embedded PDF rendering. No question selection,
 Firebase, paper layout, or other generator logic changed.
 -->
-<span id="appVersionBadge" aria-label="Version 2026.12.26.324"><span>Version</span><span class="version-number">2026.12.26.324</span></span>
+<span id="appVersionBadge" aria-label="Version 2026.12.26.326"><span>Version</span><span class="version-number">2026.12.26.326</span></span>
 
 <style id="v20261220-216-custom-pattern-layout">
 /* v2026.12.20.216: equal selection columns, centered numeric fields,
@@ -8279,6 +8279,21 @@ body.dark #customQuestionFilters .tqpg-filter-clear-row button {
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
 })();
 </script>
+<style id="v20261226-325-print-pdf-buttons">
+/* 2026.12.26.325: Print and Save as PDF share one size; one centred row on desktop, stacked on phones. */
+#paperActions .paper-action-buttons{flex-direction:row!important;flex-wrap:nowrap!important;align-items:stretch!important;justify-content:center!important;gap:12px!important}
+#paperActions #print,#paperActions #downloadPdf{display:inline-flex!important;align-items:center!important;justify-content:center!important;box-sizing:border-box!important;flex:0 0 33.3333%!important;width:33.3333%!important;margin:0!important;min-height:54px!important;padding:14px 20px!important;font-size:18px!important;font-weight:750!important;line-height:1.25!important;border-radius:10px!important}
+@media (max-width:650px){
+  #paperActions .paper-action-buttons{flex-direction:column!important;align-items:center!important;gap:10px!important}
+  #paperActions #print,#paperActions #downloadPdf{flex:0 0 auto!important;width:100%!important;max-width:100%!important;min-height:52px!important;padding:13px 16px!important;font-size:17px!important}
+}
+body.android-webview-app #paperActions #print{display:none!important}
+</style>
+<style id="v20261226-326-pdf-icon">
+/* 2026.12.26.326: line icon for Save as PDF, matching the Print icon. Kept while the label shows progress. */
+#paperActions #downloadPdf{gap:8px!important}
+#paperActions #downloadPdf::before{content:"";flex:0 0 auto;width:1.2em;height:1.2em;background-color:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%272%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M14%202H6a2%202%200%200%200-2%202v16a2%202%200%200%200%202%202h12a2%202%200%200%200%202-2V8z%27/%3E%3Cpath%20d%3D%27M14%202v6h6%27/%3E%3Cpath%20d%3D%27M12%2018v-6%27/%3E%3Cpath%20d%3D%27m9%2015%203%203%203-3%27/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%272%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M14%202H6a2%202%200%200%200-2%202v16a2%202%200%200%200%202%202h12a2%202%200%200%200%202-2V8z%27/%3E%3Cpath%20d%3D%27M14%202v6h6%27/%3E%3Cpath%20d%3D%27M12%2018v-6%27/%3E%3Cpath%20d%3D%27m9%2015%203%203%203-3%27/%3E%3C/svg%3E") center/contain no-repeat}
+</style>
 </body></html>
 
 <!-- 2026.12.06.14 | BUG FIX CONFIRMED: Dark-mode Class/Subject selector container now follows dark theme. -->
