@@ -388,7 +388,7 @@ Visible headline version badge: 2026.12.08.96.
   PRESERVED: Home + Hamburger menu, question bank, paper generation, language/theme,
              print/PDF controls, Firebase configuration, and existing functionality.
 -->
-<meta name="generator-version" content="2026.12.26.336">
+<meta name="generator-version" content="2026.12.26.337">
 <!-- CHANGELOG 2026.12.06.17
 BUG FIX — MOBILE HAMBURGER MENU INTERACTION: The dropdown now escapes the horizontally
   scrolling navigation container, is positioned within the visible viewport, and
@@ -3674,8 +3674,19 @@ function promptHtml(it,num='',prefix='',flow=false){
 }
 function fillSingle(slot,used){let r=pickOne(singles(slot.h),used);if(!r)return false;slot.items=[item(r)];slot.used=[r.id];return true}
 function fillPair(slot,used){let a=shuffle(availableRecords(singles(slot.h),used));if(a.length<2)return fillSingle(slot,used);a=a.slice(0,2);a.forEach(r=>reserveRecord(r,used));slot.items=a.map(item);slot.used=a.map(x=>x.id);return true}
-function fillParentChildren(slot,requiredChildren=2,used){let p=pickOne(parents(slot.h),used);if(!p){let a=pickOne(singles(slot.h),used);if(!a)return false;slot.items=[item(a)];slot.used=[a.id];return true}requiredChildren=configuredChildCount(p,requiredChildren);let ch=shuffle(availableRecords(childrenOf(p),used)).slice(0,requiredChildren);reserveItemTree(p,ch,used);slot.items=[item(p,{children:ch.map(item)})];slot.used=[p.id,...ch.map(x=>x.id)];return true}
-function fillShared(slot,count,used){let p=pickOne(parents(slot.h),used);if(p){let ch=shuffle(availableRecords(childrenOf(p),used)).slice(0,count);reserveItemTree(p,ch,used);slot.items=[item(p,{children:ch.map(item)})];slot.used=[p.id,...ch.map(x=>x.id)];return true}let a=shuffle(availableRecords(singles(slot.h),used)).slice(0,count);if(!a.length)return false;a.forEach(r=>reserveRecord(r,used));slot.items=a.map(item);slot.used=a.map(x=>x.id);return true}
+// A passage is used only if it can supply its full number of sub-questions.
+function openChildren(kids,used){const open=kids.filter(c=>!used.ids.has(String(c.id))&&!used.ids.has(imageIdentity(c)));const fresh=used.exclude?open.filter(c=>!excludedRecord(c,used.exclude)):open;return {open,fresh};}
+function chooseChildren(kids,used,count){const {open,fresh}=openChildren(kids,used);const first=shuffle(fresh);if(first.length>=count||!used.allowReuse)return first.slice(0,count);return [...first,...shuffle(open.filter(c=>!fresh.includes(c)))].slice(0,count);}
+function pickPassage(list,used,wantOf,kidsOf=childrenOf){
+  const c=list.filter(p=>!used.ids.has(String(p.id))).map(p=>{const kids=kidsOf(p),want=wantOf(p),{open,fresh}=openChildren(kids,used);return {p,need:Math.min(want,kids.length),small:kids.length<want,open:open.length,fresh:fresh.length,untouched:fresh.length===kids.length};}).filter(x=>x.need>0);
+  let pool=c.filter(x=>x.fresh>=x.need);
+  if(!pool.length&&used.allowReuse){pool=c.filter(x=>x.open>=x.need);const most=Math.max(0,...pool.map(x=>x.fresh));pool=pool.filter(x=>x.fresh===most);}
+  if(pool.some(x=>!x.small))pool=pool.filter(x=>!x.small);
+  if(pool.some(x=>x.untouched))pool=pool.filter(x=>x.untouched);
+  const r=shuffle(pool)[0]?.p||null;if(r)reserveRecord(r,used);return r;
+}
+function fillParentChildren(slot,requiredChildren=2,used){const all=parents(slot.h);let p=pickPassage(all,used,x=>configuredChildCount(x,requiredChildren));if(!p){let a=pickOne(singles(slot.h),used);if(!a)return false;slot.items=[item(a)];slot.used=[a.id];return true}let ch=chooseChildren(childrenOf(p),used,configuredChildCount(p,requiredChildren));reserveItemTree(p,ch,used);slot.items=[item(p,{children:ch.map(item)})];slot.used=[p.id,...ch.map(x=>x.id)];return true}
+function fillShared(slot,count,used){const all=parents(slot.h);let p=pickPassage(all,used,()=>count);if(p){let ch=chooseChildren(childrenOf(p),used,count);reserveItemTree(p,ch,used);slot.items=[item(p,{children:ch.map(item)})];slot.used=[p.id,...ch.map(x=>x.id)];return true}let a=shuffle(availableRecords(singles(slot.h),used)).slice(0,count);if(!a.length||(all.length&&a.length<count))return false;a.forEach(r=>reserveRecord(r,used));slot.items=a.map(item);slot.used=a.map(x=>x.id);return true}
 function fillVisual(slot,used){
   const p=pickOne(parents(slot.h),used);
   if(p){const ch=pickOne(childrenOf(p),used);if(!ch)return false;slot.items=[item(p,{visual:item(ch)})];slot.used=[p.id,ch.id];return true;}
@@ -4001,7 +4012,7 @@ function numberedParentLine(slot,content,index=0){
  return `<div class="question-line"><span class="qnum qnum-with-swap"><span class="question-number">${slot.n}.</span>${parentControl}</span><span class="qbody">${content}</span></div>`;
 }
 
-function grammarSlots(used){let out=[];for(let i=0;i<4;i++){let s=makeSlot(24+i,'G',2,'இலக்கணம்','parent');let eligibleParents=parents('G').filter(p=>availableRecords(lessonFilteredGrammarChildren(p),used).length>0);let p=pickOne(eligibleParents,used);if(p){let available=shuffle(availableRecords(lessonFilteredGrammarChildren(p),used));let required=Math.min(grammarChildCount(p,2),available.length);let ch=available.slice(0,required);if(required>0&&ch.length===required){reserveItemTree(p,ch,used);s.items=[item(p,{children:ch.map(item)})];s.used=[p.id,...ch.map(x=>x.id)];}}if(!s.items.length){let a=pickOne(singles('G'),used);if(a){s.items=[item(a)];s.used=[a.id]}}out.push(s)}return out}
+function grammarSlots(used){let out=[];for(let i=0;i<4;i++){let s=makeSlot(24+i,'G',2,'இலக்கணம்','parent');let p=pickPassage(parents('G'),used,x=>grammarChildCount(x,2),lessonFilteredGrammarChildren);if(p){let ch=chooseChildren(lessonFilteredGrammarChildren(p),used,grammarChildCount(p,2));if(ch.length){reserveItemTree(p,ch,used);s.items=[item(p,{children:ch.map(item)})];s.used=[p.id,...ch.map(x=>x.id)];}}if(!s.items.length){let a=pickOne(singles('G'),used);if(a){s.items=[item(a)];s.used=[a.id]}}out.push(s)}return out}
 function buildPaper(lockedSnapshots=[],excludedIds=[],relaxedHeadings=[]){let out=[];const used={ids:new Set(),texts:new Set(),exclude:null};const lockedIds=lockedSlotRecordIds(lockedSnapshots);const excludedSet=new Set((excludedIds||[]).map(String));const relaxedAll=relaxedHeadings.includes('*');
 // Earlier papers are excluded section by section. A section is relaxed only when the teacher approved reuse for it.
 const makeAt=(n,h,...rest)=>{used.exclude=excludedSet;used.allowReuse=relaxedAll||relaxedHeadings.includes(h);return makeSlot(n,h,...rest)};
@@ -6640,7 +6651,7 @@ selected Q41 record by its Question Bank heading (R), then use the same existing
 q41FormCategory resolution and embedded PDF rendering. No question selection,
 Firebase, paper layout, or other generator logic changed.
 -->
-<span id="appVersionBadge" aria-label="Version 2026.12.26.336"><span>Version</span><span class="version-number">2026.12.26.336</span></span>
+<span id="appVersionBadge" aria-label="Version 2026.12.26.337"><span>Version</span><span class="version-number">2026.12.26.337</span></span>
 
 <style id="v20261220-216-custom-pattern-layout">
 /* v2026.12.20.216: equal selection columns, centered numeric fields,
