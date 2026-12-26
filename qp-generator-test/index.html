@@ -383,7 +383,7 @@ Visible headline version badge: 2026.12.08.96.
   PRESERVED: Home + Hamburger menu, question bank, paper generation, language/theme,
              print/PDF controls, Firebase configuration, and existing functionality.
 -->
-<meta name="generator-version" content="2026.12.26.319">
+<meta name="generator-version" content="2026.12.26.320">
 <!-- CHANGELOG 2026.12.06.17
 BUG FIX — MOBILE HAMBURGER MENU INTERACTION: The dropdown now escapes the horizontally
   scrolling navigation container, is positioned within the visible viewport, and
@@ -1155,7 +1155,7 @@ body.dark #setupCard .app-selection-grid select option { color:#f9fafb; backgrou
   }
 }
 
-/* VERSION 2026.12.26.319 — compact mobile image editor; preserve all behaviour. */
+/* VERSION 2026.12.26.320 — compact mobile image editor; preserve all behaviour. */
 @media (max-width:600px){
   #fqImageEditPanel{
     top:50%!important;
@@ -4349,20 +4349,24 @@ function fitGrammarChildLayouts(){
 }
 function fitPaperColumnLayouts(){fitMcqOptionLayouts();fitGrammarChildLayouts();}
 function fitMcqOptionLayouts(){
-  // Universal MCQ layout: try two columns for every question and every paper
-  // mode. If even one choice becomes too tall/narrow in its half-width cell,
-  // move the complete choice group to one choice per line.
+  // Q1-Q15: apply the strict Q24-Q28 fit rule. Two-column layout is allowed
+  // only when every option stays on one line; if any option wraps, the whole
+  // group moves to individual full-width rows. Other MCQ ranges retain their
+  // existing two-line tolerance.
   document.querySelectorAll('#paper .mcq-options').forEach(group=>{
     group.classList.remove('mcq-single-column');
     const options=[...group.querySelectorAll('.mcq-option')];
     if(options.length<2)return;
+    const slot=Number(group.closest('.paperq')?.dataset.slot||0);
+    const strictSingleLine=slot>=1&&slot<=15;
     const needsSingleColumn=options.some(option=>{
       const style=getComputedStyle(option);
       const fontSize=parseFloat(style.fontSize)||16;
       const lineHeight=style.lineHeight==='normal'?fontSize*1.4:(parseFloat(style.lineHeight)||fontSize*1.4);
-      const renderedLines=Math.max(1,Math.round(option.getBoundingClientRect().height/lineHeight));
-      // More than two wrapped lines in a half-width column is not a clear fit.
-      return renderedLines>2 || option.scrollWidth>option.clientWidth+2;
+      const height=option.getBoundingClientRect().height;
+      const renderedLines=Math.max(1,Math.round(height/lineHeight));
+      return (strictSingleLine?renderedLines>1.25:renderedLines>2) ||
+        option.scrollWidth>option.clientWidth+2;
     });
     if(needsSingleColumn)group.classList.add('mcq-single-column');
   });
@@ -6585,7 +6589,7 @@ selected Q41 record by its Question Bank heading (R), then use the same existing
 q41FormCategory resolution and embedded PDF rendering. No question selection,
 Firebase, paper layout, or other generator logic changed.
 -->
-<span id="appVersionBadge" aria-label="Version 2026.12.26.319"><span>Version</span><span class="version-number">2026.12.26.319</span></span>
+<span id="appVersionBadge" aria-label="Version 2026.12.26.320"><span>Version</span><span class="version-number">2026.12.26.320</span></span>
 
 <style id="v20261220-216-custom-pattern-layout">
 /* v2026.12.20.216: equal selection columns, centered numeric fields,
