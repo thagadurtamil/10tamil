@@ -383,7 +383,7 @@ Visible headline version badge: 2026.12.08.96.
   PRESERVED: Home + Hamburger menu, question bank, paper generation, language/theme,
              print/PDF controls, Firebase configuration, and existing functionality.
 -->
-<meta name="generator-version" content="2026.12.26.312">
+<meta name="generator-version" content="2026.12.26.313">
 <!-- CHANGELOG 2026.12.06.17
 BUG FIX — MOBILE HAMBURGER MENU INTERACTION: The dropdown now escapes the horizontally
   scrolling navigation container, is positioned within the visible viewport, and
@@ -4236,32 +4236,19 @@ function bindPaperSelectors(isCustom=false){
 function sectionFor(n){if(n<=15)return 'I';if(n<=28)return 'II';if(n<=37)return 'III';if(n<=42)return 'IV';return 'V'}
 function validate(){let s42=paperSlots.find(s=>s.n===42);if(s42&&s42.items.length!==2)return 'Q42-க்கு S-A (மொழிபெயர்க்க) மற்றும் S-B (நிற்க அதற்குத் தக) ஆகிய இரு வகைகளிலும் வினாக்கள் இருக்க வேண்டும். வினா வங்கி ID-களைச் சரிபார்க்கவும்.';let missing=paperSlots.filter(s=>!s.items.length);if(missing.length)return 'வினா வங்கியில் தேவையான பதிவுகள் இல்லை: '+missing.map(s=>s.n+' ('+s.h+')').join(', ');return ''}
 function fitGrammarChildLayouts(){
-  // Targeted Q24-Q28 rule: exactly two children may share one row only
-  // when BOTH fit on a single line at their actual half-column width.
-  // If either child wraps, both are displayed in separate full-width rows.
-  document.querySelectorAll('#paper .grammar-subquestions-grid, #paper .subquestions-grid').forEach(group=>{
-    group.classList.remove('adaptive-single-column','grammar-single-column');
+  // Reuse the exact MCQ Q1-Q15 measurement rule for Q24-Q28 child groups.
+  document.querySelectorAll('#paper .paperq[data-slot="24"] .grammar-subquestions-grid, #paper .paperq[data-slot="25"] .grammar-subquestions-grid, #paper .paperq[data-slot="26"] .grammar-subquestions-grid, #paper .paperq[data-slot="27"] .grammar-subquestions-grid, #paper .paperq[data-slot="28"] .subquestions-grid').forEach(group=>{
+    group.classList.remove('adaptive-single-column');
     const children=[...group.children];
-    if(children.length!==2){
-      group.classList.add('adaptive-single-column');
-      return;
-    }
-    const oldValue=group.style.getPropertyValue('grid-template-columns');
-    const oldPriority=group.style.getPropertyPriority('grid-template-columns');
-    group.style.setProperty('grid-template-columns','repeat(2,minmax(0,1fr))','important');
+    if(children.length<2)return;
     const needsSingleColumn=children.some(child=>{
-      const body=child.querySelector('.qbody')||child;
-      const style=getComputedStyle(body);
+      const style=getComputedStyle(child);
       const fontSize=parseFloat(style.fontSize)||16;
       const lineHeight=style.lineHeight==='normal'?fontSize*1.4:(parseFloat(style.lineHeight)||fontSize*1.4);
-      const rect=body.getBoundingClientRect();
-      const measuredHeight=Math.max(rect.height,body.scrollHeight||0);
-      // One rendered line only. Any wrap/second line in either child
-      // switches the complete pair to individual full-width rows.
-      return measuredHeight>lineHeight*1.35;
+      const renderedLines=Math.max(1,Math.round(child.getBoundingClientRect().height/lineHeight));
+      // Same threshold as MCQ: more than two rendered lines or horizontal overflow.
+      return renderedLines>2 || child.scrollWidth>child.clientWidth+2;
     });
-    if(oldValue)group.style.setProperty('grid-template-columns',oldValue,oldPriority);
-    else group.style.removeProperty('grid-template-columns');
     if(needsSingleColumn)group.classList.add('adaptive-single-column');
   });
 }
@@ -6476,7 +6463,7 @@ selected Q41 record by its Question Bank heading (R), then use the same existing
 q41FormCategory resolution and embedded PDF rendering. No question selection,
 Firebase, paper layout, or other generator logic changed.
 -->
-<span id="appVersionBadge" aria-label="Version 2026.12.26.312"><span>Version</span><span class="version-number">2026.12.26.312</span></span>
+<span id="appVersionBadge" aria-label="Version 2026.12.26.313"><span>Version</span><span class="version-number">2026.12.26.313</span></span>
 
 <style id="v20261220-216-custom-pattern-layout">
 /* v2026.12.20.216: equal selection columns, centered numeric fields,
