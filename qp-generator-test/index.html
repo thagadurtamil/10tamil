@@ -383,7 +383,7 @@ Visible headline version badge: 2026.12.08.96.
   PRESERVED: Home + Hamburger menu, question bank, paper generation, language/theme,
              print/PDF controls, Firebase configuration, and existing functionality.
 -->
-<meta name="generator-version" content="2026.12.26.314">
+<meta name="generator-version" content="2026.12.26.315">
 <!-- CHANGELOG 2026.12.06.17
 BUG FIX — MOBILE HAMBURGER MENU INTERACTION: The dropdown now escapes the horizontally
   scrolling navigation container, is positioned within the visible viewport, and
@@ -5631,7 +5631,34 @@ function getParentChildGroup(){
   img.style.setProperty('margin','0','important');
   closeImageEditor();fitPaperColumnLayouts();
  }
+ function syncImageAspectRatio(changedField){
+  if(!imageEditState)return;
+  const keep=document.getElementById('fqImageKeepRatio').checked;
+  if(!keep)return;
+  const widthInput=document.getElementById('fqImageWidth');
+  const heightInput=document.getElementById('fqImageHeight');
+  const left=(Number(document.getElementById('fqCropLeft').value)||0)/100;
+  const right=(Number(document.getElementById('fqCropRight').value)||0)/100;
+  const top=(Number(document.getElementById('fqCropTop').value)||0)/100;
+  const bottom=(Number(document.getElementById('fqCropBottom').value)||0)/100;
+  const sourceWidth=imageEditState.img.naturalWidth||imageEditState.frame.width;
+  const sourceHeight=imageEditState.img.naturalHeight||imageEditState.frame.height;
+  const croppedRatio=sourceWidth*(1-left-right)/(sourceHeight*(1-top-bottom));
+  if(!Number.isFinite(croppedRatio)||croppedRatio<=0)return;
+  if(changedField==='height'){
+   const height=Number(heightInput.value);
+   if(Number.isFinite(height)&&height>0)widthInput.value=String(Math.max(20,Math.min(3000,Math.round(height*croppedRatio))));
+  }else{
+   const width=Number(widthInput.value);
+   if(Number.isFinite(width)&&width>0)heightInput.value=String(Math.max(20,Math.min(3000,Math.round(width/croppedRatio))));
+  }
+ }
  imagePanel.addEventListener('input',e=>{
+  const id=e.target?.id;
+  if(id==='fqImageWidth')syncImageAspectRatio('width');
+  else if(id==='fqImageHeight')syncImageAspectRatio('height');
+  else if(['fqCropLeft','fqCropRight','fqCropTop','fqCropBottom'].includes(id))syncImageAspectRatio('width');
+  else if(id==='fqImageKeepRatio'&&e.target.checked)syncImageAspectRatio('width');
   updateImagePreview();
  });
  imagePanel.querySelector('[data-image-reset]').onclick=()=>{if(!imageEditState)return;document.getElementById('fqImageWidth').value=imageEditState.frame.width;document.getElementById('fqImageHeight').value=imageEditState.frame.height;['fqCropLeft','fqCropRight','fqCropTop','fqCropBottom'].forEach(id=>document.getElementById(id).value='0');updateImagePreview();};
@@ -6477,7 +6504,7 @@ selected Q41 record by its Question Bank heading (R), then use the same existing
 q41FormCategory resolution and embedded PDF rendering. No question selection,
 Firebase, paper layout, or other generator logic changed.
 -->
-<span id="appVersionBadge" aria-label="Version 2026.12.26.314"><span>Version</span><span class="version-number">2026.12.26.314</span></span>
+<span id="appVersionBadge" aria-label="Version 2026.12.26.315"><span>Version</span><span class="version-number">2026.12.26.315</span></span>
 
 <style id="v20261220-216-custom-pattern-layout">
 /* v2026.12.20.216: equal selection columns, centered numeric fields,
