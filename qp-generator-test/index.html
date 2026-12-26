@@ -383,7 +383,7 @@ Visible headline version badge: 2026.12.08.96.
   PRESERVED: Home + Hamburger menu, question bank, paper generation, language/theme,
              print/PDF controls, Firebase configuration, and existing functionality.
 -->
-<meta name="generator-version" content="2026.12.26.315">
+<meta name="generator-version" content="2026.12.26.316">
 <!-- CHANGELOG 2026.12.06.17
 BUG FIX — MOBILE HAMBURGER MENU INTERACTION: The dropdown now escapes the horizontally
   scrolling navigation container, is positioned within the visible viewport, and
@@ -1154,6 +1154,57 @@ body.dark #setupCard .app-selection-grid select option { color:#f9fafb; backgrou
     right: 4px !important;
   }
 }
+
+/* VERSION 2026.12.26.316 — compact mobile image editor; preserve all behaviour. */
+@media (max-width:600px){
+  #fqImageEditPanel{
+    top:50%!important;
+    left:50%!important;
+    width:calc(100vw - 20px)!important;
+    max-height:calc(100dvh - 16px)!important;
+    padding:12px!important;
+    overflow-y:auto!important;
+    overscroll-behavior:contain;
+  }
+  #fqImageEditPanel .fq-image-preview{
+    min-height:0!important;
+    max-height:25dvh!important;
+    margin:6px 0!important;
+    padding:6px!important;
+  }
+  #fqImageEditPanel .fq-image-preview img{
+    max-height:23dvh!important;
+  }
+  #fqImageEditPanel .fq-image-grid{
+    grid-template-columns:1fr!important;
+    gap:2px!important;
+  }
+  #fqImageEditPanel label{
+    gap:2px!important;
+    margin:0!important;
+    line-height:1.15!important;
+  }
+  #fqImageEditPanel input[type=number]{
+    padding:6px 8px!important;
+    min-height:36px!important;
+  }
+  #fqImageEditPanel input[type=range]{
+    margin:0!important;
+    min-height:22px!important;
+  }
+  #fqImageEditPanel .fq-image-check{
+    margin-top:4px!important;
+    gap:6px!important;
+  }
+  #fqImageEditPanel .fq-image-actions{
+    margin-top:7px!important;
+    gap:6px!important;
+  }
+  #fqImageEditPanel button{
+    padding:7px 10px!important;
+  }
+}
+
 </style>
 </style><style>
 
@@ -6504,7 +6555,7 @@ selected Q41 record by its Question Bank heading (R), then use the same existing
 q41FormCategory resolution and embedded PDF rendering. No question selection,
 Firebase, paper layout, or other generator logic changed.
 -->
-<span id="appVersionBadge" aria-label="Version 2026.12.26.315"><span>Version</span><span class="version-number">2026.12.26.315</span></span>
+<span id="appVersionBadge" aria-label="Version 2026.12.26.316"><span>Version</span><span class="version-number">2026.12.26.316</span></span>
 
 <style id="v20261220-216-custom-pattern-layout">
 /* v2026.12.20.216: equal selection columns, centered numeric fields,
