@@ -383,7 +383,7 @@ Visible headline version badge: 2026.12.08.96.
   PRESERVED: Home + Hamburger menu, question bank, paper generation, language/theme,
              print/PDF controls, Firebase configuration, and existing functionality.
 -->
-<meta name="generator-version" content="2026.12.26.320">
+<meta name="generator-version" content="2026.12.26.321">
 <!-- CHANGELOG 2026.12.06.17
 BUG FIX — MOBILE HAMBURGER MENU INTERACTION: The dropdown now escapes the horizontally
   scrolling navigation container, is positioned within the visible viewport, and
@@ -1155,7 +1155,7 @@ body.dark #setupCard .app-selection-grid select option { color:#f9fafb; backgrou
   }
 }
 
-/* VERSION 2026.12.26.320 — compact mobile image editor; preserve all behaviour. */
+/* VERSION 2026.12.26.321 — compact mobile image editor; preserve all behaviour. */
 @media (max-width:600px){
   #fqImageEditPanel{
     top:50%!important;
@@ -1233,6 +1233,33 @@ body.dark #setupCard .app-selection-grid select option { color:#f9fafb; backgrou
     text-align:justify!important;
     text-justify:inter-word;
   }
+}
+
+
+/* VERSION 2026.12.26.321 — A4 preview page boundaries and dedicated PDF export. */
+#paper.paper.a4-preview-guides{
+  background-image:repeating-linear-gradient(
+    to bottom,
+    transparent 0,
+    transparent calc(var(--a4-content-page-height, 1200px) - 1px),
+    rgba(130,145,165,.72) calc(var(--a4-content-page-height, 1200px) - 1px),
+    rgba(130,145,165,.72) calc(var(--a4-content-page-height, 1200px) + 16px)
+  )!important;
+  background-size:100% calc(var(--a4-content-page-height, 1200px) + 16px)!important;
+  background-repeat:repeat-y!important;
+}
+#paper.paper-pdf-export{background:#fff!important;color:#111!important}
+#paper.paper-pdf-export .swap-control,
+#paper.paper-pdf-export .mark-edit,
+#paper.paper-pdf-export [data-toggle-pick],
+#paper.paper-pdf-export [data-pick],
+#paper.paper-pdf-export .question-edit-control{display:none!important}
+#paper.paper-pdf-export .paperq,
+#paper.paper-pdf-export .paperq *{color:#111!important}
+#paper.paper-pdf-export .paperq img{max-width:100%!important;height:auto!important}
+@media print{
+  #paper.paper.a4-preview-guides{background-image:none!important}
+  #paperActions{display:none!important}
 }
 
 </style>
@@ -3205,7 +3232,7 @@ MOBILE NAVIGATION:
 <button type="button" class="manual-master noprint hidden" id="manualMaster" aria-pressed="false">🔒 பூட்டப்பட்டுள்ளது / Locked — திருத்த Edit அழுத்தவும்</button>
 <div id="paper" class="paper"></div>
 
-<div class="paper-controls noprint" id="paperActions"><div class="paper-action-buttons"><button class="secondary" id="print">அச்சிடு / Print</button></div></div></section></div>
+<div class="paper-controls noprint" id="paperActions"><div class="paper-action-buttons"><button class="secondary" id="print">அச்சிடு / Print</button><button class="secondary" id="downloadPdf">PDF ஆகச் சேமி / Save as PDF</button></div></div></section></div>
 </main>
 
 
@@ -4347,7 +4374,18 @@ function fitGrammarChildLayouts(){
     if(needsSingleColumn)group.classList.add('adaptive-single-column');
   });
 }
-function fitPaperColumnLayouts(){fitMcqOptionLayouts();fitGrammarChildLayouts();}
+function updateA4PreviewGuides(){
+  const paper=document.getElementById('paper');
+  if(!paper)return;
+  const style=getComputedStyle(paper);
+  const contentWidth=Math.max(240,paper.clientWidth-(parseFloat(style.paddingLeft)||0)-(parseFloat(style.paddingRight)||0));
+  // Printable A4 content area: 184 mm wide × 283 mm high (7 mm top/bottom,
+  // 13 mm left/right margins). Add a small visible inter-page separator.
+  const pageHeight=contentWidth*(283/184);
+  paper.style.setProperty('--a4-content-page-height',pageHeight.toFixed(1)+'px');
+  paper.classList.add('a4-preview-guides');
+}
+function fitPaperColumnLayouts(){fitMcqOptionLayouts();fitGrammarChildLayouts();updateA4PreviewGuides();}
 function fitMcqOptionLayouts(){
   // Q1-Q15: apply the strict Q24-Q28 fit rule. Two-column layout is allowed
   // only when every option stays on one line; if any option wraps, the whole
@@ -5308,6 +5346,58 @@ async function prepareQ41PdfAppendices(){
   holder.replaceChildren(fragment);appendix.dataset.q41Rendered='true';
  }
 }
+$('downloadPdf').onclick=async()=>{
+ const button=$('downloadPdf');
+ if(button.dataset.pdfSaving==='true')return;
+ button.dataset.pdfSaving='true';
+ const oldText=button.textContent;
+ const previousPrintMode=document.body.classList.contains('paper-print-mode');
+ let exportHost=null;
+ try{
+  if(typeof window.html2pdf!=='function'){
+   throw new Error('PDF library is unavailable. Check the internet connection and reload the page.');
+  }
+  if(document.querySelector('#paper .q41-form-appendix')){
+   button.textContent=uiLanguage==='en'?'Preparing attached forms…':'இணைக்கப்பட்ட படிவங்கள் தயாராகின்றன…';
+   await prepareQ41PdfAppendices();
+  }
+  await (document.fonts?.ready||Promise.resolve());
+  fitPaperColumnLayouts();
+  document.body.classList.add('paper-print-mode');
+
+  const clone=document.getElementById('paper').cloneNode(true);
+  clone.id='paper';
+  clone.classList.add('paper-pdf-export');
+  clone.classList.remove('a4-preview-guides');
+  clone.style.cssText+=';position:relative!important;display:block!important;width:184mm!important;min-width:184mm!important;max-width:184mm!important;margin:0!important;padding:0!important;border:0!important;overflow:visible!important;background:#fff!important;color:#111!important;box-shadow:none!important;';
+  clone.querySelectorAll('.swap-control,[data-toggle-pick],[data-pick],.mark-edit,.question-edit-control').forEach(el=>el.remove());
+  exportHost=document.createElement('div');
+  exportHost.style.cssText='position:fixed;left:-20000px;top:0;width:184mm;z-index:-1;background:#fff;pointer-events:none;';
+  exportHost.appendChild(clone);
+  document.body.appendChild(exportHost);
+
+  const examName=($('exam')?.value||'வினாத்தாள்').trim().replace(/[\\/:*?"<>|]+/g,'-').slice(0,80)||'வினாத்தாள்';
+  const options={
+   margin:[7,13,7,13],
+   filename:`${examName}.pdf`,
+   image:{type:'jpeg',quality:0.98},
+   html2canvas:{scale:2,useCORS:true,allowTaint:false,backgroundColor:'#ffffff',logging:false,windowWidth:Math.ceil(clone.getBoundingClientRect().width)},
+   jsPDF:{unit:'mm',format:'a4',orientation:'portrait',compress:true},
+   pagebreak:{mode:['css','legacy'],before:'.q41-form-appendix',avoid:['.paperhead','.part','.division-heading','.instruction','.question-line','.mcq-option','.q41-pdf-page']}
+  };
+  button.textContent=uiLanguage==='en'?'Generating PDF…':'PDF உருவாக்கப்படுகிறது…';
+  await window.html2pdf().set(options).from(clone).save();
+ }catch(error){
+  console.error('Dedicated PDF export failed:',error);
+  alert((uiLanguage==='en'?'Could not save the PDF: ':'PDF சேமிக்க முடியவில்லை: ')+error.message);
+ }finally{
+  if(exportHost)exportHost.remove();
+  if(!previousPrintMode)document.body.classList.remove('paper-print-mode');
+  button.dataset.pdfSaving='false';
+  button.textContent=oldText;
+  fitPaperColumnLayouts();
+ }
+};
 $('print').onclick=async()=>{
  const button=$('print');if(button.dataset.q41Printing==='true')return;
  button.dataset.q41Printing='true';const oldText=button.textContent;
@@ -6589,7 +6679,7 @@ selected Q41 record by its Question Bank heading (R), then use the same existing
 q41FormCategory resolution and embedded PDF rendering. No question selection,
 Firebase, paper layout, or other generator logic changed.
 -->
-<span id="appVersionBadge" aria-label="Version 2026.12.26.320"><span>Version</span><span class="version-number">2026.12.26.320</span></span>
+<span id="appVersionBadge" aria-label="Version 2026.12.26.321"><span>Version</span><span class="version-number">2026.12.26.321</span></span>
 
 <style id="v20261220-216-custom-pattern-layout">
 /* v2026.12.20.216: equal selection columns, centered numeric fields,
