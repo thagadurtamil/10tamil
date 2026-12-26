@@ -1,7 +1,7 @@
 <!--
-VERSION 2026.12.26.322
+VERSION 2026.12.26.324
 BASE: Version 2026.12.26.320.
-FIX: Added a working Save as PDF button (joined Tamil text, A4 pages, no blank or cut pages).
+FIX: Added a working Save as PDF button (two-column one-mark choices, joined Tamil text, A4 pages, no blank or cut pages).
 -->
 <!--
 VERSION 2026.12.25.307
@@ -388,7 +388,7 @@ Visible headline version badge: 2026.12.08.96.
   PRESERVED: Home + Hamburger menu, question bank, paper generation, language/theme,
              print/PDF controls, Firebase configuration, and existing functionality.
 -->
-<meta name="generator-version" content="2026.12.26.322">
+<meta name="generator-version" content="2026.12.26.324">
 <!-- CHANGELOG 2026.12.06.17
 BUG FIX — MOBILE HAMBURGER MENU INTERACTION: The dropdown now escapes the horizontally
   scrolling navigation container, is positioned within the visible viewport, and
@@ -4354,6 +4354,14 @@ function fitGrammarChildLayouts(){
 }
 function fitPaperColumnLayouts(){fitMcqOptionLayouts();fitGrammarChildLayouts();}
 function fitMcqOptionLayouts(){
+  const sheet=document.getElementById('paper');
+  if(sheet&&document.body.classList.contains('paper-print-mode')){
+    const old=sheet.getAttribute('style');
+    sheet.style.setProperty('width','695px','important');sheet.style.setProperty('max-width','695px','important');sheet.style.setProperty('min-width','695px','important');
+    try{fitMcqChoices();}finally{old===null?sheet.removeAttribute('style'):sheet.setAttribute('style',old);}
+  }else fitMcqChoices();
+}
+function fitMcqChoices(){
   // Q1-Q15: apply the strict Q24-Q28 fit rule. Two-column layout is allowed
   // only when every option stays on one line; if any option wraps, the whole
   // group moves to individual full-width rows. Other MCQ ranges retain their
@@ -4378,7 +4386,7 @@ function fitMcqOptionLayouts(){
 }
 let mcqResizeTimer;window.addEventListener('resize',()=>{clearTimeout(mcqResizeTimer);mcqResizeTimer=setTimeout(fitPaperColumnLayouts,120)});
 function activatePaperPrintMode(){document.body.classList.add('paper-print-mode');}
-function restorePaperPreviewMode(){document.body.classList.remove('paper-print-mode');}
+function restorePaperPreviewMode(){document.body.classList.remove('paper-print-mode');fitMcqOptionLayouts();}
 window.addEventListener('beforeprint',()=>{activatePaperPrintMode();fitPaperColumnLayouts()});
 window.addEventListener('afterprint',restorePaperPreviewMode);
 function renderSlotHtml(s){let html='';
@@ -6595,7 +6603,7 @@ selected Q41 record by its Question Bank heading (R), then use the same existing
 q41FormCategory resolution and embedded PDF rendering. No question selection,
 Firebase, paper layout, or other generator logic changed.
 -->
-<span id="appVersionBadge" aria-label="Version 2026.12.26.322"><span>Version</span><span class="version-number">2026.12.26.322</span></span>
+<span id="appVersionBadge" aria-label="Version 2026.12.26.324"><span>Version</span><span class="version-number">2026.12.26.324</span></span>
 
 <style id="v20261220-216-custom-pattern-layout">
 /* v2026.12.20.216: equal selection columns, centered numeric fields,
@@ -8110,6 +8118,10 @@ body.dark #customQuestionFilters .tqpg-filter-clear-row button {
       const next=questions.find(q=>el.compareDocumentPosition(q)&Node.DOCUMENT_POSITION_FOLLOWING);
       if(next)blocks.push({top:rect(el).top,bottom:rect(next).bottom});
     });
+    paper.querySelectorAll('.smallnote').forEach(el=>{
+      const prev=questions.filter(q=>el.compareDocumentPosition(q)&Node.DOCUMENT_POSITION_PRECEDING).pop();
+      if(prev)blocks.push({top:rect(prev).top,bottom:rect(el).bottom});
+    });
     const walker=doc.createTreeWalker(paper,NodeFilter.SHOW_TEXT);
     const range=doc.createRange();
     for(let n;(n=walker.nextNode());){
@@ -8216,6 +8228,20 @@ body.dark #customQuestionFilters .tqpg-filter-clear-row button {
       if(failed&&!confirm(english()?`${failed} image(s) could not be loaded. Save the PDF without them?`:`${failed} படம்/படங்கள் ஏற்றப்படவில்லை. அவை இல்லாமல் PDF சேமிக்கவா?`))return null;
       await doc.fonts.ready;
       await new Promise(r=>setTimeout(r,200));
+      /* Existing rule, measured at A4 width: if any one choice wraps, all go one per line. */
+      clone.querySelectorAll('.mcq-options').forEach(group=>{
+        group.classList.remove('mcq-single-column');
+        const options=[...group.querySelectorAll('.mcq-option')];
+        if(options.length<2)return;
+        const slot=Number(group.closest('.paperq')?.dataset.slot||0);
+        const strict=slot>=1&&slot<=15;
+        if(options.some(o=>{
+          const st=doc.defaultView.getComputedStyle(o),size=parseFloat(st.fontSize)||16;
+          const line=parseFloat(st.lineHeight)||size*1.4;
+          const count=Math.max(1,Math.round(o.offsetHeight/line));
+          return (strict?count>1:count>2)||o.scrollWidth>o.clientWidth+2;
+        }))group.classList.add('mcq-single-column');
+      });
       const pages=paginate(doc,clone);
       let logo=null;
       const bg=getComputedStyle(paper,'::before').backgroundImage.match(/url\(["']?(.*?)["']?\)/);
