@@ -388,7 +388,7 @@ Visible headline version badge: 2026.12.08.96.
   PRESERVED: Home + Hamburger menu, question bank, paper generation, language/theme,
              print/PDF controls, Firebase configuration, and existing functionality.
 -->
-<meta name="generator-version" content="2026.12.26.337">
+<meta name="generator-version" content="2026.12.26.338">
 <!-- CHANGELOG 2026.12.06.17
 BUG FIX — MOBILE HAMBURGER MENU INTERACTION: The dropdown now escapes the horizontally
   scrolling navigation container, is positioned within the visible viewport, and
@@ -3705,6 +3705,27 @@ function mediaUrl(r){
   if(v && typeof v==='object') return v.url||v.downloadURL||v.src||v.data||'';
   return '';
 }
+// Q41 is picked in two levels: first the Form Category used least by earlier papers, then a question in it.
+function orderByFormCategory(list,excluded){
+ const keyOf=r=>q41FormCategoryFromRecord(r)||'0';
+ const usage=new Map();
+ if(excluded)(records||[]).forEach(r=>{if(heading(r)==='R'&&excluded.has(String(r.id)))usage.set(keyOf(r),(usage.get(keyOf(r))||0)+1);});
+ const groups=new Map();
+ shuffle(list).forEach(r=>{const k=keyOf(r);if(!groups.has(k))groups.set(k,[]);groups.get(k).push(r);});
+ const out=[];
+ while(out.length<list.length){
+  const open=[...groups.keys()].filter(k=>groups.get(k).length);
+  const least=Math.min(...open.map(k=>usage.get(k)||0));
+  const k=shuffle(open.filter(k=>(usage.get(k)||0)===least))[0];
+  out.push(groups.get(k).shift());usage.set(k,(usage.get(k)||0)+1);
+ }
+ return out;
+}
+function fillForm(slot,used){
+ const r=orderByFormCategory(availableRecords(singles(slot.h),used),used.exclude)[0];
+ if(!r)return false;
+ reserveRecord(r,used);slot.items=[item(r)];slot.used=[r.id];return true;
+}
 function s42Pool(index){
   // Q42 is split by the QBM Sub heading field:
   // Group A = S-A (மொழிபெயர்க்க); Group B = S-B (நிற்க அதற்குத் தக).
@@ -4048,7 +4069,7 @@ for(let n=38;n<=42;n++){
  let mode=(n===40||n===41)?'single':'choice';
  if(n===42)mode='splitChoice';
  let s=makeAt(n,hcode,5,n,mode);
- if(n===40){s.mode='visual';fillVisual(s,used);}else if(n===42){const a=pickOne(s42Pool(0),used);const b=pickOne(s42Pool(1),used);if(a&&b){s.items=[item(a),item(b)];s.used=[a.id,b.id];}}else if(mode==='choice')fillPair(s,used);else fillSingle(s,used);
+ if(n===40){s.mode='visual';fillVisual(s,used);}else if(n===42){const a=pickOne(s42Pool(0),used);const b=pickOne(s42Pool(1),used);if(a&&b){s.items=[item(a),item(b)];s.used=[a.id,b.id];}}else if(n===41)fillForm(s,used);else if(mode==='choice')fillPair(s,used);else fillSingle(s,used);
  out.push(s);
 }
 for(let n=43;n<=45;n++){let hcode={43:'T',44:'U',45:'V'}[n];let s=makeAt(n,hcode,8,n,'choice');fillPair(s,used);out.push(s)}
@@ -4203,6 +4224,8 @@ function generateCustom(lockedSnapshots=[],excludedIds=[]){
   if(row.generate===0)continue;
   const blockedIds=new Set([...(excludedIds||[]).map(String),...lockedIds]);const pool=shuffle(customCandidates(row.mark).filter(r=>!blockedIds.has(String(r.id))&&!blockedIds.has(imageIdentity(r))&&!blockedIds.has('fp:'+questionFingerprint(r))&&!lockedFingerprints.has(questionFingerprint(r))));
   if(row.generate>pool.length)throw new Error(`${row.mark} மதிப்பெண் (வினா வங்கி வகை ${row.key}) வினாக்கள் ${row.generate} தேவை; வினா வங்கியில் ${pool.length} மட்டுமே உள்ளன. பதிவுகளில் marks புலத்தைச் சரிபார்க்கவும்.`);
+  const formOrder=orderByFormCategory(pool.filter(r=>heading(r)==='R'),blockedIds);let formAt=0;
+  pool.forEach((r,i)=>{if(heading(r)==='R')pool[i]=formOrder[formAt++];});
   const chosen=selectCustomRecordsWithHeadingDiversity(pool,row.generate,customHeadingCounts);
   for(const record of chosen){
    const h=heading(record);const slotMode=type(record)==='parent'?'parent':'single';
@@ -4286,13 +4309,6 @@ function q41AppendixHtml(slots){
  for(const candidate of categoryCandidates){
   category=q41FormCategoryFromRecord(candidate);
   if(category)break;
- }
-
- // A final unambiguous fallback is safe only when the Question Bank has
- // exactly one category-bearing record under the Q41 heading (R).
- if(!category){
-  const formRecords=bankRecords.filter(r=>heading(r)==='R' && q41FormCategoryFromRecord(r));
-  if(formRecords.length===1)category=q41FormCategoryFromRecord(formRecords[0]);
  }
 
  if(!category){
@@ -6651,7 +6667,7 @@ selected Q41 record by its Question Bank heading (R), then use the same existing
 q41FormCategory resolution and embedded PDF rendering. No question selection,
 Firebase, paper layout, or other generator logic changed.
 -->
-<span id="appVersionBadge" aria-label="Version 2026.12.26.337"><span>Version</span><span class="version-number">2026.12.26.337</span></span>
+<span id="appVersionBadge" aria-label="Version 2026.12.26.338"><span>Version</span><span class="version-number">2026.12.26.338</span></span>
 
 <style id="v20261220-216-custom-pattern-layout">
 /* v2026.12.20.216: equal selection columns, centered numeric fields,
