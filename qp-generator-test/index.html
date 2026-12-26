@@ -388,7 +388,7 @@ Visible headline version badge: 2026.12.08.96.
   PRESERVED: Home + Hamburger menu, question bank, paper generation, language/theme,
              print/PDF controls, Firebase configuration, and existing functionality.
 -->
-<meta name="generator-version" content="2026.12.26.330">
+<meta name="generator-version" content="2026.12.26.336">
 <!-- CHANGELOG 2026.12.06.17
 BUG FIX — MOBILE HAMBURGER MENU INTERACTION: The dropdown now escapes the horizontally
   scrolling navigation container, is positioned within the visible viewport, and
@@ -3652,7 +3652,8 @@ function imageIdentity(r){
     return 'img:'+u.origin+u.pathname;
   }catch(_){return 'img:'+value.split('#')[0].split('?')[0];}
 }
-function availableRecords(arr,used){return arr.filter(r=>!used.ids.has(String(r.id))&&!used.ids.has(imageIdentity(r))&&!used.texts.has(questionFingerprint(r)));}
+function excludedRecord(r,ex){return ex.has(String(r.id))||ex.has(imageIdentity(r));}
+function availableRecords(arr,used){const base=arr.filter(r=>!used.ids.has(String(r.id))&&!used.ids.has(imageIdentity(r)));const ex=used.exclude;if(!ex)return base;const fresh=base.filter(r=>!excludedRecord(r,ex));/* A section approved for reuse takes unused questions first, and reuses only when none are left. */return (fresh.length||!used.allowReuse)?fresh:base;}
 function reserveRecord(r,used){if(!r)return;used.ids.add(String(r.id));const imageKey=imageIdentity(r);if(imageKey)used.ids.add(imageKey);const fp=questionFingerprint(r);if(fp)used.texts.add(fp);}
 function pickOne(arr,used={ids:new Set(),texts:new Set()}){const a=shuffle(availableRecords(arr,used));const r=a[0]||null;if(r)reserveRecord(r,used);return r}
 function reserveItemTree(record,children,used){reserveRecord(record,used);for(const child of children||[])reserveRecord(child,used);}
@@ -4001,41 +4002,45 @@ function numberedParentLine(slot,content,index=0){
 }
 
 function grammarSlots(used){let out=[];for(let i=0;i<4;i++){let s=makeSlot(24+i,'G',2,'இலக்கணம்','parent');let eligibleParents=parents('G').filter(p=>availableRecords(lessonFilteredGrammarChildren(p),used).length>0);let p=pickOne(eligibleParents,used);if(p){let available=shuffle(availableRecords(lessonFilteredGrammarChildren(p),used));let required=Math.min(grammarChildCount(p,2),available.length);let ch=available.slice(0,required);if(required>0&&ch.length===required){reserveItemTree(p,ch,used);s.items=[item(p,{children:ch.map(item)})];s.used=[p.id,...ch.map(x=>x.id)];}}if(!s.items.length){let a=pickOne(singles('G'),used);if(a){s.items=[item(a)];s.used=[a.id]}}out.push(s)}return out}
-function buildPaper(lockedSnapshots=[],excludedIds=[]){let out=[];const used={ids:new Set(),texts:new Set()};const lockedIds=lockedSlotRecordIds(lockedSnapshots);const blockedIds=new Set([...(excludedIds||[]).map(String),...lockedIds]);
+function buildPaper(lockedSnapshots=[],excludedIds=[],relaxedHeadings=[]){let out=[];const used={ids:new Set(),texts:new Set(),exclude:null};const lockedIds=lockedSlotRecordIds(lockedSnapshots);const excludedSet=new Set((excludedIds||[]).map(String));const relaxedAll=relaxedHeadings.includes('*');
+// Earlier papers are excluded section by section. A section is relaxed only when the teacher approved reuse for it.
+const makeAt=(n,h,...rest)=>{used.exclude=excludedSet;used.allowReuse=relaxedAll||relaxedHeadings.includes(h);return makeSlot(n,h,...rest)};
+const blockedIds=new Set([...lockedIds]);
 // Seed every excluded ID directly. Child records may exist only inside a
 // parent's embedded children[] array and therefore may not appear in records.
 // Filtering records[] alone silently loses those IDs and allows the same image
 // child to be selected again in the next teacher paper.
 blockedIds.forEach(id=>used.ids.add(String(id)));
+blockedIds.forEach(k=>{if(String(k).startsWith('fp:'))used.texts.add(String(k).slice(3));});
 records.filter(r=>blockedIds.has(String(r.id))).forEach(r=>reserveRecord(r,used));
 // Part I: Q1-11 from A; poem-based questions are numbered dynamically from the B slot.
-for(let n=1;n<=11;n++){let s=makeSlot(n,'A',1,n,'single');fillSingle(s,used);out.push(s)}
-let b=makeSlot(12,'B',1,'பாடல் அடிப்படையிலான வினாக்கள்','shared',{count:4});fillShared(b,4,used);out.push(b);
+for(let n=1;n<=11;n++){let s=makeAt(n,'A',1,n,'single');fillSingle(s,used);out.push(s)}
+let b=makeAt(12,'B',1,'பாடல் அடிப்படையிலான வினாக்கள்','shared',{count:4});fillShared(b,4,used);out.push(b);
 // Part II division 1: Q16 C, Q17-20 D, Q21 E compulsory. 3 of Q16-20 + Q21 answered.
-let c=makeSlot(16,'C',2,'விடைக்கேற்ற வினாக்கள்','shared',{count:2});fillParentChildren(c,2,used);out.push(c);
-for(let n=17;n<=20;n++){let s=makeSlot(n,'D',2,n);fillSingle(s,used);out.push(s)}
-let e=makeSlot(21,'E',2,'திருக்குறள் – கட்டாயம்');fillSingle(e);out.push(e);
+let c=makeAt(16,'C',2,'விடைக்கேற்ற வினாக்கள்','shared',{count:2});fillParentChildren(c,2,used);out.push(c);
+for(let n=17;n<=20;n++){let s=makeAt(n,'D',2,n);fillSingle(s,used);out.push(s)}
+let e=makeAt(21,'E',2,'திருக்குறள் – கட்டாயம்');fillSingle(e,used);out.push(e);
 // Part II division 2: Q22-28, choose any five.
-for(let n=22;n<=23;n++){let s=makeSlot(n,'F',2,n);fillSingle(s,used);out.push(s)}
-const grammarSet=grammarSlots(used);for(let n=24;n<=27;n++){let s=makeSlot(n,'G',2,n,'shared');let g=grammarSet[n-24];s.items=g.items;s.used=g.used;out.push(s)}
-let h=makeSlot(28,'H',2,'கலைச்சொற்கள்','parent');fillParentChildren(h,2,used);out.push(h);
+for(let n=22;n<=23;n++){let s=makeAt(n,'F',2,n);fillSingle(s,used);out.push(s)}
+used.exclude=excludedSet;used.allowReuse=relaxedAll||relaxedHeadings.includes('G');const grammarSet=grammarSlots(used);for(let n=24;n<=27;n++){let s=makeAt(n,'G',2,n,'shared');let g=grammarSet[n-24];s.items=g.items;s.used=g.used;out.push(s)}
+let h=makeAt(28,'H',2,'கலைச்சொற்கள்','parent');fillParentChildren(h,2,used);out.push(h);
 // Part III: 2/3 in each division; Q34 compulsory.
-let i=makeSlot(29,'I',3,'உரைப்பத்தி','shared');fillShared(i,3,used);out.push(i);
-for(let n=30;n<=31;n++){let s=makeSlot(n,'J',3,n);fillSingle(s,used);out.push(s)}
-for(let n=32;n<=33;n++){let s=makeSlot(n,'K',3,n);fillSingle(s,used);out.push(s)}
-let l=makeSlot(34,'L',3,'மனப்பாடப் பாடல் – கட்டாயம்');fillSingle(l);out.push(l);
-for(let n=35;n<=36;n++){let s=makeSlot(n,'M',3,n);fillSingle(s,used);out.push(s)}
-let nn=makeSlot(37,'N',3,'அலகிடுதல்');fillSingle(nn);out.push(nn);
+let i=makeAt(29,'I',3,'உரைப்பத்தி','shared');fillShared(i,3,used);out.push(i);
+for(let n=30;n<=31;n++){let s=makeAt(n,'J',3,n);fillSingle(s,used);out.push(s)}
+for(let n=32;n<=33;n++){let s=makeAt(n,'K',3,n);fillSingle(s,used);out.push(s)}
+let l=makeAt(34,'L',3,'மனப்பாடப் பாடல் – கட்டாயம்');fillSingle(l,used);out.push(l);
+for(let n=35;n<=36;n++){let s=makeAt(n,'M',3,n);fillSingle(s,used);out.push(s)}
+let nn=makeAt(37,'N',3,'அலகிடுதல்');fillSingle(nn,used);out.push(nn);
 // Parts IV and V: internal choice; two alternatives from each heading.
 for(let n=38;n<=42;n++){
  let hcode={38:'O',39:'P',40:'Q',41:'R',42:'S'}[n];
  let mode=(n===40||n===41)?'single':'choice';
  if(n===42)mode='splitChoice';
- let s=makeSlot(n,hcode,5,n,mode);
+ let s=makeAt(n,hcode,5,n,mode);
  if(n===40){s.mode='visual';fillVisual(s,used);}else if(n===42){const a=pickOne(s42Pool(0),used);const b=pickOne(s42Pool(1),used);if(a&&b){s.items=[item(a),item(b)];s.used=[a.id,b.id];}}else if(mode==='choice')fillPair(s,used);else fillSingle(s,used);
  out.push(s);
 }
-for(let n=43;n<=45;n++){let hcode={43:'T',44:'U',45:'V'}[n];let s=makeSlot(n,hcode,8,n,'choice');fillPair(s,used);out.push(s)}
+for(let n=43;n<=45;n++){let hcode={43:'T',44:'U',45:'V'}[n];let s=makeAt(n,hcode,8,n,'choice');fillPair(s,used);out.push(s)}
 return applyLockedSlotSnapshots(out,lockedSnapshots,false)}
 
 function markValue(r){const raw=r?.marks??r?.mark??r?.markValue??r?.mark_value??'';const m=String(raw).match(/\d+/);return m?Number(m[0]):0}
@@ -4185,7 +4190,7 @@ function generateCustom(lockedSnapshots=[],excludedIds=[]){
  customSlots=[];let n=1;const customHeadingCounts=new Map();
  for(const row of rows){
   if(row.generate===0)continue;
-  const blockedIds=new Set([...(excludedIds||[]).map(String),...lockedIds]);const pool=shuffle(customCandidates(row.mark).filter(r=>!blockedIds.has(String(r.id))&&!blockedIds.has(imageIdentity(r))&&!lockedFingerprints.has(questionFingerprint(r))));
+  const blockedIds=new Set([...(excludedIds||[]).map(String),...lockedIds]);const pool=shuffle(customCandidates(row.mark).filter(r=>!blockedIds.has(String(r.id))&&!blockedIds.has(imageIdentity(r))&&!blockedIds.has('fp:'+questionFingerprint(r))&&!lockedFingerprints.has(questionFingerprint(r))));
   if(row.generate>pool.length)throw new Error(`${row.mark} மதிப்பெண் (வினா வங்கி வகை ${row.key}) வினாக்கள் ${row.generate} தேவை; வினா வங்கியில் ${pool.length} மட்டுமே உள்ளன. பதிவுகளில் marks புலத்தைச் சரிபார்க்கவும்.`);
   const chosen=selectCustomRecordsWithHeadingDiversity(pool,row.generate,customHeadingCounts);
   for(const record of chosen){
@@ -4195,7 +4200,7 @@ function generateCustom(lockedSnapshots=[],excludedIds=[]){
     // Reuse the parent instruction when needed, but never reuse a child
     // question already allocated to an earlier paper in this bulk batch.
     const blocked=new Set([...(excludedIds||[]).map(String),...lockedIds]);
-    const kids=shuffle(childrenOf(record).filter(child=>!blocked.has(String(child.id))&&!blocked.has(imageIdentity(child))));
+    const kids=shuffle(childrenOf(record).filter(child=>!blocked.has(String(child.id))&&!blocked.has(imageIdentity(child))&&!blocked.has('fp:'+questionFingerprint(child))));
     const required=configuredChildCount(record,2);
     if(kids.length<required)throw new Error(`${record.id}: ${required} தனி துணை வினாக்கள் தேவை; மீதமுள்ளவை ${kids.length} மட்டுமே.`);
     const chosenKids=kids.slice(0,required);slot.items=[item(record,{children:chosenKids.map(item)})];slot.used=[record.id,...chosenKids.map(x=>x.id)];
@@ -5164,16 +5169,19 @@ function collectPaperRecordIds(slots){
  // IDs, not the parent ID. This lets the same instruction accompany a different
  // child question in another paper without counting it as a duplicate.
  const ids=new Set();
+ const addText=()=>{};
  (slots||[]).forEach(slot=>{
   (slot.items||[]).forEach(it=>{
    const children=Array.isArray(it.children)?it.children:[];
    if(children.length){
     children.forEach(ch=>{
      if(ch.record?.id!==undefined&&ch.record?.id!==null)ids.add(String(ch.record.id));
+     addText(ch.record);
      const imageKey=imageIdentity(ch.record);if(imageKey)ids.add(imageKey);
     });
    }else if(it.record?.id!==undefined&&it.record?.id!==null){
     ids.add(String(it.record.id));
+    addText(it.record);
     const imageKey=imageIdentity(it.record);if(imageKey)ids.add(imageKey);
    }
    // Visual child records are the question unit; exclude the actual image asset
@@ -5186,13 +5194,24 @@ function collectPaperRecordIds(slots){
  });
  return ids;
 }
+function sectionReuseQuestion(count,sections){
+ return uiLanguage==='en'
+  ?`The question bank does not have enough unused questions for ${count} different papers in section(s) ${sections.join(', ')}.\n\nSelect OK to allow repeated questions only in those section(s). All other sections stay unique.\n\nSelect Cancel to keep only the current single question paper.`
+  :`${count} தனித்தனி வினாத்தாள்களுக்கு போதுமான வினாக்கள் ${sections.join(', ')} பகுதிகளில் இல்லை.\n\nOK அழுத்தினால் அந்தப் பகுதிகளில் மட்டும் வினாக்கள் மீண்டும் பயன்படுத்தப்படும். மற்ற பகுதிகள் தனித்தனியாக இருக்கும்.\n\nCancel அழுத்தினால் தற்போதைய ஒரே வினாத்தாள் மட்டும் வைக்கப்படும்.`;
+}
+function customReuseQuestion(count){
+ return uiLanguage==='en'
+  ?`The question bank does not have enough unused questions for all ${count} different papers.\n\nSelect OK to allow repeated questions where necessary.\n\nSelect Cancel to keep only the current single question paper.`
+  :`${count} தனித்தனி வினாத்தாள்களுக்கு வினா வங்கியில் போதுமான வினாக்கள் இல்லை.\n\nOK அழுத்தினால் தேவையான இடங்களில் வினாக்கள் மீண்டும் பயன்படுத்தப்படும்.\n\nCancel அழுத்தினால் தற்போதைய ஒரே வினாத்தாள் மட்டும் வைக்கப்படும்.`;
+}
 function generateTeacherBulkPapers(allowReuse=false){
  const count=Math.floor(Number($('teacherPaperCount').value));
  if(!Number.isInteger(count)||count<1||count>50)throw new Error(uiLanguage==='en'?'Enter a whole number from 1 to 50.':'1 முதல் 50 வரை முழு எண்ணை உள்ளிடவும்.');
  const isCustom=$('pattern').value!=='100';
  const originalStandard=clonePaperSlots(paperSlots),originalCustom=clonePaperSlots(customSlots);
  const originalPaperHtml=$('paper').innerHTML,originalMulti=$('paper').classList.contains('multi-set-mode');
- const excluded=new Set(),rendered=[],reuseWarnings=[];let paperIndex=0;
+ const excluded=new Set(),rendered=[],reuseWarnings=[],reusedSections=new Set();let paperIndex=0;
+ let reuseApproved=allowReuse;
  try{
   for(let i=0;i<count;i++){
    paperIndex=i;
@@ -5200,12 +5219,31 @@ function generateTeacherBulkPapers(allowReuse=false){
     // Use the already-generated paper as the first teacher paper.
     if(isCustom){customSlots=clonePaperSlots(originalCustom);paperSlots=[];}else{paperSlots=clonePaperSlots(originalStandard);customSlots=[];}
    }else if(isCustom){
-    // First pass excludes all earlier papers. If the bank is insufficient,
-    // the teacher may explicitly approve a second pass that permits reuse.
-    generateCustom([], allowReuse?[]:[...excluded]);
+    // Each paper avoids earlier papers. Reuse is allowed only for this paper, and only after approval.
+    try{generateCustom([], [...excluded]);}
+    catch(err){
+     if(reuseApproved||i===0)throw err;
+     if(!window.confirm(customReuseQuestion(count)))throw new Error('REUSE_DECLINED');
+     reuseApproved=true;reusedSections.add('custom');
+     generateCustom([], []);
+    }
    }else{
-    paperSlots=buildPaper([], allowReuse?[]:[...excluded]);
-    const err=validate();if(err)throw new Error(`Paper ${i+1}: ${err}`);
+    // A section is relaxed only for the paper that cannot be filled without it.
+    // Earlier papers keep their exclusions, and other sections stay unique.
+    let relaxed=[];
+    for(;;){
+     paperSlots=buildPaper([], [...excluded], relaxed);
+     const err=validate();
+     if(!err)break;
+     const newly=[...new Set(paperSlots.filter(s=>!s.items.length).map(s=>s.h))].filter(h=>!relaxed.includes(h));
+     if(i===0||!newly.length)throw new Error(`Paper ${i+1}: ${err}`);
+     if(!reuseApproved){
+      if(!window.confirm(sectionReuseQuestion(count,newly)))throw new Error('REUSE_DECLINED');
+      reuseApproved=true;
+     }
+     relaxed=[...relaxed,...newly];
+     newly.forEach(h=>reusedSections.add(h));
+    }
    }
    const currentSlots=isCustom?customSlots:paperSlots;
    const thisIds=collectPaperRecordIds(currentSlots);
@@ -5214,7 +5252,7 @@ function generateTeacherBulkPapers(allowReuse=false){
    thisIds.forEach(id=>excluded.add(id));
    renderCurrentPaper();
    const label=`Teacher Paper ${i+1}`;
-   const header=`<div class="paper-set-topline"><div class="paper-set-name">${label}</div><div class="exam-number-wrap"><span class="exam-number-title">தேர்வெண்</span><div class="exam-number-boxes" aria-label="தேர்வெண் எழுதுவதற்கான ஏழு கட்டங்கள்">${'<span class="exam-number-box"></span>'.repeat(7)}</div></div></div>`;
+   const header=`<div class="paper-set-topline"><div class="paper-set-name">${label}</div><div class="paper-set-school">${esc($('school')?.value||'')}</div><div class="exam-number-wrap"><span class="exam-number-title">தேர்வெண்</span></div><div class="paper-set-class">பத்தாம் வகுப்பு – தமிழ்</div><div class="exam-number-boxes" aria-label="தேர்வெண் எழுதுவதற்கான ஏழு கட்டங்கள்">${'<span class="exam-number-box"></span>'.repeat(7)}</div></div>`;
    const paperBody=document.createElement('div');paperBody.innerHTML=$('paper').innerHTML;
    const oldTopline=paperBody.querySelector(':scope > .paper-set-topline');if(oldTopline)oldTopline.remove();
    rendered.push(`<div class="multi-paper-set teacher-bulk-paper">${header}${paperBody.innerHTML}</div>`);
@@ -5227,14 +5265,11 @@ function generateTeacherBulkPapers(allowReuse=false){
   $('genStatus').classList.remove('hidden','error');
   $('genStatus').textContent=uiLanguage==='en'?`${count} independent teacher papers generated. Use Print and choose Save as PDF to save them together.`:`${count} தனித்தனி ஆசிரியர் வினாத்தாள்கள் உருவாக்கப்பட்டன. Print அழுத்தி Save as PDF தேர்வு செய்தால் அனைத்தும் ஒரே PDF ஆகச் சேமிக்கப்படும்.`;
   if(reuseWarnings.length)$('genStatus').textContent+='\n'+(uiLanguage==='en'?'Reuse warning: ':'மீண்டும் பயன்படுத்திய வினாக்கள்: ')+reuseWarnings.join('; ');
+  if(reusedSections.size)$('genStatus').textContent+='\n'+(uiLanguage==='en'?'Sections allowed to repeat (bank too small): ':'மீண்டும் வர அனுமதிக்கப்பட்ட பகுதிகள்: ')+[...reusedSections].join(', ');
   $('paper').scrollIntoView({behavior:'smooth',block:'start'});
  }catch(err){
   paperSlots=originalStandard;customSlots=originalCustom;$('paper').innerHTML=originalPaperHtml;$('paper').classList.toggle('multi-set-mode',originalMulti);
-  if(!allowReuse && paperIndex>0){
-   const question=uiLanguage==='en'
-    ?`The question bank does not have enough unused questions to create all ${count} different papers.\n\nSelect OK to generate all ${count} papers, allowing repeated questions where necessary.\n\nSelect Cancel to generate/keep only the current single question paper. No additional papers will be created.`
-    :`${count} தனித்தனி வினாத்தாள்களையும் மீள்பயன்பாடின்றி உருவாக்க வினா வங்கியில் போதுமான வினாக்கள் இல்லை.\n\nதேவையான இடங்களில் வினாக்களை மீண்டும் பயன்படுத்தி ${count} வினாத்தாள்களை உருவாக்க OK அழுத்தவும்.\n\nCancel அழுத்தினால் தற்போது உள்ள ஒரே வினாத்தாள் மட்டுமே உருவாக்கப்படும்/வைக்கப்படும். கூடுதல் வினாத்தாள்கள் உருவாக்கப்படாது.`;
-   if(window.confirm(question))return window.generateTeacherBulkPapers(true);
+  if(err&&err.message==='REUSE_DECLINED'){
    $('genStatus').classList.remove('hidden','error');
    $('genStatus').textContent=uiLanguage==='en'?'Kept the current single question paper. No additional papers were generated.':'தற்போதைய ஒரே வினாத்தாள் மட்டும் வைக்கப்பட்டது. கூடுதல் வினாத்தாள்கள் உருவாக்கப்படவில்லை.';
    return;
@@ -6605,7 +6640,7 @@ selected Q41 record by its Question Bank heading (R), then use the same existing
 q41FormCategory resolution and embedded PDF rendering. No question selection,
 Firebase, paper layout, or other generator logic changed.
 -->
-<span id="appVersionBadge" aria-label="Version 2026.12.26.330"><span>Version</span><span class="version-number">2026.12.26.330</span></span>
+<span id="appVersionBadge" aria-label="Version 2026.12.26.336"><span>Version</span><span class="version-number">2026.12.26.336</span></span>
 
 <style id="v20261220-216-custom-pattern-layout">
 /* v2026.12.20.216: equal selection columns, centered numeric fields,
