@@ -1,6 +1,6 @@
 <!doctype html>
 
-<meta name="generator-version" content="2026.12.27.348">
+<meta name="generator-version" content="2026.12.27.350">
 
 <html lang="ta">
 <head>
@@ -3021,6 +3021,8 @@ function instructionHtml(raw){
  let heading=''; if(div){heading=`<b>பிரிவு – ${div[1]}</b>`;html=div[2];}
  const m=html.match(/\s*(\([^()]*=\s*\d+\))\s*$/);
  let marks='';if(m){marks=m[1];html=html.slice(0,m.index).trim();}
+ // Compulsory-question note: its own second line, in brackets.
+ html=html.replace(/\s*(\d+\s*[-–]\s*ஆவது வினாவிற்குக் கட்டாயமாக விடையளிக்கவும்\.?)/,'<br>($1)');
  return `${heading?`<div class="division-heading">${heading}</div>`:''}<div class="instruction"><span class="instruction-text">${html}</span>${marks?`<span class="instruction-marks">${esc(marks)}</span>`:''}</div>`;
 }
 function tableDataHtml(data){
@@ -3880,15 +3882,22 @@ function renderCustomPaper(){
  for(const row of customRows){
   if(!row.generate)continue;
   if(row.answer>0){
-   const instructionText=Number(row.answer)===1
-    ? 'கீழ்க்காணும் வினாவிற்கு விடையளி.'
-    : `எவையேனும் ${row.answer} வினாக்களுக்கு மட்டும் விடையளிக்கவும்.`;
+   const printed=customSlots.filter(x=>x.key===row.key).length;
+   const hasChoice=printed>Number(row.answer);
+   const choiceText=Number(row.answer)===1?'ஏதேனும் ஒரு வினாவிற்கு மட்டும் விடையளிக்கவும்.':`எவையேனும் ${row.answer} வினாக்களுக்கு மட்டும் விடையளிக்கவும்.`;
+   // 1-mark rows are multiple choice; a choice note goes on a second line in brackets.
+   const instructionText=Number(row.mark)===1
+    ? 'சரியான விடையைத் தேர்ந்தெடுத்து எழுதுக.'+(hasChoice?`<br>(${choiceText})`:'')
+    : (hasChoice?choiceText:'அனைத்து வினாக்களுக்கும் விடையளி.');
    html+=`<div class="instruction custom-instruction"><span class="instruction-text">${instructionText}</span><span class="instruction-marks">(${row.answer} × ${row.mark} = ${row.answer*row.mark})</span></div>`;
   }
   for(const slot of customSlots.filter(x=>x.key===row.key)) html+=renderSlotHtml(slot);
  }
  html+='<div class="smallnote">தமிழ் வினாத்தாள் உருவாக்கி - Tamil Question Paper Generator</div>';
  html+=q41AppendixHtml(customSlots);
+ // General instruction follows the paper: no choice in any category -> answer all.
+ if(!customRows.some(r=>r.answer>0&&customSlots.filter(x=>x.key===r.key).length>Number(r.answer)))
+  html=html.replace('ஒவ்வொரு மதிப்பெண் வகையிலும் குறிப்பிடப்பட்டுள்ள வினாக்களுக்கு மட்டும் விடையளிக்கவும்.','அனைத்து வினாக்களுக்கும் விடையளி.');
  $('paper').innerHTML=html;
  fitPaperColumnLayouts();
  bindPaperSelectors(true);
@@ -6201,7 +6210,7 @@ document.addEventListener('change', function(event){
 </style>
 
 
-<span id="appVersionBadge" aria-label="Version 2026.12.27.348"><span>Version</span><span class="version-number">2026.12.27.348</span></span>
+<span id="appVersionBadge" aria-label="Version 2026.12.27.350"><span>Version</span><span class="version-number">2026.12.27.350</span></span>
 
 <style id="v20261220-216-custom-pattern-layout">
 /* v2026.12.20.216: equal selection columns, centered numeric fields,
