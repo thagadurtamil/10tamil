@@ -1,6 +1,6 @@
 <!doctype html>
 
-<meta name="generator-version" content="2026.12.27.344">
+<meta name="generator-version" content="2026.12.27.345">
 
 <html lang="ta">
 <head>
@@ -6167,7 +6167,7 @@ document.addEventListener('change', function(event){
 </style>
 
 
-<span id="appVersionBadge" aria-label="Version 2026.12.27.344"><span>Version</span><span class="version-number">2026.12.27.344</span></span>
+<span id="appVersionBadge" aria-label="Version 2026.12.27.345"><span>Version</span><span class="version-number">2026.12.27.345</span></span>
 
 <style id="v20261220-216-custom-pattern-layout">
 /* v2026.12.20.216: equal selection columns, centered numeric fields,
@@ -7698,6 +7698,67 @@ body.dark #customQuestionFilters .tqpg-filter-clear-row button {
       }
       return Math.floor(cut);
     }
+    /* Text rows (side-by-side columns merge into one row), used when a question is split over two pages. */
+    const rowsOf=list=>{
+      const rows=[];
+      for(const r of [...list].sort((a,b)=>(a.top+a.bottom)-(b.top+b.bottom))){
+        const last=rows[rows.length-1],mid=(r.top+r.bottom)/2;
+        if(last&&mid<last.bottom-(last.bottom-last.top)*.25){last.top=Math.min(last.top,r.top);last.bottom=Math.max(last.bottom,r.bottom);}
+        else rows.push({top:r.top,bottom:r.bottom});
+      }
+      return rows;
+    };
+    const textRects=el=>{
+      const out=[],w=doc.createTreeWalker(el,NodeFilter.SHOW_TEXT),g=doc.createRange();
+      for(let n;(n=w.nextNode());){if(!n.textContent.trim())continue;g.selectNodeContents(n);for(const r of g.getClientRects())if(r.width&&r.height)out.push(box(r));}
+      return out;
+    };
+    const allText=textRects(paper),rows=rowsOf(allText);
+    const gaps=rows.slice(1).map((r,i)=>(r.top+r.bottom-rows[i].top-rows[i].bottom)/2).filter(g=>g>5&&g<60).sort((a,b)=>a-b);
+    const pitch=gaps[gaps.length>>1]||20;
+    /* Never cut: letters, pictures, table rows, a single choice or sub-question, the paper header. */
+    const keep=allText.map(r=>({top:r.top+(r.bottom-r.top)*.2,bottom:r.bottom-(r.bottom-r.top)*.2}));
+    paper.querySelectorAll('img,tr,.mcq-option,.subquestions-grid>div,.grammar-subquestions-grid>div,.exam-number-box,.paperhead,.paper-set-topline,.q41-pdf-page').forEach(el=>keep.push(rect(el)));
+    const qRows=new Map(questions.map(q=>[q,rowsOf(textRects(q))]));
+    questions.forEach(q=>{
+      const list=qRows.get(q),whole=rect(q),n=list.length;
+      /* At least two lines of a split question stay on each page. */
+      if(n<4)keep.push(whole);
+      else keep.push({top:whole.top,bottom:list[1].bottom},{top:list[n-2].top,bottom:whole.bottom});
+      /* A picture stays with the question text above it. */
+      const img=q.querySelector('img');
+      if(img)keep.push({top:whole.top,bottom:rect(img).bottom});
+    });
+    /* A heading or instruction keeps at least two lines of its question. */
+    paper.querySelectorAll('.part,.division-heading,.instruction').forEach(el=>{
+      const next=questions.find(q=>el.compareDocumentPosition(q)&Node.DOCUMENT_POSITION_FOLLOWING);
+      if(!next)return;
+      const list=qRows.get(next);
+      keep.push({top:rect(el).top,bottom:list.length<4?rect(next).bottom:list[1].bottom});
+    });
+    /* The "அல்லது" separator never ends a page. */
+    const orWalker=doc.createTreeWalker(paper,NodeFilter.SHOW_TEXT);
+    for(let n;(n=orWalker.nextNode());){
+      if(n.textContent.trim().replace(/[()]/g,'')!=='அல்லது')continue;
+      range.selectNodeContents(n);
+      const top=box(range.getBoundingClientRect()).top,i=rows.findIndex(r=>r.bottom>top+2);
+      if(i>=0)keep.push({top,bottom:(rows[i+2]||rows[rows.length-1]).bottom});
+    }
+    paper.querySelectorAll('.smallnote').forEach(el=>{
+      const prev=questions.filter(q=>el.compareDocumentPosition(q)&Node.DOCUMENT_POSITION_PRECEDING).pop();
+      const list=prev&&qRows.get(prev);
+      if(list&&list.length)keep.push({top:list[Math.max(0,list.length-2)].top,bottom:rect(el).bottom});
+    });
+    const edges=[...rows.slice(1).map((r,i)=>(rows[i].bottom+r.top)/2),...[...paper.querySelectorAll('.paperq,.mcq-option,img,tr')].map(el=>rect(el).bottom)];
+    function splitAt(limit,start){
+      let best=0;
+      for(const y of edges){
+        const cut=Math.floor(y);
+        if(cut>best&&cut<=limit&&cut>start+40&&!keep.some(k=>k.top<cut-1&&k.bottom>cut+1))best=cut;
+      }
+      return best;
+    }
+
     const setStarts=[...paper.querySelectorAll('.multi-paper-set')].map(el=>Math.floor(rect(el).top));
     const pages=[];
     let start=0;
@@ -7707,6 +7768,11 @@ body.dark #customQuestionFilters .tqpg-filter-clear-row button {
       if(end-start>H){
         const limit=start+H;
         end=cutBefore(limit,start,blocks);
+        /* More than three blank lines: start the next question here and carry the rest over. */
+        if(limit-end>3*pitch){
+          const split=splitAt(limit,start);
+          if(split>end+pitch*.5)end=split;
+        }
         /* A very long block: break between text lines instead. */
         if(end-start<H*.6)end=cutBefore(limit,start,lines);
         if(end-start<40)end=limit;
