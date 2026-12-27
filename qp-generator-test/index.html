@@ -1,6 +1,6 @@
 <!doctype html>
 
-<meta name="generator-version" content="2026.12.27.352">
+<meta name="generator-version" content="2026.12.27.354">
 
 <html lang="ta">
 <head>
@@ -2595,10 +2595,14 @@ html.fq-image-editing,html.fq-image-editing body{overflow:hidden!important;overs
  #fqImageEditPanel#fqImageEditPanel .fq-image-actions button{flex:1;min-height:40px!important}
 }
 </style>
-<style id="v20261227-352-compulsory">
-.compulsory-wrap{margin:10px 0 4px;display:grid;gap:6px}.compulsory-wrap label{font-weight:700}.compulsory-wrap input{width:100%;box-sizing:border-box}
-#compulsoryMsg{font-size:.9rem;line-height:1.45}#compulsoryMsg.ok{color:#15803d}#compulsoryMsg.bad{color:#b91c1c}
-body.dark #compulsoryMsg.ok{color:#86efac}body.dark #compulsoryMsg.bad{color:#fca5a5}
+<style id="v20261227-354-compulsory-column">
+.custom-table.custom-selection-table .marks-column{width:34%!important}
+.custom-table.custom-selection-table .total-column,.custom-table.custom-selection-table .answer-column,.custom-table.custom-selection-table .compulsory-column{width:22%!important}
+.custom-selection-table .compulsory-select{width:100%;max-width:100px;min-width:0;margin:auto;padding:7px 2px;box-sizing:border-box;text-align:center;text-align-last:center}
+.custom-selection-table .compulsory-select:disabled{opacity:.4}
+@media(max-width:650px){html[lang=en] .custom-selection-table th#compulsoryHead{font-size:.68rem!important;letter-spacing:-.2px;overflow-wrap:normal;padding:6px 0!important}}
+@media(max-width:650px){.custom-selection-table th{font-size:.8rem;overflow-wrap:anywhere}.custom-selection-table th,.custom-selection-table td{padding:6px 2px!important}
+.custom-selection-table .marks-inline{gap:2px!important}.custom-selection-table .mark-value{flex-basis:40px!important;width:40px!important;max-width:40px!important}}
 </style>
 </head>
 <body>
@@ -2692,9 +2696,8 @@ body.dark #compulsoryMsg.ok{color:#86efac}body.dark #compulsoryMsg.bad{color:#fc
 <div class="field"><label>வினா வகை / Question Category</label><button type="button" class="multi-filter-dropdown" id="categoryFilterToggle" aria-expanded="false" aria-controls="filterCategoryList"><span class="filter-dropdown-title">தேர்வுகள் / Selected</span><span class="filter-dropdown-count" id="categoryDropdownCount">All Categories</span><span class="filter-dropdown-arrow">▾</span></button><div id="filterCategoryList" class="multi-filter-list filter-dropdown-options" aria-label="Question category filters"></div></div>
 <p class="muted" style="margin:0">தேர்ந்தெடுத்த தலைப்பு, பாடம், பகுதி மற்றும் வினா வகை ஆகிய அனைத்தும் பொருந்தும் வினாக்கள் மட்டுமே தனிப்பயன் வினாத்தாளில் பயன்படுத்தப்படும். காலியாக உள்ள தேர்வு அனைத்தையும் குறிக்கும்.</p>
 </div>
-<p class="custom-table-title"><b><svg class="custom-table-title-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v16H4z"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>வினா தேர்வு அட்டவணை</b></p><table class="custom-table custom-selection-table"><colgroup><col class="marks-column"><col class="total-column"><col class="answer-column"></colgroup><thead><tr><th>மதிப்பெண்</th><th>மொத்த வினாக்கள்</th><th>விடையளிக்க வேண்டிய வினாக்கள்</th></tr></thead><tbody><tr><th class="marks-cell"><div class="marks-inline"><span id="markLabel1">1</span><button type="button" class="mark-edit noprint mark-edit-disabled" data-edit-mark="1" title="மதிப்பெண்ணை மாற்ற முடியாது" disabled aria-disabled="true">✎</button><input class="mark-value mark-value-fixed" type="number" id="customMark1" value="1" aria-label="மதிப்பெண் 1" disabled></div></th><td><input type="number" min="0" step="1" id="customGenerate1" value="0"></td><td><input type="number" min="0" step="1" id="customAnswer1" value="0"></td></tr><tr><th class="marks-cell"><div class="marks-inline"><span id="markLabel2">2</span><button type="button" class="mark-edit noprint" data-edit-mark="2" title="மதிப்பெண்ணை மாற்றுக">✎</button><input class="mark-value hidden" type="number" min="1" step="1" id="customMark2" value="2" aria-label="மதிப்பெண்"></div></th><td><input type="number" min="0" step="1" id="customGenerate2" value="0"></td><td><input type="number" min="0" step="1" id="customAnswer2" value="0"></td></tr><tr><th class="marks-cell"><div class="marks-inline"><span id="markLabel3">3</span><button type="button" class="mark-edit noprint" data-edit-mark="3" title="மதிப்பெண்ணை மாற்றுக">✎</button><input class="mark-value hidden" type="number" min="1" step="1" id="customMark3" value="3" aria-label="மதிப்பெண்"></div></th><td><input type="number" min="0" step="1" id="customGenerate3" value="0"></td><td><input type="number" min="0" step="1" id="customAnswer3" value="0"></td></tr><tr><th class="marks-cell"><div class="marks-inline"><span id="markLabel5">5</span><button type="button" class="mark-edit noprint" data-edit-mark="5" title="மதிப்பெண்ணை மாற்றுக">✎</button><input class="mark-value hidden" type="number" min="1" step="1" id="customMark5" value="5" aria-label="மதிப்பெண்"></div></th><td><input type="number" min="0" step="1" id="customGenerate5" value="0"></td><td><input type="number" min="0" step="1" id="customAnswer5" value="0"></td></tr><tr><th class="marks-cell"><div class="marks-inline"><span id="markLabel8">8</span><button type="button" class="mark-edit noprint" data-edit-mark="8" title="மதிப்பெண்ணை மாற்றுக">✎</button><input class="mark-value hidden" type="number" min="1" step="1" id="customMark8" value="8" aria-label="மதிப்பெண்"></div></th><td><input type="number" min="0" step="1" id="customGenerate8" value="0"></td><td><input type="number" min="0" step="1" id="customAnswer8" value="0"></td></tr></tbody></table>
+<p class="custom-table-title"><b><svg class="custom-table-title-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v16H4z"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>வினா தேர்வு அட்டவணை</b></p><table class="custom-table custom-selection-table"><colgroup><col class="marks-column"><col class="total-column"><col class="answer-column"><col class="compulsory-column"></colgroup><thead><tr><th>மதிப்பெண்</th><th>மொத்த வினாக்கள்</th><th>விடையளிக்க வேண்டிய வினாக்கள்</th><th id="compulsoryHead">கட்டாய வினா</th></tr></thead><tbody><tr><th class="marks-cell"><div class="marks-inline"><span id="markLabel1">1</span><button type="button" class="mark-edit noprint mark-edit-disabled" data-edit-mark="1" title="மதிப்பெண்ணை மாற்ற முடியாது" disabled aria-disabled="true">✎</button><input class="mark-value mark-value-fixed" type="number" id="customMark1" value="1" aria-label="மதிப்பெண் 1" disabled></div></th><td><input type="number" min="0" step="1" id="customGenerate1" value="0"></td><td><input type="number" min="0" step="1" id="customAnswer1" value="0"></td><td><select class="compulsory-select" id="customCompulsory1" aria-label="கட்டாய வினா" disabled><option value="">—</option></select></td></tr><tr><th class="marks-cell"><div class="marks-inline"><span id="markLabel2">2</span><button type="button" class="mark-edit noprint" data-edit-mark="2" title="மதிப்பெண்ணை மாற்றுக">✎</button><input class="mark-value hidden" type="number" min="1" step="1" id="customMark2" value="2" aria-label="மதிப்பெண்"></div></th><td><input type="number" min="0" step="1" id="customGenerate2" value="0"></td><td><input type="number" min="0" step="1" id="customAnswer2" value="0"></td><td><select class="compulsory-select" id="customCompulsory2" aria-label="கட்டாய வினா" disabled><option value="">—</option></select></td></tr><tr><th class="marks-cell"><div class="marks-inline"><span id="markLabel3">3</span><button type="button" class="mark-edit noprint" data-edit-mark="3" title="மதிப்பெண்ணை மாற்றுக">✎</button><input class="mark-value hidden" type="number" min="1" step="1" id="customMark3" value="3" aria-label="மதிப்பெண்"></div></th><td><input type="number" min="0" step="1" id="customGenerate3" value="0"></td><td><input type="number" min="0" step="1" id="customAnswer3" value="0"></td><td><select class="compulsory-select" id="customCompulsory3" aria-label="கட்டாய வினா" disabled><option value="">—</option></select></td></tr><tr><th class="marks-cell"><div class="marks-inline"><span id="markLabel5">5</span><button type="button" class="mark-edit noprint" data-edit-mark="5" title="மதிப்பெண்ணை மாற்றுக">✎</button><input class="mark-value hidden" type="number" min="1" step="1" id="customMark5" value="5" aria-label="மதிப்பெண்"></div></th><td><input type="number" min="0" step="1" id="customGenerate5" value="0"></td><td><input type="number" min="0" step="1" id="customAnswer5" value="0"></td><td><select class="compulsory-select" id="customCompulsory5" aria-label="கட்டாய வினா" disabled><option value="">—</option></select></td></tr><tr><th class="marks-cell"><div class="marks-inline"><span id="markLabel8">8</span><button type="button" class="mark-edit noprint" data-edit-mark="8" title="மதிப்பெண்ணை மாற்றுக">✎</button><input class="mark-value hidden" type="number" min="1" step="1" id="customMark8" value="8" aria-label="மதிப்பெண்"></div></th><td><input type="number" min="0" step="1" id="customGenerate8" value="0"></td><td><input type="number" min="0" step="1" id="customAnswer8" value="0"></td><td><select class="compulsory-select" id="customCompulsory8" aria-label="கட்டாய வினா" disabled><option value="">—</option></select></td></tr></tbody></table>
 <div class="statrow" id="customTotalWrap"><div class="stat" id="customCalculatedStat">Calculated Marks: <b id="customCalculated">0</b></div><div class="stat">மொத்த வினாக்கள்: <b id="customQuestionCount">0</b></div></div>
-<div class="compulsory-wrap" id="compulsoryWrap"><label for="customCompulsory" id="compulsoryLabel">கட்டாய வினா எண் (விரும்பினால்)</label><input type="number" id="customCompulsory" min="1" step="1" inputmode="numeric" aria-describedby="compulsoryMsg"><div id="compulsoryMsg" aria-live="polite"></div></div>
 </div>
 <p class="muted" id="standardHint">நிலையான முறை: 100 மதிப்பெண்கள் · 3 மணி நேரம் · 45 வினாக்கள். தேர்வு வினாக்கள் ஒவ்வொரு தலைப்பிலிருந்தும் சீரற்ற முறையில் எடுக்கப்படும்.</p>
 <button id="generate">வினாத்தாளை உருவாக்குக</button><div class="status hidden" id="genStatus"></div></section>
@@ -3691,6 +3694,7 @@ function customAnswerableMarks(){
 function customQuestionTotal(){return customConfig().reduce((a,r)=>a+r.generate,0)}
 function updateCustomSummary(){
  if(!$('customCalculated'))return;
+ updateCompulsoryUi();
  const calculated=customAnswerableMarks();
  // Calculated Marks must reflect only the questions students are required to answer.
  $('customTotal').value=calculated;
@@ -3767,7 +3771,7 @@ function generateCustom(lockedSnapshots=[],excludedIds=[]){
  validateCustomAllocation();
  const lockedIds=lockedSlotRecordIds(lockedSnapshots);
  const lockedFingerprints=new Set((lockedSnapshots||[]).flatMap(slot=>(slot.items||[]).flatMap(it=>[it.record,...(it.children||[]).map(ch=>ch.record)].filter(Boolean).map(questionFingerprint))));
- const compulsory=compulsoryState();if(compulsory.raw&&!compulsory.ok)throw new Error(compulsoryError(compulsory,document.documentElement.lang==='en'));
+ updateCompulsoryUi();
  const rows=customConfig();for(const r of rows){if(r.answer>r.generate)throw new Error(`${r.mark} மதிப்பெண் வகையில் விடையளிக்க வேண்டிய எண்ணிக்கை, உருவாக்கப்படும் வினாக்களின் எண்ணிக்கையை விட அதிகம்.`)}
  const actual=customAnswerableMarks(),mode=$('pattern').value;
  // For Custom, the table itself defines the target. For preset 50/25 modes,
@@ -3880,28 +3884,26 @@ function q41FormSectionHtml(slot){
    <div class="q41-form-pages"><p class="q41-form-loading">${uiLanguage==='en'?'Preparing attached PDF form…':'இணைக்கப்பட்ட PDF படிவம் தயாராகிறது…'}</p></div>
   </section>`;
 }
-// Compulsory question number: valid only inside a row that offers a choice.
-function compulsoryState(){
- const raw=String($('customCompulsory')?.value??'').trim(),n=Number(raw),ranges=[];let start=1;
- for(const r of customConfig()){const end=start+r.generate-1;if(r.answer>0&&r.generate>r.answer)ranges.push([start,end]);start=end+1;}
- return {raw,n,ranges,ok:!!raw&&ranges.some(([a,b])=>Number.isInteger(n)&&n>=a&&n<=b)};
-}
+// Compulsory question: one optional number per mark row, chosen from that row's question numbers.
 function compulsoryNote(n){return `(${n}-ஆவது வினாவிற்குக் கட்டாயமாக விடையளிக்கவும்.)`;}
-function compulsoryError(c,en){
- if(!c.ranges.length)return en?'No section has a choice, so clear this box.':'எந்தப் பிரிவிலும் தேர்வு வாய்ப்பு இல்லை; இப்பெட்டியைக் காலியாக விடவும்.';
- const list=c.ranges.map(([a,b])=>a===b?`${a}`:`${a}–${b}`).join(', ');
- return en?`Enter a question that has a choice (${list}).`:`தேர்வு வாய்ப்பு உள்ள வினா எண்ணை (${list}) உள்ளிடவும்.`;
-}
 function updateCompulsoryUi(){
- const msg=$('compulsoryMsg');if(!msg)return;
- const en=document.documentElement.lang==='en',c=compulsoryState();
- $('compulsoryLabel').textContent=en?'Compulsory question no. (optional)':'கட்டாய வினா எண் (விரும்பினால்)';
- msg.textContent=!c.raw?(en?'Leave empty for no compulsory question.':'காலியாக விட்டால் குறிப்பு வராது.')
-  :c.ok?(en?`Question ${c.n} will be marked compulsory on the paper.`:compulsoryNote(c.n)):compulsoryError(c,en);
- msg.className=!c.raw?'':(c.ok?'ok':'bad');
+ const en=document.documentElement.lang==='en';let start=1;
+ const head=$('compulsoryHead');if(head)head.textContent=en?'Compulsory Question':'கட்டாய வினா';
+ for(const row of customConfig()){
+  const sel=$('customCompulsory'+row.key),end=start+row.generate-1;
+  if(sel){
+   const choice=row.answer>0&&row.generate>row.answer,sig=choice?`${start}-${end}`:'';
+   if(sel.dataset.sig!==sig){
+    const keep=sel.value;sel.dataset.sig=sig;sel.textContent='';sel.add(new Option('—',''));
+    if(choice)for(let n=start;n<=end;n++)sel.add(new Option(String(n),String(n)));
+    sel.value=choice&&Number(keep)>=start&&Number(keep)<=end?keep:'';
+    sel.disabled=!choice;
+   }
+   sel.setAttribute('aria-label',(en?'Compulsory question, ':'கட்டாய வினா, ')+row.mark+(en?' marks':' மதிப்பெண்'));
+  }
+  start+=row.generate;
+ }
 }
-['customCompulsory',...[1,2,3,5,8].flatMap(m=>['customGenerate'+m,'customAnswer'+m])].forEach(id=>$(id)?.addEventListener('input',updateCompulsoryUi));
-$('pattern').addEventListener('change',updateCompulsoryUi);
 new MutationObserver(updateCompulsoryUi).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
 updateCompulsoryUi();
 function renderCustomPaper(){
@@ -3920,8 +3922,8 @@ function renderCustomPaper(){
    const instructionText=Number(row.key)===1
     ? 'சரியான விடையைத் தேர்ந்தெடுத்து எழுதுக.'+(hasChoice?`<br>(${choiceText})`:'')
     : (hasChoice?choiceText:'அனைத்து வினாக்களுக்கும் விடையளி.');
-   const compulsory=compulsoryState();
-   const compulsoryLine=hasChoice&&compulsory.ok&&customSlots.some(x=>x.key===row.key&&x.n===compulsory.n)?'<br>'+compulsoryNote(compulsory.n):'';
+   const compulsory=Number($('customCompulsory'+row.key)?.value);
+   const compulsoryLine=hasChoice&&compulsory&&customSlots.some(x=>x.key===row.key&&x.n===compulsory)?'<br>'+compulsoryNote(compulsory):'';
    html+=`<div class="instruction custom-instruction"><span class="instruction-text">${instructionText}${compulsoryLine}</span><span class="instruction-marks">(${row.answer} × ${row.mark} = ${row.answer*row.mark})</span></div>`;
   }
   for(const slot of customSlots.filter(x=>x.key===row.key)) html+=renderSlotHtml(slot);
@@ -4572,7 +4574,7 @@ $('pattern').addEventListener('change',()=>{
   updateCustomSummary();filters.hidden=false;note.hidden=false;allocation.hidden=true;
   filters.scrollIntoView({behavior:'smooth',block:'nearest'});
  });
- ['customGenerate1','customGenerate2','customGenerate3','customGenerate5','customGenerate8','customMark2','customMark3','customMark5','customMark8','customCompulsory'].forEach(id=>document.getElementById(id)?.addEventListener('input',invalidate));
+ ['customGenerate1','customGenerate2','customGenerate3','customGenerate5','customGenerate8','customMark2','customMark3','customMark5','customMark8','customCompulsory1','customCompulsory2','customCompulsory3','customCompulsory5','customCompulsory8'].forEach(id=>document.getElementById(id)?.addEventListener('input',invalidate));
  document.getElementById('pattern')?.addEventListener('change',invalidate);
 })();
 ['customTotal','customHours','customMinutes',...[1,2,3,5,8].flatMap(m=>m===1?['customGenerate1','customAnswer1']:['customMark'+m,'customGenerate'+m,'customAnswer'+m])].forEach(id=>{
@@ -6243,7 +6245,7 @@ document.addEventListener('change', function(event){
 </style>
 
 
-<span id="appVersionBadge" aria-label="Version 2026.12.27.352"><span>Version</span><span class="version-number">2026.12.27.352</span></span>
+<span id="appVersionBadge" aria-label="Version 2026.12.27.354"><span>Version</span><span class="version-number">2026.12.27.354</span></span>
 
 <style id="v20261220-216-custom-pattern-layout">
 /* v2026.12.20.216: equal selection columns, centered numeric fields,
