@@ -1,6 +1,6 @@
 <!doctype html>
 
-<meta name="generator-version" content="2026.12.27.342">
+<meta name="generator-version" content="2026.12.27.343">
 
 <html lang="ta">
 <head>
@@ -4509,6 +4509,18 @@ document.querySelectorAll('[data-edit-mark]:not([data-edit-mark="1"])').forEach(
  if(!field.classList.contains('hidden')){field.focus();field.select();}
 });
 [2,3,5,8].forEach(key=>$('customMark'+key).addEventListener('input',()=>{$('markLabel'+key).textContent=$('customMark'+key).value||key;updateCustomSummary();}));
+// A changed selection table starts a fresh choice: earlier filter ticks and allocation marks are cleared,
+// so a hidden filter can never restrict the new pattern.
+function clearQuestionFilters(){
+ ['filterHeadingList','filterLessonList','filterPortionList','filterCategoryList'].forEach(id=>{
+  const list=$(id);if(!list)return;
+  list.querySelectorAll('input[type="checkbox"]:checked').forEach(x=>{x.checked=false;x.dispatchEvent(new Event('change',{bubbles:true}));});
+  list.querySelectorAll('input[data-allocation-key]').forEach(x=>{x.value='0';});
+ });
+ updateFilterCounts();updateCustomAllocationTotals();
+}
+[1,2,3,5,8].flatMap(m=>['customGenerate'+m,'customAnswer'+m,...(m===1?[]:['customMark'+m])]).forEach(id=>$(id)?.addEventListener('input',clearQuestionFilters));
+$('pattern').addEventListener('change',clearQuestionFilters);
 
 function allocationValuesForDimension(key){
  const chosen={lesson:selectedLessonFilter(),portion:selectedPortionFilter(),heading:selectedHeadingFilter(),category:selectedCategoryFilter()}[key]||[];
@@ -6135,7 +6147,7 @@ document.addEventListener('change', function(event){
 </style>
 
 
-<span id="appVersionBadge" aria-label="Version 2026.12.27.342"><span>Version</span><span class="version-number">2026.12.27.342</span></span>
+<span id="appVersionBadge" aria-label="Version 2026.12.27.343"><span>Version</span><span class="version-number">2026.12.27.343</span></span>
 
 <style id="v20261220-216-custom-pattern-layout">
 /* v2026.12.20.216: equal selection columns, centered numeric fields,
