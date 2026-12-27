@@ -1,6 +1,6 @@
 <!doctype html>
 
-<meta name="generator-version" content="2026.12.26.340">
+<meta name="generator-version" content="2026.12.26.341">
 
 <html lang="ta">
 <head>
@@ -3761,17 +3761,15 @@ function q41FormCategoryFromRecord(r){
  }
  return '';
 }
+// One attached form for every selected form-filling question, in question-number order.
 function q41AppendixHtml(slots){
- // Standard 100-mark papers retain the fixed Q41 slot. In 50/25/custom
- // papers, slots are renumbered, so locate the selected Q41 record by its
- // Question Bank heading (R) instead of assuming its displayed number is 41.
- const slot=(slots||[]).find(x=>Number(x.n)===41) ||
-  (slots||[]).find(x=>(x.items||[]).some(entry=>{
-   const record=entry?.record || entry?.visual?.record || entry;
-   return record && heading(record)==='R';
-  }));
- if(!slot)return '';
-
+ // 50/25/custom papers renumber slots, so form questions are found by their Question Bank heading (R).
+ const recordOf=entry=>entry?.record || entry?.visual?.record || entry;
+ let chosen=(slots||[]).filter(x=>(x.items||[]).some(entry=>{const r=recordOf(entry);return r && heading(r)==='R';}));
+ if(!chosen.length)chosen=(slots||[]).filter(x=>Number(x.n)===41);
+ return chosen.slice().sort((a,b)=>Number(a.n)-Number(b.n)).map(q41FormSectionHtml).join('');
+}
+function q41FormSectionHtml(slot){
  // Q41 is a single-record slot. Resolve the selected record using every
  // available identity, then use its exact question text as a safe fallback.
  const item=slot?.items?.[0];
@@ -3807,11 +3805,11 @@ function q41AppendixHtml(slots){
 
  if(!category){
   const message=uiLanguage==='en'
-   ? 'Q41 is selected, but its Form Category could not be matched to the selected Question Bank record. Check the Q41 record and its Form Category.'
-   : 'வினா 41 தேர்ந்தெடுக்கப்பட்டுள்ளது; ஆனால் தேர்ந்தெடுத்த வினா வங்கி பதிவுடன் படிவ வகையைப் பொருத்த முடியவில்லை. வினா 41 பதிவையும் அதன் படிவ வகையையும் சரிபார்க்கவும்.';
+   ? `Q${slot.n} is selected, but its Form Category could not be matched to the selected Question Bank record. Check that record and its Form Category.`
+   : `வினா ${slot.n} தேர்ந்தெடுக்கப்பட்டுள்ளது; ஆனால் தேர்ந்தெடுத்த வினா வங்கி பதிவுடன் படிவ வகையைப் பொருத்த முடியவில்லை. அந்தப் பதிவையும் அதன் படிவ வகையையும் சரிபார்க்கவும்.`;
   return `<section class="q41-form-appendix q41-form-warning" aria-label="Q41 form warning"><p>${esc(message)}</p></section>`;
  }
- const title=uiLanguage==='en'?`Q41 – Form ${category}`:`வினா 41 – படிவம் ${category}`;
+ const title=uiLanguage==='en'?`Q${slot.n} – Form ${category}`:`வினா ${slot.n} – படிவம் ${category}`;
  return `<section class="q41-form-appendix" data-q41-form-category="${category}" aria-label="${esc(title)}">
    <div class="q41-form-pages"><p class="q41-form-loading">${uiLanguage==='en'?'Preparing attached PDF form…':'இணைக்கப்பட்ட PDF படிவம் தயாராகிறது…'}</p></div>
   </section>`;
@@ -6114,7 +6112,7 @@ document.addEventListener('change', function(event){
 </style>
 
 
-<span id="appVersionBadge" aria-label="Version 2026.12.26.340"><span>Version</span><span class="version-number">2026.12.26.340</span></span>
+<span id="appVersionBadge" aria-label="Version 2026.12.26.341"><span>Version</span><span class="version-number">2026.12.26.341</span></span>
 
 <style id="v20261220-216-custom-pattern-layout">
 /* v2026.12.20.216: equal selection columns, centered numeric fields,
