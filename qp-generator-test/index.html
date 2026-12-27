@@ -1,6 +1,6 @@
 <!doctype html>
 
-<meta name="generator-version" content="2026.12.27.354">
+<meta name="generator-version" content="2026.12.27.355">
 
 <html lang="ta">
 <head>
@@ -2600,6 +2600,8 @@ html.fq-image-editing,html.fq-image-editing body{overflow:hidden!important;overs
 .custom-table.custom-selection-table .total-column,.custom-table.custom-selection-table .answer-column,.custom-table.custom-selection-table .compulsory-column{width:22%!important}
 .custom-selection-table .compulsory-select{width:100%;max-width:100px;min-width:0;margin:auto;padding:7px 2px;box-sizing:border-box;text-align:center;text-align-last:center}
 .custom-selection-table .compulsory-select:disabled{opacity:.4}
+@media(max-width:650px){.custom-table.custom-selection-table thead th{font-size:.66rem!important;line-height:1.5;padding:6px 1px!important;overflow-wrap:normal!important;word-break:keep-all!important;letter-spacing:-.2px}
+.custom-table.custom-selection-table .marks-column{width:31%!important}.custom-table.custom-selection-table .total-column{width:23%!important}.custom-table.custom-selection-table .answer-column{width:24%!important}}
 @media(max-width:650px){html[lang=en] .custom-selection-table th#compulsoryHead{font-size:.68rem!important;letter-spacing:-.2px;overflow-wrap:normal;padding:6px 0!important}}
 @media(max-width:650px){.custom-selection-table th{font-size:.8rem;overflow-wrap:anywhere}.custom-selection-table th,.custom-selection-table td{padding:6px 2px!important}
 .custom-selection-table .marks-inline{gap:2px!important}.custom-selection-table .mark-value{flex-basis:40px!important;width:40px!important;max-width:40px!important}}
@@ -3716,6 +3718,24 @@ function selectedCustomDuration(){
  if($('duration').value!=='custom')return Number($('duration').value);
  return Math.max(0,Number($('customHours').value)||0)*60+Math.max(0,Math.min(59,Number($('customMinutes').value)||0));
 }
+// Form questions: a different form each time comes first; avoiding repeats comes second.
+function pickDifferentForms(pool,count,history){
+ const keyOf=r=>q41FormCategoryFromRecord(r)||'0',groups=new Map(),taken=new Map(),out=[];
+ shuffle(pool).forEach(r=>{const k=keyOf(r);if(!groups.has(k))groups.set(k,[]);groups.get(k).push(r);});
+ const usedShare=new Map([...groups].map(([k,g])=>[k,g.filter(r=>history.used.has(String(r.id))).length/g.length]));
+ const rank=r=>history.last.has(String(r.id))?2:(history.used.has(String(r.id))?1:0);
+ while(out.length<count){
+  const open=[...groups.keys()].filter(k=>groups.get(k).length);
+  if(!open.length)break;
+  const k=shuffle(open).sort((a,b)=>(taken.get(a)||0)-(taken.get(b)||0)||usedShare.get(a)-usedShare.get(b))[0];
+  const g=groups.get(k);
+  // Every question of this form has been used: start a new round for this form.
+  if(g.every(r=>history.used.has(String(r.id))))pool.filter(r=>keyOf(r)===k).forEach(r=>history.used.delete(String(r.id)));
+  g.sort((a,b)=>rank(a)-rank(b));
+  out.push(g.shift());taken.set(k,(taken.get(k)||0)+1);
+ }
+ return out;
+}
 function selectCustomRecordsWithHeadingDiversity(candidates,count,headingCounts){
  // MCQs (records with answer options) are exempt: they may share a heading.
  const mcqs=shuffle(candidates.filter(r=>optionsOf(r).length>0));
@@ -3790,6 +3810,8 @@ function generateCustom(lockedSnapshots=[],excludedIds=[]){
   const formOrder=orderByFormCategory(candidates.filter(r=>heading(r)==='R'),new Set([...blockedIds,...history.used]));let formAt=0;
   candidates.forEach((r,i)=>{if(heading(r)==='R')candidates[i]=formOrder[formAt++];});
   const chosen=selectCustomRecordsWithHeadingDiversity(candidates,row.generate,customHeadingCounts);
+  const formCount=chosen.filter(r=>heading(r)==='R').length;
+  if(formCount){const forms=pickDifferentForms(pool.filter(r=>heading(r)==='R'),formCount,history);let f=0;chosen.forEach((r,i)=>{if(heading(r)==='R')chosen[i]=forms[f++];});}
   for(const record of chosen){
    const h=heading(record);const slotMode=type(record)==='parent'?'parent':'single';
    const slot=makeSlot(n++,h,row.mark,record.id,slotMode);slot.custom=true;slot.mark=row.mark;slot.key=row.key;
@@ -6245,7 +6267,7 @@ document.addEventListener('change', function(event){
 </style>
 
 
-<span id="appVersionBadge" aria-label="Version 2026.12.27.354"><span>Version</span><span class="version-number">2026.12.27.354</span></span>
+<span id="appVersionBadge" aria-label="Version 2026.12.27.355"><span>Version</span><span class="version-number">2026.12.27.355</span></span>
 
 <style id="v20261220-216-custom-pattern-layout">
 /* v2026.12.20.216: equal selection columns, centered numeric fields,
