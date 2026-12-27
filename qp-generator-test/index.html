@@ -1,6 +1,6 @@
 <!doctype html>
 
-<meta name="generator-version" content="2026.12.27.350">
+<meta name="generator-version" content="2026.12.27.351">
 
 <html lang="ta">
 <head>
@@ -3773,8 +3773,8 @@ function generateCustom(lockedSnapshots=[],excludedIds=[]){
  customSlots=[];let n=1;const customHeadingCounts=new Map(),history=loadUsedQuestions();
  for(const row of rows){
   if(row.generate===0)continue;
-  const blockedIds=new Set([...(excludedIds||[]).map(String),...lockedIds]);const pool=shuffle(customCandidates(row.mark).filter(r=>!blockedIds.has(String(r.id))&&!blockedIds.has(imageIdentity(r))&&!blockedIds.has('fp:'+questionFingerprint(r))&&!lockedFingerprints.has(questionFingerprint(r))&&(type(r)!=='parent'||childrenOf(r).some(child=>!blockedIds.has(String(child.id))&&!blockedIds.has(imageIdentity(child))&&!blockedIds.has('fp:'+questionFingerprint(child))))));
-  if(row.generate>pool.length)throw new Error(`${row.mark} மதிப்பெண் (வினா வங்கி வகை ${row.key}) வினாக்கள் ${row.generate} தேவை; வினா வங்கியில் ${pool.length} மட்டுமே உள்ளன. பதிவுகளில் marks புலத்தைச் சரிபார்க்கவும்.`);
+  const blockedIds=new Set([...(excludedIds||[]).map(String),...lockedIds]);const pool=shuffle(customCandidates(row.key).filter(r=>!blockedIds.has(String(r.id))&&!blockedIds.has(imageIdentity(r))&&!blockedIds.has('fp:'+questionFingerprint(r))&&!lockedFingerprints.has(questionFingerprint(r))&&(type(r)!=='parent'||childrenOf(r).some(child=>!blockedIds.has(String(child.id))&&!blockedIds.has(imageIdentity(child))&&!blockedIds.has('fp:'+questionFingerprint(child))))));
+  if(row.generate>pool.length)throw new Error(`${row.key} மதிப்பெண் வினாக்கள் ${row.generate} தேவை; வினா வங்கியில் ${pool.length} மட்டுமே உள்ளன. பதிவுகளில் marks புலத்தைச் சரிபார்க்கவும்.`);
   const candidates=unusedFirst(pool,row.generate,history);
   const formOrder=orderByFormCategory(candidates.filter(r=>heading(r)==='R'),new Set([...blockedIds,...history.used]));let formAt=0;
   candidates.forEach((r,i)=>{if(heading(r)==='R')candidates[i]=formOrder[formAt++];});
@@ -3885,8 +3885,8 @@ function renderCustomPaper(){
    const printed=customSlots.filter(x=>x.key===row.key).length;
    const hasChoice=printed>Number(row.answer);
    const choiceText=Number(row.answer)===1?'ஏதேனும் ஒரு வினாவிற்கு மட்டும் விடையளிக்கவும்.':`எவையேனும் ${row.answer} வினாக்களுக்கு மட்டும் விடையளிக்கவும்.`;
-   // 1-mark rows are multiple choice; a choice note goes on a second line in brackets.
-   const instructionText=Number(row.mark)===1
+   // The 1-mark category is multiple choice; a choice note goes on a second line in brackets.
+   const instructionText=Number(row.key)===1
     ? 'சரியான விடையைத் தேர்ந்தெடுத்து எழுதுக.'+(hasChoice?`<br>(${choiceText})`:'')
     : (hasChoice?choiceText:'அனைத்து வினாக்களுக்கும் விடையளி.');
    html+=`<div class="instruction custom-instruction"><span class="instruction-text">${instructionText}</span><span class="instruction-marks">(${row.answer} × ${row.mark} = ${row.answer*row.mark})</span></div>`;
@@ -5069,7 +5069,7 @@ window.addEventListener('afterprint',()=>{restorePaperPreviewMode();document.tit
   const customConflictIds=new Set();
   try{
     const baseCandidates=customHeadingPicker
-      ? customCandidates(slot.mark)
+      ? customCandidates(slot.key??slot.mark)
       : sameHeadingCandidates(slot,index);
     candidates=baseCandidates.filter(r=>{
       const same=String(r.id)===String(current?.id||'');
@@ -6210,7 +6210,7 @@ document.addEventListener('change', function(event){
 </style>
 
 
-<span id="appVersionBadge" aria-label="Version 2026.12.27.350"><span>Version</span><span class="version-number">2026.12.27.350</span></span>
+<span id="appVersionBadge" aria-label="Version 2026.12.27.351"><span>Version</span><span class="version-number">2026.12.27.351</span></span>
 
 <style id="v20261220-216-custom-pattern-layout">
 /* v2026.12.20.216: equal selection columns, centered numeric fields,
