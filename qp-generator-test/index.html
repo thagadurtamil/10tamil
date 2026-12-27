@@ -1,6 +1,6 @@
 <!doctype html>
 
-<meta name="generator-version" content="2026.12.27.347">
+<meta name="generator-version" content="2026.12.27.348">
 
 <html lang="ta">
 <head>
@@ -515,7 +515,7 @@ body.dark .set-builder .muted{color:#cbd5e1!important}
 }
 
 /* Floating question editor toolbar - local preview only */
-#floatingQuestionToolbar{position:fixed;z-index:10050;display:none;align-items:center;gap:4px;flex-wrap:nowrap;padding:6px;background:#173f70;color:#fff;border:1px solid #8fc5ff;border-radius:9px;box-shadow:0 5px 20px rgba(0,0,0,.35);max-width:calc(100vw - 16px);overflow-x:auto}
+#floatingQuestionToolbar{position:absolute;z-index:10050;display:none;align-items:center;gap:4px;flex-wrap:nowrap;padding:6px;background:#173f70;color:#fff;border:1px solid #8fc5ff;border-radius:9px;box-shadow:0 5px 20px rgba(0,0,0,.35);max-width:calc(100vw - 16px);overflow-x:auto}
 #floatingQuestionToolbar button{white-space:nowrap;border:0;border-radius:6px;padding:7px 9px;background:#2468a5;color:#fff;font-size:12px;font-weight:700;cursor:pointer}
 #floatingQuestionToolbar button:hover{background:#1d4ed8}
 #floatingQuestionToolbar button:disabled{opacity:.4;cursor:not-allowed}
@@ -2580,6 +2580,19 @@ body.dark #setupCard {
  html body #setupCard#setupCard #pattern{font-size:12.5px!important;padding-left:5px!important;padding-right:0!important;text-overflow:clip}
  html body #setupCard#setupCard #standardHint{margin:6px 0!important;font-size:11px!important;line-height:1.35!important}
  html body #setupCard#setupCard #generate{margin:4px 0 0!important;min-height:44px!important;height:44px!important}
+}
+</style>
+<style id="v20261227-348-image-editor-fit">
+html.fq-image-editing,html.fq-image-editing body{overflow:hidden!important;overscroll-behavior:none!important}
+#fqImageEditPanel#fqImageEditPanel{z-index:12050;overscroll-behavior:contain}
+@media screen and (max-width:650px){
+ #fqImageEditPanel#fqImageEditPanel{max-height:calc(100dvh - 16px)!important;padding:10px!important}
+ #fqImageEditPanel#fqImageEditPanel .fq-image-preview{min-height:0!important;max-height:24dvh!important;margin:6px 0!important;padding:4px!important}
+ #fqImageEditPanel#fqImageEditPanel .fq-image-preview img{height:22dvh!important;max-height:22dvh!important}
+ #fqImageEditPanel#fqImageEditPanel .fq-image-grid{grid-template-columns:1fr 1fr!important;gap:6px!important}
+ #fqImageEditPanel#fqImageEditPanel .fq-image-check{flex-direction:row!important;margin-top:4px!important}
+ #fqImageEditPanel#fqImageEditPanel .fq-image-actions{margin-top:8px!important;flex-wrap:nowrap!important}
+ #fqImageEditPanel#fqImageEditPanel .fq-image-actions button{flex:1;min-height:40px!important}
 }
 </style>
 </head>
@@ -4969,6 +4982,9 @@ window.addEventListener('afterprint',()=>{restorePaperPreviewMode();document.tit
  function showMore(){const r=toolbar.getBoundingClientRect();morePanel.style.display='grid';const w=morePanel.offsetWidth;morePanel.style.left=Math.max(8,Math.min(window.innerWidth-w-8,r.right-w))+'px';morePanel.style.top=Math.max(8,Math.min(window.innerHeight-morePanel.offsetHeight-8,r.bottom+6))+'px';}
  const labels=()=>{const locked=selectedBlock?.dataset.slot?isFloatingQuestionLocked(selectedBlock.dataset.slot,selectedBlock.dataset.custom==='1'):false;return uiLanguage==='en'?[(locked?'🔓 Unlock':'🔒 Lock'),'↻ Swap','☰ Choose','↑ Up','↓ Down','✎ Edit Question','▧ Image Edit','More ▾','✕ Close']:[(locked?'🔓 திற':'🔒 பூட்டு'),'↻ மாற்று','☰ தேர்வு','↑ மேலே','↓ கீழே','✎ வினாவைத் திருத்து','▧ படத்தைத் திருத்து','மேலும் ▾','✕ மூடு'];};
  function drawToolbar(){const names=labels();const actions=['lock','swap','choose','up','down','edit','image','more','close'];const locked=!!(selectedBlock?.dataset.slot&&isFloatingQuestionLocked(selectedBlock.dataset.slot,selectedBlock.dataset.custom==='1'));toolbar.classList.toggle('fq-tools-locked',locked);toolbar.innerHTML=actions.map((a,i)=>{const disabled=locked&&!['lock','close'].includes(a);const classes=[a==='lock'?'fq-lock-state':'',disabled?'fq-disabled-tool':''].filter(Boolean).join(' ');return `<button type="button" data-fq-action="${a}"${disabled?' disabled aria-disabled="true" title="Unlock this question to use tools"':''}${a==='image'&&!selectedBlock?.querySelector('img')?' style="display:none"':''}${classes?' class="'+classes+'"':''}>${names[i]}</button>`;}).join('');morePanel.classList.toggle('fq-tools-locked',locked);morePanel.querySelectorAll('button[data-more]').forEach(b=>{b.disabled=locked;b.setAttribute('aria-disabled',String(locked));});if(locked)closeMore();}
+ // The bar is placed once, in page coordinates, beside its question and then simply
+ // scrolls with it. It is never pulled back to stay on screen.
+ let toolbarSide={anchor:null,side:'above'};
  function positionToolbar(block){
   // Anchor to the exact clicked question row (especially important for Q12-Q15,
   // where several child questions share one .paperq parent container).
@@ -4979,16 +4995,19 @@ window.addEventListener('afterprint',()=>{restorePaperPreviewMode();document.tit
   const viewportWidth=document.documentElement.clientWidth||window.innerWidth;
   const viewportHeight=window.visualViewport?.height||window.innerHeight;
   const margin=8,gap=8;
-  let left=Math.max(margin,Math.min(viewportWidth-w-margin,r.left));
-  // Prefer immediately above the selected row; if there is not enough room,
-  // place immediately below it. Clamp only as a final safeguard.
-  let top=r.top-h-gap;
-  if(top<margin)top=r.bottom+gap;
-  top=Math.max(margin,Math.min(Math.max(margin,viewportHeight-h-margin),top));
-  toolbar.style.left=left+'px';toolbar.style.top=top+'px';
+  if(toolbarSide.anchor!==anchor){
+   // Choose the side when the question is selected, so the bar is visible at that moment.
+   const headerBottom=Math.max(0,document.querySelector('.app-header')?.getBoundingClientRect().bottom||0);
+   const side=r.top-h-gap>=headerBottom?'above':r.bottom+gap+h<=viewportHeight?'below':'inside';
+   toolbarSide={anchor,side,offset:side==='inside'?headerBottom+margin-r.top:0};
+  }
+  const left=Math.max(margin,Math.min(viewportWidth-w-margin,r.left));
+  const top=toolbarSide.side==='above'?r.top-h-gap:toolbarSide.side==='below'?r.bottom+gap:r.top+toolbarSide.offset;
+  const base=toolbar.offsetParent&&toolbar.offsetParent!==document.body?toolbar.offsetParent.getBoundingClientRect():{left:-window.scrollX,top:-window.scrollY};
+  toolbar.style.left=(left-base.left)+'px';toolbar.style.top=(top-base.top)+'px';
   positionPickerToToolbar();
  }
- function closeToolbar(){restorePicker();toolbar.style.display='none';if(selectedBlock)selectedBlock.classList.remove('fq-selected');selectedBlock=null;selectedBody=null;selectedImage=null;selectedSwapControl=null;selectedQuestionRow=null;selectedSwapTarget=null;}
+ function closeToolbar(){restorePicker();toolbar.style.display='none';if(selectedBlock)selectedBlock.classList.remove('fq-selected');selectedBlock=null;selectedBody=null;selectedImage=null;selectedSwapControl=null;selectedQuestionRow=null;selectedSwapTarget=null;toolbarSide={anchor:null,side:'above'};}
  // A poem question block contains one parent control plus several child controls.
  // Remember the exact control in the clicked question row so toolbar actions do
  // not accidentally target the first (parent) control in the shared block.
@@ -5017,7 +5036,8 @@ window.addEventListener('afterprint',()=>{restorePaperPreviewMode();document.tit
   }
   return null;
  }
- let activePicker=null;function restorePicker(){if(!activePicker)return;const {sel,parent,next}=activePicker;activePicker=null;sel.classList.remove('open');['position','left','top','right','width','min-width','max-width','box-sizing','z-index'].forEach(k=>sel.style.removeProperty(k));if(parent&&parent.isConnected){if(next&&next.parentNode===parent)parent.insertBefore(sel,next);else parent.appendChild(sel);}}function positionPickerToToolbar(){const sel=activePicker?.sel;if(!sel||!sel.classList.contains('open')||toolbar.style.display==='none')return;const r=toolbar.getBoundingClientRect();const left=Math.max(8,Math.min(window.innerWidth-r.width-8,r.left));sel.style.setProperty('position','fixed','important');sel.style.setProperty('left',left+'px','important');sel.style.setProperty('top',Math.min(window.innerHeight-48,r.bottom+6)+'px','important');sel.style.setProperty('right','auto','important');sel.style.setProperty('width',r.width+'px','important');sel.style.setProperty('min-width','0','important');sel.style.setProperty('max-width','calc(100vw - 16px)','important');sel.style.setProperty('box-sizing','border-box','important');sel.style.setProperty('z-index','10060','important');} function openPicker(){
+ let activePicker=null;function restorePicker(){if(!activePicker)return;const {sel,parent,next}=activePicker;activePicker=null;sel.classList.remove('open');['position','left','top','right','width','min-width','max-width','box-sizing','z-index'].forEach(k=>sel.style.removeProperty(k));if(parent&&parent.isConnected){if(next&&next.parentNode===parent)parent.insertBefore(sel,next);else parent.appendChild(sel);}}function positionPickerToToolbar(){const sel=activePicker?.sel;if(!sel||!sel.classList.contains('open')||toolbar.style.display==='none')return;const r=toolbar.getBoundingClientRect();const left=Math.max(8,Math.min(window.innerWidth-r.width-8,r.left));sel.style.setProperty('position','fixed','important');sel.style.setProperty('left',left+'px','important');sel.style.setProperty('top',Math.min(window.innerHeight-48,r.bottom+6)+'px','important');sel.style.setProperty('right','auto','important');sel.style.setProperty('width',r.width+'px','important');sel.style.setProperty('min-width','0','important');sel.style.setProperty('max-width','calc(100vw - 16px)','important');sel.style.setProperty('box-sizing','border-box','important');sel.style.setProperty('z-index','10060','important');} let popupScrollY=window.scrollY;window.addEventListener('scroll',()=>{const d=window.scrollY-popupScrollY;popupScrollY=window.scrollY;if(!d)return;if(morePanel.style.display==='grid')morePanel.style.top=(parseFloat(morePanel.style.top)-d)+'px';positionPickerToToolbar();},{passive:true});
+ function openPicker(){
   const wrap=getSwapControl();if(!wrap)return;
   const sel=wrap.querySelector('[data-pick]');if(!sel)return;
   const n=selectedSwapTarget?.slot??Number(sel.dataset.pick),index=selectedSwapTarget?.index??Number(sel.dataset.index),isCustom=selectedSwapTarget?.isCustom??(sel.dataset.custom==='1');
@@ -5248,7 +5268,7 @@ function getParentChildGroup(){
  }
 
 
- let imageEditState=null;
+ let imageEditState=null,lockedScrollY=null;
  function imageFrame(img){
   const r=img.getBoundingClientRect();
   return {width:Math.max(20,Math.round(r.width||img.width||img.naturalWidth||200)),height:Math.max(20,Math.round(r.height||img.height||img.naturalHeight||150))};
@@ -5266,6 +5286,7 @@ function getParentChildGroup(){
   document.getElementById('fqImageKeepRatio').checked=true;
   document.getElementById('fqImageEditTitle').textContent=uiLanguage==='en'?'Edit Image · Crop & Resize':'படத்தைத் திருத்து · வெட்டு & அளவு மாற்று';
   imagePanel.style.display='block';
+  lockPageForImage(true);
   updateImagePreview();
  }
  function getImageSettings(){
@@ -5291,7 +5312,14 @@ function getParentChildGroup(){
   document.getElementById('fqCropTop').title='Crop top '+Math.round(v.top*100)+'%';
   document.getElementById('fqCropBottom').title='Crop bottom '+Math.round(v.bottom*100)+'%';
  }
- function closeImageEditor(){imagePanel.style.display='none';imageEditState=null;}
+ function lockPageForImage(on){
+  const root=document.documentElement;
+  if(on){if(lockedScrollY===null)lockedScrollY=window.scrollY;root.classList.add('fq-image-editing');return;}
+  if(lockedScrollY===null)return;
+  root.classList.remove('fq-image-editing');
+  window.scrollTo({top:lockedScrollY,behavior:'instant'});lockedScrollY=null;
+ }
+ function closeImageEditor(){imagePanel.style.display='none';imageEditState=null;lockPageForImage(false);}
  function applyImageEdit(){
   if(!imageEditState)return;
   const {img,ratio}=imageEditState,v=getImageSettings();
@@ -5319,6 +5347,8 @@ function getParentChildGroup(){
   img.style.setProperty('top',(-v.top*renderedH)+'px','important');
   img.style.setProperty('margin','0','important');
   closeImageEditor();fitPaperColumnLayouts();
+  // Keep the edited picture where it was on screen and the toolbar beside its question.
+  if(selectedBlock?.isConnected&&toolbar.style.display!=='none')requestAnimationFrame(()=>positionToolbar(selectedBlock));
  }
  function syncImageAspectRatio(changedField){
   if(!imageEditState)return;
@@ -5425,12 +5455,12 @@ function getParentChildGroup(){
   selectedBody=clickedRow?.querySelector('.qbody')||group?.parentBody||(e.target.closest('.qbody')||block.querySelector('.qbody'));
   drawToolbar();positionToolbar(block);
  });
- document.addEventListener('click',e=>{if(toolbar.contains(e.target)||morePanel.contains(e.target)||editPanel.contains(e.target)||activePicker?.sel===e.target||activePicker?.sel.contains(e.target)||e.target.closest('#paper .paperq'))return;if(selectedBlock)closeToolbar();});
+ document.addEventListener('click',e=>{if(toolbar.contains(e.target)||morePanel.contains(e.target)||editPanel.contains(e.target)||imagePanel.contains(e.target)||activePicker?.sel===e.target||activePicker?.sel.contains(e.target)||e.target.closest('#paper .paperq'))return;if(selectedBlock)closeToolbar();});
  document.addEventListener('keydown',e=>{if(e.key==='Escape'){editPanel.style.display='none';closeImageEditor();closeMore();closeToolbar();}});
- window.addEventListener('scroll',()=>{if(selectedBlock&&toolbar.style.display!=='none')positionToolbar(selectedBlock);},{passive:true,capture:true});
+ 
  window.addEventListener('resize',()=>{if(selectedBlock&&toolbar.style.display!=='none')positionToolbar(selectedBlock);});
  window.visualViewport?.addEventListener('resize',()=>{if(selectedBlock&&toolbar.style.display!=='none')positionToolbar(selectedBlock);},{passive:true});
- window.visualViewport?.addEventListener('scroll',()=>{if(selectedBlock&&toolbar.style.display!=='none')positionToolbar(selectedBlock);},{passive:true});
+ 
  const observer=new MutationObserver(()=>{if(selectedBlock&&!paper.contains(selectedBlock))closeToolbar();});
  observer.observe(paper,{childList:true,subtree:true});
  const previewCard=document.getElementById('previewCard');
@@ -6171,7 +6201,7 @@ document.addEventListener('change', function(event){
 </style>
 
 
-<span id="appVersionBadge" aria-label="Version 2026.12.27.347"><span>Version</span><span class="version-number">2026.12.27.347</span></span>
+<span id="appVersionBadge" aria-label="Version 2026.12.27.348"><span>Version</span><span class="version-number">2026.12.27.348</span></span>
 
 <style id="v20261220-216-custom-pattern-layout">
 /* v2026.12.20.216: equal selection columns, centered numeric fields,
