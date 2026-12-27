@@ -1,6 +1,6 @@
 <!doctype html>
 
-<meta name="generator-version" content="2026.12.26.341">
+<meta name="generator-version" content="2026.12.27.342">
 
 <html lang="ta">
 <head>
@@ -3673,7 +3673,7 @@ function selectedCustomDuration(){
 function selectCustomRecordsWithHeadingDiversity(candidates,count,headingCounts){
  // MCQs (records with answer options) are exempt: they may share a heading.
  const mcqs=shuffle(candidates.filter(r=>optionsOf(r).length>0));
- const nonMcqs=shuffle(candidates.filter(r=>optionsOf(r).length===0));
+ const nonMcqs=candidates.filter(r=>optionsOf(r).length===0); // already shuffled; keeps the form-type order
  // Round-robin by heading: take one from each available heading before
  // taking a second from any heading. If headings are insufficient, later
  // rounds reuse headings while still avoiding the same record twice.
@@ -3691,7 +3691,7 @@ function selectCustomRecordsWithHeadingDiversity(candidates,count,headingCounts)
    groups.sort((a,b)=>(headingCounts.get(a[0])||0)-(headingCounts.get(b[0])||0));
    for(const [h,group] of groups){
      if(group.length && diversified.length<Math.max(0,count-mcqs.length)){
-       diversified.push(group.pop());
+       diversified.push(group.shift());
        headingCounts.set(h,(headingCounts.get(h)||0)+1);
      }
    }
@@ -3699,6 +3699,27 @@ function selectCustomRecordsWithHeadingDiversity(candidates,count,headingCounts)
  }
  // MCQs are selected independently and do not affect heading counts.
  return shuffle([...diversified,...mcqs.slice(0,count)]);
+}
+// Custom papers remember (by record ID, on this device) which questions were already used,
+// so the next paper takes unused ones first and repeats only after all have appeared.
+const USED_QUESTIONS_KEY='tqpgUsedQuestionIds';
+function loadUsedQuestions(){
+ try{const v=JSON.parse(localStorage.getItem(USED_QUESTIONS_KEY)||'{}');return {used:new Set(v.used||[]),last:new Set(v.last||[])};}
+ catch(_){return {used:new Set(),last:new Set()};}
+}
+function saveUsedQuestions(history,slots){
+ const last=slots.flatMap(slot=>(slot.used||[]).map(String));
+ last.forEach(id=>history.used.add(id));
+ try{localStorage.setItem(USED_QUESTIONS_KEY,JSON.stringify({used:[...history.used],last}));}catch(_){}
+}
+function unusedFirst(pool,need,history){
+ const fresh=pool.filter(r=>!history.used.has(String(r.id)));
+ if(fresh.length>=need)return fresh;
+ // Not enough unused left: take those, then start a new round, avoiding the previous paper where possible.
+ const rest=pool.filter(r=>history.used.has(String(r.id)));
+ rest.sort((a,b)=>history.last.has(String(a.id))-history.last.has(String(b.id)));
+ rest.forEach(r=>history.used.delete(String(r.id)));
+ return [...fresh,...rest.slice(0,need-fresh.length)];
 }
 function generateCustom(lockedSnapshots=[],excludedIds=[]){
  validateCustomAllocation();
@@ -3713,14 +3734,15 @@ function generateCustom(lockedSnapshots=[],excludedIds=[]){
  if(!Number.isInteger(target)||target<1)throw new Error('சரியான மொத்த மதிப்பெண்ணை உள்ளிடவும்.');
  if(actual!==target)throw new Error(`தேர்ந்தெடுத்த மொத்த மதிப்பெண் ${target}; அட்டவணையின் அடிப்படையில் கிடைப்பது ${actual}. விடை எண்ணிக்கைகளை மாற்றவும்.`);
  if(!customQuestionTotal())throw new Error('குறைந்தது ஒரு வினாவையாவது உருவாக்கத் தேர்ந்தெடுக்கவும்.');
- customSlots=[];let n=1;const customHeadingCounts=new Map();
+ customSlots=[];let n=1;const customHeadingCounts=new Map(),history=loadUsedQuestions();
  for(const row of rows){
   if(row.generate===0)continue;
   const blockedIds=new Set([...(excludedIds||[]).map(String),...lockedIds]);const pool=shuffle(customCandidates(row.mark).filter(r=>!blockedIds.has(String(r.id))&&!blockedIds.has(imageIdentity(r))&&!blockedIds.has('fp:'+questionFingerprint(r))&&!lockedFingerprints.has(questionFingerprint(r))));
   if(row.generate>pool.length)throw new Error(`${row.mark} மதிப்பெண் (வினா வங்கி வகை ${row.key}) வினாக்கள் ${row.generate} தேவை; வினா வங்கியில் ${pool.length} மட்டுமே உள்ளன. பதிவுகளில் marks புலத்தைச் சரிபார்க்கவும்.`);
-  const formOrder=orderByFormCategory(pool.filter(r=>heading(r)==='R'),blockedIds);let formAt=0;
-  pool.forEach((r,i)=>{if(heading(r)==='R')pool[i]=formOrder[formAt++];});
-  const chosen=selectCustomRecordsWithHeadingDiversity(pool,row.generate,customHeadingCounts);
+  const candidates=unusedFirst(pool,row.generate,history);
+  const formOrder=orderByFormCategory(candidates.filter(r=>heading(r)==='R'),new Set([...blockedIds,...history.used]));let formAt=0;
+  candidates.forEach((r,i)=>{if(heading(r)==='R')candidates[i]=formOrder[formAt++];});
+  const chosen=selectCustomRecordsWithHeadingDiversity(candidates,row.generate,customHeadingCounts);
   for(const record of chosen){
    const h=heading(record);const slotMode=type(record)==='parent'?'parent':'single';
    const slot=makeSlot(n++,h,row.mark,record.id,slotMode);slot.custom=true;slot.mark=row.mark;slot.key=row.key;
@@ -3739,6 +3761,7 @@ function generateCustom(lockedSnapshots=[],excludedIds=[]){
  }
  customSlots=applyLockedSlotSnapshots(customSlots,lockedSnapshots,true);
  customDurationMinutes=selectedCustomDuration();if(customDurationMinutes<=0)throw new Error('சரியான தேர்வு நேரத்தை உள்ளிடவும்.');
+ saveUsedQuestions(history,customSlots);
  renderCustomPaper();
 }
 
@@ -6112,7 +6135,7 @@ document.addEventListener('change', function(event){
 </style>
 
 
-<span id="appVersionBadge" aria-label="Version 2026.12.26.341"><span>Version</span><span class="version-number">2026.12.26.341</span></span>
+<span id="appVersionBadge" aria-label="Version 2026.12.27.342"><span>Version</span><span class="version-number">2026.12.27.342</span></span>
 
 <style id="v20261220-216-custom-pattern-layout">
 /* v2026.12.20.216: equal selection columns, centered numeric fields,
