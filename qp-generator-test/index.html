@@ -1,6 +1,6 @@
 <!doctype html>
 
-<meta name="generator-version" content="2026.12.28.357">
+<meta name="generator-version" content="2026.12.28.358">
 
 <html lang="ta">
 <head>
@@ -3360,6 +3360,9 @@ function candidateRecords(slot,index=0){
   // parent/child and Either/Or rules as the standard 100-mark paper. Custom
   // marks affect the printed mark value only, not the replacement candidate pool.
   // Category Q remains special: keep its parent fixed and offer linked images.
+  if(slot.mode==='visual' && isStandalonePicture(slot.items[0]?.record)){
+    return pool('Q').filter(r=>isStandalonePicture(r)&&String(r.id)!==String(slot.items[0].record.id));
+  }
   if(slot.custom && slot.mode==='visual'){
     const parent=slot.items[0]?.record;
     return parent ? childrenOf(parent) : [];
@@ -3398,6 +3401,7 @@ function candidateLabel(r){
   const t=text(r)||r.notes||r.id;
   return `${r.id} – ${t.replace(/\s+/g,' ').slice(0,95)}`;
 }
+function isStandalonePicture(r){return !!r&&!r.parentId&&type(r)!=='child'&&!childrenOf(r).length&&!!mediaUrl(r);}
 function selectedRecord(slot,index){
   if(slot.mode==='visual') return slot.items[0]?.visual?.record || slot.items[0]?.record;
   if(slot.mode==='shared' && slot.items[0]?.children) return index===-1?slot.items[0]?.record:slot.items[0].children[index]?.record;
@@ -3473,9 +3477,9 @@ function applySelection(n,index,id,isCustom=false){
   delete slot.__manualTargetIndex;
   if(slot.mode==='visual'){
     const current=slot.items[0]?.record;
-    const independentImage=current && type(current)==='image';
+    const independentImage=isStandalonePicture(current);
     if(independentImage){
-      if(type(chosen)!=='image'||chosen.parentId){alert('Heading Q-இல் உள்ள தனிப்பட்ட image பதிவைத் தேர்ந்தெடுக்கவும்.');renderPaper();return;}
+      if(chosen.parentId||type(chosen)==='child'||childrenOf(chosen).length){alert('Heading Q-இல் உள்ள தனிப்பட்ட image பதிவைத் தேர்ந்தெடுக்கவும்.');renderPaper();return;}
       if(!mediaUrl(chosen)){alert('தேர்ந்தெடுத்த பதிவில் படம் இல்லை. QBM-இல் image field சரிபார்க்கவும்.');renderPaper();return;}
       slot.items=[item(chosen,{visual:item(chosen)})];slot.used=[chosen.id];
     }else{
@@ -5510,7 +5514,9 @@ function getParentChildGroup(){
   const clickedOptions=e.target.closest('.mcq-options');
   const optionQuestionRow=clickedOptions?.previousElementSibling?.matches('.question-line')
     ? clickedOptions.previousElementSibling : null;
-  const clickedRow=(clickedInlineControl||e.target).closest('.question-line')||optionQuestionRow;
+  // A tap on the Q40 picture acts on the question line that owns its replace control.
+  const pictureRow=e.target.closest('.q40-image-wrap')?block.querySelector('.question-line'):null;
+  const clickedRow=(clickedInlineControl||e.target).closest('.question-line')||optionQuestionRow||pictureRow;
   const clickedPoemParent=e.target.closest('.poem-content');
   // Retain the exact row as well as its control. This is important because all
   // poem rows live inside one .paperq container and share the same parent slot.
@@ -6286,7 +6292,7 @@ document.addEventListener('change', function(event){
 </style>
 
 
-<span id="appVersionBadge" aria-label="Version 2026.12.28.357"><span>Version</span><span class="version-number">2026.12.28.357</span></span>
+<span id="appVersionBadge" aria-label="Version 2026.12.28.358"><span>Version</span><span class="version-number">2026.12.28.358</span></span>
 
 <style id="v20261220-216-custom-pattern-layout">
 /* v2026.12.20.216: equal selection columns, centered numeric fields,
